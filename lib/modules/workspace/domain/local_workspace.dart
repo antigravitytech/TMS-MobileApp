@@ -122,6 +122,7 @@ class WorkspaceRecord {
     WorkspaceStatus? status,
     bool? flagged,
     int? vote,
+    List<InvoiceLine>? invoiceLines,
   }) => WorkspaceRecord(
     id: id ?? this.id,
     section: section,
@@ -138,7 +139,7 @@ class WorkspaceRecord {
     flagged: flagged ?? this.flagged,
     options: options,
     vote: vote ?? this.vote,
-    invoiceLines: invoiceLines,
+    invoiceLines: invoiceLines ?? this.invoiceLines,
     fields: fields ?? this.fields,
     points: points,
     entries: entries ?? this.entries,
@@ -189,6 +190,7 @@ class LocalWorkspace {
     this.eventBudget = 0,
     this.records = const [],
     this.redeemedPoints = const {},
+    this.pointBalances,
   });
 
   factory LocalWorkspace.fromJson(Map<String, dynamic> json) => LocalWorkspace(
@@ -226,10 +228,15 @@ class LocalWorkspace {
   final List<WorkspaceRecord> records;
   final Map<String, int> redeemedPoints;
 
+  /// Points to spend by first name, as a live server reports them. When
+  /// set, they replace the points worked out from done records.
+  final Map<String, int>? pointBalances;
+
   Iterable<WorkspaceRecord> items(WorkspaceSection section) =>
       records.where((record) => record.section == section);
 
   int availablePoints(String person) {
+    if (pointBalances case final balances?) return balances[person] ?? 0;
     final earned = records
         .where(
           (r) =>
@@ -250,6 +257,7 @@ class LocalWorkspace {
     int? eventBudget,
     List<WorkspaceRecord>? records,
     Map<String, int>? redeemedPoints,
+    Map<String, int>? pointBalances,
   }) => LocalWorkspace(
     id: id,
     kind: kind,
@@ -265,6 +273,7 @@ class LocalWorkspace {
     eventBudget: eventBudget ?? this.eventBudget,
     records: records ?? this.records,
     redeemedPoints: redeemedPoints ?? this.redeemedPoints,
+    pointBalances: pointBalances ?? this.pointBalances,
   );
 
   Map<String, Object?> toJson() => {

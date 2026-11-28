@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:auto_route/auto_route.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -11,6 +12,9 @@ import '../../../shared/design/design_tokens.dart';
 import '../../../shared/design/design_widgets.dart';
 import '../../../shared/design/quick_create.dart';
 import '../../../shared/design/tms_icons.dart';
+import '../../family/data/family_home_api.dart';
+import '../../family/data/kid_home_data.dart';
+import '../../family/presentation/live_kid_home.dart';
 import '../../tasks/presentation/widgets/task_card.dart';
 import '../../tasks/presentation/widgets/task_labels.dart';
 import '../../workspace/application/local_workspaces.dart';

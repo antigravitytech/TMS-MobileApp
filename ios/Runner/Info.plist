@@ -5,6 +5,22 @@
 	<key>CFBundleLocalizations</key>
 	<array>
 		<string>en</string>
+		<string>ha</string>
+		<string>yo</string>
+		<string>ig</string>
+		<string>pcm</string>
+		<string>ff</string>
+		<string>kr</string>
+		<string>tiv</string>
+		<string>efi</string>
+		<string>ibb</string>
+		<string>bin</string>
+		<string>urh</string>
+		<string>ijc</string>
+		<string>nup</string>
+		<string>idu</string>
+		<string>kcg</string>
+		<string>gbr</string>
 	</array>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>

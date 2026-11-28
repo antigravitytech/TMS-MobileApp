@@ -1,5 +1,3 @@
 flutter run \
   --dart-define=DATA_SOURCE=live \
   --dart-define=API_BASE_URL=https://api.example.com
-
-  

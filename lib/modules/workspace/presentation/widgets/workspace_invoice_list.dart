@@ -28,12 +28,14 @@ class WorkspaceInvoiceList extends StatefulWidget {
     required this.create,
     required this.open,
     required this.payment,
+    this.pendingDocumentIds = const {},
   });
   final LocalWorkspace workspace;
   final List<WorkspaceRecord> records;
   final Widget navigation;
   final VoidCallback create;
   final ValueChanged<WorkspaceRecord> open, payment;
+  final Set<String> pendingDocumentIds;
   @override
   State<WorkspaceInvoiceList> createState() => _WorkspaceInvoiceListState();
 }
@@ -100,6 +102,9 @@ class _WorkspaceInvoiceListState extends State<WorkspaceInvoiceList> {
                   key: ValueKey(record.id),
                   record: record,
                   overdue: _overdue(record, today),
+                  documentPending: widget.pendingDocumentIds.contains(
+                    record.id,
+                  ),
                   open: () => widget.open(record),
                   payment: () => widget.payment(record),
                 ),
@@ -126,9 +131,11 @@ class _InvoiceRow extends StatelessWidget {
     required this.overdue,
     required this.open,
     required this.payment,
+    required this.documentPending,
   });
   final WorkspaceRecord record;
   final bool overdue;
+  final bool documentPending;
   final VoidCallback open, payment;
   @override
   Widget build(BuildContext context) {
@@ -214,6 +221,11 @@ class _InvoiceRow extends StatelessWidget {
                 ),
               ],
             ),
+            if (documentPending)
+              Text(
+                context.tr('individual.invoice.document_pending'),
+                style: short.copyWith(color: DesignColor.amber),
+              ),
             Row(
               spacing: 8,
               children: [

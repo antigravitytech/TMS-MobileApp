@@ -90,16 +90,6 @@ class BirthdaysController extends AsyncNotifier<BirthdayCalendar> {
     );
   }
 
-  Future<T> _withSession<T>(Future<T> Function() operation) async {
-    final session = ref.read(accountSessionProvider.notifier);
-    final accountId = ref.read(accountSessionProvider)?.id;
-    try {
-      return await operation();
-    } on AccountFailure catch (error) {
-      if (ref.mounted && accountId != null) {
-        await session.expire(error, accountId: accountId);
-      }
-      rethrow;
-    }
-  }
+  Future<T> _withSession<T>(Future<T> Function() operation) =>
+      guardSession(ref, operation);
 }

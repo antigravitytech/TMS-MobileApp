@@ -1,8 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../workspace/application/local_workspaces.dart';
+import '../../../core/config/environment.dart';
 import '../../workspace/domain/local_workspace.dart';
-import '../../workspace/domain/workspace_kind.dart';
+import '../data/bills_repository.dart';
+import 'bills_list.dart';
 
 enum BillFilter { all, open, paid }
 
@@ -27,6 +28,9 @@ extension BillRecord on WorkspaceRecord {
   };
 }
 
+/// What happened when a bill was added, for the sheet's feedback.
+enum BillAddOutcome { added, invalid, failed }
+
 class BillsSummary {
   const BillsSummary(this.bills, this.total, this.paid, this.dueThisWeek);
   final List<WorkspaceRecord> bills;
@@ -38,18 +42,11 @@ final billsSummaryProvider = Provider.autoDispose.family<BillsSummary, String>((
   ref,
   id,
 ) {
-  final space = ref
-      .watch(localWorkspacesProvider)
-      .value
-      ?.workspaces
-      .where((w) => w.id == id)
-      .firstOrNull;
-  final bills =
-      space
-          ?.items(WorkspaceSection.bills)
-          .where((r) => r.amount > 0)
-          .toList() ??
-      const <WorkspaceRecord>[];
+  final bills = [
+    for (final r
+        in ref.watch(billsListProvider(id)).value ?? const <WorkspaceRecord>[])
+      if (r.amount > 0) r,
+  ];
   final today = DateTime.now();
   final start = DateTime(today.year, today.month, today.day);
   final end = start.add(const Duration(days: 7));
@@ -81,7 +78,7 @@ class BillsController extends Notifier<BillsState> {
   @override
   BillsState build() => const BillsState();
 
-  LocalWorkspaces get _directory => ref.read(localWorkspacesProvider.notifier);
+  BillsList get _list => ref.read(billsListProvider(workspaceId).notifier);
 
   void filter(BillFilter value) => state = BillsState(filter: value);
 
@@ -89,40 +86,40 @@ class BillsController extends Notifier<BillsState> {
   Future<bool> payKobo(WorkspaceRecord bill, int kobo) async {
     if (kobo <= 0) return false;
     try {
-      await _directory.recordPayment(workspaceId, bill.id, kobo);
+      await _list.pay(bill, kobo);
       return true;
     } catch (_) {
       return false;
     }
   }
 
-  /// Adds a bill; blank fields use the prototype's examples.
-  Future<bool> add({
+  /// Adds a bill. Live bills need a name and an amount and take a due
+  /// date; the preview fills blanks with its examples and typed due text.
+  Future<BillAddOutcome> add({
     required String name,
     required String amount,
     required String due,
+    DateTime? dueDate,
     required String fallbackName,
     required String fallbackDue,
   }) async {
-    final naira = int.tryParse(amount.replaceAll(RegExp('[^0-9]'), ''));
+    final live = ref.read(environmentProvider).isLive;
+    final naira = int.tryParse(amount.replaceAll(RegExp('[^0-9]'), '')) ?? 0;
+    final title = name.trim();
+    if (live && (title.isEmpty || naira <= 0)) return BillAddOutcome.invalid;
+    final BillDraft draft = live
+        ? (name: title, amount: naira * 100, due: dueDate, dueText: '')
+        : (
+            name: title.isEmpty ? fallbackName : title,
+            amount: (naira == 0 ? 15000 : naira) * 100,
+            due: dueDate,
+            dueText: due.trim().isEmpty ? fallbackDue : due.trim(),
+          );
     try {
-      await _directory.saveRecord(
-        workspaceId,
-        WorkspaceRecord(
-          id: '',
-          section: WorkspaceSection.bills,
-          title: name.trim().isEmpty ? fallbackName : name.trim(),
-          amount: (naira == null || naira == 0 ? 15000 : naira) * 100,
-          points: 0,
-          fields: {
-            'billKind': 'other',
-            'dueText': due.trim().isEmpty ? fallbackDue : due.trim(),
-          },
-        ),
-      );
-      return true;
+      await _list.add(draft);
+      return BillAddOutcome.added;
     } catch (_) {
-      return false;
+      return BillAddOutcome.failed;
     }
   }
 }

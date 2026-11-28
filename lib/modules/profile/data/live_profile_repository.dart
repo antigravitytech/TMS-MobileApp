@@ -12,7 +12,7 @@ class LiveProfileRepository implements ProfileRepository {
 
   String get _ws {
     final id = workspace?.id;
-    if (id == null) throw const AccountFailure(NetworkFailureType.unauthorized);
+    if (id == null) throw const AccountFailure(NetworkFailureType.forbidden);
     return Uri.encodeComponent(id);
   }
 
@@ -28,12 +28,27 @@ class LiveProfileRepository implements ProfileRepository {
   @override
   Future<ProfileSummary> summary() async {
     final ws = _ws, me = _me, mine = account!;
-    final (person, context, game, statuses) = await (
-      _get<_Json>('/people/get-person/$ws/$me/'),
-      _get<_Json>('/people/my-context/$ws/'),
-      _get<_Json>('/gamification/get-profile/$ws/$me/'),
-      _get<List<dynamic>>('/people/list-statuses/$ws/'),
+    final (
+      personResponse,
+      contextResponse,
+      gameResponse,
+      statusesResponse,
+    ) = await (
+      _network.get<_Json>('/people/get-person/$ws/$me/'),
+      _network.get<_Json>('/people/my-context/$ws/'),
+      _network.get<_Json>('/gamification/get-profile/$ws/$me/'),
+      _network.get<List<dynamic>>('/people/list-statuses/$ws/'),
     ).wait;
+    requireAuthorizedResponses([
+      personResponse,
+      contextResponse,
+      gameResponse,
+      statusesResponse,
+    ]);
+    final person = accountPayload(personResponse);
+    final context = accountPayload(contextResponse);
+    final game = accountPayload(gameResponse);
+    final statuses = accountPayload(statusesResponse);
     return _parse(() {
       final teams = (person['teams'] as List? ?? const []).cast<_Json>();
       final reports = (person['direct_reports'] as List? ?? const [])

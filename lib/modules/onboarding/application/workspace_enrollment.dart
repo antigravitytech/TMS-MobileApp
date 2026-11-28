@@ -20,6 +20,7 @@ class WorkspaceEnrollment {
   final AccountSession _session;
 
   Future<void> create(WorkspaceSignup signup) async {
+    final revision = _session.revision;
     try {
       await _repository.createWorkspace(
         signup.name,
@@ -28,7 +29,7 @@ class WorkspaceEnrollment {
         subtype: signup.subtype,
       );
     } on AccountFailure catch (error) {
-      await _session.expire(error);
+      await _session.expire(error, revision: revision);
       rethrow;
     }
   }

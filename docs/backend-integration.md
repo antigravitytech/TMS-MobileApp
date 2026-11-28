@@ -828,6 +828,303 @@ The More page keeps the same layout in both modes. Only where its data comes fro
 - **Tools grid:** routes to screens that are already integrated. The tools aren't filtered by role (`my-context`).
 - **Status dot:** the online dot on the avatar applies only to non-business workspaces, as before.
 
+## Individual: shared space layer
+
+**Code:** [`lib/modules/individual/`](../lib/modules/individual/)
+
+This is the shared space layer for Individual Clients, Time, Invoices and
+Proposals. Gigs and Tasks use their dedicated repositories.
+
+| Layer | File | Role |
+|---|---|---|
+| Repository | `data/individual_space_repository.dart` with mock and live parts | `individualSpaceRepositoryProvider`: `load`, `add`, `setStatus`, `pay` and `remove`. Each returns the whole updated `LocalWorkspace`. It also holds `individualSpaceModules`, which maps a section to its API module, and `UnsupportedSpaceSection`. |
+| Controller | `application/individual_space.dart` | `individualSpaceProvider(workspaceId)` loads the space and serializes writes that return a space snapshot. Successful writes replace that snapshot. `section(s)` lists one section's records. |
+
+**Why it returns `LocalWorkspace`:**
+
+- The section screens already render `LocalWorkspace` records.
+- The live Home already projects the server payload into that model (`projectLiveWorkspace`).
+- So both modes feed the same screens, and the projection is reused rather than copied.
+
+### Mock mode
+
+`MockIndividualSpaceRepository` reads and writes the on-device workspace store (`LocalWorkspaces`). That keeps the reference records, user-created records and IDs as they were. The controller follows store changes and makes no network requests.
+
+### Live mode
+
+| Purpose | Endpoint |
+|---|---|
+| Space (Clients, Invoices, Time, Proposals) | `GET /home/get-space/{workspace_id}/` |
+| Tasks | `GET /task/list-tasks/{workspace_id}/?scope=mine&sort_by=due&sort_dir=asc&page_size=100` |
+| Add / status / pay / remove | `POST /home/space-action/{workspace_id}/` `{ action, module, fields \| item, status \| amount }` |
+
+- **Loading:** the two reads run in parallel.
+  - The space must load. If it fails, the result is a typed `AccountFailure`.
+  - Tasks can fail on its own; its section is then left empty.
+  - Gigs load separately; see "Individual: Gigs".
+- **Actions:** `space-action` returns the full space. The repository swaps only the space payload, keeping the loaded Tasks, and projects again. No reload follows.
+- **Gigs and Tasks:** they use the Projects and Tasks APIs. Passing either to a space action throws `UnsupportedSpaceSection`.
+- **Field mapping:**
+  - Money is sent as naira decimal strings (`"1234.56"`).
+  - Time is sent as `hours` and `billable`.
+  - The record's person becomes `client` for Invoices, Time and Proposals, and `owner` elsewhere. That matches how the projection reads it back.
+  - Statuses map to `open`, `doing`, `done`, `yes`, `no`, `maybe` and `invited`.
+- **Workspace check:** a workspace ID other than the active live workspace is refused before any request.
+
+### Tests
+
+[`test/modules/individual/individual_space_test.dart`](../test/modules/individual/individual_space_test.dart) covers:
+
+- **Mock:** add, pay, status and remove through the store.
+- **Field mapping.**
+- **Live load:** the parallel load and its projection.
+- **Live actions:** the pay payload, keeping Gigs and Tasks after an action, and refusing Gigs actions.
+- **Live failures:** Gigs failing on its own, the space failing, and a foreign workspace ID.
+
+The live route allowlist includes all six Individual sections. See each
+section's integration notes for its API coverage.
+
+## Individual: Gigs
+
+**Code:**
+- `lib/modules/individual/data/gigs_repository.dart`, with mock and live parts
+- `application/gigs_controller.dart`
+- `presentation/gigs_screen.dart`
+- `presentation/widgets/gig_edit_sheet.dart`
+
+| Layer | Role |
+|---|---|
+| `GigsRepository` | `gigs`, `start(GigDraft)`, `save(gig, GigEdit)` and `toggleMilestone`. `gigFromJson` maps a project and its milestones to the gig record the card already renders, including each milestone's ID (`mid{i}`). |
+| `gigsProvider(workspaceId)` | Async controller that lists the running gigs, newest first. `start`, `save`, `recover` and `toggleMilestone` return a `GigOutcome` (`saved`, `partial`, `invalid`, `failed` or `fromTasks`) and replace only the changed gig. |
+| Partial saves | `GigPartlySaved` carries the gig as the server now holds it. Milestones that still need adding are kept in the gig's `missing` field (`missingMilestones`, `withMissingMilestones`). |
+| Screen | Same layout, plus two additions. There is a loading state and a retry card when the first load fails. Each card gains an edit button (Gig details) and, when milestones are missing, a notice with Retry. |
+
+**Minimal loading:**
+
+- **List:** one projects request, then one milestones request per gig, all in parallel.
+- **Starting a gig:** builds the new gig from the create responses and adds it to the top, with no reload.
+- **Editing:** sends only the fields and milestones that changed, then makes one `get-project` read so the card shows exactly what was saved.
+
+### Mock mode
+
+Gigs stay in the on-device workspace store: Brand Refresh and the template gigs. Ticking a milestone works as before.
+
+Editing rewrites the stored gig. Milestones keep their ticks by name, and new ones start unticked. No network requests are made.
+
+### Live mode
+
+| Action | Endpoint |
+|---|---|
+| Running gigs | `GET /project/list-projects/{workspace_id}/?mine=true&page_size=100` |
+| Each gig's milestones | `GET /project/list-milestones/{project_id}/?page_size=100` |
+| Start from a template | `POST /project/create-project/{workspace_id}/` `{ name, description, health: on_track, start_date: today, target_date: +21 days }` |
+| Template milestones | `POST /project/create-milestone/{project_id}/` ×3, `{ name, due_date: +3/+10/+21 days, position }` |
+| Edit details | `PUT /project/update-project/{project_id}/` with only the changed `name`, `description` (null clears it) and `health` (`on_track` or `at_risk`) |
+| Remove a milestone | `DELETE /project/delete-milestone/{project_id}/{milestone_id}/` |
+| Rename, re-date or reorder a milestone | `PUT /project/update-milestone/{project_id}/{milestone_id}/` `{ name, due_date, position }` |
+| Add a milestone | `POST /project/create-milestone/{project_id}/` `{ name, due_date, position }` |
+| Read back after an edit | `GET /project/get-project/{project_id}/` (project with `milestones`) |
+
+- **Mapping:**
+  - Health `at_risk` and `off_track` show as "at risk".
+  - Tasks done comes from `stats.progress`, and Accepted from `stats.first_time_right_rate`.
+  - The next milestone comes from `next_milestone`.
+  - Milestones are ordered by `position`.
+- **Milestone ticks:**
+  - The server completes a milestone from its tasks; it has no done flag.
+  - A milestone shows done once it has tasks and `progress` is 100.
+  - Tapping one shows "Milestones complete when all their tasks are done." No request is made.
+- **Gig details sheet:**
+  - Edits the name, description, On track or At risk, and the milestones (rename, due date, add, remove).
+  - A gig needs a name, and its milestones need distinct, non-empty names. Otherwise nothing is sent.
+- **Partial start:**
+  - If a template milestone fails after the project is created, the gig still appears with the milestones that saved.
+  - The later milestones aren't attempted; they're kept as missing, and the card shows "N milestones weren't saved" with Retry.
+  - Retry creates only the missing ones, at their positions.
+- **Partial edit:**
+  - A failed write doesn't stop the others.
+  - The gig is read back so it shows what saved, failed new milestones are kept for Retry, and the toast says some changes didn't save.
+  - A 401 still signs out.
+- **Missing milestones:** these are kept with the gig in memory only. After a reload the gig shows what the server holds, and the missing milestones can be added again in Gig details.
+- **Routing:**
+  - In live mode, `workspacePlan` uses a shell of the active live workspace (`liveWorkspaceShell`) instead of the local store.
+  - The router allows Individual sections listed in `liveWorkspaceSections`.
+  - Other sections stay closed until they're integrated.
+
+### Tests
+
+- [`test/modules/individual/gigs_test.dart`](../test/modules/individual/gigs_test.dart):
+  - project and milestone mapping;
+  - the list requests;
+  - start order, payloads and no reload;
+  - milestone taps make no request;
+  - a failed start.
+- [`test/modules/individual/gig_editing_test.dart`](../test/modules/individual/gig_editing_test.dart):
+  - a partial start, and Retry adding only the missing milestones at the right positions;
+  - edits sending only what changed, then one read;
+  - an unchanged gig sending no writes;
+  - a partial edit keeping the failed milestone for Retry;
+  - invalid edits sending nothing.
+- `individual_test.dart`: the mock milestone toggle, and a mock edit keeping ticks.
+
+### Not yet integrated
+
+- **Client:** a project has no client field, so the template's client isn't saved in live mode and the card shows none.
+- **Gig details layout:** the mobile design has no gig detail screen. The sheet uses the shared design components and edits only what the API supports.
+- **Off track:** the sheet offers On track and At risk. A server `off_track` shows as At risk, and stays unchanged unless health is edited.
+- **Dates and members:** project start and target dates, members and the alternate PM aren't edited from the sheet. Project access stays in the share sheet.
+- **Finished gigs:** projects have no done status, so every listed project shows as running.
+
+## Individual: Time
+
+**Code:**
+- `lib/modules/individual/application/time_controller.dart`
+- `focus_timer.dart`
+- `presentation/time_screen.dart`
+- `presentation/widgets/time_entry_sheets.dart`
+
+Time is the first section on the shared space layer:
+
+- **Reading:** `timeSummaryProvider` is now worked out from `individualSpaceProvider` by `timeSummaryOf(space)`.
+- **Logging:** the focus timer saves through `individualSpaceProvider(...).add`.
+- **Manual entries:** the header's add button opens a Log time sheet. It collects what the time was for, the client or Admin, the time spent (15 minutes to 4 hours), the day and billable. `TimeActions.log` saves it.
+- **Deleting:** tapping a logged entry opens its details. Delete entry, after a confirmation, calls `TimeActions.remove`.
+- **Screen:** shows a loading state, or a retry button if the space fails to load. The layout is otherwise unchanged.
+
+**Minimal loading:** the totals, the client list, the hourly rate and the entries all come from the one space load. Logging an entry replaces the space with the server's reply, with no reload.
+
+### Mock mode
+
+Entries, clients and the rate come from the on-device store, as before. Billable toggling, manual entries and deletion work locally. No network requests are made.
+
+### Live mode
+
+| Action | Endpoint |
+|---|---|
+| Entries, clients, rate | `GET /home/get-space/{workspace_id}/` (the `time` module with its `rate`, and the `clients` module) |
+| Stop the timer / log by hand | `POST /home/space-action/{workspace_id}/` `{ action: add, module: time, fields: { title, client, date, hours, billable } }` |
+| Delete an entry | `POST /home/space-action/{workspace_id}/` `{ action: remove, module: time, item }` |
+
+- **Timer entries:**
+  - Rounded to the nearest 15 minutes, with a minimum of 15.
+  - A chosen client means billable. Admin means not billable, and is sent as the client `Admin`, as before.
+- **Manual entries:**
+  - Up to 24 hours, on today or an earlier day. Other entries are refused with a message and nothing is sent.
+  - Admin time is never billable. For a client it's billable unless switched off.
+- **Running timer:**
+  - Kept on the phone by its start time, client and choice (`individual.timer.<workspace_id>` in `SharedPreferencesService`).
+  - A timer started before the app closed resumes with the right elapsed time when Time opens again.
+  - Stopping it logs the entry and clears the saved start.
+  - A failed save keeps the timer running from the same start.
+- **Billable clients:** Time uses the same Active stage as Clients. This includes people with status `yes` and older rows with `open` or `doing`. Lead, Past and Invited clients do not appear in the billable picker.
+- **Billable toggle:** `space-action` can't edit a logged entry. Tapping the toggle shows "Billing is set when time is logged and can't be changed here." No request is made.
+- **Routing:** `time` is open in live mode through `liveWorkspaceSections`.
+
+### Tests
+
+- [`test/modules/individual/time_test.dart`](../test/modules/individual/time_test.dart):
+  - weekly totals, rate value and billable clients from a live space;
+  - the timer's `space-action` payload;
+  - the toggle sending nothing;
+  - manual entry payloads, including Admin time never being billable;
+  - refused manual entries (no title, a future day, over 24 hours) sending nothing;
+  - the delete payload;
+  - a running timer resuming after the app closes, and a failed save keeping it running.
+- `individual_test.dart`: the mock totals and toggle.
+
+### Not yet integrated
+
+- **Editing entries:** a logged entry can't be edited, because `space-action` has no edit action. Delete it and log it again instead. Needs backend support.
+- **Hourly rate:** can't be set from mobile. It's read from the `time` module. Needs backend support.
+- **Timer across devices:** the running timer is saved on one phone only, because the server has no timer.
+
+## Individual: Invoices
+
+**Code:**
+
+| File | Role |
+|---|---|
+| `individual/data/invoice_documents_repository.dart` | Mock and live `InvoiceDocumentsRepository`: `open` and `save` the invoice document. |
+| `individual/application/individual_space.dart` | Serializes invoice creation, document retry and space changes. `invoiceDocumentProvider` loads the document for preview. |
+| `individual/application/invoice_recovery.dart` and `data/invoice_recovery_store.dart` | Stage and clear pending drafts in secure storage, scoped to the backend, signed-in account and workspace. |
+| `individual/application/new_invoice.dart` | The New invoice sheet's data, now from the shared space. |
+| `workspace/application/workspace_writer.dart` | The record-change interface the generic section screen saves through. |
+| `workspace/presentation/widgets/live_invoice_preview.dart` | Loads the live document for preview. The New invoice sheet and invoice details offer recovery when a draft is pending. |
+
+The Invoices list is the generic section screen (`WorkspaceInvoiceList`). It keeps its layout.
+
+- **Reading:** a live Individual workspace's section screen renders the loaded `individualSpaceProvider` space, not the local store.
+- **Writing:** saves go through `WorkspaceWriter`. In mock mode that's the local store. In a live Individual workspace it's `IndividualSpace`, which refuses changes the API can't make with `WorkspaceChangeUnavailable` ("This change can't be saved to your workspace yet.").
+
+**Minimal loading:**
+
+- **List:** comes from the one space load, with total, paid, client and due date per row.
+- **Document:** lines, discount and VAT load only when you open the preview or edit the invoice.
+- **Writes:** creating or recovering a document caches its lines on the existing row without reloading the list or changing the row's server totals.
+
+### Mock mode
+
+Unchanged:
+
+- invoices with lines, discount and VAT live in the on-device store;
+- the New invoice sheet, payments, edits and removal all work locally;
+- no network requests are made.
+
+### Live mode
+
+| Action | Endpoint |
+|---|---|
+| List | `GET /home/get-space/{workspace_id}/` (the `invoices` module) |
+| New invoice | `POST /home/space-action/` `{ action: add, module: invoices, fields: { title: INV-###, client, amount, date } }`, then `PUT /home/save-invoice/{workspace_id}/{new_item_id}/` with one line |
+| Recover a pending document | `GET /home/get-invoice/{workspace_id}/{item_id}/` for the row already created. If the document is missing or empty, retry `PUT /home/save-invoice/{workspace_id}/{item_id}/` with the staged draft. |
+| Preview / edit | `GET /home/get-invoice/{workspace_id}/{item_id}/` |
+| Save an edit | `PUT /home/save-invoice/{workspace_id}/{item_id}/` `{ number, issue_date, due_date, bill_to_name, items[{description, qty, rate}], tax_rate, discount, notes, payment_details }` |
+| Record payment | `POST /home/space-action/` `{ action: pay, item, amount }` |
+| Mark paid / status | `POST /home/space-action/` `{ action: status, item, status }` |
+| Remove | `POST /home/space-action/` `{ action: remove, item }` |
+
+- **Money:** the current mobile mapping treats line `rate` and `discount` as naira. This is a client assumption. `tax_rate` is sent as a percentage.
+- **New invoices:** the new row's ID is the invoice ID that wasn't in the space before the `add`.
+- **Editing:** the record form loads the document first, so saving doesn't drop existing lines.
+- **Recovery:** after the row is created, the app retains its ID, document payload
+  and original issue date before attempting the first document write. If the
+  write fails, **Retry document save** is available from the creation sheet or
+  the invoice row, including after reopening the app on the same account and
+  device. A retry recognizes a server document with existing lines and keeps
+  it. Recovering or removing the invoice clears the local draft.
+
+### Tests
+
+[`test/modules/individual/invoices_test.dart`](../test/modules/individual/invoices_test.dart) covers:
+
+- **Document mapping:** both directions.
+- **Create:** the order (add, then save the document) and its payloads, with no reload.
+- **Edit:** saves only the document.
+- **Pay:** the pay payload.
+- **Refusals:** an edit the server can't make sends nothing.
+- **Preview:** loads the document.
+
+`new_invoice_test.dart` covers the mock sheet.
+[Recovery fixtures](../test/modules/individual/invoice_recovery_test.dart) verify
+persistence across app sessions, account isolation, retry without a second
+create, and a lost response after the backend saved the document.
+[Widget coverage](../test/modules/individual/invoice_recovery_widget_test.dart)
+exercises reopening the creation sheet and retrying.
+
+### Not yet integrated
+
+- **Row fields and rate units:** the backend docs and the deployed OpenAPI
+  schema describe `save-invoice` as a document save. They specify neither
+  the units of line `rate` and `discount` nor whether saving a document
+  updates the invoice row's `amount`. Changes to the existing editing and
+  conversion behavior await backend source or a fixture write followed by a
+  fresh space read.
+- **Design fields:** the document's `style`, `accent`, logo and `from_*` aren't edited from mobile. They aren't in the mobile design.
+- **Recovery without a local draft:** rows created before this recovery
+  feature, on another device, or immediately before the app is interrupted
+  during row creation cannot restore the original unsaved document. If a
+  secure storage write fails, the open app can still retry an in-memory draft.
+
 ## Chat
 
 **Code:** [`lib/modules/chat/`](../lib/modules/chat/)
@@ -891,6 +1188,1140 @@ The More page keeps the same layout in both modes. Only where its data comes fro
 
 ### Not yet integrated
 
-- Attachments and voice notes (the composer buttons do nothing in either mode), threads, editing, deleting, pinning messages, mute and pin state, the Files, Tasks and Pinned tabs, chat groups, and conversations with people outside the workspace. The mobile design doesn't include these yet.
+- Attachments and voice notes (the composer buttons do nothing in either mode), threads, editing, deleting, pinning messages, mute and pin state, the Files, Tasks and Pinned tabs, and chat groups.
+- **External chat:** Individual Clients can open a direct conversation for a
+  linked client outside the workspace. The separate external conversation list
+  and unread count (`list-external-conversations` and
+  `get-external-unread-summary`) are pending. The open thread does not show
+  external chat request status or its waiting and declined states.
 - Loading older messages when scrolling up; live threads load the latest 50.
 - The Chat screen's bottom navigation is still the mock bar. Live Home shows the unread chat count from `get-unread-summary`.
+
+## Individual · Clients and project sharing
+
+| Layer | Code and responsibility |
+| --- | --- |
+| Presentation | `clients_screen.dart` and `client_detail_sheet.dart` show the combined directory and each client's shared projects. The access sheets open from Clients and directly from a Gig. |
+| Application | `clients_controller.dart` saves space records, `client_directory.dart` combines them with collaborators and opens client chat, and `project_sharing_controller.dart` manages each project's sharing state. |
+| Data | The Individual space repository handles the `clients` module. The sharing repository has separate mock and live implementations. Direct chat reuses the shared Chat repository. |
+
+The server's people status backs the stage chips. Invited is a saved stage and
+does not dispatch an invitation.
+
+| Stage | Status written | Other statuses read as this stage |
+| --- | --- | --- |
+| Active | `yes` | `open`, `doing` |
+| Lead | `maybe` | |
+| Past | `no` | `done` |
+| Invited | `invited` | |
+
+| Operation | Endpoint |
+| --- | --- |
+| List clients | `GET /home/get-space/{workspace_id}/`, `clients` module |
+| Add client | `POST /home/space-action/{workspace_id}/`, `action: add`, `module: clients`, `fields: {title, role?, status}` |
+| Change stage | `POST /home/space-action/{workspace_id}/`, `action: status`, `module: clients`, `item`, `status` |
+| List project-share clients | `GET /share/list-collaborators/{workspace_id}/`, using client-role entries with project access |
+| Choose a project | `GET /project/list-projects/{workspace_id}/` with pagination |
+| Open access and check permissions | `GET /share/get-access/project/{project_id}/` and `GET /people/my-context/{workspace_id}/` in parallel |
+| Share and manage access | `POST /share/update-access/project/{project_id}/`, using `invite` with `role: client`, or `set_client`, `set_level`, `resend`, `remove` and `set_link` |
+| Message a linked client | `POST /chat/start-dm/{workspace_id}/` with the linked `user_id` |
+
+**Loading and writes.** The Clients tab loads space records and collaborators
+independently and merges only by a linked user ID or matching email. A name
+alone never links accounts. Projects and access details load when opened.
+Project owners and workspace owners or admins can change sharing. Returned
+access snapshots update the sheet and the open directory without reloading.
+Existing users can be messaged directly using the returned thread. Pending
+invites without an account cannot be messaged.
+
+**Mock mode.** Seeded client records, email and phone form fields, and local
+stage updates remain available. Live sharing controls stay out of the preview.
+
+**Tests.** [Client and proposal fixtures](../test/modules/individual/clients_proposals_test.dart)
+verify field mapping, status writes, the returned snapshot and failed changes.
+[Project sharing fixtures](../test/modules/individual/project_sharing_test.dart)
+cover identity matching, project paging, role checks, invite and access
+payloads, returned snapshots, and client chat. [Widget coverage](../test/modules/individual/project_sharing_widget_test.dart)
+exercises an invite and direct chat from the live Clients route.
+[Time fixtures](../test/modules/individual/time_test.dart) cover billable client
+selection. [Mock Individual fixtures](../test/modules/individual/individual_test.dart)
+reject transport calls.
+
+**Not yet integrated**
+
+- **Client records.** The live add form collects name, role and stage. It
+  omits the documented `group` field. The directory has no control to link
+  or remove a saved client record. Removing project access only revokes
+  access to that project. Editing saved email and phone details requires a
+  client contact update API.
+- **Invites.** The mobile form invites one client email at a time. Bulk
+  invites, setting and displaying `expires_on`, displaying `invited_at`,
+  and inviting someone with the `member` share role are pending.
+- **Client-facing access.** The app manages access to the project. Opening a
+  project from a share link and the recipient's view of the shared progress,
+  timeline, files, invoices and comments are pending. Mobile can change the
+  link access level. The sharing API returns a token, and the contract does
+  not specify a public project URL for mobile to copy.
+- **Task sharing.** The backend also supports sharing a task. This
+  integration uses the project resource type.
+
+## Individual · Proposals
+
+| Layer | Code and responsibility |
+| --- | --- |
+| Presentation | The Proposals tab opens an HTML editor with a formatting toolbar, attachment controls, and a four-sided PDF margin form. The shared PDF and image preview renders formatted content. |
+| Application | `proposal_document_controller.dart` manages the draft, lazily loads workspace files, validates uploads, and retains the created row ID and draft if the first document write fails. |
+| Data | `proposal_documents_repository.dart` selects separate mock and live implementations. The live adapter loads and saves the document and uploads device images through the shared Dio transport. |
+
+| Operation | Endpoint |
+| --- | --- |
+| List proposals | `GET /home/get-space/{workspace_id}/`, `proposals` module |
+| Create proposal row | `POST /home/space-action/{workspace_id}/`, `action: add`, `module: proposals`, `fields: {title, client?}` |
+| Open document | `GET /home/get-proposal/{workspace_id}/{item_id}/` |
+| Save document | `PUT /home/save-proposal/{workspace_id}/{item_id}/`, `{html, layout, file_ids}` |
+| Choose a workspace file | `GET /file/list-files/{workspace_id}/`, through the shared Files repository |
+| Check device image limits | `GET /file/upload-policy/` |
+| Upload a device image | `POST /file/upload/{workspace_id}/`, multipart `file`. Bind the returned `file_id` when saving the proposal. |
+
+**Loading and writes.** The list never fetches documents. After creating a row,
+the editor saves to the new ID from the returned space. A retry within the
+sheet reuses that ID. Rich documents open as editable HTML, and preview can
+render headings, emphasis, underlining, strikethrough, lists, quotes,
+alignment, and basic inline styles. A preview does not load remote content
+from the HTML. New documents use A4 portrait and normal margins. When set,
+the four custom margins are saved as millimetres in the app-owned
+`layout.margin_mm` map, and the PDF exporter converts them to points.
+
+All known attachment IDs are included when saving. App-added attachment names
+and stable image URLs are recorded in the HTML so mobile can recover them
+when a read omits the attachment IDs. Existing inline `/file/view/` image
+references also supply their IDs. Removing an attachment unlinks it from the
+proposal without deleting the workspace file.
+
+**Mock mode.** Text, styling and simulated proposal stage changes stay in the
+local store. The mock document adapter builds the document from the local text.
+
+**Tests.** [Client and proposal fixtures](../test/modules/individual/clients_proposals_test.dart)
+cover lazy loading, encoding, preservation of layout and file IDs, malformed
+payloads and recovery from a failed document save.
+[Proposal editor fixtures](../test/modules/individual/proposal_editor_test.dart)
+cover the upload request, attachment restoration and removal, HTML validation,
+and multi-page PDF generation with custom margins.
+[Widget tests](../test/modules/individual/proposal_editor_widget_test.dart)
+exercise formatting, preview and editing margins.
+
+**Not yet integrated**
+
+- Sending proposals and marking them accepted have no live approval workflow.
+  The buttons show localized feedback without making a request.
+- Arbitrary web styling and embedded media are outside the native preview
+  and export renderer. Exports list attachment names, and the saved proposal
+  retains the file references.
+- The standalone upload API accepts images. Other file types can be attached
+  from the workspace file library. The picker inherits the current Files
+  repository's 100-item limit.
+- Older attachments whose IDs are omitted and that have no recoverable HTML
+  references need the backend to return `file_ids` on reads.
+- Editing an existing proposal's list metadata needs a space-row update API.
+
+## Individual · Tasks, Home and More
+
+| Layer | Code and responsibility |
+| --- | --- |
+| Presentation | `individual_tasks_screen.dart` hosts the shared Tasks screen with Individual navigation. Live Home opens integrated tools from its tabs and KPIs. Its Add field and quick-add menu open the appropriate task and space flows. |
+| Application | `individual_home.dart` parses the Add field and delegates task creation to the shared Tasks controller. It uses the signed-in account for self-assignment and looks up project and assignee tokens on demand. |
+| Data | The shared Tasks repository uses the active approved workspace ID. More reads the signed-in account and uses the approved workspace picker. |
+
+| Operation | Endpoint |
+| --- | --- |
+| List tasks and tab counts | `GET /task/list-tasks/{workspace_id}/?page=1&page_size=20` and `GET /task/get-summary/{workspace_id}/` in parallel |
+| Next page of a tab | `GET /task/list-tasks/{workspace_id}/?page={n}&page_size=20` only |
+| Task conversation | `POST /chat/start-task-conversation/{task_id}/`, then Conversation with the returned row |
+| Pending workspaces count on More | `accountWorkspacesProvider` (already loaded for the switcher) |
+| Start a gig from Home | `POST /project/create-project/` and `create-milestone` ×3, as on the Gigs screen |
+| Create task | `POST /task/create-task/{workspace_id}/` |
+| Resolve quick entry targets | `GET /workspace/list-members/{workspace_id}/` for an assignee token and `GET /project/list-projects/{workspace_id}/` for a project token |
+
+**Loading and writes.** Opening the Tasks section does not load the space
+modules. The Home Add field sends a self-assigned task directly when it has
+no project or assignee tokens. Ambiguous or missing matches keep the draft.
+A successful self-assigned entry appears in Coming up using the returned task.
+Task details and actions reuse the shared Tasks integration. Home shortcuts for
+New invoice, New proposal and Add client open their server-backed forms.
+
+**Task conversations.** The chat button and the "Open conversation" menu item on
+Task detail call `openTaskConversation` (`tasks/presentation/widgets/task_conversation.dart`).
+
+- Live mode starts the task's own conversation with `ChatRepository.startTask`, or reuses it if it exists. The server makes the assignee, assigner, approvers and creator members.
+- The returned row is selected in the chat session and Conversation opens on it.
+- If the caller isn't a participant (`403`), the error shows as a toast.
+- Mock mode keeps opening the reference conversation.
+
+**Paging.** `tasksListProvider(scope)` is an `AsyncNotifier` that loads 20 tasks a page.
+
+- Tab counts come with page 1 only.
+- When the end of the list scrolls into view, `TaskPageLoader` calls `loadMore()`. That fetches the next page and appends it, skipping duplicates.
+- A failed page leaves the list as it was and shows "Couldn't load more tasks. Try again".
+- Status and sort filters apply to the pages loaded so far.
+- In mock mode everything fits on one page.
+
+**More.** In live mode, More has an "Account & workspaces" row that opens Account. That's where pending and rejected workspaces and email verification live. The row shows how many workspaces are waiting for approval, from the list already loaded for the switcher, so it makes no extra request.
+
+**Home shortcuts.**
+- "Start a gig" in the quick-add menu opens a template picker. It starts the gig from Home (with partial-milestone recovery) and then opens Gigs.
+- "Start timer" starts the focus timer, which is saved on the phone, and opens Time showing it running.
+
+**Mock mode.** The original Home entry writes its local task record. The Tasks
+screen continues to use the shared mock repository.
+
+**Tests.** [Individual Tasks fixtures](../test/modules/individual/individual_tasks_test.dart)
+exercise the live section allowlist, self-assignment, project and assignee
+resolution, and refusal of unmatched tokens.
+[Shared Tasks fixtures](../test/modules/tasks/tasks_repository_test.dart)
+cover list, detail, actions and creation.
+
+**Not yet integrated**
+
+- **Filters and search on task lists:** they work on the pages loaded so far. Server-side `status` or `search` filtering isn't wired into the tabs.
+- **Files picker:** the task picker in Files uses the first page of My tasks (20 tasks).
+- **Start timer from Home:** it bills the first active client until a different client is picked on Time, the same default as the Time screen.
+
+## Family · Hub (errands, gate visitors, household, rewards)
+
+One shared layer serves four features.
+
+| Layer | Code and responsibility |
+| --- | --- |
+| Data | `family/data/family_space_repository.dart` with mock and live parts. `load` returns a `FamilyHub`: the family as a `LocalWorkspace`, plus `canManage`. Actions: `addErrand`, `changeReceived`, `addReward`, `redeem`, `award`, `logVisitor` and `decideVisitor`. |
+| Application | `family/application/family_space.dart` (`familySpaceProvider`) loads once and runs writes in order. Each action replaces the hub with the server's reply. It also implements `WorkspaceWriter` for the shared Errands and Visitors lists. |
+| Domain | `LocalWorkspace.pointBalances`: server point balances by first name, which replace the points worked out from done records. Mock leaves it unset. |
+| Presentation | **Rewards:** reads the hub, uses the first child with an app account, and redeems for them. The new "Add a reward" sheet (`reward_add_sheet.dart`) replaces the hint toast. **Household:** reads the hub, and Message opens a direct chat with app members (`household_message.dart`). **Errands and Visitors:** use the shared section screen. All show a loading state and a retry button. |
+
+| Operation | Endpoint |
+| --- | --- |
+| Load (in parallel) | `GET /home/get-space/`, `/home/get-family/`, `/school/list-items/`, `/workspace/list-members/?status=active&page_size=100`, `/workspace/get-workspace/` and `/people/my-context/` for the workspace |
+| Say an errand | `POST /home/family-action/` `{ action: add_errand, who, title, issued? }` |
+| Change received | `{ action: change_received, errand_id }` |
+| Add a reward | `{ action: add_reward, name, cost }` |
+| Redeem | `{ action: redeem, user_id, reward_id }` |
+| Give points | `{ action: award_points, user_id, amount }` |
+| Visitor at the gate | `{ action: add_visitor, name }` |
+| Let in / wait | `{ action: visitor, decision: allowed \| wait, visitor_id }` |
+
+**Loading and writes.**
+- The family home and members are required; the space, school, setup and role can each fail on their own.
+- Each family action returns the family home, which replaces only that part before the hub is projected again. Nothing reloads.
+
+**Projection.**
+- Chores, school, rewards and the workspace name use the shared `projectLiveWorkspace`.
+- **Household:** app members are listed first (owner as head, admins as co-heads, members as children), with their `userId`. Setup people without accounts follow: co-head, child, cook (`domestic_staff`), security, driver, or relative.
+- **Points:** joined to people by `user_id` and keyed by first name.
+- **Gate visitor:** the waiting visitor shows as a visitor at the gate, let in or waiting.
+- **Errands:** read `who`, `title`, `issued` and `spent`, and count as change received when the row's `state` or `status` is closed, done or received. That's an assumption, because the docs don't show an errand row.
+
+**Writes from the shared lists.**
+- A new errand, reward or visitor uses its family action.
+- "Change received" and Let in or Wait reach the server.
+- Any other edit, payment or removal is refused before a request with "This change can't be saved to your workspace yet."
+- Live Family Visitors opens the gate visitor list, not the guest-pass screen.
+
+**Household in live mode.**
+- The add button opens Account, because members join by invite.
+- The shared-tablet PIN card is hidden, because the backend has no PIN switch.
+- Message tells you when a person has no app account.
+
+**Mock mode.** The reference family stays in the on-device store. Points follow done chores and school work, rewards are redeemed locally, and errands and visitors use the local records. No network requests are made.
+
+**Routing.** `errands`, `visitors`, `household` and `rewards` are in `liveWorkspaceSections` for Family.
+
+**Tests.**
+- [Family hub fixtures](../test/modules/family/family_hub_test.dart) cover:
+  - the six-source load and projection;
+  - errand and visitor actions;
+  - refused edits;
+  - redeeming and adding rewards;
+  - points going to app users only.
+- [Family section fixtures](../test/modules/family/family_sections_test.dart) cover the mock rewards flow.
+
+**Not yet integrated**
+
+- **Errand row fields and "closed" state:** need confirming with the backend.
+- **Errand delivery:** errands aren't delivered to the person named. The API only creates the row.
+- **Cheers:** stay on the phone. The guide suggests sending a chat message; there's no cheer endpoint.
+- **Visitor history:** only the newest waiting visitor is shown, because `get-family` returns one.
+- **Inviting household members:** handled by Account. There's no in-app invite form for Family.
+
+## Family · School diary
+
+| Layer | Code and responsibility |
+| --- | --- |
+| Domain | `school/data/school_items.dart`: `SchoolItem` gains `check` (`SchoolCheck` none, checked or redo), `due`, `childId`, `canMarkDone`, `canCheck` and `keyed` (reference copy as translation keys). |
+| Data | `school/data/school_repository.dart` with mock and live parts: `load` (a `SchoolDiary` of items, checks, children and head), `setDone`, `review` and `add`. |
+| Application | `school_controller.dart` keeps its API: `items`, `visible`, `select`, `toggle`, `add`, `review`, plus `checks`, `reviewItem`, `loading`, `error` and `ready`. It now loads through the repository, and each action replaces only the saved item. |
+| Presentation | Same layout. Child chips come from the diary. The review card shows each piece of work waiting for a check; it was one hard-coded worksheet. "Do it again" asks for an optional note. Rows show live subjects, notes and due dates as plain text. There's a loading state and a retry button. |
+
+| Operation | Endpoint |
+| --- | --- |
+| Items | `GET /school/list-items/{workspace_id}/` |
+| Children and head | `GET /workspace/list-members/{workspace_id}/?status=active&page_size=100` (children are `member`s; the head is the `owner`) |
+| Done / reopen | `POST /school/item-action/{workspace_id}/` `{ id, action: done \| reopen }` |
+| Looks good / Do it again | `POST /school/item-action/{workspace_id}/` `{ id, action: check \| redo, note? }` |
+| Add | `POST /school/save-item/{workspace_id}/` `{ id: null, kind, title, child_id? }` |
+
+**Loading and writes.** The two reads run in parallel, once. Every action returns the updated item, which replaces the row. Work leaves the review card once it's checked or sent back, and joins it when it's marked done by someone I can check for.
+
+**Mapping.**
+- **Kinds:** Homework, Test, Form, PTA, Buy, Fees and Event map to `assignment`, `test`, `form`, `pta`, `supplies`, `fees` and `event`. `report` shows as Report.
+- **Groups:** Overdue (past due and not done), This week, and Later (7 or more days away).
+- **Done:** `done` and `checked` both count as done.
+- **Feedback:** a returned item shows the parent's `feedback` as its note.
+
+**Permissions.**
+- Tapping done on an item without `can_mark_done` sends nothing.
+- The review card only lists work with `can_check`.
+- A live item needs a title; the preview's example title is never sent.
+- With no child chosen, an item goes to the whole family (no `child_id`).
+
+**Mock mode.** The reference items, Tobi's fractions worksheet waiting for a check, and added items stay in the on-device store, as before. "Looks good" on the worksheet still gives Tobi 15 points. No network requests are made.
+
+**Routing.** `school` is in `liveWorkspaceSections` for Family.
+
+**Tests.**
+- [Live school fixtures](../test/modules/school/school_live_test.dart) cover:
+  - mapping and groups;
+  - children and head;
+  - done and reopen moving work in and out of the checks;
+  - "Do it again" with a note;
+  - the add payload;
+  - items I can't mark done.
+- [School controller fixtures](../test/modules/school/school_controller_test.dart) cover the mock flow.
+
+**Not yet integrated**
+
+- **Fields the add sheet doesn't ask for:** due date, subject, checker, place, time and amount. The design's sheet only has a type and a title.
+- **Not in the mobile design:** editing and deleting items (`save-item` with an `id`, and the `delete` action).
+- **Photo proof:** the API has no attachment field.
+- **Points:** checking live work doesn't give points, because the school API has no award. Points for checked work could reuse Chores' `award_points` once agreed.
+- **Children without accounts:** setup children can't be `child_id`, so they don't get chips.
+
+## Family · Chores
+
+| Layer | Code and responsibility |
+| --- | --- |
+| Domain | `chores/domain/chores_board.dart`: `ChoresBoard` (chores, household `ChorePerson`s, points by name, `canAward`) and `ChorePerson` (`userId`, `kid`, `earns`). |
+| Data | `chores/data/chores_repository.dart` with mock and live parts: `load`, `add(NewChore)`, `setStatus`, `award`, plus `choreDueDate` and `choreDueKey`. |
+| Application | `chores_board.dart` (`choresBoardProvider`) loads once. Writes run in order and replace only the part the server returned. `toggleDone` and `award` return `ChoreDone`. `chores_controller.dart` keeps the filter and the add draft, and exposes `choreItemsProvider`, `choreAssigneesProvider` and `familyPointsProvider`. |
+| Presentation | Same layout. The add sheet lists the real household, and the points card shows the first child who can earn. A long press starts a chore or puts it back to do. There's a loading state and a retry button. `ChoreRow` is now in `widgets/chore_row.dart`. |
+
+| Operation | Endpoint |
+| --- | --- |
+| Chores (owner, `member_id`, `count` points, `due`, status) | `GET /home/get-space/{workspace_id}/` (`chores` module) |
+| Points by user | `GET /home/get-family/{workspace_id}/` (`points`) |
+| App-user household | `GET /workspace/list-members/{workspace_id}/?status=active&page_size=100` |
+| Household people without accounts | `GET /workspace/get-workspace/{workspace_id}/` (`setup.members`) |
+| Am I a parent | `GET /people/my-context/{workspace_id}/` (`role` owner or admin) |
+| Add a chore | `POST /home/space-action/` `{ module: chores, action: add, fields: { title, owner, member?, due, count } }` |
+| Start / back to do / done | `POST /home/space-action/` `{ module: chores, action: status, item, status: doing \| open \| done }` |
+| Award points | `POST /home/family-action/` `{ action: award_points, user_id, amount }` |
+
+**Loading and writes.**
+- The five reads run in parallel, once.
+- Adding or changing a chore replaces the chores from the returned space. Awarding replaces the points from the returned family payload. Nothing reloads.
+
+**Household.**
+- App members can earn points. Members who aren't owners or admins count as children, so they get 10 points by default.
+- Setup people (drivers, cooks, children without accounts) can be named on a chore but can't earn. The sheet hides the points stepper and says why, and their chores are sent with `count: 0`.
+
+**Points.**
+- Ticking a chore done awards its points, following the guide's "when a parent checks the work":
+  - only owners and admins award;
+  - only to an app user;
+  - only once per chore. Awarded chore IDs are kept on the phone (`chores.awarded.<workspace_id>`).
+- Otherwise the tick saves and the toast explains: a parent gives the points, or the person needs an app account.
+- A failed award leaves the chore done and offers Try again, which retries only the award.
+
+**Due dates.**
+- Today, Tomorrow and This week are sent as real dates; This week is the coming Sunday.
+- Dates read back show as those labels, or as the date otherwise.
+
+**Mock mode.** Chores, the reference household (Tobi, Ada, Bisi, Kwame, Sule) and points stay in the on-device store. Done chores count towards points straight away, as before, and the example chore fills an empty name. No network requests are made.
+
+**Routing.** `chores` is in `liveWorkspaceSections` for Family.
+
+**Tests.**
+- [Chores fixtures](../test/modules/chores/chores_test.dart) cover:
+  - the household join and points;
+  - the add payload, with owner, member and count;
+  - setup people getting no points;
+  - the status move to doing;
+  - a parent's single award, with no second award after reopening;
+  - non-parents and non-users;
+  - retrying a failed award;
+  - due-date mapping.
+- [Family section fixtures](../test/modules/family/family_sections_test.dart) cover the mock flow.
+
+**Not yet integrated**
+
+- **Reopening a chore:** points already given aren't taken back, because there's no revoke action.
+- **Award guard on other phones:** the once-per-chore guard is per phone. A parent on another phone could award the same chore again. A server-side flag would fix this.
+- **Parents:** owner or admin stands in for "parent", because the API has no parent role.
+- **Not in the mobile design:** editing, deleting and repeating chores. `space-action` has `remove` but no edit action.
+- **Notes:** the design has no note field, so `note` isn't sent.
+
+## Family · Bills
+
+| Layer | Code and responsibility |
+| --- | --- |
+| Data | `bills/data/bills_repository.dart` with mock and live parts. `load`, `add(BillDraft)` and `pay` each return the whole updated bills list. Live reads the `bills` space module through `projectLiveWorkspace`. |
+| Application | `bills_list.dart` (`billsListProvider`) loads once and replaces its state with the server's reply; writes run one after another. `bills_controller.dart` keeps the summary, the filter and the payment shares, and now reads the list. `add` returns `BillAddOutcome`. |
+| Presentation | `bills_screen.dart` keeps its layout and adds a loading state and a retry button. In live mode the add sheet's due field is a date picker. Due dates from the server are formatted for the locale. |
+
+| Operation | Endpoint |
+| --- | --- |
+| Bills, balances and due dates | `GET /home/get-space/{workspace_id}/` (the `bills` module: `amount`, `paid`, `due`) |
+| Add a bill | `POST /home/space-action/{workspace_id}/` `{ module: bills, action: add, fields: { title, amount, due? } }` |
+| Record a payment | `POST /home/space-action/{workspace_id}/` `{ module: bills, action: pay, item, amount }` |
+
+**Loading and writes.**
+- One `get-space` read loads the bills. The hero totals, the filters and each row's balance and status are worked out from it.
+- Adding or paying replaces the list with the space the server returns, with no reload.
+- Amounts are sent in naira (`"12500.00"`), like every space amount.
+- A workspace other than the active live Family workspace is refused before any request.
+
+**Live validation.**
+- A new bill needs a name and an amount above zero. Otherwise the sheet says so and nothing is sent.
+- The due date is optional and is sent as `YYYY-MM-DD`.
+- The preview's example name, amount and due wording are never sent in live mode.
+
+**Mock mode.** Bills stay in the on-device store: the reference bills, typed due wording, and blank fields filled with the examples. Payments add to the local record. No network requests are made.
+
+**Routing.** `bills` is in `liveWorkspaceSections` for Family, so Home's bills card opens it in live mode.
+
+**Tests.**
+- [Bills fixtures](../test/modules/bills/bills_test.dart) cover:
+  - totals, balances and due dates from the space;
+  - the add payload with naira and the date;
+  - refused drafts sending nothing;
+  - a payment settling a bill;
+  - a foreign workspace being refused.
+- [Family section fixtures](../test/modules/family/family_sections_test.dart) cover the mock summary and a half payment.
+
+**Not yet integrated**
+
+- **Payment method:** Transfer, Cash and Card are picked on the payment sheet but aren't sent, because `space-action pay` takes only an amount. Needs backend support.
+- **Bill type:** the type (power, school, home, TV) isn't a space field, so live bills show the general bill icon.
+- **Editing and deleting bills:** there's no control for this in the design. `space-action` has `remove` but no edit action.
+- **Payment history:** the space returns only the total paid, so live bills have no list of individual payments.
+
+## Family · Shopping
+
+| Layer | Code and responsibility |
+| --- | --- |
+| Presentation | `shopping_screen.dart` keeps the store selector, list filters and cart and bought controls. The add form collects optional quantity and category. Each row shows its details and has actions to increase quantity or remove the item after confirmation. |
+| Application | `shopping_controller.dart` owns filter and store selection. `shopping_list.dart` loads records, serializes writes and applies each server response. |
+| Data | `shopping_repository.dart` selects separate mock and live implementations. The live adapter maps `where` to store, `count` to quantity and `group` to category. |
+
+| Operation | Endpoint |
+| --- | --- |
+| Read list | `GET /home/get-space/{workspace_id}/`, `shopping` module |
+| Add item | `POST /home/space-action/{workspace_id}/`, `action: add`, `module: shopping`, `fields: {title, where?, count?, group?}` |
+| Increase quantity by one | `POST /home/space-action/{workspace_id}/`, `action: count`, `module: shopping`, `item` |
+| Remove item | `POST /home/space-action/{workspace_id}/`, `action: remove`, `module: shopping`, `item` |
+| Mark to buy, in cart or bought | `POST /home/space-action/{workspace_id}/`, `action: status`, `module: shopping`, `item`, `status: open / doing / done` |
+
+**Loading and writes.** Shopping opens from the Family Home tab. Its list
+needs one space request. Each mutation supplies the next list without a
+follow-up GET.
+
+**Mock mode.** The local list preserves its seeded records and store tags.
+Adding, increasing quantity, changing status and removing items use the local
+workspace store without transport calls.
+
+**Tests.** [Shopping fixtures](../test/modules/shopping/shopping_test.dart)
+cover field mapping, status changes, quantity increment, removal, invalid
+quantity, failed mutations and retry. [Shopping widget coverage](../test/modules/shopping/shopping_widget_test.dart)
+exercises the details form, metadata rendering, and cancel and confirm
+removal in mock mode.
+
+**Not yet integrated**
+
+- Sending the list to chat shows a localized message in live mode.
+- The space dispatcher can increase a saved item's quantity. Setting an exact
+  quantity or changing a category after saving requires an update action.
+- Store presence remains outside the Shopping API.
+
+## Family · Plans
+
+Family Plans keeps the mobile template picker and plan cards. In live mode the
+Family route lists visible workspace projects, loads their milestones and
+progress, and shows their visible project tasks in milestone order. Project
+counts and progress come from the server. The mock repository keeps the local
+template preview and step toggles.
+
+- `GET /workspace/list-members/{workspace_id}/` supplies household members with
+  active accounts. Kept template steps are assigned in order across the selected
+  members. The creator is the project owner. When the creator takes a step,
+  the first other selected member is the alternate reviewer.
+- `POST /project/create-project/{workspace_id}/` creates the plan with a target
+  date 30 days out. Each selected step creates a milestone via
+  `POST /project/create-milestone/{project_id}/` and an assigned project task
+  via `POST /task/create-task/{workspace_id}/`, both due on the target date.
+- `GET /project/list-projects/{workspace_id}/`,
+  `GET /project/get-project/{project_id}/` and
+  `GET /task/list-tasks/{workspace_id}/` provide plan and task data. The card
+  exposes start, submit, approve, complete and reopen when the task state and
+  server permissions permit the action.
+- Once the project ID is returned, a device-local draft is saved for the signed
+  in account, backend and workspace. **Finish setting up steps** reads the
+  existing milestones and tasks and fills in missing steps on the same project.
+
+**Not yet integrated**
+
+- The API has no distinct Family plan type. Existing Family projects appear in
+  the same list.
+- Setup-only household profiles need an active workspace account before they can
+  be assigned. A live plan needs another selected member for task review.
+- The prototype’s advanced budget and report options have no Family Plans
+  persistence in this integration. Plan editing and task return with notes are
+  outside this pass.
+- Setup recovery needs the project ID. The backend has no documented
+  idempotency key for initial project creation if its response is lost.
+
+## Family · Kid Home
+
+Live Family Home opens Kid Home for a signed-in workspace `member`, using
+`GET /people/my-context/{workspace_id}/`. Owners and admins continue to open
+the Family dashboard. The direct Kid Home route checks the same role in the
+active approved Family workspace.
+
+| Data or action | Endpoint |
+| --- | --- |
+| My chores | `GET /home/get-space/{workspace_id}/`, matching the signed-in user to `chores.items[].member_id` |
+| Finish or reopen a chore | `POST /home/space-action/{workspace_id}/`, with `module: chores` and status `done` or `open` |
+| My school items | `GET /school/list-items/{workspace_id}/`, matching the linked child account |
+| Mark schoolwork done or resubmit after feedback | `POST /school/item-action/{workspace_id}/`, using `done` when the item allows it |
+| Points and rewards | `GET /home/get-family/{workspace_id}/`. Points match the signed-in `user_id` and the catalogue shows progress toward the next reward above their balance. |
+
+The screen reuses the Family dashboard responses and refreshes them after a
+change. School items show submitted, checked and sent-back states, including
+feedback. Completing a chore or school item from Kid Home leaves the balance
+under the existing Family awards flow. The mock screen keeps the device-local
+preview.
+
+**Not yet integrated**
+
+- The shared-tablet PIN, parent switch, school-arrival shortcut and photo proof
+  are hidden in live mode. The backend has no matching flows.
+- Children need their own active accounts and linked assignments. Setup-only
+  profiles, name-only chores and unassigned school items don’t appear in Kid Home.
+- Rewards are visible in Kid Home. Awarding points and redeeming rewards stay in
+  the parent’s Family tools.
+
+## Family · Home and quick add
+
+Family owners and admins use the live Family Home. It reuses the workspace
+dashboard payloads and loads active members for point balances and
+assignment. Members continue to see their own Kid Home.
+
+**Home actions.** Needs you shows the current gate visitor, school items the
+parent can check, unpaid bills due today or earlier, overdue chores and open
+shopping. The visitor buttons send the visitor ID and decision. Looks good
+checks the school item. Pay opens the Bills payment form and records the
+selected amount. Chore and shopping rows link to their screens. Upcoming
+shows open school items and unpaid bills due in the next seven days.
+
+The points panel joins balances to member IDs and links to the rewards board.
+Give points calls the Family award action for the selected active account.
+Errands show cash issued and link to the Family change-received action while
+there is outstanding change. Home refreshes from the backend after each
+successful write.
+
+| Quick add | Endpoint |
+| --- | --- |
+| Chore | `POST /home/space-action/{workspace_id}/` with module `chores`, owner, optional linked member, due date and points |
+| Cash errand | `POST /home/family-action/{workspace_id}/` with `add_errand`, who, title and optional cash issued |
+| Bill | `POST /home/space-action/{workspace_id}/` with module `bills`, title, amount and optional due date |
+| Shopping | `POST /home/space-action/{workspace_id}/` with module `shopping`, title and optional store, quantity and category |
+| School item | `POST /school/save-item/{workspace_id}/` with kind, title and optional linked child |
+| General task | `POST /task/create-task/{workspace_id}/`, a confidential standalone task assigned to one active account |
+
+Chores and errands can use a setup-only household member's name. School item
+assignees and general task assignees must have active accounts. When no school
+assignee is chosen, the diary item is for the whole family. New plan opens the
+Family Plans templates. The Tasks tab opens the shared task list. A new
+general task is due in three days when the form has no due date.
+
+**Not yet integrated**
+
+- Voice transcription, shopping-list links on errands, repeats, reminders
+  and school photo proof are hidden in live quick add.
+- Saving an errand records it with the household. The API has no delivery
+  action for the person named on the errand.
+
+## Specials · Committee meetings and action items
+
+Approved Committee workspaces load meetings and action items from
+`GET /home/get-space/{workspace_id}/`. Home shows the next upcoming meeting
+and the open action count. Both cards and tabs open their live lists, and
+Quick add opens the same forms the lists use.
+
+| Operation | Request to `POST /home/space-action/{workspace_id}/` |
+| --- | --- |
+| Schedule a meeting | `module: meetings`, `action: add`, with title and date, plus optional time, venue, chair and agenda |
+| Add an action item | `module: actions`, `action: add`, with title, plus optional owner, due date and notes |
+| Hold or reopen a meeting | `module: meetings`, `action: status`, with the item ID and status `done` or `open` |
+| Change an action's stage | `module: actions`, `action: status`, with the item ID and status `open`, `doing` or `done` |
+| Remove an item | `action: remove`, with the module and item ID after confirmation |
+
+The app uses the returned Space snapshot to update the list and refreshes
+Home after a successful write. Failed form saves retain the draft. The title
+and meeting date are validated before writing.
+
+**Not yet integrated**
+
+- The live meeting screen omits per-meeting RSVP. The Space API has no
+  per-meeting RSVP model.
+- Chairs and action owners are display names. Assigning a work item to an
+  account and notifying that person are separate workflows.
+
+## Specials · Committee minutes and decisions
+
+Committee Home shows the posted-minutes count and decision poll results.
+Minutes and Decisions open from their Home cards or tabs. Quick add uses the
+same forms as the lists.
+
+| Operation | Request to `POST /home/space-action/{workspace_id}/` |
+| --- | --- |
+| Post minutes | `module: minutes`, `action: add`, with the minutes text in `fields.title` |
+| Start a decision poll | `module: decisions`, `action: add`, with the question in `fields.title` and a comma-separated list in `fields.options` |
+| Cast or change a vote | `module: decisions`, `action: vote`, with the zero-based `option` |
+
+Lists and Home use the server snapshot. Minutes show the posting date and
+read counts when supplied. Decision counts include the caller’s vote, and
+`voted` identifies the caller’s selected option. The app checks for an
+existing poll before creating one.
+
+**Not yet integrated**
+
+- The Space minutes module supports posting and reading records. Editing
+  posted minutes, recording an explicit read receipt and converting minutes
+  into action items remain outside the live flow.
+- Closing or replacing a decision poll, and keeping a history of decisions,
+  have no documented workflow in the Committee Space module.
+
+## Specials · Club sessions
+
+Approved Club workspaces read sessions through
+`GET /home/get-space/{workspace_id}/`. Club Home shows the next scheduled
+session that has not been held. The Home card and Sessions tab open the live
+list. Quick add and the list share the session form.
+
+| Operation | Request to `POST /home/space-action/{workspace_id}/` |
+| --- | --- |
+| Schedule a session | `module: sessions`, `action: add`, with title and date, plus optional time, venue (`where`), session lead (`lead`) and notes |
+| Mark held or reopen | `module: sessions`, `action: status`, with the session ID and status `done` or `open` |
+| Remove | `module: sessions`, `action: remove`, with the session ID after confirmation |
+
+The list uses the returned Space snapshot. Home refreshes after a successful
+write, and failed saves keep the draft available to retry.
+
+**Not yet integrated**
+
+- The Space schedule has no per-session RSVP model. The live list omits RSVP
+  controls.
+
+## Specials · Club fees and payments
+
+The Club Home fees card, Fees tab and Quick add use the Club Space snapshot.
+Home and the Fees tab sum the assessed fees and recorded amounts to show
+collection totals and the number of fees still owing.
+
+| Operation | Request to `POST /home/space-action/{workspace_id}/` |
+| --- | --- |
+| Add a membership fee | `module: fees`, `action: add`, with `fields.title` (member name) and `fields.amount` |
+| Record payment | `module: fees`, `action: pay`, with `item` (fee row ID) and `amount` |
+
+The app stores amounts in kobo and sends decimal naira strings. Recording all
+or half of the outstanding balance updates the fee's paid amount. The contract
+stores an aggregate paid amount and has no payment method or transaction
+history fields. The app reads the current balance before recording a payment
+and refreshes the list and Home after a payment attempt fails. The server
+contract has no idempotency key or conditional balance field, so clients
+should check the refreshed balance before trying again.
+
+## Specials · Club notices
+
+Club Home counts posted notices from `GET /home/get-space/{workspace_id}/`.
+The Home card and Notices tab open the newest-first list. Notices show the
+posting time and read counts when the server supplies them.
+
+The tab composer and Quick add post through
+`POST /home/space-action/{workspace_id}/` with `module: notices`,
+`action: add` and the message in `fields.title`. The returned Space snapshot
+updates the list and Home refreshes after a successful post. Failed posts keep
+the draft.
+
+The Club notice contract supports listing and posting. It does not document
+editing, deletion or explicit read-receipt updates for Club notices.
+
+## Specials · Club attendance
+
+Club Home shows how many people on the attendance list are marked Present.
+The Home card, Attendance tab, and Quick add's **Take attendance** action
+open the list from `GET /home/get-space/{workspace_id}/`. The list shows
+Present, Maybe and Absent totals. Entries without one of those statuses
+remain unmarked.
+
+| Operation | Request to `POST /home/space-action/{workspace_id}/` |
+| --- | --- |
+| Add a person to attendance | `module: attendance`, `action: add`, with the name in `fields.title` |
+| Mark Present, Maybe or Absent | `module: attendance`, `action: status`, with the attendance row ID in `item` and `status` set to `yes`, `maybe` or `no` |
+
+Adding a name creates an attendance record. Workspace membership is managed
+separately. The app uses the returned snapshot and refreshes Home after
+each save. The backend stores one attendance status per row at the Club
+level. Per-session attendance history and RSVP require separate backend
+support.
+
+## Specials · Alumni dues and payments
+
+Alumni Home, Dues & pledges and Quick add's **Record dues** action use the
+`dues` module from `GET /home/get-space/{workspace_id}/`. Home and the ledger
+use the module target when supplied and otherwise sum the dues amounts.
+
+| Operation | Request to `POST /home/space-action/{workspace_id}/` |
+| --- | --- |
+| Add a pledge | `module: dues`, `action: add`, with `fields.title` (member name) and `fields.amount` |
+| Record a payment | `module: dues`, `action: pay`, with the row ID in `item` and the payment in `amount` |
+| Remove a pledge | `module: dues`, `action: remove`, with the row ID in `item` after confirmation |
+
+Amounts are stored in kobo in the app and sent as decimal naira strings.
+The ledger records full or half payments against the outstanding balance.
+The API stores the aggregate paid amount. Payment methods and transaction
+history need separate backend support. Before a payment or removal, the app
+checks the current row. A failed request refreshes the balance before the user
+can retry. Successful writes update the ledger and refresh Home.
+
+## Specials · Alumni notices and poll
+
+The live Alumni screen has Dues, Poll and Notices tabs. Home shows the dues and
+poll cards, and Quick add offers **Record dues**, **New poll** and **Post
+notice**. All three read `GET /home/get-space/{workspace_id}/`; a missing
+`notices` or `poll` module shows as empty.
+
+| Operation | Request to `POST /home/space-action/{workspace_id}/` |
+| --- | --- |
+| Post a notice | `module: notices`, `action: add`, with the text in `fields.title` |
+| Start the class poll | `module: poll`, `action: add`, with the question in `fields.title` and the options comma-separated in `fields.options` |
+| Cast or change a vote | `module: poll`, `action: vote`, with the zero-based `option` |
+
+A poll needs two to eight distinct options without commas, because the API
+splits the option list on commas. Before creating a poll the app reloads the
+space and refuses if another member has already started one, then shows that
+poll. A vote is checked against the loaded question and option labels, and
+re-voting the same option sends nothing. Vote counts include the caller's
+vote, and `voted` marks the caller's choice. Notices show read counts when the
+server supplies `read` and `of`.
+
+**Not yet integrated**
+
+- Closing, replacing or keeping a history of class polls has no documented
+  workflow in the Space poll module.
+
+## Specials · Alumni committees and directory
+
+The live Alumni screen adds Committees and Directory tabs, and Home shows the
+committee and classmate counts. Quick add offers **Add classmate**.
+
+The `committees` board is parsed separately from the shared projection so
+cards keep their column. Cards come from each column's `items` in order, which
+is the index `remove_card` uses. When a column omits `items`, the module rows
+with a matching `column_id` are used. Leads and members are workspace user IDs
+from `GET /workspace/list-members/{workspace_id}/?status=active` and show as
+names.
+
+| Operation | Request to `POST /home/space-action/{workspace_id}/` |
+| --- | --- |
+| Add a committee | `module: committees`, `action: add`, with the name in `fields.title` |
+| Set lead and members | `module: committees`, `action: members`, with `column`, `lead` (user ID or null) and `user_ids`; the lead is always included |
+| Remove a card | `module: committees`, `action: remove_card`, with `column` and the card's zero-based `index` |
+| Remove a committee | `module: committees`, `action: remove_column`, with `column` after confirmation |
+| Add a classmate | `module: directory`, `action: add`, with the name in `fields.title` |
+| Set activity | `module: directory`, `action: status`, with `item` and `yes` (active), `maybe` (occasional) or `no` (inactive) |
+| Remove a classmate | `module: directory`, `action: remove`, with `item` after confirmation |
+
+Before each board or directory change, the app reloads the space and confirms
+the committee, card or classmate is unchanged. A card is removed only if the
+same title is still at its index, so a reordered column never loses the wrong
+card. A failed change refreshes the screen. Rows with an `invited` or missing
+status count as active.
+
+A directory entry is not an account. Adding a classmate creates a people row
+only; inviting someone to the app goes through the workspace invite flow.
+
+**Not yet integrated**
+
+- Adding a card to a committee. The Space docs list `add` for both columns
+  and cards but don't name the field that targets a column, so the app sends
+  only column adds and points to the web app for to-dos.
+- Ticking a card done. Board cards have no documented status.
+- Inviting a classmate to the app. The mobile app has no workspace invite flow
+  yet (`POST /workspace/invite-member/{workspace_id}/`).
+
+## Specials · Estate levies, issues, notices and poll
+
+Approved Estate workspaces open a live screen with Levies, Facility issues,
+Notices and Poll tabs. All four read `GET /home/get-space/{workspace_id}/`.
+Home shows the levy, issue and poll cards. Quick add offers **Record levy**,
+**Report an issue**, **Post notice** and **New poll**. The levy target comes
+from the `levies` module's `target`, falling back to the sum of levies.
+
+| Operation | Request to `POST /home/space-action/{workspace_id}/` |
+| --- | --- |
+| Add a house levy | `module: levies`, `action: add`, with the house in `fields.title` and `fields.amount` |
+| Record a payment | `module: levies`, `action: pay`, with `item` and `amount` |
+| Report an issue | `module: issues`, `action: add`, with the description in `fields.title` |
+| Move an issue | `module: issues`, `action: status`, with `item` and `open` (reported), `doing` (being fixed) or `done` (fixed) |
+| Remove an issue | `module: issues`, `action: remove`, with `item` after confirmation |
+| Post a notice | `module: notices`, `action: add`, with the text in `fields.title` |
+| Start the poll | `module: poll`, `action: add`, with `fields.title` and comma-separated `fields.options` |
+| Cast or change a vote | `module: poll`, `action: vote`, with the zero-based `option` |
+
+Amounts are stored in kobo and sent as decimal naira strings. Before a
+payment, a stage change or a removal, the app reloads the space and confirms
+the row is unchanged; a payment also requires the same paid amount and a
+value within the outstanding balance. A refused or failed change refreshes the
+screen. Polls follow the Alumni rules: two to eight distinct options without
+commas, and one poll per estate.
+
+**Not yet integrated**
+
+- Gate pass counts on Home. Home still reads the Space `passes` module, so the
+  gate card stays hidden; the Gate passes tab reads the Visitor API.
+- Payment methods and payment history, which the money module doesn't store.
+- Closing or replacing the estate poll.
+
+## Specials · Estate gate passes
+
+The Estate **Gate passes** tab and Quick add's **New gate pass** use the
+Visitor API through the shared `VisitorsRepository`. The tab polls every
+8 seconds.
+
+**Role.** On load the app asks for `GET /visitor/list-passes/{workspace_id}/?scope=desk`.
+If that succeeds the user works the gate desk (owner, admin, security or
+reception) and sees every pass for today. A 403 means a resident, who sees
+`scope=mine` instead. Per-pass `can_answer` and `can_desk` decide which
+buttons show; the server still checks every step.
+
+| Screen action | Request |
+| --- | --- |
+| Desk picker (Estate office, Block A, Block B) | `GET /visitor/list-desks/{workspace_id}/` |
+| New gate pass (resident) | `POST /visitor/create-pass/{workspace_id}/` with `guest_name`, `party_size`, `purpose`, `desk_id`, `valid_on` (today or tomorrow) and `arrived: false`; the sheet then shows the code to copy |
+| Walk-in (gate desk) | The same request with `arrived: true` and today's date |
+| Find a code (gate desk) | `GET /visitor/find-pass/{workspace_id}/?code=` |
+| Come in / Wait 10 min / Not today | `pass-action` with `admit`, `hold` (`minutes: 10`) or `decline` |
+| Arrived / Ask again / Gone in / Left / Cancel pass | `pass-action` with `arrive`, `ping`, `inside`, `leave` or `cancel` |
+
+Buttons follow the documented status rules: Arrived for an expected pass due
+today; Ask again for a held guest; Gone in from waiting, admitted or held;
+Left once inside; Cancel while expected. A refusal (403, 404 or 409) shows the
+server's `detail` sentence word for word. The guest name must be 2 to 80
+characters and a pass covers 1 to 50 people.
+
+The Business Visitors screen uses the same repository; its requests are
+unchanged.
+
+**Verification**
+
+- [`test/modules/estate/live_estate_gate_test.dart`](../test/modules/estate/live_estate_gate_test.dart)
+  runs both roles against a fixture server that enforces the documented
+  permissions: a resident invites to Block A, is refused walk-ins and code
+  lookup with the server's sentence, and answers an arrived guest; the gate
+  desk finds a code in any case, records arrival, sends a walk-in inside and
+  lets a guest out. A UI test looks up a code and records an arrival.
+- Not yet run against the live backend with real resident and gate-desk
+  accounts, or on a device.
+
+**Not yet integrated**
+
+- The public guest page (`/visitor/public-pass/`), QR codes for estate passes,
+  and desk set-up (`save-desk`, `delete-desk`) for admins.
+
+## Specials · Church services, rosters and attendance
+
+Approved Church workspaces open a live Services tab backed by the dedicated
+Church API: `GET /church/get-church/{workspace_id}/` and
+`POST /church/action/{workspace_id}/`, which returns the full payload after
+every action. Home keeps reading the same payload for its cards.
+
+| Screen action | `POST /church/action/{workspace_id}/` |
+| --- | --- |
+| Add or edit a service | `action: save_service`, `service: {id?, title, date, time?, venue?, minister?, theme?, scripture?}` |
+| Remove a service | `action: delete_service`, `id`, after confirmation |
+| Who's serving | `action: set_roster`, `id`, `roster: [{role, person_id}]` for members or `[{role, name}]` for people without an account |
+| Record attendance | `action: record_attendance`, `id`, `attendance: {men, women, children, online, first_timers}` |
+
+`can_manage` (workspace owners and admins) shows **+ Add service** and each
+service's options menu (edit, who's serving, remove). Other members see the
+services, roster and trend without those tools; the server refuses their
+writes with 403. Roster members are chosen from
+`GET /workspace/list-members/{workspace_id}/?status=active` and shown by name.
+
+The attendance sheet records men, women, children and online. First-timers
+keep the count already recorded for that service, because the sheet has no
+first-timer step; the first-timer follow-up checkpoint owns that number.
+Head counts must be 0 to 100,000; a time must be 24-hour `HH:mm`.
+
+Before editing, rostering, recording attendance or removing, the app reloads
+the payload and confirms the service still exists; a removal also requires
+the same title. A refused or failed change refreshes the list.
+
+**Assumed response shape.** The Church docs show `services: []` without an
+item example. The app reads each service with the field names of the
+`save_service`, `set_roster` and `record_attendance` payloads: `id`, `title`,
+`date`, `time`, `venue`, `minister`, `theme`, `scripture`, `roster[]` with
+`role`, `person_id` and `name`, and `attendance` with the five counts. Confirm
+this against the live backend; services without an `id`, `title` or `date`
+are skipped.
+
+**Verification**
+
+- [`test/modules/church/live_church_services_test.dart`](../test/modules/church/live_church_services_test.dart)
+  parses services in date and time order with rosters and attendance, runs
+  the manager flow (validation, save, roster, attendance, stale delete), and
+  checks a member without `can_manage` is refused. UI tests cover the manager
+  and member views.
+- The "Who's serving" tiles were taller than their grid cells with real names
+  (an overflow on a 390-point-wide screen). They now have more height.
+- Not yet run against the live backend with a manager, a unit leader and an
+  ordinary member, or on a device.
+
+**Not yet integrated**
+
+- Church notices. The Church API has unit notices but no church-wide notice
+  workflow, so that tab stays hidden in live mode.
+
+## Specials · Church funds, giving and pledges
+
+The live Church screen adds a **Giving** tab from the same Church payload:
+`funds`, `giving` and `pledges`. Totals, fund progress and recent gifts use
+the existing design; a footer lists pledges for everyone and, for managers,
+pledge and fund tools.
+
+| Screen action | `POST /church/action/{workspace_id}/` |
+| --- | --- |
+| Record giving | `action: record_giving`, `giving: {fund_id, amount, method, date, name?}`; `name` is the signed-in member's name, omitted when the gift is anonymous |
+| Add or edit a fund | `action: save_fund`, `id?`, `name`, `kind`, `target?`, `description?`; new funds use kind `project`, edits keep the fund's kind |
+| Remove a fund | `action: delete_fund`, `id`, after confirmation; hidden for built-in funds |
+| Add a pledge | `action: add_pledge`, `fund_id`, `member_ids` (currently empty), `name`, `amount`, `due?` |
+| Record a pledge payment | `action: pay_pledge`, `id`, `amount` (the outstanding balance) |
+
+**Amounts.** The app stores kobo and sends naira as JSON numbers, matching
+the docs' example (`"amount": 50000`): whole naira as integers, otherwise two
+decimal places (`2500.5`). Received amounts are read as naira.
+
+**Kinds.** The API's built-in `tithe` and `offering` kinds are counted as the
+Giving tab's Tithes and Offerings totals.
+
+**Checks.** A gift needs an amount above zero, a known fund and a method of
+`transfer`, `cash` or `pos`; live mode no longer falls back to a default
+amount when the field is empty. Tithes and Offerings (`builtin`) can't be
+removed. Before editing or removing a fund, adding a pledge or recording a
+pledge payment, the app reloads the payload and confirms the fund or pledge
+is unchanged; a payment also needs the same paid amount and can't exceed the
+balance.
+
+**Assumed response shape.** As with services, the docs show `giving` and
+`pledges` without item examples. Gifts are read with `id`, `fund_id`,
+`amount`, `method`, `date` (or `created_at`) and `name`; pledges with `id`,
+`fund_id`, `name`, `amount`, `paid`, `due` and `member_ids`. Confirm against
+the live backend.
+
+**Verification**
+
+- [`test/modules/church/live_church_giving_test.dart`](../test/modules/church/live_church_giving_test.dart)
+  covers parsing and kind totals, the manager flow (gift validation and
+  payloads, new and edited funds, built-in and stale fund removal, pledge
+  validation, stale and full pledge payments) and a member's refusal, with UI
+  tests for both roles.
+- The Giving total cards had a fixed 48-point height; on a 390-point-wide
+  screen their labels wrapped and overflowed. Labels now stay on one line and
+  the cards size to their content.
+
+**Not yet integrated**
+
+- Removing a recorded gift (`delete_giving`) and linking a gift or pledge to a
+  member (`member_id`, `member_ids`) or a service (`service_id`).
+- Fund deadlines and pledge due dates in the forms.
+
+## Specials · Church units, prayer and first-timers
+
+The live Church screen adds **Units**, **Prayer requests** and
+**First-timers** from the same payload (`units`, `prayers`, `first_timers`).
+The designed Prayer and First-timers tabs call `ChurchController`, which
+routes their actions to the Church API in live mode and to local records in
+previews, so those screens are unchanged.
+
+| Screen action | `POST /church/action/{workspace_id}/` | Who |
+| --- | --- | --- |
+| Add or edit a unit | `save_unit` with `id?`, `name`, `description?`, `meets?` | Managers |
+| Remove a unit | `delete_unit`, `id`, after confirmation | Managers |
+| Members & leader | `unit_members`, `id`, `leader_id`, `member_ids` (the leader is always included) | Managers |
+| Post or remove a unit notice | `unit_notice` (`id`, `text`, `urgent`) / `remove_unit_notice` (`id`, `notice_id`) | Managers and the unit's leader |
+| Add or remove a duty | `add_duty` (`id`, `date`, `duty`, `person_id?`) / `remove_duty` (`id`, `duty_id`) | Managers and the unit's leader |
+| Share a prayer request | `add_prayer`, `text`, `private` ("Only the pastors"), `anonymous` ("Don't show my name"), `name` unless anonymous | Any member |
+| I'll pray / Praying | `pray`, `id` (toggles) | Any member |
+| Mark answered | `answer_prayer`, `id` | The server decides |
+| Add a first-timer | `add_first_timer`, `first_timer: {name, first_visit: today}` | The server decides |
+| Move a first-timer on | `first_timer_stage`, `id`, `stage` (`new`, `contacted`, `visited`, `class`, `member`), then `first_timer_assign` with my user ID if nobody is following up | The server decides |
+
+**Roles.** `can_manage` shows unit set-up. A unit whose `leader_id` is my
+user ID shows that unit's notice and duty tools to me, and the card says "You
+lead"; units I belong to say "You serve here". Everyone else sees units
+read-only. The server enforces each rule; a refusal shows a toast.
+
+**Private prayers.** The app shows exactly the prayers the server returns.
+Per the docs, private requests are omitted unless the caller is an admin or
+the author; the private badge shows on those that are returned.
+
+**First-timer stages.** The API's `contacted` stage shows as "Called".
+
+**Assumed response shapes.** The docs give no item examples. Units are read
+with `id`, `name`, `description`, `meets`, `leader_id`, `member_ids`,
+`notices[]` (`id`, `text`, `urgent`, `at`) and `duties[]` (`id`, `date`,
+`duty`, `person_id`). Prayers with `id`, `text`, `name`, `private`,
+`anonymous`, `praying` (a count or a list), `i_pray`/`prayed`, `answered` or
+`answered_at`, `testimony` and `created_at`. First-timers with `id`, `name`,
+`first_visit`, `stage`, `follow_up_id` and `interest`. Confirm against the
+live backend.
+
+**Verification**
+
+- [`test/modules/church/live_church_care_test.dart`](../test/modules/church/live_church_care_test.dart)
+  runs a manager, a unit leader and an ordinary member against a fixture
+  server that enforces the documented rules: the member shares a private
+  prayer, prays, moves a first-timer on and adds one, and is refused unit
+  notices; the leader posts notices and duties to their own unit and is
+  refused another unit and member changes; the manager sets up units, keeps
+  the leader a member and is stopped by a stale removal. UI tests check each
+  role's unit tools and that a private request is visible only to the
+  manager.
+- Layout: on a 390-point-wide screen the Praying/Answered chips, the prayer
+  card actions and long chip labels overflowed. The chip and action rows now
+  wrap, and `KitChip` labels shorten with an ellipsis when space is tight.
+- Not yet run against the live backend with real manager, unit-leader and
+  member accounts, or on a device.
+
+**Not yet integrated**
+
+- Unit chat links (`set_unit_chat`), first-timer notes
+  (`first_timer_note`), reassigning follow-up to someone else, answered
+  testimonies in the form, and first-timer contact details (phone, email,
+  came with).
+
+## Specials · Event details, guest import and RSVP
+
+Approved Event workspaces open a live screen on the Event planner API. The
+**Overview** tab shows the event from `GET /event/get-event/{workspace_id}/`
+with **Edit event details**; the **Guest list** uses the designed list with
+guests from `GET /event/list-guests/{workspace_id}/`. Home keeps reading the
+same endpoints.
+
+| Screen action | Request |
+| --- | --- |
+| Edit event details | `PUT /event/update-event/{workspace_id}/` with `name`, `hosts`, `date`, `start_time`, `venue`, `address`, `dress_code`, `capacity`, `budget`, `rsvp_deadline`, `description`; an emptied field is sent as `null` |
+| Import list | `POST /event/import-guests/{workspace_id}/` with `text`: one `name, phone-or-email, seats` per line |
+| Record their reply | `POST /event/guest-action/{workspace_id}/` `{action: set_rsvp, guest_ids: [id], rsvp}` with `attending`, `maybe`, `declined` or `invited` |
+| Mark invitation sent | `guest-action` `{action: invite, guest_ids: [id]}`, shown for guests not yet invited |
+| Remove a guest | `guest-action` `{action: delete, guest_ids: [id]}` |
+
+Guest writes don't document a list response, so the app reloads the event
+and guests after each one. Before a reply, invitation or removal it reloads
+and confirms the guest still exists under the same name.
+
+**Values.** RSVPs show as Attending (`attending`), Maybe, Can't come
+(`declined`), Invited (`invited`) and Not invited yet (`not_sent`). The budget
+is naira, as in the API's examples: the form accepts separators such as
+`8,500,000.50` and sends a number (`8500000.5`). Capacity is whole guests,
+0 to 100,000; a start time is 24-hour `HH:MM`. An import line needs a name,
+at most three parts, and 1 to 100 seats when seats are given.
+
+**Held back in this checkpoint**
+
+- **Share RSVP link** is hidden. Your plan requires the public guest page
+  (`/public/event/{share_token}/`) and vendor brief to be verified in a
+  signed-out browser before sharing is enabled from the app.
+
+**Verification**
+
+- [`test/modules/event/live_event_test.dart`](../test/modules/event/live_event_test.dart)
+  maps RSVPs and party sizes, saves details (validation, separators, cleared
+  fields), imports guests, invites, records a reply, rejects an unknown reply,
+  refuses a stale removal, and walks the guest list and overview UI.
+- Not yet run against the live backend or on a device.
+
+**Not yet integrated**
+
+- Adding or editing one guest's contact, meal, dietary note or group
+  (`save-guest`), changing a guest's group (`set_group`), meal options,
+  groups, FAQs and the gift note in the details form.
+
+## Specials · Event seating and door check-in
+
+The Seating tab loads the Event API's tables and guest assignments. The floor
+plan uses each table's position and shape. Guests keep their group when
+their table assignment changes. Seating totals use the party size when an
+attending or maybe guest has no positive confirmed headcount.
+
+| Action | Dedicated Event request |
+| --- | --- |
+| Add, edit or remove a table | `PUT /event/update-event/{workspace_id}/` with the latest complete `tables` list and stable table IDs |
+| Assign or unassign a guest party | `POST /event/guest-action/{workspace_id}/` with `action: set_table`, `guest_ids`, and `table_id` set to the chosen ID or `null` |
+| Check in an attending party | `POST /event/guest-action/{workspace_id}/` with `action: check_in` and `guest_ids`. Reversing it sends `undo: true`. |
+
+Before a write, the app reloads the Event snapshot and checks the table,
+party size, and status as applicable. It checks available seats before
+assignment and prevents removing a table with assigned guests. The screen
+reloads after each operation. A new table keeps the same draft ID when
+retried after a lost response. Live seating uses explicit assignments.
+
+## Specials · Event vendors and payments
+
+The Vendors tab, Home budget card, and **Pay vendor** in Quick add open
+the board. The board reads the dedicated Event vendor list and displays
+the event budget, quotes, balances and payment history.
+
+| Action | Dedicated Event request |
+| --- | --- |
+| Load vendors and payments | `GET /event/list-vendors/{workspace_id}/` |
+| Add or edit a vendor, including status | `POST /event/save-vendor/{workspace_id}/` with the editable vendor fields and the existing ID when editing |
+| Record a payment | `POST /event/vendor-action/{workspace_id}/` with `action: pay`, `vendor_id`, `amount` and optional `note` |
+| Remove a vendor | `POST /event/vendor-action/{workspace_id}/` with `action: delete` and `vendor_id` after confirmation |
+
+Quotes and payments are sent as naira numbers. The app checks the latest
+balance before recording a payment and refreshes the vendor list after a
+write. A failed request refreshes the record before the user can retry.
+Cancelled vendors are excluded from committed and outstanding totals.
+Payments already recorded against them remain part of total paid.
+
+Vendor portal sharing remains pending signed-out verification.
+
+## Specials · Event programme
+
+The Programme tab and Quick add's **Run the day** open the dedicated
+Event programme. The timeline keeps the order returned by the server
+and shows each item's start time, duration, segment and status.
+
+| Action | Dedicated Event request |
+| --- | --- |
+| Load the programme | `GET /event/list-programme/{workspace_id}/` |
+| Add or edit an item | `POST /event/save-programme-item/{workspace_id}/` with title, segment, `start`, `duration_min`, optional location, owner, vendor and notes, and the guest visibility flag |
+| Move or remove an item | `POST /event/programme-action/{workspace_id}/` with `action: move` or `delete`, the `item_id`, and `dir: up/down` for moves |
+| Retime the programme | `programme-action` with `action: retime` and the new `start` |
+| Start, advance or finish | `programme-action` with `action: set_status`, `item_id` and `status` |
+
+Run mode follows the server's live item. Starting or advancing sets
+the selected item live, and the API marks earlier items done. Finishing
+marks the final live item done. The app checks the latest schedule before
+each change and reloads after saving. Guest programme visibility is saved
+with each item. Public sharing awaits signed-out verification.

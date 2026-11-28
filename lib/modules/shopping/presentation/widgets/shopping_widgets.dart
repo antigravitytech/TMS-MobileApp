@@ -7,6 +7,23 @@ import '../../../workspace/domain/local_workspace.dart';
 import '../../../workspace/domain/workspace_kind.dart';
 import '../../../../shared/kit/kit.dart';
 import '../../../../shared/kit/kit_visuals.dart';
+import '../../domain/shopping_item_details.dart';
+
+enum ShoppingItemAction { increment, remove }
+
+String shoppingMetadata(BuildContext context, int? quantity, String category) =>
+    [
+      if (quantity != null)
+        context.tr(
+          'shopping.quantity_display',
+          namedArgs: {
+            'quantity': NumberFormat.decimalPattern(
+              context.locale.toString(),
+            ).format(quantity),
+          },
+        ),
+      if (category.isNotEmpty) category,
+    ].join(' · ');
 
 /// One `.sh` line: tick, name and note, store tag and cart toggle.
 class ShoppingRow extends StatelessWidget {
@@ -15,9 +32,13 @@ class ShoppingRow extends StatelessWidget {
     required this.item,
     required this.onBought,
     required this.onCart,
+    required this.onAction,
+    this.changing = false,
   });
   final WorkspaceRecord item;
   final VoidCallback onBought, onCart;
+  final ValueChanged<ShoppingItemAction> onAction;
+  final bool changing;
   @override
   Widget build(BuildContext c) {
     final bought = item.status == WorkspaceStatus.done;
@@ -26,6 +47,7 @@ class ShoppingRow extends StatelessWidget {
     final meta = item.fields['addedByYou'] == 'true'
         ? c.tr('shopping.added_meta')
         : item.notes;
+    final details = shoppingMetadata(c, item.shoppingQuantity, item.group);
     const teal = KitColor.tick;
     return AnimatedContainer(
       duration: const Duration(milliseconds: 350),
@@ -34,12 +56,15 @@ class ShoppingRow extends StatelessWidget {
       color: bought ? KitColor.done.withValues(alpha: .08) : Colors.transparent,
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       child: Row(
-        spacing: 12,
+        spacing: 8,
         children: [
-          KitTick(
-            on: bought,
-            label: c.tr('shopping.mark_bought'),
-            onTap: onBought,
+          AbsorbPointer(
+            absorbing: changing,
+            child: KitTick(
+              on: bought,
+              label: c.tr('shopping.mark_bought'),
+              onTap: onBought,
+            ),
           ),
           Expanded(
             child: Column(
@@ -58,6 +83,8 @@ class ShoppingRow extends StatelessWidget {
                     ),
                   ),
                 ),
+                if (details.isNotEmpty)
+                  Text(details, style: TextStyle(fontSize: 12, color: c.muted)),
                 if (meta.isNotEmpty) ...[
                   const SizedBox(height: 2),
                   Text(meta, style: TextStyle(fontSize: 12, color: c.muted)),
@@ -68,6 +95,7 @@ class ShoppingRow extends StatelessWidget {
           if (store.isNotEmpty)
             Container(
               height: 24,
+              constraints: const BoxConstraints(maxWidth: 82),
               padding: const EdgeInsets.symmetric(horizontal: 8),
               alignment: Alignment.center,
               decoration: BoxDecoration(
@@ -76,6 +104,8 @@ class ShoppingRow extends StatelessWidget {
               ),
               child: Text(
                 store,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   fontSize: 11.5,
                   fontWeight: FontWeight.w600,
@@ -88,7 +118,7 @@ class ShoppingRow extends StatelessWidget {
             toggled: inCart,
             label: c.tr('shopping.mark_cart'),
             child: GestureDetector(
-              onTap: onCart,
+              onTap: changing ? null : onCart,
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 250),
                 curve: DesignMotion.curve,
@@ -108,6 +138,26 @@ class ShoppingRow extends StatelessWidget {
                 ),
               ),
             ),
+          ),
+          PopupMenuButton<ShoppingItemAction>(
+            tooltip: c.tr(
+              'shopping.item_actions',
+              namedArgs: {'name': item.title},
+            ),
+            enabled: !changing,
+            padding: EdgeInsets.zero,
+            icon: const Icon(TmsIcons.more, size: 20),
+            onSelected: onAction,
+            itemBuilder: (context) => [
+              PopupMenuItem(
+                value: ShoppingItemAction.increment,
+                child: Text(context.tr('shopping.increase_quantity')),
+              ),
+              PopupMenuItem(
+                value: ShoppingItemAction.remove,
+                child: Text(context.tr('shopping.remove_item')),
+              ),
+            ],
           ),
         ],
       ),

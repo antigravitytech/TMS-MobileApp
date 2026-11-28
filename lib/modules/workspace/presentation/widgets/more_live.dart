@@ -85,3 +85,20 @@ Future<void> _signOut(BuildContext context, WidgetRef ref) async {
   }
   if (context.mounted) TmsRoute.welcome.reset(context);
 }
+
+/// Workspaces still waiting for approval, from the list already loaded.
+int pendingWorkspaces(WidgetRef ref) =>
+    ref
+        .watch(accountWorkspacesProvider)
+        .value
+        ?.where((w) => w.approval == 'pending')
+        .length ??
+    0;
+
+FamilyHomeRole? _moreFamilyRole(WidgetRef ref, AccountWorkspace workspace) =>
+    ref.watch(
+      liveHomeProvider(workspace).select((home) {
+        final data = home.isReloading ? null : home.value?.data;
+        return data == null ? null : familyHomeRole(data);
+      }),
+    );

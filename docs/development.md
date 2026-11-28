@@ -67,10 +67,26 @@ flutter test --no-pub test/modules/authentication
 flutter test --no-pub test/modules/home
 flutter test --no-pub test/modules/notifications
 flutter test --no-pub test/modules/workspace
-flutter test --no-pub -d <device-id> integration_test/authentication_smoke_test.dart
+flutter test --no-pub --no-uninstall -d <device-id> integration_test/authentication_smoke_test.dart
 ```
 
 The device smoke tests exercise startup, mock sign-in, profile setup, and the
-live Specials setup wizard up to account creation. Use a configured test
-deployment and fixture account to verify backend behavior and OAuth redirects
-on a device.
+live Specials setup wizard up to account creation. Run them on a dedicated
+test device or emulator because Flutter installs a test build over the target
+app. Keep `--no-uninstall` to disable Flutter's automatic app removal.
+Use a configured test deployment and fixture account to verify backend
+behavior and OAuth redirects on a device.
+
+
+## Verifying Business, Individual and Family APIs
+
+Run `./tool/check` for the feature fixtures and route tests. The loopback
+workspace smoke test exercises sign-in, bearer headers, approved workspace
+switching and representative Business, Individual and Family reads through
+Dio. Route tests cover Home refresh on return, links for the wrong workspace
+kind and Family More opening the live household.
+
+For device testing, set `DATA_SOURCE=live` in the ignored root `.env` and
+relaunch with `./tool/run`. Use approved fixture workspaces and a child
+account linked to the Family fixture. The fixture suite uses synthetic data
+and does not create or modify records on the configured deployment.

@@ -125,9 +125,11 @@ class ProfileSetupNotifier extends Notifier<ProfileSetupState> {
       return ProfileSetupResult.stay;
     }
     final session = ref.read(accountSessionProvider.notifier);
+    final revision = session.revision;
     state = state.copyWith(saving: true);
     try {
       final account = await repository.getProfile();
+      if (session.revision != revision) return ProfileSetupResult.stay;
       session.update(account);
       final saved = await OnboardingProgress(account.id).load();
       final step = switch (saved) {
@@ -142,7 +144,7 @@ class ProfileSetupNotifier extends Notifier<ProfileSetupState> {
       if (ref.mounted) state = build().copyWith(step: step, notices: notices);
       return ProfileSetupResult.stay;
     } on AccountFailure catch (error) {
-      return await session.expire(error)
+      return await session.expire(error, revision: revision)
           ? ProfileSetupResult.expired
           : ProfileSetupResult.saveFailed;
     } catch (_) {
@@ -230,6 +232,7 @@ class ProfileSetupNotifier extends Notifier<ProfileSetupState> {
 
     final repository = ref.read(profileSetupRepositoryProvider);
     final session = ref.read(accountSessionProvider.notifier);
+    final revision = session.revision;
     final live = repository is LiveProfileSetupRepository;
     final accountId = live ? ref.read(accountSessionProvider)?.id : null;
     final progress = accountId == null ? null : OnboardingProgress(accountId);
@@ -244,6 +247,7 @@ class ProfileSetupNotifier extends Notifier<ProfileSetupState> {
               draft.job,
               draft.photo,
             );
+            if (session.revision != revision) return ProfileSetupResult.stay;
             if (account != null) session.update(account);
           }
         case ProfileSetupStep.birthday:
@@ -272,7 +276,7 @@ class ProfileSetupNotifier extends Notifier<ProfileSetupState> {
       if (ref.mounted) state = state.copyWith(step: next, notices: notices);
       return ProfileSetupResult.stay;
     } on AccountFailure catch (error) {
-      return await session.expire(error)
+      return await session.expire(error, revision: revision)
           ? ProfileSetupResult.expired
           : ProfileSetupResult.saveFailed;
     } catch (_) {

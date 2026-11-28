@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../shared/design/design_tokens.dart';
 import '../../../../shared/design/design_widgets.dart';
+import '../../../../shared/design/tms_icons.dart';
 import '../../../bills/presentation/widgets/bills_widgets.dart' show naira;
 import '../../../workspace/domain/local_workspace.dart';
 import '../../../workspace/domain/workspace_kind.dart';
@@ -27,7 +28,8 @@ extension SpecialPollVotes on WorkspaceRecord {
         .toList();
     return [
       for (var i = 0; i < options.length; i++)
-        (i < base.length ? base[i] : 0) + (vote == i ? 1 : 0),
+        int.tryParse(fields['votes$i'] ?? '') ??
+            ((i < base.length ? base[i] : 0) + (vote == i ? 1 : 0)),
     ];
   }
 }
@@ -65,6 +67,11 @@ class SpecialCollectionTab extends ConsumerWidget {
     required this.intro,
     required this.record,
     required this.add,
+    this.onAdd,
+    this.onPay,
+    this.onRemove,
+    this.paymentFailure,
+    this.busy = false,
   });
   final LocalWorkspace workspace;
   final WorkspaceSection section;
@@ -75,26 +82,39 @@ class SpecialCollectionTab extends ConsumerWidget {
 
   /// Copy keys: tab intro, the record action, the add button.
   final String intro, record, add;
+  final VoidCallback? onAdd;
+  final Future<bool> Function(WorkspaceRecord, int)? onPay;
+  final ValueChanged<WorkspaceRecord>? onRemove;
+  final String? paymentFailure;
+  final bool busy;
 
   @override
   Widget build(BuildContext c, WidgetRef ref) {
     final collected = records.fold(0, (s, r) => s + r.paid.clamp(0, r.amount));
     final goal = target > 0 ? target : records.fold(0, (s, r) => s + r.amount);
     final owing = records.where((r) => r.outstanding > 0).toList();
+    String amount(int kobo) => onPay == null
+        ? naira(c, kobo)
+        : NumberFormat.currency(
+            locale: c.locale.toString(),
+            symbol: '₦',
+            decimalDigits: kobo % 100 == 0 ? 0 : 2,
+          ).format(kobo / 100);
     return ListView(
+      physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.fromLTRB(20, 14, 20, 110),
       children: [
         specialIntro(c, intro),
         DesignEntrance(
           child: SpecialMoneyHero(
             label: c.tr('specials.collected'),
-            amount: naira(c, collected),
-            sub: c.tr('specials.target', namedArgs: {'amount': naira(c, goal)}),
+            amount: amount(collected),
+            sub: c.tr('specials.target', namedArgs: {'amount': amount(goal)}),
             ratio: goal == 0 ? 0 : collected / goal,
             trio: [
               (
                 c.tr('specials.outstanding'),
-                naira(c, owing.fold(0, (s, r) => s + r.outstanding)),
+                amount(owing.fold(0, (s, r) => s + r.outstanding)),
               ),
               (c.tr('specials.paid'), '${records.length - owing.length}'),
               (c.tr('specials.owing'), '${owing.length}'),
@@ -112,14 +132,24 @@ class SpecialCollectionTab extends ConsumerWidget {
                   key: ValueKey(r.id),
                   item: r,
                   record: record,
-                  onPay: (kobo, method) => ref
-                      .read(specialActionsProvider(workspace.id))
-                      .recordPayment(
-                        r,
-                        kobo: kobo,
-                        method: method,
-                        giver: r.title,
-                      ),
+                  amount: amount,
+                  methods: onPay == null ? specialMethods : const [],
+                  failure: paymentFailure,
+                  onRemove: busy || onRemove == null
+                      ? null
+                      : () => onRemove!(r),
+                  onPay: busy
+                      ? null
+                      : (kobo, method) =>
+                            onPay?.call(r, kobo) ??
+                            ref
+                                .read(specialActionsProvider(workspace.id))
+                                .recordPayment(
+                                  r,
+                                  kobo: kobo,
+                                  method: method,
+                                  giver: r.title,
+                                ),
                 ),
             ],
           ),
@@ -127,7 +157,9 @@ class SpecialCollectionTab extends ConsumerWidget {
         DesignButton(
           c.tr(add),
           secondary: true,
-          onPressed: () => addSpecialRecord(c, ref, workspace, section),
+          onPressed: busy
+              ? null
+              : onAdd ?? () => addSpecialRecord(c, ref, workspace, section),
         ),
       ],
     );
@@ -140,101 +172,132 @@ class _CollectionRow extends StatelessWidget {
     required this.item,
     required this.record,
     required this.onPay,
+    required this.amount,
+    required this.methods,
+    required this.failure,
+    required this.onRemove,
   });
   final WorkspaceRecord item;
   final String record;
-  final Future<bool> Function(int kobo, String method) onPay;
+  final Future<bool> Function(int kobo, String method)? onPay;
+  final String Function(int) amount;
+  final List<String> methods;
+  final String? failure;
+  final VoidCallback? onRemove;
   @override
   Widget build(BuildContext c) {
     final face = kitPerson(item.title);
     final initials = item.fields['short'] ?? face.$1;
     final half = (item.outstanding / 2).round();
+    final pay = onPay;
+    final paymentAction = item.outstanding == 0
+        ? KitStatus(c.tr('specials.paid'), KitColor.done)
+        : pay == null
+        ? null
+        : KitMiniButton(
+            c.tr(record),
+            primary: true,
+            onPressed: () => showPaymentSheet(
+              c,
+              eyebrow: c.tr(record),
+              title: item.title,
+              balance: c.tr(
+                'specials.balance',
+                namedArgs: {'amount': amount(item.outstanding)},
+              ),
+              shares: [
+                (
+                  c.tr(
+                    'specials.full',
+                    namedArgs: {'amount': amount(item.outstanding)},
+                  ),
+                  item.outstanding,
+                ),
+                if (half != item.outstanding)
+                  (
+                    c.tr('specials.half', namedArgs: {'amount': amount(half)}),
+                    half,
+                  ),
+              ],
+              methods: methods,
+              method: (m) => c.tr('specials.methods.$m'),
+              amount: amount,
+              onConfirm: pay,
+              failure: failure,
+              saved: (kobo) => c.tr(
+                'specials.payment_saved',
+                namedArgs: {'amount': amount(kobo), 'name': item.title},
+              ),
+            ),
+          );
     return ConstrainedBox(
       constraints: const BoxConstraints(minHeight: 68),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-        child: Row(
-          spacing: 12,
+        child: Column(
           children: [
-            DesignAvatar(initials, size: 36, color: face.$2),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    item.title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  Text.rich(
-                    TextSpan(
-                      text: naira(c, item.paid),
-                      style: TextStyle(
-                        color: c.foreground,
-                        fontWeight: FontWeight.w700,
-                      ),
-                      children: [
-                        TextSpan(
-                          text: ' / ${naira(c, item.amount)}',
-                          style: TextStyle(
-                            color: c.muted,
-                            fontWeight: FontWeight.w400,
-                          ),
+            Row(
+              spacing: 12,
+              children: [
+                DesignAvatar(initials, size: 36, color: face.$2),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        item.title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w600,
                         ),
-                      ],
-                    ),
-                    style: const TextStyle(fontSize: 13),
+                      ),
+                      Text.rich(
+                        TextSpan(
+                          text: amount(item.paid),
+                          style: TextStyle(
+                            color: c.foreground,
+                            fontWeight: FontWeight.w700,
+                          ),
+                          children: [
+                            TextSpan(
+                              text: ' / ${amount(item.amount)}',
+                              style: TextStyle(
+                                color: c.muted,
+                                fontWeight: FontWeight.w400,
+                              ),
+                            ),
+                          ],
+                        ),
+                        style: const TextStyle(fontSize: 13),
+                      ),
+                      const SizedBox(height: 6),
+                      KitBar(
+                        value: item.amount == 0 ? 0 : item.paid / item.amount,
+                        color: KitColor.done,
+                      ),
+                    ],
                   ),
-                  const SizedBox(height: 6),
-                  KitBar(
-                    value: item.amount == 0 ? 0 : item.paid / item.amount,
-                    color: KitColor.done,
-                  ),
-                ],
-              ),
+                ),
+                if (onRemove == null) ?paymentAction,
+              ],
             ),
-            if (item.outstanding == 0)
-              KitStatus(c.tr('specials.paid'), KitColor.done)
-            else
-              KitMiniButton(
-                c.tr(record),
-                primary: true,
-                onPressed: () => showPaymentSheet(
-                  c,
-                  eyebrow: c.tr(record),
-                  title: item.title,
-                  balance: c.tr(
-                    'specials.balance',
-                    namedArgs: {'amount': naira(c, item.outstanding)},
-                  ),
-                  shares: [
-                    (
-                      c.tr(
-                        'specials.full',
-                        namedArgs: {'amount': naira(c, item.outstanding)},
-                      ),
-                      item.outstanding,
-                    ),
-                    (
-                      c.tr(
-                        'specials.half',
-                        namedArgs: {'amount': naira(c, half)},
-                      ),
-                      half,
+            if (onRemove != null)
+              Align(
+                alignment: AlignmentDirectional.centerEnd,
+                child: Wrap(
+                  spacing: 8,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    ?paymentAction,
+                    IconButton(
+                      visualDensity: VisualDensity.compact,
+                      tooltip: c.tr('workspaces.remove'),
+                      icon: const Icon(TmsIcons.delete, size: 17),
+                      onPressed: onRemove,
                     ),
                   ],
-                  methods: specialMethods,
-                  method: (m) => c.tr('specials.methods.$m'),
-                  amount: (kobo) => naira(c, kobo),
-                  onConfirm: onPay,
-                  saved: (kobo) => c.tr(
-                    'specials.payment_saved',
-                    namedArgs: {'amount': naira(c, kobo), 'name': item.title},
-                  ),
                 ),
               ),
           ],

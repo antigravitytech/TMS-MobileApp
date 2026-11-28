@@ -17,35 +17,80 @@ class LiveVisitorsRepository implements VisitorsRepository {
 
   String get _ws {
     final id = workspace?.id;
-    if (id == null) throw const AccountFailure(NetworkFailureType.unauthorized);
+    if (id == null) throw const AccountFailure(NetworkFailureType.forbidden);
     return Uri.encodeComponent(id);
   }
 
   @override
-  Future<List<VisitPass>> passes() async {
-    final rows = accountPayload(
+  Future<List<VisitPass>> passes({bool desk = false}) async {
+    final rows = _payload(
       await _network.get<List<dynamic>>(
         '/visitor/list-passes/$_ws/',
-        queryParameters: {'scope': 'mine'},
+        queryParameters: {'scope': desk ? 'desk' : 'mine'},
       ),
     );
     return _parse(() => [for (final p in rows.cast<_Json>()) _pass(p)]);
   }
 
   @override
-  Future<VisitPass> invite(GuestInvite invite) async {
+  Future<List<VisitorDesk>> desks() async {
+    final rows = accountPayload(
+      await _network.get<List<dynamic>>('/visitor/list-desks/$_ws/'),
+    );
+    return _parse(
+      () => [
+        for (final d in rows.cast<_Json>())
+          (
+            id: d['id'] as String,
+            name: d['name'] as String,
+            code: d['code'] as String? ?? '',
+            isDefault: d['is_default'] == true,
+          ),
+      ],
+    );
+  }
+
+  @override
+  Future<VisitPass> findPass(String code) async {
+    final body = _payload(
+      await _network.get<_Json>(
+        '/visitor/find-pass/$_ws/',
+        queryParameters: {'code': code.trim()},
+      ),
+    );
+    return _parse(() => _pass(body));
+  }
+
+  @override
+  Future<VisitPass> act(VisitPass pass, PassAction action) async {
+    final body = _payload(
+      await _network.post<_Json>(
+        '/visitor/pass-action/$_ws/${Uri.encodeComponent(pass.id)}/',
+        data: {'action': action.action},
+      ),
+    );
+    return _parse(() => _pass(body));
+  }
+
+  @override
+  Future<VisitPass> invite(
+    GuestInvite invite, {
+    String? deskId,
+    bool walkIn = false,
+    int partySize = 1,
+  }) async {
     final ws = _ws;
-    final desk = _desk ??= await _defaultDesk(ws);
+    final desk = deskId ?? (_desk ??= await _defaultDesk(ws));
     final body = _payload(
       await _network.post<_Json>(
         '/visitor/create-pass/$ws/',
         data: {
           'guest_name': invite.name,
-          'party_size': 1,
+          'party_size': partySize,
           if (invite.purpose.isNotEmpty) 'purpose': invite.purpose,
           'desk_id': desk,
           'valid_on': DateFormat('yyyy-MM-dd').format(invite.day),
-          'arrived': false,
+          'arrived': walkIn,
         },
       ),
     );
@@ -100,7 +145,19 @@ class LiveVisitorsRepository implements VisitorsRepository {
     status: p['status'] as String,
     arrivedAt: DateTime.tryParse(p['arrived_at'] as String? ?? '')?.toLocal(),
     canAnswer: p['can_answer'] == true,
+    canDesk: p['can_desk'] == true,
+    desk: p['desk'] is Map ? (p['desk'] as Map)['name'] as String? ?? '' : '',
+    host: _name(p['host']),
+    partySize: p['party_size'] as int? ?? 1,
+    holdUntil: DateTime.tryParse(p['hold_until'] as String? ?? '')?.toLocal(),
   );
+
+  static String _name(Object? user) => user is Map
+      ? [
+          user['first_name'],
+          user['last_name'],
+        ].whereType<String>().where((part) => part.isNotEmpty).join(' ')
+      : '';
 
   static T _parse<T>(T Function() read) {
     try {

@@ -1,3 +1,9 @@
+/// Where an item is in the Done → Check → Redo workflow.
+enum SchoolCheck { none, checked, redo }
+
+/// A school diary item. Reference items carry translation keys in
+/// [when], [subject] and [note] ([keyed]); live items carry plain text and
+/// a real [due] date.
 class SchoolItem {
   const SchoolItem(
     this.id,
@@ -9,20 +15,43 @@ class SchoolItem {
     this.subject = '',
     this.note = '',
     this.done = false,
+    this.check = SchoolCheck.none,
+    this.due,
+    this.childId,
+    this.keyed = true,
+    this.canMarkDone = true,
+    this.canCheck = true,
   });
   final String id, type, title, child, when, group, subject, note;
   final bool done;
-  SchoolItem toggle() => SchoolItem(
-    id,
-    type,
-    title,
-    child,
-    when,
-    group,
-    subject: subject,
-    note: note,
-    done: !done,
-  );
+  final SchoolCheck check;
+  final DateTime? due;
+  final String? childId;
+  final bool keyed, canMarkDone, canCheck;
+
+  /// Done and not yet checked: what the review card asks a parent about.
+  bool get awaitingCheck => done && check == SchoolCheck.none;
+
+  SchoolItem copyWith({bool? done, SchoolCheck? check, String? note}) =>
+      SchoolItem(
+        id,
+        type,
+        title,
+        child,
+        when,
+        group,
+        subject: subject,
+        note: note ?? this.note,
+        done: done ?? this.done,
+        check: check ?? this.check,
+        due: due,
+        childId: childId,
+        keyed: keyed,
+        canMarkDone: canMarkDone,
+        canCheck: canCheck,
+      );
+
+  SchoolItem toggle() => copyWith(done: !done, check: SchoolCheck.none);
 }
 
 const schoolExamples = [

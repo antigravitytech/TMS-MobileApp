@@ -28,6 +28,19 @@ class _ChoreAddFormState extends ConsumerState<_ChoreAddForm> {
   final _name = TextEditingController();
 
   @override
+  void initState() {
+    super.initState();
+    // The draft starts on the preview's child; live households differ.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        ref
+            .read(choresControllerProvider(widget.workspaceId).notifier)
+            .ensureWho();
+      }
+    });
+  }
+
+  @override
   void dispose() {
     _name.dispose();
     super.dispose();
@@ -40,6 +53,7 @@ class _ChoreAddFormState extends ConsumerState<_ChoreAddForm> {
     final messenger = ScaffoldMessenger.of(context);
     final navigator = Navigator.of(context);
     final failed = context.tr('workspaces.try_again');
+    final invalid = context.tr('chores.need_name');
     final added = context.tr(
       'chores.added',
       namedArgs: {
@@ -49,14 +63,18 @@ class _ChoreAddFormState extends ConsumerState<_ChoreAddForm> {
             .who,
       },
     );
-    final who = await notifier.add(_name.text, context.tr('chores.example'));
+    final outcome = await notifier.add(
+      _name.text,
+      context.tr('chores.example'),
+    );
     if (!mounted) return;
+    if (outcome == ChoreAdded.invalid) return designToast(context, invalid);
     navigator.pop();
     messenger
       ..hideCurrentSnackBar()
       ..showSnackBar(
         SnackBar(
-          content: Text(who == null ? failed : added),
+          content: Text(outcome == ChoreAdded.added ? added : failed),
           behavior: SnackBarBehavior.floating,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16),
@@ -68,6 +86,8 @@ class _ChoreAddFormState extends ConsumerState<_ChoreAddForm> {
   @override
   Widget build(BuildContext c) {
     final d = ref.watch(choresControllerProvider(widget.workspaceId)).draft;
+    final people = ref.watch(choreAssigneesProvider(widget.workspaceId));
+    final who = people.where((p) => p.name == d.who).firstOrNull;
     final actions = ref.read(
       choresControllerProvider(widget.workspaceId).notifier,
     );
@@ -92,11 +112,11 @@ class _ChoreAddFormState extends ConsumerState<_ChoreAddForm> {
           child: Row(
             spacing: 8,
             children: [
-              for (final name in choreAssignees)
+              for (final person in people)
                 _Person(
-                  name: name,
-                  selected: d.who == name,
-                  onTap: () => actions.pickWho(name),
+                  name: person.name,
+                  selected: d.who == person.name,
+                  onTap: () => actions.pickWho(person.name),
                 ),
             ],
           ),
@@ -125,17 +145,25 @@ class _ChoreAddFormState extends ConsumerState<_ChoreAddForm> {
                     ),
                   ),
                   Text(
-                    c.tr('chores.points_hint'),
+                    // Household people without an app account can't earn.
+                    c.tr(
+                      who == null || who.earns
+                          ? 'chores.points_hint'
+                          : 'chores.points_need_account',
+                      namedArgs: {'name': d.who},
+                    ),
                     style: TextStyle(fontSize: 12, color: c.muted),
                   ),
                 ],
               ),
             ),
-            _Step('−', c.tr('chores.fewer'), () => actions.stepPoints(-5)),
-            const SizedBox(width: 6),
-            KitPoints(d.points, large: true),
-            const SizedBox(width: 6),
-            _Step('+', c.tr('chores.more'), () => actions.stepPoints(5)),
+            if (who == null || who.earns) ...[
+              _Step('−', c.tr('chores.fewer'), () => actions.stepPoints(-5)),
+              const SizedBox(width: 6),
+              KitPoints(d.points, large: true),
+              const SizedBox(width: 6),
+              _Step('+', c.tr('chores.more'), () => actions.stepPoints(5)),
+            ],
           ],
         ),
         const SizedBox(height: 20),

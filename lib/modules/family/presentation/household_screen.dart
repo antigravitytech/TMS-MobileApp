@@ -1,6 +1,11 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../core/config/environment.dart';
+import '../../home/application/live_home.dart';
+import '../../authentication/application/account_session.dart';
+import '../application/family_space.dart';
 import '../../../router/tms_routes.dart';
 import '../../../shared/design/design_tokens.dart';
 import '../../../shared/design/design_widgets.dart';
@@ -12,15 +17,48 @@ import '../../workspace/domain/workspace_kind.dart';
 import '../../../shared/kit/kit.dart';
 import '../../../shared/kit/kit_visuals.dart';
 import '../../workspace/presentation/widgets/workspace_ui.dart';
+import 'widgets/household_message.dart';
 import 'widgets/household_sheets.dart';
 
 class HouseholdScreen extends ConsumerWidget {
   const HouseholdScreen({super.key});
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final space = ref.watch(localWorkspacesProvider).asData?.value.active;
+    final live = ref.watch(environmentProvider).isLive;
+    final active = live ? ref.watch(activeLiveWorkspaceProvider) : null;
+    if (live && active?.kind != 'family') {
+      final waiting = ref.watch(accountWorkspacesProvider).isLoading;
+      return DesignPage(
+        title: context.tr('household.title'),
+        children: [
+          if (waiting)
+            const Center(child: CircularProgressIndicator())
+          else ...[
+            DesignLabel(context.tr('workspaces.section_unavailable')),
+            DesignButton(
+              context.tr('common.home'),
+              onPressed: () => TmsRoute.home.reset(context),
+            ),
+          ],
+        ],
+      );
+    }
+    final id = live
+        ? active?.id
+        : ref.watch(localWorkspacesProvider).asData?.value.active?.id;
+    final hub = id == null ? null : ref.watch(familySpaceProvider(id));
+    final space = hub?.value?.space;
     if (space == null) {
-      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+      return Scaffold(
+        body: Center(
+          child: hub?.hasError == true
+              ? DesignButton(
+                  context.tr('workspaces.try_again'),
+                  onPressed: () => ref.invalidate(familySpaceProvider(id!)),
+                )
+              : const CircularProgressIndicator(),
+        ),
+      );
     }
     final people = space.items(WorkspaceSection.household).toList();
     return Scaffold(
@@ -46,7 +84,10 @@ class HouseholdScreen extends ConsumerWidget {
                 primary: true,
                 icon: TmsIcons.add,
                 tooltip: context.tr('household.add_member'),
-                onPressed: () => WorkspaceSection.household.open(context),
+                // Live members join by invite, which Account handles.
+                onPressed: () => live
+                    ? TmsRoute.account.open(context)
+                    : WorkspaceSection.household.open(context),
               ),
             ),
             Expanded(
@@ -94,53 +135,57 @@ class HouseholdScreen extends ConsumerWidget {
                       ],
                     ),
                   ],
-                  const SizedBox(height: 18),
-                  DesignEntrance(
-                    order: 6,
-                    child: Material(
-                      color: Colors.transparent,
-                      child: InkWell(
-                        borderRadius: BorderRadius.circular(22),
-                        onTap: () => showHouseholdTablet(context),
-                        child: KitCard(
-                          child: Row(
-                            spacing: 12,
-                            children: [
-                              const KitTile(
-                                TmsIcons.tablet,
-                                color: DesignColor.teal,
-                              ),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      context.tr('household.tablet'),
-                                      style: const TextStyle(
-                                        fontSize: 15,
-                                        fontWeight: FontWeight.w600,
-                                      ),
-                                    ),
-                                    Text(
-                                      context.tr('household.tablet_detail'),
-                                      style: TextStyle(
-                                        fontSize: 12,
-                                        color: context.muted,
-                                      ),
-                                    ),
-                                  ],
+                  // The backend has no shared-tablet PIN switch yet.
+                  if (!live) ...[
+                    const SizedBox(height: 18),
+                    DesignEntrance(
+                      order: 6,
+                      child: Material(
+                        color: Colors.transparent,
+                        child: InkWell(
+                          borderRadius: BorderRadius.circular(22),
+                          onTap: () => showHouseholdTablet(context),
+                          child: KitCard(
+                            child: Row(
+                              spacing: 12,
+                              children: [
+                                const KitTile(
+                                  TmsIcons.tablet,
+                                  color: DesignColor.teal,
                                 ),
-                              ),
-                              KitStatus(
-                                context.tr('household.on'),
-                                KitColor.done,
-                              ),
-                            ],
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        context.tr('household.tablet'),
+                                        style: const TextStyle(
+                                          fontSize: 15,
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                      Text(
+                                        context.tr('household.tablet_detail'),
+                                        style: TextStyle(
+                                          fontSize: 12,
+                                          color: context.muted,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                KitStatus(
+                                  context.tr('household.on'),
+                                  KitColor.done,
+                                ),
+                              ],
+                            ),
                           ),
                         ),
                       ),
                     ),
-                  ),
+                  ],
                 ],
               ),
             ),
@@ -167,6 +212,9 @@ class HouseholdScreen extends ConsumerWidget {
       builder: (_) => HouseholdMemberSheet(member: member),
     );
     if (!context.mounted || action == null) return;
+    if (action == 'message' && ref.read(environmentProvider).isLive) {
+      return messageHouseholdMember(context, ref, member);
+    }
     if (action == 'task') {
       ref
           .read(familyTaskDraftProvider(space.id))

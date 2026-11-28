@@ -9,8 +9,20 @@ class VisitPass {
     this.purpose = '',
     this.arrivedAt,
     this.canAnswer = false,
+    this.canDesk = false,
+    this.desk = '',
+    this.host = '',
+    this.partySize = 1,
+    this.holdUntil,
   });
   final String id, code, guest, purpose;
+
+  /// The desk's name and the host's display name, when the server sends them.
+  final String desk, host;
+  final int partySize;
+
+  /// When an `on_hold` pass turns into `hold_over`.
+  final DateTime? holdUntil;
   final DateTime validOn;
 
   /// The server's status: `expected`, `waiting`, `admitted`, `on_hold`,
@@ -20,6 +32,20 @@ class VisitPass {
 
   /// Whether I (as host or desk receiver) can let them in.
   final bool canAnswer;
+
+  /// Whether I work the front desk (gate) and can arrive or close the pass.
+  final bool canDesk;
+
+  /// Still in play: not yet closed by the guest leaving, a refusal,
+  /// cancellation or expiry.
+  bool get open => const {
+    'expected',
+    'waiting',
+    'admitted',
+    'on_hold',
+    'hold_over',
+    'inside',
+  }.contains(status);
 
   bool get needsAnswer =>
       canAnswer && (status == 'waiting' || status == 'hold_over');
@@ -37,6 +63,21 @@ enum GuestAnswer {
 
 /// A new invitation.
 typedef GuestInvite = ({String name, DateTime day, String purpose});
+
+/// A place guests are going, such as an estate block.
+typedef VisitorDesk = ({String id, String name, String code, bool isDefault});
+
+/// Front-desk and host steps on a pass, besides answering it.
+enum PassAction {
+  arrive('arrive'),
+  ping('ping'),
+  inside('inside'),
+  leave('leave'),
+  cancel('cancel');
+
+  const PassAction(this.action);
+  final String action;
+}
 
 /// The server turned an action down and said why, for example
 /// "Only Finance can answer this guest."

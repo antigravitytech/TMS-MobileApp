@@ -12,6 +12,7 @@ class LiveBirthdaysRepository implements BirthdaysRepository {
       _network.get<Map<String, dynamic>>('/birthday/get-calendar/$id/'),
       _network.get<Map<String, dynamic>>('/birthday/get-feed/$id/'),
     ]);
+    requireAuthorizedResponses([calendar, feed]);
     final days = accountPayload(calendar);
     final mine = accountPayload(feed);
     return _parse(

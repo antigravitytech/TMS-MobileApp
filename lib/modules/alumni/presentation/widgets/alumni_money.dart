@@ -5,14 +5,24 @@ import '../../../../shared/design/design_tokens.dart';
 import '../../../../shared/design/design_widgets.dart';
 import '../../../../shared/design/tms_icons.dart';
 import '../../../specials/presentation/widgets/special_widgets.dart';
+import '../../../workspace/domain/local_workspace.dart';
 import '../../../workspace/domain/workspace_kind.dart';
 import '../../application/alumni_controller.dart';
+import '../../domain/alumni_board.dart';
 import '../../data/alumni_reference.dart';
 
 class AlumniOverview extends StatelessWidget {
-  const AlumniOverview({super.key, required this.view, required this.onTab});
+  const AlumniOverview({
+    super.key,
+    required this.view,
+    required this.onTab,
+    this.board,
+  });
   final AlumniView view;
   final ValueChanged<AlumniTab> onTab;
+
+  /// The live committee board; previews use the committee records instead.
+  final List<AlumniCommittee>? board;
   @override
   Widget build(BuildContext c) {
     final info = view.info;
@@ -26,6 +36,7 @@ class AlumniOverview extends StatelessWidget {
       (r) => r.id.startsWith(alumniRefPrefix),
     );
     return ListView(
+      physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.fromLTRB(20, 14, 20, 110),
       children: [
         if (info?.date != null)
@@ -62,8 +73,12 @@ class AlumniOverview extends StatelessWidget {
               () => onTab(AlumniTab.dues),
             ),
             (
-              '${view.committees.length}',
-              c.plural('alumni.kpi.committees', view.openTodos),
+              '${board?.length ?? view.committees.length}',
+              c.plural(
+                'alumni.kpi.committees',
+                board?.fold<int>(0, (sum, k) => sum + k.cards.length) ??
+                    view.openTodos,
+              ),
               TmsIcons.people,
               DesignColor.teal,
               () => onTab(AlumniTab.committees),
@@ -109,8 +124,19 @@ class AlumniOverview extends StatelessWidget {
 
 /// Dues & pledges, on the shared collection tab.
 class AlumniDues extends StatelessWidget {
-  const AlumniDues({super.key, required this.view});
+  const AlumniDues({
+    super.key,
+    required this.view,
+    this.onAdd,
+    this.onPay,
+    this.onRemove,
+    this.busy = false,
+  });
   final AlumniView view;
+  final VoidCallback? onAdd;
+  final Future<bool> Function(WorkspaceRecord, int)? onPay;
+  final ValueChanged<WorkspaceRecord>? onRemove;
+  final bool busy;
   @override
   Widget build(BuildContext c) => SpecialCollectionTab(
     workspace: view.space,
@@ -120,5 +146,12 @@ class AlumniDues extends StatelessWidget {
     intro: 'alumni.dues_intro',
     record: 'specials.record_payment',
     add: 'alumni.add_pledge',
+    onAdd: onAdd,
+    onPay: onPay,
+    onRemove: onRemove,
+    busy: busy,
+    paymentFailure: onPay == null
+        ? null
+        : c.tr('alumni.live.payment_check_balance'),
   );
 }

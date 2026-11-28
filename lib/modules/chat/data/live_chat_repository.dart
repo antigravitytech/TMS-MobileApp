@@ -21,7 +21,7 @@ class LiveChatRepository implements ChatRepository {
   String get _workspaceId {
     final id = workspace?.id;
     if (id == null) {
-      throw const AccountFailure(NetworkFailureType.unauthorized);
+      throw const AccountFailure(NetworkFailureType.forbidden);
     }
     return Uri.encodeComponent(id);
   }
@@ -39,6 +39,7 @@ class LiveChatRepository implements ChatRepository {
         queryParameters: {'page_size': 1},
       ),
     ]);
+    requireAuthorizedResponses([conversations, requests]);
     final items = _items(accountPayload(conversations));
     final pending = _items(accountPayload(requests));
     return _parse(() {
@@ -105,21 +106,38 @@ class LiveChatRepository implements ChatRepository {
     required bool group,
     String title = '',
   }) async {
+    if (!group) return startDirect(people.single);
     final id = _workspaceId;
     final detail = accountPayload(
-      group
-          ? await _network.post<Json>(
-              '/chat/create-conversation/$id/',
-              data: {
-                'kind': 'group',
-                if (title.trim().isNotEmpty) 'title': title.trim(),
-                'member_ids': [for (final p in people) p.id],
-              },
-            )
-          : await _network.post<Json>(
-              '/chat/start-dm/$id/',
-              data: {'user_id': people.single.id},
-            ),
+      await _network.post<Json>(
+        '/chat/create-conversation/$id/',
+        data: {
+          'kind': 'group',
+          if (title.trim().isNotEmpty) 'title': title.trim(),
+          'member_ids': [for (final p in people) p.id],
+        },
+      ),
+    );
+    return _parse(() => _row(detail));
+  }
+
+  @override
+  Future<ChatRow> startTask(String taskId) async {
+    final detail = accountPayload(
+      await _network.post<Json>(
+        '/chat/start-task-conversation/${Uri.encodeComponent(taskId)}/',
+      ),
+    );
+    return _parse(() => _row(detail));
+  }
+
+  @override
+  Future<ChatRow> startDirect(ChatContact person) async {
+    final detail = accountPayload(
+      await _network.post<Json>(
+        '/chat/start-dm/$_workspaceId/',
+        data: {'user_id': person.id},
+      ),
     );
     return _parse(() => _row(detail));
   }

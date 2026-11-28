@@ -13,6 +13,7 @@ import '../application/tasks_controller.dart';
 import '../domain/task.dart';
 import 'tasks_screen.dart' show taskErrorMessage;
 import 'widgets/task_card.dart';
+import 'widgets/task_conversation.dart';
 import 'widgets/task_labels.dart';
 
 part 'widgets/task_detail_sections.dart';
@@ -191,7 +192,7 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
                               ),
                               onTap: () {
                                 Navigator.pop(sheet);
-                                TmsRoute.conversation.open(context);
+                                openTaskConversation(context, ref, task);
                               },
                             ),
                           ),
@@ -316,7 +317,8 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
                         child: DesignIcon(
                           icon: TmsIcons.chat,
                           label: context.tr('tasks.open_conversation'),
-                          onPressed: () => TmsRoute.conversation.open(context),
+                          onPressed: () =>
+                              openTaskConversation(context, ref, task),
                         ),
                       ),
                       const SizedBox(width: 10),

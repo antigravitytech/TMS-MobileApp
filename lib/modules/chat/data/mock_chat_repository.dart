@@ -49,7 +49,15 @@ class MockChatRepository implements ChatRepository {
               ? people.map((p) => p.name.split(' ').first).join(', ')
               : title.trim(),
         )
-      : people.first.row;
+      : startDirect(people.first);
+
+  @override
+  Future<ChatRow> startDirect(ChatContact person) async => person.row;
+
+  /// The preview has no task threads; its task chat opens the reference one.
+  @override
+  Future<ChatRow> startTask(String taskId) =>
+      throw UnsupportedError('Prototype threads are local');
 
   @override
   Future<void> respond(ChatRequest request, {required bool accept}) async {}

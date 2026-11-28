@@ -14,11 +14,15 @@ class FamilyHomeMetric extends StatelessWidget {
     super.key,
     required this.index,
     required this.workspace,
-    this.readOnly = false,
+    this.live = false,
+    this.schoolCount,
+    this.billsDue,
   });
   final int index;
   final LocalWorkspace workspace;
-  final bool readOnly;
+  final bool live;
+  final int? schoolCount;
+  final List<WorkspaceRecord>? billsDue;
   @override
   Widget build(BuildContext context) {
     final color = [
@@ -31,10 +35,10 @@ class FamilyHomeMetric extends StatelessWidget {
       WorkspaceSection.chores,
       WorkspaceSection.school,
       WorkspaceSection.bills,
-      readOnly ? WorkspaceSection.shopping : WorkspaceSection.plans,
+      live ? WorkspaceSection.shopping : WorkspaceSection.plans,
     ];
     return DesignCard(
-      onTap: readOnly ? null : () => sections[index].open(context),
+      onTap: () => sections[index].open(context),
       padding: const EdgeInsets.all(14),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -52,7 +56,7 @@ class FamilyHomeMetric extends StatelessWidget {
                 TmsIcons.shoppingBag,
                 TmsIcons.school,
                 TmsIcons.receipt,
-                readOnly ? TmsIcons.shoppingCart : TmsIcons.calendar,
+                live ? TmsIcons.shoppingCart : TmsIcons.calendar,
               ][index],
               color: color,
               size: 18,
@@ -60,7 +64,9 @@ class FamilyHomeMetric extends StatelessWidget {
           ),
           const SizedBox(height: 5),
           Text(
-            '${_value()}',
+            NumberFormat.decimalPattern(
+              context.locale.toString(),
+            ).format(_value()),
             style: const TextStyle(fontSize: 27, fontWeight: FontWeight.w700),
           ),
           const SizedBox(height: 4),
@@ -75,7 +81,7 @@ class FamilyHomeMetric extends StatelessWidget {
                       'family_reference.chores',
                       'family_reference.school',
                       '',
-                      readOnly
+                      live
                           ? 'more.tools.shopping'
                           : 'workspaces.sections.plans.title',
                     ][index],
@@ -89,6 +95,9 @@ class FamilyHomeMetric extends StatelessWidget {
 
   /// Unpaid bills due in the next seven days and what they still owe.
   (int, int) get _dueThisWeek {
+    if (billsDue case final due?) {
+      return (due.length, due.fold(0, (s, b) => s + b.outstanding));
+    }
     final now = DateTime.now();
     final start = DateTime(now.year, now.month, now.day);
     final end = start.add(const Duration(days: 7));
@@ -114,14 +123,15 @@ class FamilyHomeMetric extends StatelessWidget {
           )
           .length,
     1 =>
-      workspace
-          .items(WorkspaceSection.school)
-          .where((r) => r.status == WorkspaceStatus.submitted)
-          .length,
+      schoolCount ??
+          workspace
+              .items(WorkspaceSection.school)
+              .where((r) => r.status == WorkspaceStatus.submitted)
+              .length,
     2 => _dueThisWeek.$1,
     _ =>
       workspace
-          .items(readOnly ? WorkspaceSection.shopping : WorkspaceSection.plans)
+          .items(live ? WorkspaceSection.shopping : WorkspaceSection.plans)
           .length,
   };
 }

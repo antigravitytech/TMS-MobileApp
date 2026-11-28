@@ -6,11 +6,13 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/config/environment.dart';
 import '../../../router/tms_routes.dart';
 import '../../../shared/design/design_tokens.dart';
 import '../../../shared/design/design_widgets.dart';
 import '../../../shared/design/tms_icons.dart';
 import '../../workspace/application/workspace_preview.dart';
+import '../../home/application/live_home.dart';
 import '../../workspace/domain/workspace_kind.dart';
 import '../../../shared/kit/kit_visuals.dart';
 import '../../workspace/presentation/widgets/workspace_ui.dart';
@@ -27,21 +29,34 @@ part 'widgets/live_thread.dart';
 class ConversationScreen extends ConsumerWidget {
   const ConversationScreen({super.key});
   @override
-  Widget build(BuildContext context, WidgetRef ref) => ref
-      .watch(chatDirectoryProvider)
-      .when(
-        data: (d) => _Thread(key: ValueKey(d.workspace), directory: d),
-        loading: () =>
-            const Scaffold(body: Center(child: CircularProgressIndicator())),
-        error: (_, _) => Scaffold(
-          body: Center(
-            child: DesignButton(
-              context.tr('workspaces.try_again'),
-              onPressed: () => ref.invalidate(chatDirectoryProvider),
+  Widget build(BuildContext context, WidgetRef ref) {
+    final workspace = ref.watch(environmentProvider).isLive
+        ? ref.watch(activeLiveWorkspaceProvider)
+        : null;
+    if (workspace != null) {
+      final peer = ref.watch(
+        chatSessionProvider(workspace.id).select((s) => s.selected),
+      );
+      if (peer != null && peer.id.isNotEmpty) {
+        return _LiveThread(key: ValueKey(peer.id), peer: peer);
+      }
+    }
+    return ref
+        .watch(chatDirectoryProvider)
+        .when(
+          data: (d) => _Thread(key: ValueKey(d.workspace), directory: d),
+          loading: () =>
+              const Scaffold(body: Center(child: CircularProgressIndicator())),
+          error: (_, _) => Scaffold(
+            body: Center(
+              child: DesignButton(
+                context.tr('workspaces.try_again'),
+                onPressed: () => ref.invalidate(chatDirectoryProvider),
+              ),
             ),
           ),
-        ),
-      );
+        );
+  }
 }
 
 class _Thread extends ConsumerStatefulWidget {

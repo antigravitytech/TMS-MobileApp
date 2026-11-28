@@ -1,0 +1,209 @@
+{
+  "chat": {
+    "send": "Yi",
+    "labels": {
+      "tasks": "Eyin",
+      "submitted": "A yi o",
+      "team": "Egbe",
+      "in_progress": "Be tun"
+    }
+  },
+  "common": {
+    "back": "Ya kpe",
+    "chat": "Ezhin",
+    "completed": "O kpe",
+    "continue": "Ga yigbe",
+    "done": "O kpe",
+    "files": "Fayil",
+    "high": "Gbangba",
+    "home": "Emi",
+    "in_progress": "Be tun",
+    "low": "Wangi",
+    "medium": "Ni tsakiya",
+    "member": "Eza egbe",
+    "more": "Ye wangi",
+    "new_task": "Eyin gbere",
+    "not_started": "A ma tan",
+    "notifications": "Labari",
+    "overdue": "Gan wo",
+    "profile": "Profile mi",
+    "projects": "Projekt",
+    "reports": "Rahoto",
+    "returned": "A ya kpe",
+    "search": "Wo",
+    "settings": "Saitin",
+    "sign_out": "Lo ye",
+    "submitted": "A yi o",
+    "tasks": "Eyin",
+    "team": "Egbe",
+    "today": "Ezangi",
+    "tomorrow": "Tsuwo"
+  },
+  "files": {
+    "upload": "Dora"
+  },
+  "more": {
+    "teams": "Egbe",
+    "tools": {
+      "projects": "Projekt",
+      "teams": "Egbe",
+      "files": "Fayil",
+      "reports": "Rahoto",
+      "home": "Emi",
+      "new_task": "Eyin gbere",
+      "chat": "Ezhin"
+    }
+  },
+  "navigation": {
+    "approvals": "Yarda",
+    "my_tasks": "Eyin mi"
+  },
+  "notifications": {
+    "yesterday": "Sangi"
+  },
+  "authentication": {
+    "sign_out": "Lo ye"
+  },
+  "profile": {
+    "owner": "Nya emi"
+  },
+  "reports": {
+    "my_team": "Egbe mi",
+    "this_month": "Etswa ma",
+    "this_week": "Sati ma"
+  },
+  "search": {
+    "people": "Eza",
+    "cancel": "Kpe"
+  },
+  "settings": {
+    "account": "Akaunt"
+  },
+  "tasks": {
+    "my_tasks": "Eyin mi"
+  },
+  "teams": {
+    "this_week": "Sati ma",
+    "teams": "Egbe"
+  },
+  "workspaces": {
+    "cancel": "Kpe",
+    "edit_record": "Gyara",
+    "save": "Ga",
+    "sections": {
+      "tasks": {
+        "title": "Eyin"
+      }
+    },
+    "status": {
+      "done": "O kpe",
+      "inProgress": "Be tun"
+    },
+    "overdue": "Gan wo"
+  },
+  "family": {
+    "today": "Ezangi",
+    "tomorrow": "Tsuwo",
+    "confirm_when_today": "Ezangi",
+    "confirm_when_tomorrow": "Tsuwo"
+  },
+  "workspace_quick_add": {
+    "new_task": "Eyin gbere"
+  },
+  "family_home": {
+    "quick_save": "Ga"
+  },
+  "family_reference": {
+    "open": "Kpe"
+  },
+  "school": {
+    "overdue": "Gan wo",
+    "this_week": "Sati ma",
+    "group_od": "Gan wo",
+    "group_wk": "Sati ma",
+    "yesterday": "Sangi",
+    "add_button": "Ka ye"
+  },
+  "family_plans": {
+    "cancel": "Kpe",
+    "status_not_started": "A ma tan",
+    "status_in_progress": "Be tun",
+    "status_returned": "A ya kpe",
+    "status_completed": "O kpe"
+  },
+  "shopping": {
+    "back": "Ya kpe",
+    "add": "Ka ye"
+  },
+  "chores": {
+    "dues": {
+      "today": "Ezangi",
+      "tomorrow": "Tsuwo",
+      "week": "Sati ma"
+    },
+    "filters": {
+      "ip": "Be tun",
+      "done": "O kpe"
+    },
+    "points_tail": "Sati ma",
+    "in_progress": "Be tun"
+  },
+  "rewards": {
+    "kpi": {
+      "overdue": "Gan wo"
+    }
+  },
+  "individual": {
+    "add": "Ka ye",
+    "priority": {
+      "high": "Gbangba",
+      "low": "Wangi",
+      "med": "Ni tsakiya"
+    },
+    "tomorrow": "Tsuwo",
+    "not_started": "A ma tan",
+    "done": "O kpe",
+    "this_week": "Sati ma",
+    "yesterday": "Sangi",
+    "sees": {
+      "files": "Fayil"
+    }
+  },
+  "church": {
+    "more": "Ye wangi",
+    "this_month": "Etswa ma",
+    "send": "Yi",
+    "stages": {
+      "member": "Eza egbe"
+    },
+    "next": {
+      "class": "Eza egbe"
+    },
+    "add": "Ka ye"
+  },
+  "specials": {
+    "reports": "Rahoto",
+    "add": "Ka ye"
+  },
+  "estate": {
+    "days": {
+      "today": "Ezangi",
+      "tomorrow": "Tsuwo"
+    }
+  },
+  "event": {
+    "next": "Lo gaba"
+  },
+  "committee": {
+    "live": {
+      "cancel": "Kpe"
+    },
+    "actions": {
+      "stages": {
+        "doing": "Be tun",
+        "done": "O kpe"
+      }
+    },
+    "save": "Ga"
+  }
+}

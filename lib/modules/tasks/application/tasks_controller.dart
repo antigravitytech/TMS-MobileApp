@@ -6,14 +6,55 @@ import '../domain/task.dart';
 
 /// One list tab's tasks and every tab's count. Network requests already
 /// retry, so failures show at once.
-final tasksListProvider = FutureProvider.autoDispose
-    .family<TaskList, TaskScope>(
-      (ref, scope) => guardSession(
-        ref,
-        () => ref.watch(tasksRepositoryProvider).list(scope),
-      ),
+final tasksListProvider = AsyncNotifierProvider.autoDispose
+    .family<TasksList, TaskList, TaskScope>(
+      TasksList.new,
       retry: (_, _) => null,
     );
+
+/// One tab's tasks, a page at a time. Scrolling to the end loads the next
+/// page and appends it.
+class TasksList extends AsyncNotifier<TaskList> {
+  TasksList(this.scope);
+  final TaskScope scope;
+  bool _loading = false;
+
+  /// Whether the next page is on its way.
+  bool get loadingMore => _loading;
+
+  @override
+  Future<TaskList> build() {
+    _loading = false;
+    return guardSession(
+      ref,
+      () => ref.watch(tasksRepositoryProvider).list(scope),
+    );
+  }
+
+  /// Loads the next page, if there is one. Returns false when it failed;
+  /// the list stays as it was so the next scroll can try again.
+  Future<bool> loadMore() async {
+    final current = state.value;
+    if (current == null || !current.hasMore || _loading) return true;
+    _loading = true;
+    try {
+      final next = await guardSession(
+        ref,
+        () => ref
+            .read(tasksRepositoryProvider)
+            .list(scope, page: current.page + 1),
+      );
+      if (ref.mounted && identical(state.value, current)) {
+        state = AsyncData(current.append(next));
+      }
+      return true;
+    } catch (_) {
+      return false;
+    } finally {
+      _loading = false;
+    }
+  }
+}
 
 /// The task on the detail screen: the tapped task, passed along so opening
 /// it needs no request. Actions replace it with the server's copy.

@@ -2,6 +2,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/config/environment.dart';
 import '../../../router/tms_routes.dart';
 import '../../../shared/design/design_tokens.dart';
 import '../../../shared/design/design_widgets.dart';
@@ -13,6 +14,8 @@ import '../../../shared/kit/kit_visuals.dart';
 import '../../workspace/presentation/widgets/workspace_ui.dart';
 import '../application/gigs_controller.dart';
 import 'widgets/gig_card.dart';
+import 'widgets/gig_edit_sheet.dart';
+import 'widgets/project_sharing_sheet.dart';
 
 /// Template icon and tile tint, in catalog order (`null` is the lavender tile).
 const _templates = <(IconData, Color?)>[
@@ -34,24 +37,28 @@ class GigsScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext c, WidgetRef ref) {
-    final gigs = ref.watch(gigsProvider(workspace.id));
-    final actions = ref.read(gigsControllerProvider(workspace.id));
+    final live = ref.watch(environmentProvider).isLive;
+    final load = ref.watch(gigsProvider(workspace.id));
+    final gigs = load.value ?? const <WorkspaceRecord>[];
+    final actions = ref.read(gigsProvider(workspace.id).notifier);
     Future<void> start(int i) async {
       final key = 'studio.gigs.g$i';
       final name = c.tr('$key.name');
-      final ok = await actions.start(
+      final outcome = await actions.start((
         name: name,
         description: c.tr('$key.description'),
         milestones: [for (var j = 0; j < 3; j++) c.tr('$key.m$j')],
         client: c.tr('individual.new_client'),
-      );
+      ));
       if (!c.mounted) return;
-      designToast(
-        c,
-        ok
-            ? c.tr('studio.gig_started', namedArgs: {'name': name})
-            : c.tr('workspaces.try_again'),
-      );
+      designToast(c, switch (outcome) {
+        GigOutcome.saved => c.tr(
+          'studio.gig_started',
+          namedArgs: {'name': name},
+        ),
+        GigOutcome.partial => c.tr('individual.gig.started_partly'),
+        _ => c.tr('workspaces.try_again'),
+      });
     }
 
     Widget heading(String title, {Widget? trailing}) => Padding(
@@ -136,7 +143,34 @@ class GigsScreen extends ConsumerWidget {
                     c.tr('individual.running'),
                     trailing: KitCount(gigs.length),
                   ),
-                  if (gigs.isEmpty)
+                  if (load.isLoading && !load.hasValue)
+                    const Padding(
+                      padding: EdgeInsets.all(20),
+                      child: Center(child: CircularProgressIndicator()),
+                    )
+                  else if (load.hasError && !load.hasValue)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 20),
+                      child: KitCard(
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                c.tr('workspaces.try_again'),
+                                style: TextStyle(color: c.muted),
+                              ),
+                            ),
+                            IconButton(
+                              tooltip: c.tr('workspaces.try_again'),
+                              icon: const Icon(TmsIcons.history),
+                              onPressed: () =>
+                                  ref.invalidate(gigsProvider(workspace.id)),
+                            ),
+                          ],
+                        ),
+                      ),
+                    )
+                  else if (gigs.isEmpty)
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 20),
                       child: KitCard(
@@ -154,9 +188,38 @@ class GigsScreen extends ConsumerWidget {
                         order: i,
                         child: GigCard(
                           gig: gig,
+                          onEdit: () async {
+                            final edit = await showGigEditSheet(c, gig);
+                            if (edit == null || !c.mounted) return;
+                            final outcome = await actions.save(gig, edit);
+                            if (c.mounted) {
+                              designToast(c, gigOutcomeText(c, outcome));
+                            }
+                          },
+                          onRetry: () async {
+                            final outcome = await actions.recover(gig);
+                            if (c.mounted) {
+                              designToast(c, gigOutcomeText(c, outcome));
+                            }
+                          },
+                          onShare: live
+                              ? () => showProjectAccess(c, workspace.id, (
+                                  id: gig.id,
+                                  name: gig.title,
+                                ))
+                              : null,
                           onMilestone: (m) async {
-                            final ok = await actions.toggleMilestone(gig, m);
-                            if (!ok && c.mounted) {
+                            final outcome = await actions.toggleMilestone(
+                              gig,
+                              m,
+                            );
+                            if (!c.mounted) return;
+                            if (outcome == GigOutcome.fromTasks) {
+                              designToast(
+                                c,
+                                c.tr('individual.milestone_from_tasks'),
+                              );
+                            } else if (outcome == GigOutcome.failed) {
                               designToast(c, c.tr('workspaces.try_again'));
                             }
                           },

@@ -7,7 +7,10 @@ import '../../../../shared/design/design_widgets.dart';
 import '../../../../shared/design/design_tokens.dart';
 import '../../domain/local_workspace.dart';
 import '../../domain/workspace_kind.dart';
+import '../../application/workspace_writer.dart';
 import '../../../../shared/design/tms_icons.dart';
+
+export '../../domain/workspace_amount.dart';
 
 part 'workspace_navigation.dart';
 
@@ -179,15 +182,6 @@ String workspaceAmount(BuildContext context, int kobo) => context.tr(
   },
 );
 
-int? parseWorkspaceAmount(String raw) {
-  final match = RegExp(
-    r'^(\d{1,10})(?:[.,](\d{1,2}))?$',
-  ).firstMatch(raw.trim());
-  if (match == null) return null;
-  return int.parse(match[1]!) * 100 +
-      int.parse((match[2] ?? '').padRight(2, '0'));
-}
-
 Future<bool> saveWorkspaceChange(
   BuildContext context,
   Future<void> Function() action,
@@ -199,11 +193,11 @@ Future<bool> saveWorkspaceChange(
     if (context.mounted) {
       designToast(
         context,
-        context.tr(
-          error is PointsAlreadySpent
-              ? 'workspaces.points_spent'
-              : 'workspaces.save_failed',
-        ),
+        context.tr(switch (error) {
+          PointsAlreadySpent() => 'workspaces.points_spent',
+          WorkspaceChangeUnavailable() => 'workspaces.change_unavailable',
+          _ => 'workspaces.save_failed',
+        }),
       );
     }
     return false;

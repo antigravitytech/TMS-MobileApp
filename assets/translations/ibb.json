@@ -1,0 +1,209 @@
+{
+  "chat": {
+    "send": "Nö",
+    "labels": {
+      "tasks": "Utom",
+      "submitted": "Önö",
+      "team": "Otu",
+      "in_progress": "Ke edinam"
+    }
+  },
+  "common": {
+    "back": "Fiak",
+    "chat": "Nneme",
+    "completed": "Ama okure",
+    "continue": "Ka iso",
+    "done": "Okure",
+    "files": "Fayil",
+    "high": "Ököñ",
+    "home": "Ufok",
+    "in_progress": "Ke edinam",
+    "low": "Ösuhöre",
+    "medium": "Uföt",
+    "member": "Andibuana",
+    "more": "Efen",
+    "new_task": "Mbufa utom",
+    "not_started": "Ikötöñöke",
+    "notifications": "Etop",
+    "overdue": "Ini ama ebe",
+    "profile": "Profile mi",
+    "projects": "Projekt",
+    "reports": "Ripot",
+    "returned": "Afiak",
+    "search": "Yom",
+    "settings": "Saitin",
+    "sign_out": "Wörö",
+    "submitted": "Önö",
+    "tasks": "Utom",
+    "team": "Otu",
+    "today": "Mfin",
+    "tomorrow": "Mkpöñ"
+  },
+  "files": {
+    "upload": "Dön"
+  },
+  "more": {
+    "teams": "Otu",
+    "tools": {
+      "projects": "Projekt",
+      "teams": "Otu",
+      "files": "Fayil",
+      "reports": "Ripot",
+      "home": "Ufok",
+      "new_task": "Mbufa utom",
+      "chat": "Nneme"
+    }
+  },
+  "navigation": {
+    "approvals": "Unyime",
+    "my_tasks": "Utom mi"
+  },
+  "notifications": {
+    "yesterday": "Mkpöñ"
+  },
+  "authentication": {
+    "sign_out": "Wörö"
+  },
+  "profile": {
+    "owner": "Andinyene"
+  },
+  "reports": {
+    "my_team": "Otu mi",
+    "this_month": "Öfiöñ emi",
+    "this_week": "Urua emi"
+  },
+  "search": {
+    "people": "Owo",
+    "cancel": "Tre"
+  },
+  "settings": {
+    "account": "Akaunt"
+  },
+  "tasks": {
+    "my_tasks": "Utom mi"
+  },
+  "teams": {
+    "this_week": "Urua emi",
+    "teams": "Otu"
+  },
+  "workspaces": {
+    "cancel": "Tre",
+    "edit_record": "Nam",
+    "save": "Nim",
+    "sections": {
+      "tasks": {
+        "title": "Utom"
+      }
+    },
+    "status": {
+      "done": "Okure",
+      "inProgress": "Ke edinam"
+    },
+    "overdue": "Ini ama ebe"
+  },
+  "family": {
+    "today": "Mfin",
+    "tomorrow": "Mkpöñ",
+    "confirm_when_today": "Mfin",
+    "confirm_when_tomorrow": "Mkpöñ"
+  },
+  "workspace_quick_add": {
+    "new_task": "Mbufa utom"
+  },
+  "family_home": {
+    "quick_save": "Nim"
+  },
+  "family_reference": {
+    "open": "Berre"
+  },
+  "school": {
+    "overdue": "Ini ama ebe",
+    "this_week": "Urua emi",
+    "group_od": "Ini ama ebe",
+    "group_wk": "Urua emi",
+    "yesterday": "Mkpöñ",
+    "add_button": "Dian"
+  },
+  "family_plans": {
+    "cancel": "Tre",
+    "status_not_started": "Ikötöñöke",
+    "status_in_progress": "Ke edinam",
+    "status_returned": "Afiak",
+    "status_completed": "Okure"
+  },
+  "shopping": {
+    "back": "Fiak",
+    "add": "Dian"
+  },
+  "chores": {
+    "dues": {
+      "today": "Mfin",
+      "tomorrow": "Mkpöñ",
+      "week": "Urua emi"
+    },
+    "filters": {
+      "ip": "Ke edinam",
+      "done": "Okure"
+    },
+    "points_tail": "Urua emi",
+    "in_progress": "Ke edinam"
+  },
+  "rewards": {
+    "kpi": {
+      "overdue": "Ini ama ebe"
+    }
+  },
+  "individual": {
+    "add": "Dian",
+    "priority": {
+      "high": "Ököñ",
+      "low": "Ösuhöre",
+      "med": "Uföt"
+    },
+    "tomorrow": "Mkpöñ",
+    "not_started": "Ikötöñöke",
+    "done": "Okure",
+    "this_week": "Urua emi",
+    "yesterday": "Mkpöñ",
+    "sees": {
+      "files": "Fayil"
+    }
+  },
+  "church": {
+    "more": "Efen",
+    "this_month": "Öfiöñ emi",
+    "send": "Nö",
+    "stages": {
+      "member": "Andibuana"
+    },
+    "next": {
+      "class": "Andibuana"
+    },
+    "add": "Dian"
+  },
+  "specials": {
+    "reports": "Ripot",
+    "add": "Dian"
+  },
+  "estate": {
+    "days": {
+      "today": "Mfin",
+      "tomorrow": "Mkpöñ"
+    }
+  },
+  "event": {
+    "next": "Ke iso"
+  },
+  "committee": {
+    "live": {
+      "cancel": "Tre"
+    },
+    "actions": {
+      "stages": {
+        "doing": "Ke edinam",
+        "done": "Okure"
+      }
+    },
+    "save": "Nim"
+  }
+}

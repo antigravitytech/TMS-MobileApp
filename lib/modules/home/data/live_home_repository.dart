@@ -1,6 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/network/api_response.dart';
 import '../../../core/network/network_calls_repository.dart';
 import '../../authentication/domain/account.dart';
 import 'live_dashboard_data.dart';
@@ -65,13 +64,12 @@ class LiveHomeRepository {
             )
             .then((result) => (request.key, result)),
     ]);
+    requireAuthorizedResponses(responses.map((entry) => entry.$2));
     final payloads = <String, Object?>{};
     final failed = <String>{};
     for (final (key, response) in responses) {
-      if (response.statusCode == 401 ||
-          response.failureType == NetworkFailureType.unauthorized ||
-          (response.statusCode == 403 &&
-              (key == 'workspace' || key == 'context'))) {
+      if (response.statusCode == 403 &&
+          (key == 'workspace' || key == 'context')) {
         accountPayload(response);
       }
       if (response.hasData) {

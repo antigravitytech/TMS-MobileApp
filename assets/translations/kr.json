@@ -1,0 +1,209 @@
+{
+  "chat": {
+    "send": "Yikko",
+    "labels": {
+      "tasks": "Leji",
+      "submitted": "Yikko",
+      "team": "Kungiya",
+      "in_progress": "Ladə"
+    }
+  },
+  "common": {
+    "back": "Waltə",
+    "chat": "Kalkal",
+    "completed": "Dəmaro",
+    "continue": "Ladə",
+    "done": "Dəmaro",
+    "files": "Fayil",
+    "high": "Kura",
+    "home": "Fato",
+    "in_progress": "Ladə",
+    "low": "Gana",
+    "medium": "Dəlwo",
+    "member": "Kam",
+    "more": "Gade",
+    "new_task": "Leji gade",
+    "not_started": "Badiyaro",
+    "notifications": "Labar",
+    "overdue": "Lokte kərgo",
+    "profile": "Profile nyi",
+    "projects": "Projekt",
+    "reports": "Ripot",
+    "returned": "Waltə",
+    "search": "Gana",
+    "settings": "Saitin",
+    "sign_out": "Fəlejin",
+    "submitted": "Yikko",
+    "tasks": "Leji",
+    "team": "Kungiya",
+    "today": "Kəsasau",
+    "tomorrow": "Bərzə"
+  },
+  "files": {
+    "upload": "Dora"
+  },
+  "more": {
+    "teams": "Kungiya",
+    "tools": {
+      "projects": "Projekt",
+      "teams": "Kungiya",
+      "files": "Fayil",
+      "reports": "Ripot",
+      "home": "Fato",
+      "new_task": "Leji gade",
+      "chat": "Kalkal"
+    }
+  },
+  "navigation": {
+    "approvals": "Yardam",
+    "my_tasks": "Lejin nyi"
+  },
+  "notifications": {
+    "yesterday": "Bəlin"
+  },
+  "authentication": {
+    "sign_out": "Fəlejin"
+  },
+  "profile": {
+    "owner": "Mai"
+  },
+  "reports": {
+    "my_team": "Kungiya nyi",
+    "this_month": "Kəntəl adə",
+    "this_week": "Sati adə"
+  },
+  "search": {
+    "people": "Kam",
+    "cancel": "Kasəm"
+  },
+  "settings": {
+    "account": "Akawun"
+  },
+  "tasks": {
+    "my_tasks": "Lejin nyi"
+  },
+  "teams": {
+    "this_week": "Sati adə",
+    "teams": "Kungiya"
+  },
+  "workspaces": {
+    "cancel": "Kasəm",
+    "edit_record": "Gyara",
+    "save": "Ajiye",
+    "sections": {
+      "tasks": {
+        "title": "Leji"
+      }
+    },
+    "status": {
+      "done": "Dəmaro",
+      "inProgress": "Ladə"
+    },
+    "overdue": "Lokte kərgo"
+  },
+  "family": {
+    "today": "Kəsasau",
+    "tomorrow": "Bərzə",
+    "confirm_when_today": "Kəsasau",
+    "confirm_when_tomorrow": "Bərzə"
+  },
+  "workspace_quick_add": {
+    "new_task": "Leji gade"
+  },
+  "family_home": {
+    "quick_save": "Ajiye"
+  },
+  "family_reference": {
+    "open": "Kəlam"
+  },
+  "school": {
+    "overdue": "Lokte kərgo",
+    "this_week": "Sati adə",
+    "group_od": "Lokte kərgo",
+    "group_wk": "Sati adə",
+    "yesterday": "Bəlin",
+    "add_button": "Ngəlam"
+  },
+  "family_plans": {
+    "cancel": "Kasəm",
+    "status_not_started": "Badiyaro",
+    "status_in_progress": "Ladə",
+    "status_returned": "Waltə",
+    "status_completed": "Dəmaro"
+  },
+  "shopping": {
+    "back": "Waltə",
+    "add": "Ngəlam"
+  },
+  "chores": {
+    "dues": {
+      "today": "Kəsasau",
+      "tomorrow": "Bərzə",
+      "week": "Sati adə"
+    },
+    "filters": {
+      "ip": "Ladə",
+      "done": "Dəmaro"
+    },
+    "points_tail": "Sati adə",
+    "in_progress": "Ladə"
+  },
+  "rewards": {
+    "kpi": {
+      "overdue": "Lokte kərgo"
+    }
+  },
+  "individual": {
+    "add": "Ngəlam",
+    "priority": {
+      "high": "Kura",
+      "low": "Gana",
+      "med": "Dəlwo"
+    },
+    "tomorrow": "Bərzə",
+    "not_started": "Badiyaro",
+    "done": "Dəmaro",
+    "this_week": "Sati adə",
+    "yesterday": "Bəlin",
+    "sees": {
+      "files": "Fayil"
+    }
+  },
+  "church": {
+    "more": "Gade",
+    "this_month": "Kəntəl adə",
+    "send": "Yikko",
+    "stages": {
+      "member": "Kam"
+    },
+    "next": {
+      "class": "Kam"
+    },
+    "add": "Ngəlam"
+  },
+  "specials": {
+    "reports": "Ripot",
+    "add": "Ngəlam"
+  },
+  "estate": {
+    "days": {
+      "today": "Kəsasau",
+      "tomorrow": "Bərzə"
+    }
+  },
+  "event": {
+    "next": "Gade"
+  },
+  "committee": {
+    "live": {
+      "cancel": "Kasəm"
+    },
+    "actions": {
+      "stages": {
+        "doing": "Ladə",
+        "done": "Dəmaro"
+      }
+    },
+    "save": "Ajiye"
+  }
+}

@@ -11,6 +11,22 @@ import 'package:sabi_pipu_tms/core/extensions/string_extensions.dart';
 import 'android_storage_service.dart';
 
 class MediaService {
+  static Future<({String name, String path, int size})?>
+  pickLocalImage() async {
+    final picked = await FilePicker.pickFile(type: FileType.image);
+    final path = picked?.path;
+    return path == null
+        ? null
+        : (name: picked!.name, path: path, size: await File(path).length());
+  }
+
+  static Future<Uri?> saveDocument({
+    required Uint8List bytes,
+    required String fileName,
+    required String mimeType,
+  }) =>
+      FilePicker.saveFile(fileName: fileName, bytes: bytes, mimeType: mimeType);
+
   /// Returns the contents of a selected image, or null when cancelled.
   static Future<Uint8List?> pickImageBytes() async {
     final file = await FilePicker.pickFile(type: FileType.image);

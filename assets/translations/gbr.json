@@ -1,0 +1,209 @@
+{
+  "chat": {
+    "send": "Na",
+    "labels": {
+      "tasks": "Tunu",
+      "submitted": "A na",
+      "team": "Kpanshi",
+      "in_progress": "A wu tunu"
+    }
+  },
+  "common": {
+    "back": "Yewu",
+    "chat": "Yeye",
+    "completed": "A mi",
+    "continue": "Bwo ye",
+    "done": "A mi",
+    "files": "Fayil",
+    "high": "Dyi",
+    "home": "Sukwo",
+    "in_progress": "A wu tunu",
+    "low": "Ka kpi",
+    "medium": "Tsakiya",
+    "member": "Gbagyi kpanshi",
+    "more": "Mu ye",
+    "new_task": "Tunu sho",
+    "not_started": "A ka shi",
+    "notifications": "Labari",
+    "overdue": "Dyi shewu",
+    "profile": "Profile mi",
+    "projects": "Projekt",
+    "reports": "Ripoti",
+    "returned": "A yewu",
+    "search": "Gyi",
+    "settings": "Saitin",
+    "sign_out": "Shewu",
+    "submitted": "A na",
+    "tasks": "Tunu",
+    "team": "Kpanshi",
+    "today": "Wuyi",
+    "tomorrow": "Ebe"
+  },
+  "files": {
+    "upload": "Dora"
+  },
+  "more": {
+    "teams": "Kpanshi",
+    "tools": {
+      "projects": "Projekt",
+      "teams": "Kpanshi",
+      "files": "Fayil",
+      "reports": "Ripoti",
+      "home": "Sukwo",
+      "new_task": "Tunu sho",
+      "chat": "Yeye"
+    }
+  },
+  "navigation": {
+    "approvals": "Yarda",
+    "my_tasks": "Tunu mi"
+  },
+  "notifications": {
+    "yesterday": "Ekye"
+  },
+  "authentication": {
+    "sign_out": "Shewu"
+  },
+  "profile": {
+    "owner": "Nyi"
+  },
+  "reports": {
+    "my_team": "Kpanshi mi",
+    "this_month": "Ewe wu",
+    "this_week": "Sati wu"
+  },
+  "search": {
+    "people": "Gbagyi",
+    "cancel": "Bwo"
+  },
+  "settings": {
+    "account": "Akaunt"
+  },
+  "tasks": {
+    "my_tasks": "Tunu mi"
+  },
+  "teams": {
+    "this_week": "Sati wu",
+    "teams": "Kpanshi"
+  },
+  "workspaces": {
+    "cancel": "Bwo",
+    "edit_record": "Gyara",
+    "save": "Kpe",
+    "sections": {
+      "tasks": {
+        "title": "Tunu"
+      }
+    },
+    "status": {
+      "done": "A mi",
+      "inProgress": "A wu tunu"
+    },
+    "overdue": "Dyi shewu"
+  },
+  "family": {
+    "today": "Wuyi",
+    "tomorrow": "Ebe",
+    "confirm_when_today": "Wuyi",
+    "confirm_when_tomorrow": "Ebe"
+  },
+  "workspace_quick_add": {
+    "new_task": "Tunu sho"
+  },
+  "family_home": {
+    "quick_save": "Kpe"
+  },
+  "family_reference": {
+    "open": "Pwo"
+  },
+  "school": {
+    "overdue": "Dyi shewu",
+    "this_week": "Sati wu",
+    "group_od": "Dyi shewu",
+    "group_wk": "Sati wu",
+    "yesterday": "Ekye",
+    "add_button": "Za"
+  },
+  "family_plans": {
+    "cancel": "Bwo",
+    "status_not_started": "A ka shi",
+    "status_in_progress": "A wu tunu",
+    "status_returned": "A yewu",
+    "status_completed": "A mi"
+  },
+  "shopping": {
+    "back": "Yewu",
+    "add": "Za"
+  },
+  "chores": {
+    "dues": {
+      "today": "Wuyi",
+      "tomorrow": "Ebe",
+      "week": "Sati wu"
+    },
+    "filters": {
+      "ip": "A wu tunu",
+      "done": "A mi"
+    },
+    "points_tail": "Sati wu",
+    "in_progress": "A wu tunu"
+  },
+  "rewards": {
+    "kpi": {
+      "overdue": "Dyi shewu"
+    }
+  },
+  "individual": {
+    "add": "Za",
+    "priority": {
+      "high": "Dyi",
+      "low": "Ka kpi",
+      "med": "Tsakiya"
+    },
+    "tomorrow": "Ebe",
+    "not_started": "A ka shi",
+    "done": "A mi",
+    "this_week": "Sati wu",
+    "yesterday": "Ekye",
+    "sees": {
+      "files": "Fayil"
+    }
+  },
+  "church": {
+    "more": "Mu ye",
+    "this_month": "Ewe wu",
+    "send": "Na",
+    "stages": {
+      "member": "Gbagyi kpanshi"
+    },
+    "next": {
+      "class": "Gbagyi kpanshi"
+    },
+    "add": "Za"
+  },
+  "specials": {
+    "reports": "Ripoti",
+    "add": "Za"
+  },
+  "estate": {
+    "days": {
+      "today": "Wuyi",
+      "tomorrow": "Ebe"
+    }
+  },
+  "event": {
+    "next": "Bwo ye"
+  },
+  "committee": {
+    "live": {
+      "cancel": "Bwo"
+    },
+    "actions": {
+      "stages": {
+        "doing": "A wu tunu",
+        "done": "A mi"
+      }
+    },
+    "save": "Kpe"
+  }
+}

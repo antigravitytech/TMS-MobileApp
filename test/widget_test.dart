@@ -240,6 +240,56 @@ void main() {
     },
   );
 
+  testWidgets('screens with dates render in languages intl lacks', (
+    tester,
+  ) async {
+    final container = await _openWorkspaceApp(
+      tester,
+      localeLoader,
+      TmsRoute.home,
+    );
+    final localization = EasyLocalization.of(
+      tester.element(find.byType(Scaffold).first),
+    )!;
+    await localization.setLocale(const Locale('yo'));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    for (final route in [
+      TmsRoute.tasks,
+      TmsRoute.attendance,
+      TmsRoute.settings,
+    ]) {
+      await container.read(routerConfigProvider).replaceAll([
+        NamedRoute(route.name),
+      ]);
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull, reason: route.name);
+    }
+    await localization.setLocale(const Locale('en'));
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 5));
+  });
+
+  testWidgets('language screen lists, filters and selects languages', (
+    tester,
+  ) async {
+    await _openWorkspaceApp(tester, localeLoader, TmsRoute.language);
+    expect(find.text('Hausa'), findsOneWidget);
+    expect(find.textContaining('Nigerian Pidgin'), findsOneWidget);
+    await tester.enterText(find.byType(TextField), 'igbo');
+    await tester.pumpAndSettle();
+    expect(find.text('Hausa'), findsNothing);
+    await tester.tap(find.textContaining('Asụsụ Igbo'));
+    await tester.pumpAndSettle();
+    final context = tester.element(find.byType(TextField));
+    expect(EasyLocalization.of(context)!.locale, const Locale('ig'));
+    await EasyLocalization.of(context)!.setLocale(const Locale('en'));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 5));
+  });
+
   testWidgets('profile and settings render the mock account', (tester) async {
     await _openWorkspaceApp(tester, localeLoader, TmsRoute.profile);
     expect(find.text('Ibrahim Musa'), findsOneWidget);

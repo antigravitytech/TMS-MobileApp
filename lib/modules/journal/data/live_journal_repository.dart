@@ -11,7 +11,7 @@ class LiveJournalRepository implements JournalRepository {
 
   String get _ws {
     final id = workspace?.id;
-    if (id == null) throw const AccountFailure(NetworkFailureType.unauthorized);
+    if (id == null) throw const AccountFailure(NetworkFailureType.forbidden);
     return Uri.encodeComponent(id);
   }
 

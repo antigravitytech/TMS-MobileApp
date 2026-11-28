@@ -1,175 +1,127 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/legacy.dart';
-import '../../workspace/application/local_workspaces.dart';
-import '../../workspace/domain/local_workspace.dart';
-import '../../workspace/domain/workspace_kind.dart';
-import '../data/school_items.dart';
 
+import '../../authentication/application/account_session.dart';
+import '../data/school_items.dart';
+import '../data/school_repository.dart';
+
+export '../data/school_repository.dart' show SchoolChild, SchoolDiary;
+
+/// The school diary screen's state. Loads once; each action replaces the
+/// changed item with the server's copy.
 final schoolControllerProvider = ChangeNotifierProvider.autoDispose
     .family<SchoolController, String>(
       (ref, id) => SchoolController(
         id,
-        ref.read(localWorkspacesProvider.notifier),
-        ref.read(localWorkspacesProvider).requireValue.active!,
-        () => ref.read(localWorkspacesProvider).requireValue.active!,
+        ref.read(schoolRepositoryProvider),
+        <T>(Future<T> Function() call) => guardSession(ref, call),
       ),
     );
 
+/// Runs a request and signs out when the session has expired.
+typedef SessionGuard = Future<T> Function<T>(Future<T> Function() call);
+
 class SchoolController extends ChangeNotifier {
-  SchoolController(
-    this.workspaceId,
-    this.directory,
-    LocalWorkspace space,
-    this.current,
-  ) {
-    items = [
-      ...schoolExamples.map(
-        (r) =>
-            space.records.any(
-              (p) =>
-                  p.fields['schoolId'] == r.id &&
-                  p.status == WorkspaceStatus.done,
-            )
-            ? r.toggle()
-            : r,
-      ),
-    ];
-    final review = space.records
-        .where((r) => r.id.endsWith('fractions'))
-        .firstOrNull;
-    checked = review != null && review.status != WorkspaceStatus.submitted;
-    for (final record in space.records.where(
-      (r) => r.fields['schoolAdded'] == 'true',
-    )) {
-      items.add(
-        SchoolItem(
-          record.id,
-          record.group,
-          record.title,
-          record.person,
-          'school.nov27',
-          'wk',
-          done: record.status == WorkspaceStatus.done,
-        ),
-      );
-    }
+  SchoolController(this.workspaceId, this._repository, this._guard) {
+    ready = load();
   }
-  final LocalWorkspace Function() current;
+
   final String workspaceId;
-  final LocalWorkspaces directory;
-  late List<SchoolItem> items;
+  final SchoolRepository _repository;
+  final SessionGuard _guard;
+
+  /// Completes once the first load has finished, successfully or not.
+  late Future<void> ready;
+
+  SchoolDiary? _diary;
+  Object? error;
   String child = '';
-  bool checked = false, busy = false;
-  bool disposed = false;
+  bool busy = false, disposed = false;
+
+  bool get loading => _diary == null && error == null;
+  List<SchoolItem> get items => _diary?.items ?? const [];
+  List<SchoolChild> get children => _diary?.children ?? const [];
+  String get head => _diary?.head ?? '';
+
+  /// Work waiting for a parent's check, for the chosen child.
+  List<SchoolItem> get checks => [
+    for (final i in _diary?.checks ?? const <SchoolItem>[])
+      if (child.isEmpty || i.child.isEmpty || i.child == child) i,
+  ];
+
+  /// Whether there's nothing left to check.
+  bool get checked => checks.isEmpty;
+
   List<SchoolItem> get visible => items
       .where((r) => child.isEmpty || r.child.isEmpty || r.child == child)
       .toList();
-  void select(String value) {
-    child = value;
-    notifyListeners();
+
+  void _notify() {
+    if (!disposed) notifyListeners();
   }
 
-  Future<bool> toggle(SchoolItem item) async {
-    if (busy) return false;
-    busy = true;
+  Future<void> load() async {
+    error = null;
+    _notify();
     try {
-      final space = current();
-      final saved = space.records
-          .where((r) => r.fields['schoolId'] == item.id || r.id == item.id)
-          .firstOrNull;
-      await directory.saveRecord(
-        workspaceId,
-        WorkspaceRecord(
-          id: saved?.id ?? '',
-          section: WorkspaceSection.school,
-          title: item.title,
-          points: saved?.points ?? 0,
-          person: item.child,
-          status: item.done ? WorkspaceStatus.todo : WorkspaceStatus.done,
-          fields: {...?(saved?.fields), 'schoolId': item.id},
-        ),
-      );
-      items = items.map((r) => r.id == item.id ? r.toggle() : r).toList();
+      _diary = await _guard(() => _repository.load(workspaceId));
+    } catch (e) {
+      error = e;
+    }
+    _notify();
+  }
+
+  void select(String value) {
+    child = value;
+    _notify();
+  }
+
+  Future<bool> _save(Future<SchoolItem> Function() action) async {
+    final diary = _diary;
+    if (busy || diary == null) return false;
+    busy = true;
+    _notify();
+    try {
+      final saved = await _guard(action);
+      _diary = (_diary ?? diary).withItem(saved);
       return true;
     } catch (_) {
       return false;
     } finally {
       busy = false;
-      if (!disposed) notifyListeners();
+      _notify();
     }
   }
 
+  /// Marks an item done, or reopens it. Live items refuse when I'm not
+  /// the child, its creator or a parent.
+  Future<bool> toggle(SchoolItem item) async {
+    if (!item.canMarkDone) return false;
+    return _save(() => _repository.setDone(workspaceId, item, !item.done));
+  }
+
+  /// Checks [item]: "Looks good" or "Do it again" with an optional note.
+  Future<bool> reviewItem(
+    SchoolItem item, {
+    required bool approve,
+    String note = '',
+  }) => _save(
+    () => _repository.review(workspaceId, item, approve: approve, note: note),
+  );
+
+  /// Checks the first item waiting for a check.
   Future<bool> review(bool approve) async {
-    try {
-      final space = current();
-      final record = space.records
-          .where((r) => r.id.endsWith('fractions'))
-          .firstOrNull;
-      if (record != null) {
-        await directory.updateRecord(
-          workspaceId,
-          record.id,
-          (r) => r.copyWith(
-            status: approve ? WorkspaceStatus.done : WorkspaceStatus.returned,
-          ),
-        );
-      }
-      if (approve && !checked) {
-        await directory.saveRecord(
-          workspaceId,
-          const WorkspaceRecord(
-            id: '',
-            section: WorkspaceSection.school,
-            title: 'Fractions worksheet checked',
-            person: 'Tobi',
-            status: WorkspaceStatus.done,
-            points: 15,
-            fields: {'schoolAward': 'fractions'},
-          ),
-        );
-      }
-      checked = true;
-      if (!disposed) notifyListeners();
-      return true;
-    } catch (_) {
-      return false;
-    }
+    final next = checks.firstOrNull;
+    if (next == null) return false;
+    return reviewItem(next, approve: approve);
   }
 
+  /// Adds an item for the chosen child, or the whole family.
   Future<bool> add(String type, String title) async {
-    final name = title.trim().isEmpty
-        ? 'Science project — volcano model'
-        : title.trim();
-    final person = child.isEmpty ? 'Tobi' : child;
-    try {
-      await directory.saveRecord(
-        workspaceId,
-        WorkspaceRecord(
-          id: '',
-          section: WorkspaceSection.school,
-          title: name,
-          points: 0,
-          person: person,
-          group: type,
-          fields: {'schoolAdded': 'true'},
-        ),
-      );
-      items = [
-        SchoolItem(
-          current().records.last.id,
-          type,
-          name,
-          person,
-          'school.nov27',
-          'wk',
-        ),
-        ...items,
-      ];
-      if (!disposed) notifyListeners();
-      return true;
-    } catch (_) {
-      return false;
-    }
+    final name = title.trim();
+    if (name.isEmpty) return false;
+    final target = children.where((c) => c.name == child).firstOrNull;
+    return _save(() => _repository.add(workspaceId, type, name, target));
   }
 
   @override

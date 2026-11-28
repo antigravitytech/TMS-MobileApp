@@ -14,8 +14,9 @@ part 'widgets/workspace_tool_groups.dart';
 typedef _Tool = (String, IconData, Color, Object);
 
 class WorkspaceTools extends ConsumerWidget {
-  const WorkspaceTools({super.key, required this.kind});
+  const WorkspaceTools({super.key, required this.kind, this.live = false});
   final WorkspaceKind kind;
+  final bool live;
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final groups = switch (kind) {
@@ -45,7 +46,12 @@ class WorkspaceTools extends ConsumerWidget {
               spacing: 10,
               runSpacing: 10,
               children: [
-                for (final (label, icon, color, destination) in items)
+                for (final (label, icon, color, destination) in items.where(
+                  (tool) =>
+                      !(live &&
+                          kind == WorkspaceKind.family &&
+                          tool.$4 == TmsRoute.kidHome),
+                ))
                   SizedBox(
                     width: (bounds.maxWidth - 20) / 3,
                     child: DesignCard(
@@ -63,6 +69,10 @@ class WorkspaceTools extends ConsumerWidget {
                           });
                         } else if (destination is WorkspaceSection) {
                           destination.open(context);
+                        } else if (live &&
+                            kind == WorkspaceKind.family &&
+                            destination == TmsRoute.visitors) {
+                          WorkspaceSection.visitors.open(context);
                         } else if (destination is TmsRoute) {
                           destination.open(context);
                         }

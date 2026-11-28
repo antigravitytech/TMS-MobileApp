@@ -30,10 +30,11 @@ class LiveWorkspaceSelection extends Notifier<String?> {
 }
 
 final activeLiveWorkspaceProvider = Provider<AccountWorkspace?>((ref) {
-  final approved = ref
-      .watch(accountWorkspacesProvider)
-      .value
-      ?.where((workspace) => workspace.approval == 'approved');
+  final directory = ref.watch(accountWorkspacesProvider);
+  if (directory.isReloading) return null;
+  final approved = directory.value?.where(
+    (workspace) => workspace.approval == 'approved',
+  );
   if (approved == null) return null;
   final selected = ref.watch(liveWorkspaceSelectionProvider);
   return approved.where((workspace) => workspace.id == selected).firstOrNull ??
@@ -45,24 +46,12 @@ typedef LiveDashboard = ({LiveHomeData data, LocalWorkspace? space});
 final liveHomeProvider = FutureProvider.autoDispose
     .family<LiveDashboard, AccountWorkspace>((ref, workspace) async {
       final repository = ref.watch(liveHomeRepositoryProvider);
-      final session = ref.read(accountSessionProvider.notifier);
-      final accountId = ref.watch(
-        accountSessionProvider.select((account) => account?.id),
+      ref.watch(accountSessionProvider.select((account) => account?.id));
+      final data = await guardSession(ref, () => repository.load(workspace));
+      return (
+        data: data,
+        space: workspace.kind == 'business' ? null : projectLiveWorkspace(data),
       );
-      try {
-        final data = await repository.load(workspace);
-        return (
-          data: data,
-          space: workspace.kind == 'business'
-              ? null
-              : projectLiveWorkspace(data),
-        );
-      } on AccountFailure catch (error) {
-        if (ref.mounted && accountId != null) {
-          await session.expire(error, accountId: accountId);
-        }
-        rethrow;
-      }
     });
 
 final liveHomeActionsProvider = NotifierProvider.autoDispose
@@ -76,18 +65,8 @@ class LiveHomeActions extends Notifier<bool> {
   @override
   bool build() => false;
 
-  Future<DashboardJson> routine(String id) async {
-    final session = ref.read(accountSessionProvider.notifier);
-    final accountId = ref.read(accountSessionProvider)?.id;
-    try {
-      return await ref.read(liveHomeRepositoryProvider).routine(id);
-    } on AccountFailure catch (error) {
-      if (ref.mounted && accountId != null) {
-        await session.expire(error, accountId: accountId);
-      }
-      rethrow;
-    }
-  }
+  Future<DashboardJson> routine(String id) =>
+      guardSession(ref, () => ref.read(liveHomeRepositoryProvider).routine(id));
 
   Future<bool> submitReport(
     String id,
@@ -120,17 +99,16 @@ class LiveHomeActions extends Notifier<bool> {
 
   Future<bool> _run(Future<void> Function(LiveHomeRepository) action) async {
     if (state) return false;
-    final session = ref.read(accountSessionProvider.notifier);
     final accountId = ref.read(accountSessionProvider)?.id;
     if (accountId == null) return false;
     state = true;
     try {
-      await action(ref.read(liveHomeRepositoryProvider));
+      await guardSession(
+        ref,
+        () => action(ref.read(liveHomeRepositoryProvider)),
+      );
       if (ref.mounted) ref.invalidate(liveHomeProvider(workspace));
       return true;
-    } on AccountFailure catch (error) {
-      if (ref.mounted) await session.expire(error, accountId: accountId);
-      rethrow;
     } finally {
       if (ref.mounted) state = false;
     }

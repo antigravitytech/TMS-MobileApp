@@ -26,7 +26,7 @@ extension EstateRecord on WorkspaceRecord {
 
 /// Everything the Estate home shows, derived from the workspace records.
 class EstateView {
-  EstateView(this.space, DateTime now)
+  EstateView(this.space, DateTime now, {this.levyTarget = 0})
     : today = DateTime(now.year, now.month, now.day),
       levies = space.items(WorkspaceSection.levies).toList(),
       passes = space.items(WorkspaceSection.passes).toList()
@@ -42,6 +42,9 @@ class EstateView {
       poll = space.items(WorkspaceSection.poll).lastOrNull;
   final LocalWorkspace space;
   final DateTime today;
+
+  /// The server's levy target in kobo, when it supplies one.
+  final int levyTarget;
   final List<WorkspaceRecord> levies, passes, issues, notices;
 
   /// The estate record: houses, the next meeting and the levy target.
@@ -50,7 +53,9 @@ class EstateView {
 
   int get houses => int.tryParse(info?.fields['size'] ?? '') ?? levies.length;
   int get collected => levies.fold(0, (s, l) => s + l.paid.clamp(0, l.amount));
-  int get target => (info?.amount ?? 0) > 0
+  int get target => levyTarget > 0
+      ? levyTarget
+      : (info?.amount ?? 0) > 0
       ? info!.amount
       : levies.fold(0, (s, l) => s + l.amount);
   int get owing => levies.where((l) => l.outstanding > 0).length;

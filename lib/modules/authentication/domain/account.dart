@@ -44,6 +44,20 @@ class AccountWorkspace {
 
   final String id, name, kind, approval;
   final String? subtype, rejectionReason;
+
+  @override
+  bool operator ==(Object other) =>
+      other is AccountWorkspace &&
+      other.id == id &&
+      other.name == name &&
+      other.kind == kind &&
+      other.approval == approval &&
+      other.subtype == subtype &&
+      other.rejectionReason == rejectionReason;
+
+  @override
+  int get hashCode =>
+      Object.hash(id, name, kind, approval, subtype, rejectionReason);
 }
 
 class AccountFailure implements Exception {
@@ -63,4 +77,15 @@ T accountPayload<T>(ApiResponse<T> response) {
     response.failureType ?? NetworkFailureType.invalidResponse,
     code: body is Map && body['code'] is String ? body['code'] as String : null,
   );
+}
+
+/// Keep authentication failures visible when another request in the same
+/// batch also fails.
+void requireAuthorizedResponses(Iterable<ApiResponse<dynamic>> responses) {
+  for (final response in responses) {
+    if (response.statusCode == 401 ||
+        response.failureType == NetworkFailureType.unauthorized) {
+      throw const AccountFailure(NetworkFailureType.unauthorized);
+    }
+  }
 }

@@ -16,7 +16,7 @@ class LiveSearchRepository implements SearchRepository {
 
   String get _ws {
     final id = workspace?.id;
-    if (id == null) throw const AccountFailure(NetworkFailureType.unauthorized);
+    if (id == null) throw const AccountFailure(NetworkFailureType.forbidden);
     return Uri.encodeComponent(id);
   }
 
@@ -26,34 +26,33 @@ class LiveSearchRepository implements SearchRepository {
   @override
   Future<List<SearchProject>> featured() async => const [];
 
-  Future<List<_Json>> _rows(String path, String query) async {
-    final body = accountPayload(
-      await _network.get<Object>(
-        path,
-        queryParameters: {'search': query, 'page_size': _pageSize},
-      ),
-    );
-    return _parse(
-      () => switch (body) {
+  List<_Json> _rows(ApiResponse<Object?> response) =>
+      switch (accountPayload(response)) {
         final List list => list.cast<_Json>(),
         final Map map => (map['items'] as List).cast<_Json>(),
         _ => throw const FormatException(),
-      },
-    );
-  }
+      };
 
   @override
   Future<SearchResults> search(String query) async {
     final term = query.trim();
     if (term.length < minLength) return const SearchResults();
     final ws = _ws;
-    final (tasks, projects, people) = await (
-      _rows('/task/list-tasks/$ws/', term),
-      _rows('/project/list-projects/$ws/', term),
-      _rows('/people/list-people/$ws/', term),
-    ).wait;
-    return _parse(
-      () => SearchResults(
+    final responses = await Future.wait([
+      for (final endpoint in [
+        'task/list-tasks',
+        'project/list-projects',
+        'people/list-people',
+      ])
+        _network.get<Object?>(
+          '/$endpoint/$ws/',
+          queryParameters: {'search': term, 'page_size': _pageSize},
+        ),
+    ]);
+    requireAuthorizedResponses(responses);
+    return _parse(() {
+      final [tasks, projects, people] = responses.map(_rows).toList();
+      return SearchResults(
         tasks: [
           for (final t in tasks) (task: taskItemFromJson(t), detailKey: null),
         ],
@@ -75,8 +74,8 @@ class LiveSearchRepository implements SearchRepository {
                 team: (p['team'] as _Json?)?['name'] as String? ?? '',
               ),
         ],
-      ),
-    );
+      );
+    });
   }
 
   static T _parse<T>(T Function() read) {

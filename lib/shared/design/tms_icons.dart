@@ -64,6 +64,10 @@ abstract final class TmsIcons {
   static const heading = Iconsax.text_copy;
   static const bold = Iconsax.text_bold_copy;
   static const italic = Iconsax.text_italic_copy;
+  static const underline = Iconsax.text_underline_copy;
+  static const strikethrough = LucideIcons.strikethrough;
+  static const numberedList = LucideIcons.listOrdered;
+  static const alignCenter = Iconsax.textalign_center_copy;
   static const quote = Iconsax.quote_up_copy;
   static const history = Iconsax.refresh_left_square_copy;
   static const home = Iconsax.home_2_copy;
@@ -88,6 +92,7 @@ abstract final class TmsIcons {
   static const play = Iconsax.play_circle;
   static const receipt = Iconsax.receipt_text_copy;
   static const removeCircle = Iconsax.minus_cirlce_copy;
+  static const delete = Iconsax.trash_copy;
   static const report = Iconsax.note_2_copy;
   static const school = Iconsax.teacher_copy;
   static const search = Iconsax.search_normal_1_copy;

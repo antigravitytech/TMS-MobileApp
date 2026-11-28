@@ -15,7 +15,7 @@ class LiveTasksRepository implements TasksRepository {
 
   String get _ws {
     final id = workspace?.id;
-    if (id == null) throw const AccountFailure(NetworkFailureType.unauthorized);
+    if (id == null) throw const AccountFailure(NetworkFailureType.forbidden);
     return Uri.encodeComponent(id);
   }
 
@@ -27,23 +27,35 @@ class LiveTasksRepository implements TasksRepository {
   Future<T> _post<T>(String path, [Object? data]) async =>
       accountPayload(await _network.post<T>(path, data: data));
 
+  /// Tasks per page; the server's default.
+  static const pageSize = 20;
+
   @override
-  Future<TaskList> list(TaskScope scope) async {
+  Future<TaskList> list(TaskScope scope, {int page = 1}) async {
     final ws = _ws;
-    final [page, summary] = await Future.wait([
-      _get('/task/list-tasks/$ws/', {
-        'scope': scope.name,
-        'sort_by': 'due',
-        'sort_dir': 'asc',
-        'page_size': 100,
-      }),
-      _get('/task/get-summary/$ws/'),
+    final query = {
+      'scope': scope.name,
+      'sort_by': 'due',
+      'sort_dir': 'asc',
+      'page': page,
+      'page_size': pageSize,
+    };
+    // Tab counts come with the first page only; later pages just append.
+    final [body, summary] = await Future.wait([
+      _get('/task/list-tasks/$ws/', query),
+      if (page == 1)
+        _get('/task/get-summary/$ws/')
+      else
+        Future.value(<String, dynamic>{}),
     ]);
     return _parse(() {
-      final tabs = summary['tabs'] as _Json;
+      final tabs = summary['tabs'] as _Json? ?? const {};
+      final pages = (body['total_pages'] as num?)?.toInt() ?? page;
       return TaskList(
-        [for (final t in _items(page)) _item(t, scope)],
+        [for (final t in _items(body)) _item(t, scope)],
         {for (final s in TaskScope.values) s: tabs[s.name] as int? ?? 0},
+        page: page,
+        hasMore: page < pages,
       );
     });
   }
@@ -157,15 +169,27 @@ class LiveTasksRepository implements TasksRepository {
       _post<_Json>('/task/return-task/${_task(task)}/', {'note': note.trim()});
 
   @override
-  Future<TaskOptions> options() async {
+  Future<TaskOptions> options({
+    Set<TaskOption> include = const {
+      TaskOption.people,
+      TaskOption.projects,
+      TaskOption.teams,
+    },
+  }) async {
     final ws = _ws;
+    Future<_Json> load(TaskOption option, String path, _Json query) =>
+        include.contains(option)
+        ? _get(path, query)
+        : Future.value({'items': []});
     final [members, projects, teams] = await Future.wait([
-      _get('/workspace/list-members/$ws/', {
+      load(TaskOption.people, '/workspace/list-members/$ws/', {
         'status': 'active',
         'page_size': 100,
       }),
-      _get('/project/list-projects/$ws/', {'page_size': 100}),
-      _get('/team/list-teams/$ws/', {'page_size': 100}),
+      load(TaskOption.projects, '/project/list-projects/$ws/', {
+        'page_size': 100,
+      }),
+      load(TaskOption.teams, '/team/list-teams/$ws/', {'page_size': 100}),
     ]);
     final self = TaskPerson(
       me?.id ?? '',
@@ -212,7 +236,7 @@ class LiveTasksRepository implements TasksRepository {
     });
     return _parse(
       () => _item(
-        created.cast<_Json>().first,
+        created.cast<_Json>().firstOrNull ?? (throw const FormatException()),
         null,
         scopes: {
           TaskScope.all,

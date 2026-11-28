@@ -1,0 +1,209 @@
+{
+  "chat": {
+    "send": "Vwẹ",
+    "labels": {
+      "tasks": "Iruo",
+      "submitted": "Ẹ vwọ kẹ",
+      "team": "Ogba",
+      "in_progress": "Ọ dia"
+    }
+  },
+  "common": {
+    "back": "Rhẹ yan",
+    "chat": "Ẹta",
+    "completed": "Ọ re",
+    "continue": "Nyavwanrẹn",
+    "done": "Re",
+    "files": "Fayil",
+    "high": "Ọ ghanre",
+    "home": "Uwevwin",
+    "in_progress": "Ọ dia",
+    "low": "Ọ kpẹ",
+    "medium": "Ọ dia ẹmrẹ",
+    "member": "Ọmọ",
+    "more": "Ọvo ọfa",
+    "new_task": "Iruo kpokpọ",
+    "not_started": "Ọ vwọ mukpahọn",
+    "notifications": "Iyẹnrẹn",
+    "overdue": "Oke rhe",
+    "profile": "Profile mẹ",
+    "projects": "Projekt",
+    "reports": "Ripọti",
+    "returned": "Ẹ rhẹ yan",
+    "search": "Guọnọ",
+    "settings": "Saitin",
+    "sign_out": "Nyavwanrẹn",
+    "submitted": "Ẹ vwọ kẹ",
+    "tasks": "Iruo",
+    "team": "Ogba",
+    "today": "Nonẹna",
+    "tomorrow": "Ọkpọvo"
+  },
+  "files": {
+    "upload": "Fi phiyọ"
+  },
+  "more": {
+    "teams": "Ogba",
+    "tools": {
+      "projects": "Projekt",
+      "teams": "Ogba",
+      "files": "Fayil",
+      "reports": "Ripọti",
+      "home": "Uwevwin",
+      "new_task": "Iruo kpokpọ",
+      "chat": "Ẹta"
+    }
+  },
+  "navigation": {
+    "approvals": "Ẹkpahọnphiyọ",
+    "my_tasks": "Iruo mẹ"
+  },
+  "notifications": {
+    "yesterday": "Ẹnyẹ"
+  },
+  "authentication": {
+    "sign_out": "Nyavwanrẹn"
+  },
+  "profile": {
+    "owner": "Ọ nẹ ọ"
+  },
+  "reports": {
+    "my_team": "Ogba mẹ",
+    "this_month": "Ọbọ na",
+    "this_week": "Urhurhu na"
+  },
+  "search": {
+    "people": "Ihworho",
+    "cancel": "Kuphiyọ"
+  },
+  "settings": {
+    "account": "Akaunt"
+  },
+  "tasks": {
+    "my_tasks": "Iruo mẹ"
+  },
+  "teams": {
+    "this_week": "Urhurhu na",
+    "teams": "Ogba"
+  },
+  "workspaces": {
+    "cancel": "Kuphiyọ",
+    "edit_record": "Brọn",
+    "save": "Kọn",
+    "sections": {
+      "tasks": {
+        "title": "Iruo"
+      }
+    },
+    "status": {
+      "done": "Re",
+      "inProgress": "Ọ dia"
+    },
+    "overdue": "Oke rhe"
+  },
+  "family": {
+    "today": "Nonẹna",
+    "tomorrow": "Ọkpọvo",
+    "confirm_when_today": "Nonẹna",
+    "confirm_when_tomorrow": "Ọkpọvo"
+  },
+  "workspace_quick_add": {
+    "new_task": "Iruo kpokpọ"
+  },
+  "family_home": {
+    "quick_save": "Kọn"
+  },
+  "family_reference": {
+    "open": "Rhovwi"
+  },
+  "school": {
+    "overdue": "Oke rhe",
+    "this_week": "Urhurhu na",
+    "group_od": "Oke rhe",
+    "group_wk": "Urhurhu na",
+    "yesterday": "Ẹnyẹ",
+    "add_button": "Ruọ"
+  },
+  "family_plans": {
+    "cancel": "Kuphiyọ",
+    "status_not_started": "Ọ vwọ mukpahọn",
+    "status_in_progress": "Ọ dia",
+    "status_returned": "Ẹ rhẹ yan",
+    "status_completed": "Re"
+  },
+  "shopping": {
+    "back": "Rhẹ yan",
+    "add": "Ruọ"
+  },
+  "chores": {
+    "dues": {
+      "today": "Nonẹna",
+      "tomorrow": "Ọkpọvo",
+      "week": "Urhurhu na"
+    },
+    "filters": {
+      "ip": "Ọ dia",
+      "done": "Re"
+    },
+    "points_tail": "Urhurhu na",
+    "in_progress": "Ọ dia"
+  },
+  "rewards": {
+    "kpi": {
+      "overdue": "Oke rhe"
+    }
+  },
+  "individual": {
+    "add": "Ruọ",
+    "priority": {
+      "high": "Ọ ghanre",
+      "low": "Ọ kpẹ",
+      "med": "Ọ dia ẹmrẹ"
+    },
+    "tomorrow": "Ọkpọvo",
+    "not_started": "Ọ vwọ mukpahọn",
+    "done": "Re",
+    "this_week": "Urhurhu na",
+    "yesterday": "Ẹnyẹ",
+    "sees": {
+      "files": "Fayil"
+    }
+  },
+  "church": {
+    "more": "Ọvo ọfa",
+    "this_month": "Ọbọ na",
+    "send": "Vwẹ",
+    "stages": {
+      "member": "Ọmọ"
+    },
+    "next": {
+      "class": "Ọmọ"
+    },
+    "add": "Ruọ"
+  },
+  "specials": {
+    "reports": "Ripọti",
+    "add": "Ruọ"
+  },
+  "estate": {
+    "days": {
+      "today": "Nonẹna",
+      "tomorrow": "Ọkpọvo"
+    }
+  },
+  "event": {
+    "next": "Ọ rhe"
+  },
+  "committee": {
+    "live": {
+      "cancel": "Kuphiyọ"
+    },
+    "actions": {
+      "stages": {
+        "doing": "Ọ dia",
+        "done": "Re"
+      }
+    },
+    "save": "Kọn"
+  }
+}

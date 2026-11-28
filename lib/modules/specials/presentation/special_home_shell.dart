@@ -23,12 +23,16 @@ class SpecialHomeShell<T> extends StatelessWidget {
     required this.body,
     this.logo,
     this.openAccount,
+    this.leading,
     this.notificationBell,
+    this.quickAdd,
+    this.navigation,
   });
   final LocalWorkspace workspace;
   final Color logoColor;
   final VoidCallback? openAccount;
-  final Widget? notificationBell;
+  final Widget? notificationBell, leading;
+  final Widget? quickAdd, navigation;
 
   /// Logo text; defaults to the workspace's initials.
   final String? logo;
@@ -43,12 +47,16 @@ class SpecialHomeShell<T> extends StatelessWidget {
     final name = workspaceName(c, workspace);
     return Scaffold(
       backgroundColor: c.background,
-      floatingActionButton: openAccount == null
-          ? WorkspaceQuickAdd(kind: workspace.kind)
-          : null,
-      bottomNavigationBar: openAccount == null
-          ? WorkspaceNavigation(kind: workspace.kind, active: TmsRoute.home)
-          : null,
+      floatingActionButton:
+          quickAdd ??
+          (openAccount == null
+              ? WorkspaceQuickAdd(kind: workspace.kind)
+              : null),
+      bottomNavigationBar:
+          navigation ??
+          (openAccount == null
+              ? WorkspaceNavigation(kind: workspace.kind, active: TmsRoute.home)
+              : null),
       body: SafeArea(
         bottom: false,
         child: Column(
@@ -59,6 +67,7 @@ class SpecialHomeShell<T> extends StatelessWidget {
               child: Row(
                 spacing: 10,
                 children: [
+                  ?leading,
                   Container(
                     width: 40,
                     height: 40,

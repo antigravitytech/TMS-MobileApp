@@ -15,6 +15,7 @@ import '../../home/application/live_home.dart';
 import '../../workspace/application/workspace_preview.dart';
 import '../application/settings_controller.dart';
 import '../data/settings_repository.dart';
+import '../domain/app_language.dart';
 
 part 'widgets/settings_rows.dart';
 part 'widgets/settings_actions.dart';
@@ -170,11 +171,15 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                               DesignColor.blue,
                             ),
                             trailing: DesignLabel(
-                              context.tr(
-                                'locales.${context.locale.toLanguageTag()}',
-                              ),
+                              appLanguages
+                                  .firstWhere(
+                                    (l) =>
+                                        l.code == context.locale.languageCode,
+                                    orElse: () => appLanguages.first,
+                                  )
+                                  .native,
                             ),
-                            onTap: () => _language(context, live),
+                            onTap: () => TmsRoute.language.open(context),
                           ),
                           _SettingsRow(
                             title: context.tr('settings.unlock_with_face_id'),

@@ -24,10 +24,28 @@ abstract class VisitorsRepository {
   /// changes locally.
   Duration? get polling;
 
-  /// My guests today and upcoming invitations.
-  Future<List<VisitPass>> passes();
-  Future<VisitPass> invite(GuestInvite invite);
+  /// My guests today and upcoming invitations; with [desk], every pass for
+  /// today (front desk only).
+  Future<List<VisitPass>> passes({bool desk = false});
+
+  /// Invites a guest to [deskId] (the default desk when null). A [walkIn]
+  /// arrives immediately and must be for today (front desk only).
+  Future<VisitPass> invite(
+    GuestInvite invite, {
+    String? deskId,
+    bool walkIn = false,
+    int partySize = 1,
+  });
 
   /// Admits, holds (for 10 minutes) or declines a waiting guest.
   Future<VisitPass> answer(VisitPass pass, GuestAnswer answer);
+
+  /// The workspace's desks, such as an estate's blocks.
+  Future<List<VisitorDesk>> desks();
+
+  /// Finds a pass by the code the guest shows (front desk only).
+  Future<VisitPass> findPass(String code);
+
+  /// Arrives, pings, sends in, lets out or cancels a pass.
+  Future<VisitPass> act(VisitPass pass, PassAction action);
 }

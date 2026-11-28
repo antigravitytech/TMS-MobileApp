@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import '../../../../shared/design/design_tokens.dart';
 import '../../../../shared/design/design_widgets.dart';
 import '../../../../shared/design/tms_icons.dart';
+import '../../../school/data/school_items.dart';
+import '../../../school/presentation/widgets/school_widgets.dart';
 import '../../../workspace/domain/local_workspace.dart';
 import '../../../workspace/domain/workspace_kind.dart';
 import '../../../../shared/kit/kit.dart';
@@ -121,10 +123,90 @@ class KidRewardRow extends StatelessWidget {
           Text(
             context.tr(
               can ? 'family.ask' : 'family.to_go',
-              namedArgs: {'n': '${r.points - points}'},
+              namedArgs: {
+                'n': NumberFormat.decimalPattern(
+                  context.locale.toString(),
+                ).format(r.points - points),
+              },
             ),
             style: TextStyle(fontSize: 12, color: context.muted),
           ),
+        ],
+      ),
+    );
+  }
+}
+
+/// A child's school item and the action allowed by the School API.
+class LiveKidSchoolCard extends StatelessWidget {
+  const LiveKidSchoolCard({super.key, required this.item, this.onDone});
+
+  final SchoolItem item;
+  final VoidCallback? onDone;
+
+  @override
+  Widget build(BuildContext context) {
+    final due = schoolWhen(context, item);
+    final status = switch (item.check) {
+      SchoolCheck.checked => ('kid_home.checked', KitColor.done),
+      SchoolCheck.redo => ('kid_home.sent_back', KitColor.overdue),
+      SchoolCheck.none when item.done => ('family.waiting', KitColor.submitted),
+      _ => null,
+    };
+    return KitCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            spacing: 12,
+            children: [
+              KitTile(schoolIcon(item.type), color: schoolColor(item.type)),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      item.subject.isEmpty
+                          ? context.tr('school.type_${item.type}')
+                          : item.subject,
+                      style: TextStyle(fontSize: 12, color: context.muted),
+                    ),
+                    Text(
+                      item.title,
+                      style: const TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    if (due.isNotEmpty)
+                      Text(
+                        due,
+                        style: TextStyle(fontSize: 12, color: context.muted),
+                      ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          if (status case (final key, final color)) ...[
+            const SizedBox(height: 12),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: KitStatus(context.tr(key), color),
+            ),
+          ],
+          if (item.note.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            Text(item.note, style: TextStyle(color: context.muted)),
+          ],
+          if (!item.done && item.canMarkDone) ...[
+            const SizedBox(height: 12),
+            DesignButton(
+              context.tr('family.finish'),
+              icon: TmsIcons.check,
+              onPressed: onDone,
+            ),
+          ],
         ],
       ),
     );

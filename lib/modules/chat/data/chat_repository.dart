@@ -61,6 +61,11 @@ abstract class ChatRepository {
     String title = '',
   });
 
+  Future<ChatRow> startDirect(ChatContact person);
+
+  /// Opens, or creates on first use, the conversation for a task.
+  Future<ChatRow> startTask(String taskId);
+
   Future<void> respond(ChatRequest request, {required bool accept});
 
   /// A server conversation's latest messages, oldest first.

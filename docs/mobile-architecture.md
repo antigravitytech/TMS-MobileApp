@@ -31,14 +31,14 @@ Widgets render state and send user events to controllers. Controllers call repos
 
 `authentication` owns Splash, Welcome, Sign In, Account, public account links, and session state. Its shared repository contract and Riverpod provider sit next to separate mock and live implementation files. `onboarding` owns workspace selection during signup, personalization, and profile setup. Live onboarding progress is saved locally per account, so Splash can resume an unfinished setup.
 
-Live auth uses `networkCallsRepositoryProvider` for API requests and `TokenUtils` for secure bearer token storage. Public auth requests omit bearer authorization. Splash checks the saved session and clears its token on an unauthorized response for the current session. Sign-out clears the local token, and renewal requires signing in again. The account flow lists server workspaces and polls pending approvals. Home opens the first approved workspace or the one picked in Account. Accounts with no approved workspace stay on the status screen. Workspace-scoped preferences require an approved workspace. Public workspace invite acceptance and public workspace signup links are pending integration.
+Live auth uses `networkCallsRepositoryProvider` for API requests and `TokenUtils` for secure bearer token storage. Public auth requests omit bearer authorization. Splash checks the saved session and clears its token on an unauthorized response for the current session. Sign-out clears the local token, and renewal requires signing in again. The account flow lists server workspaces and polls pending approvals. Home opens the first approved workspace or the one picked in Account. Accounts with no approved workspace stay on the status screen. Workspace-scoped APIs require an approved workspace. The app keeps the signed-in session when workspace access is unavailable. Responses from a previous sign-in cannot expire the current app session. Public workspace invite acceptance and public workspace signup links are pending integration.
 
 ## Live dashboards
 
 Home keeps mock data in the preview providers. The live Home repository loads
 workspace context and dashboard sections in parallel through the shared Dio
-stack. Sections that fail can be retried with pull-to-refresh. The current Home
-also refreshes once a minute while the route is visible and the app is active.
+stack. Sections that fail can be retried with pull-to-refresh. Home refreshes when a feature page is closed and once a minute while Home
+is visible and the app is active.
 
 - Business Home uses the task, review, birthday, routine, team summary, chat
   endpoints and the shared notification badge. Dashboard actions submit reports, approve or
@@ -48,8 +48,10 @@ also refreshes once a minute while the route is visible and the app is active.
   school, poll, and family endpoints. Church and Event use dedicated dashboard
   feeds. Alumni, Estate, Committee, and Club use the space hub.
 - The live space snapshot supplies role-specific Home cards and section lists
-  in memory. Those lists are read-only. The local workspace store continues
-  to own preview records.
+  in memory. Family owners and admins can act on reviews, bills, visitors,
+  errands and points from Home, or use Quick add. Family members open Kid Home
+  with assignments and points linked to their account. The local workspace
+  store owns preview records.
 
 ## Live notifications
 

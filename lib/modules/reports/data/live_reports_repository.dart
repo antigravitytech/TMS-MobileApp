@@ -11,7 +11,7 @@ class LiveReportsRepository implements ReportsRepository {
 
   String get _ws {
     final id = workspace?.id;
-    if (id == null) throw const AccountFailure(NetworkFailureType.unauthorized);
+    if (id == null) throw const AccountFailure(NetworkFailureType.forbidden);
     return Uri.encodeComponent(id);
   }
 
@@ -73,12 +73,19 @@ class LiveReportsRepository implements ReportsRepository {
   @override
   Future<TeamReports?> team() async {
     final ws = _ws;
-    final [status, summaries] = await Future.wait([
-      _get<List<dynamic>>('/routine/team-status/$ws/', {
-        'occurrence_date': _today,
-      }),
-      _get<List<dynamic>>('/routine/list-summaries/$ws/', {'days': 1}),
+    final [statusResponse, summariesResponse] = await Future.wait([
+      _network.get<List<dynamic>>(
+        '/routine/team-status/$ws/',
+        queryParameters: {'occurrence_date': _today},
+      ),
+      _network.get<List<dynamic>>(
+        '/routine/list-summaries/$ws/',
+        queryParameters: {'days': 1},
+      ),
     ]);
+    requireAuthorizedResponses([statusResponse, summariesResponse]);
+    final status = accountPayload(statusResponse);
+    final summaries = accountPayload(summariesResponse);
     return _parse(() {
       final routine = status.cast<_Json>().firstOrNull;
       if (routine == null) return null;

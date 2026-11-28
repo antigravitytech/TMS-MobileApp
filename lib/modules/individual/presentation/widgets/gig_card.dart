@@ -2,6 +2,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../shared/design/design_tokens.dart';
+import '../../../../shared/design/tms_icons.dart';
 import '../../../workspace/domain/local_workspace.dart';
 import '../../../../shared/kit/kit.dart';
 import '../../../../shared/kit/kit_visuals.dart';
@@ -9,9 +10,23 @@ import '../../application/gigs_controller.dart';
 
 /// A running gig: status, client, slip note, two progress bars, milestones.
 class GigCard extends StatelessWidget {
-  const GigCard({super.key, required this.gig, required this.onMilestone});
+  const GigCard({
+    super.key,
+    required this.gig,
+    required this.onMilestone,
+    this.onShare,
+    this.onEdit,
+    this.onRetry,
+  });
   final WorkspaceRecord gig;
   final ValueChanged<String> onMilestone;
+  final VoidCallback? onShare;
+
+  /// Opens the gig's details to edit.
+  final VoidCallback? onEdit;
+
+  /// Adds milestones that weren't saved when the gig was created or edited.
+  final VoidCallback? onRetry;
   @override
   Widget build(BuildContext c) {
     final day = DateFormat.MMMd(c.locale.toString());
@@ -77,10 +92,52 @@ class GigCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 10),
-          Text(
-            gig.title,
-            style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  gig.title,
+                  style: const TextStyle(
+                    fontSize: 17,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+              if (onEdit != null)
+                IconButton(
+                  tooltip: c.tr('individual.gig.details'),
+                  onPressed: onEdit,
+                  icon: const Icon(TmsIcons.edit),
+                ),
+              if (onShare != null)
+                IconButton(
+                  tooltip: c.tr('individual.sharing.project_access'),
+                  onPressed: onShare,
+                  icon: const Icon(TmsIcons.share),
+                ),
+            ],
           ),
+          if (missingMilestones(gig) case final missing
+              when missing.isNotEmpty && onRetry != null) ...[
+            const SizedBox(height: 4),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    c.plural('individual.gig.missing', missing.length),
+                    style: const TextStyle(
+                      fontSize: 12,
+                      color: KitColor.submitted,
+                    ),
+                  ),
+                ),
+                TextButton(
+                  onPressed: onRetry,
+                  child: Text(c.tr('individual.gig.retry')),
+                ),
+              ],
+            ),
+          ],
           if (note.isNotEmpty) ...[
             const SizedBox(height: 4),
             Text(

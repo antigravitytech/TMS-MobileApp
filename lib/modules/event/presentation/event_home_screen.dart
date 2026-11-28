@@ -2,10 +2,12 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/config/environment.dart';
 import '../../specials/presentation/special_home_shell.dart';
 import '../../workspace/domain/local_workspace.dart';
 import '../../../shared/kit/kit.dart';
 import '../application/event_controller.dart';
+import 'live_event_screen.dart';
 import 'widgets/event_guests.dart';
 import 'widgets/event_overview.dart';
 import 'widgets/event_programme.dart';
@@ -24,6 +26,9 @@ class EventHomeScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext c, WidgetRef ref) {
+    if (ref.watch(environmentProvider).isLive) {
+      return LiveEventScreen(workspace: workspace, initial: initial);
+    }
     final args = (workspace.id, initial);
     final state = ref.watch(eventControllerProvider(args));
     final actions = ref.read(eventControllerProvider(args).notifier);

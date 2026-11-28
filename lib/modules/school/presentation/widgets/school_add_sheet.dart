@@ -1,3 +1,5 @@
+import '../../../../core/config/environment.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import '../../../../shared/design/design_tokens.dart';
@@ -116,9 +118,11 @@ class _AddState extends State<_Add> {
         c.tr(
           'school.add_for',
           namedArgs: {
-            'name': widget.controller.child.isEmpty
-                ? 'Tobi'
-                : widget.controller.child,
+            'name': widget.controller.child.isNotEmpty
+                ? widget.controller.child
+                : _live(c)
+                ? c.tr('family.everyone')
+                : 'Tobi',
           },
         ),
         style: TextStyle(color: c.muted, fontSize: 12),
@@ -129,6 +133,10 @@ class _AddState extends State<_Add> {
         onPressed: busy
             ? null
             : () async {
+                // Live items need a title; the preview has an example one.
+                if (title.trim().isEmpty && _live(c)) {
+                  return designToast(c, c.tr('school.need_title'));
+                }
                 setState(() => busy = true);
                 final ok = await widget.controller.add(
                   type,
@@ -146,3 +154,8 @@ class _AddState extends State<_Add> {
     ],
   );
 }
+
+bool _live(BuildContext c) => ProviderScope.containerOf(
+  c,
+  listen: false,
+).read(environmentProvider).isLive;

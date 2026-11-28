@@ -12,6 +12,7 @@ import '../../workspace/presentation/widgets/workspace_ui.dart';
 import '../application/family_plan_controller.dart';
 import 'widgets/family_plan_builder.dart';
 import 'widgets/family_plan_card.dart';
+import 'widgets/family_plan_feedback.dart';
 
 class FamilyPlansScreen extends ConsumerWidget {
   const FamilyPlansScreen({super.key, required this.workspace});
@@ -63,52 +64,83 @@ class FamilyPlansScreen extends ConsumerWidget {
               ),
             ),
             Expanded(
-              child: ListView(
-                padding: const EdgeInsets.fromLTRB(20, 6, 20, 24),
-                children: [
-                  if (d.plan != null) ...[
-                    FamilyPlanCard(
-                      plan: d.plan!,
-                      onToggle: (step) async {
-                        final ok = await d.toggleDone(step);
-                        if (!ok && c.mounted) {
-                          designToast(c, c.tr('workspaces.try_again'));
-                        }
-                      },
-                    ),
-                    const SizedBox(height: 20),
-                  ],
-                  Text(
-                    c.tr('family_plans.start').toUpperCase(),
-                    style: TextStyle(
-                      color: c.muted,
-                      fontSize: 11,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: 1,
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  for (var row = 0; row < 3; row++)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 10),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        spacing: 10,
-                        children: [
-                          for (var col = 0; col < 2; col++)
-                            Expanded(
-                              child: FamilyPlanTemplate(
-                                index: row * 2 + col,
-                                onTap: () {
-                                  d.start(row * 2 + col);
-                                  showFamilyPlanBuilder(c, d);
-                                },
-                              ),
-                            ),
-                        ],
+              child: RefreshIndicator(
+                onRefresh: d.refresh,
+                child: ListView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  padding: const EdgeInsets.fromLTRB(20, 6, 20, 24),
+                  children: [
+                    if (d.loading)
+                      const Center(child: CircularProgressIndicator()),
+                    if (d.loadError != null)
+                      FamilyPlanNotice(
+                        message: c.tr('family_plans.load_error'),
+                        label: c.tr('family_plans.retry'),
+                        onPressed: d.busy ? null : d.refresh,
+                      ),
+                    if (d.pending case final pending?)
+                      FamilyPlanNotice(
+                        message: c.tr('family_plans.partial_save'),
+                        label: c.tr('family_plans.finish_setup'),
+                        onPressed: d.busy
+                            ? null
+                            : () async {
+                                final error = await d.resume(pending);
+                                if (error != null && c.mounted) {
+                                  designToast(c, familyPlanError(c, error));
+                                }
+                              },
+                      ),
+                    for (final plan in d.plans) ...[
+                      FamilyPlanCard(
+                        plan: plan,
+                        onAction: d.busy || d.loadError != null
+                            ? null
+                            : (step) async {
+                                final error = await d.act(plan, step);
+                                if (error != null && c.mounted) {
+                                  designToast(c, familyPlanError(c, error));
+                                }
+                              },
+                      ),
+                      const SizedBox(height: 20),
+                    ],
+                    Text(
+                      c.tr('family_plans.start').toUpperCase(),
+                      style: TextStyle(
+                        color: c.muted,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 1,
                       ),
                     ),
-                ],
+                    const SizedBox(height: 12),
+                    for (var row = 0; row < 3; row++)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 10),
+                        child: IntrinsicHeight(
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            spacing: 10,
+                            children: [
+                              for (var col = 0; col < 2; col++)
+                                Expanded(
+                                  child: FamilyPlanTemplate(
+                                    index: row * 2 + col,
+                                    onTap: !d.canOpenBuilder
+                                        ? null
+                                        : () {
+                                            d.start(row * 2 + col);
+                                            showFamilyPlanBuilder(c, d);
+                                          },
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
               ),
             ),
           ],
@@ -125,7 +157,7 @@ class FamilyPlanTemplate extends StatelessWidget {
     required this.onTap,
   });
   final int index;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
   @override
   Widget build(BuildContext c) {
     final color = [
@@ -145,8 +177,8 @@ class FamilyPlanTemplate extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
-        child: SizedBox(
-          height: 164,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 164),
           child: Stack(
             children: [
               if (index != 5)
@@ -165,6 +197,7 @@ class FamilyPlanTemplate extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.all(16),
                 child: Column(
+                  mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: index == 5
                       ? CrossAxisAlignment.center
                       : CrossAxisAlignment.start,

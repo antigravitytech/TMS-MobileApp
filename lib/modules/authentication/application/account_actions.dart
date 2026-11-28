@@ -77,7 +77,7 @@ class AccountActions {
           'email': email,
           'password': password,
         });
-        _session.update(account);
+        _session.update(account, newSession: true);
         await OnboardingProgress(account.id).save('profile');
       case AccountAction.recover:
         await _repository.requestReset(email);
@@ -113,10 +113,11 @@ class AccountActions {
   }
 
   Future<void> _authenticated(Future<void> Function() operation) async {
+    final revision = _session.revision;
     try {
       await operation();
     } on AccountFailure catch (error) {
-      await _session.expire(error);
+      await _session.expire(error, revision: revision);
       rethrow;
     }
   }

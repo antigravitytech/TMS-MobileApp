@@ -78,6 +78,7 @@ class OAuthController {
         state,
         redirect,
       ),
+      newSession: true,
     );
   }
 }

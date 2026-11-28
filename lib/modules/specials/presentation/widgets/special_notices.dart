@@ -16,37 +16,43 @@ class SpecialNotices extends ConsumerWidget {
     super.key,
     required this.workspaceId,
     required this.notices,
-    required this.members,
+    this.members = 0,
+    this.composer,
+    this.intro = 'specials.notices_intro',
   });
   final String workspaceId;
 
   /// Notices, newest first.
   final List<WorkspaceRecord> notices;
   final int members;
+  final Widget? composer;
+  final String intro;
   @override
   Widget build(BuildContext c, WidgetRef ref) {
-    final actions = ref.read(specialActionsProvider(workspaceId));
+    final live = composer != null;
     return ListView(
+      physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.fromLTRB(20, 14, 20, 110),
       children: [
-        Text(
-          c.tr('specials.notices_intro'),
-          style: TextStyle(fontSize: 13.5, color: c.muted),
-        ),
+        Text(c.tr(intro), style: TextStyle(fontSize: 13.5, color: c.muted)),
         const SizedBox(height: 12),
-        SpecialCompose(
-          hint: c.tr('specials.notice_hint'),
-          action: c.tr('specials.post'),
-          footnote: c.tr('specials.goes_to', namedArgs: {'n': '$members'}),
-          onSend: (text) async {
-            final done = c.tr('specials.notice_posted');
-            final failed = c.tr('workspaces.try_again');
-            final ok = await actions.postNotice(text);
-            if (c.mounted) designToast(c, ok ? done : failed);
-            return ok;
-          },
-        ),
+        composer ??
+            SpecialCompose(
+              hint: c.tr('specials.notice_hint'),
+              action: c.tr('specials.post'),
+              footnote: c.tr('specials.goes_to', namedArgs: {'n': '$members'}),
+              onSend: (text) async {
+                final done = c.tr('specials.notice_posted');
+                final failed = c.tr('workspaces.try_again');
+                final ok = await ref
+                    .read(specialActionsProvider(workspaceId))
+                    .postNotice(text);
+                if (c.mounted) designToast(c, ok ? done : failed);
+                return ok;
+              },
+            ),
         const SizedBox(height: 12),
+        if (live && notices.isEmpty) const SpecialEmpty('notices'),
         for (final (i, n) in notices.indexed)
           Padding(
             key: ValueKey(n.id),
@@ -65,14 +71,13 @@ class SpecialNotices extends ConsumerWidget {
                           color: DesignColor.amber,
                           size: 34,
                         ),
-                        Text(
-                          n.date == null
-                              ? ''
-                              : DateFormat.MMMEd(
-                                  c.locale.toString(),
-                                ).add_jm().format(n.date!),
-                          style: TextStyle(fontSize: 12, color: c.muted),
-                        ),
+                        if (n.date case final date?)
+                          Text(
+                            DateFormat.MMMEd(
+                              c.locale.toString(),
+                            ).add_jm().format(date),
+                            style: TextStyle(fontSize: 12, color: c.muted),
+                          ),
                       ],
                     ),
                     const SizedBox(height: 10),
@@ -84,38 +89,45 @@ class SpecialNotices extends ConsumerWidget {
                         fontWeight: FontWeight.w500,
                       ),
                     ),
-                    const SizedBox(height: 12),
-                    Row(
-                      spacing: 10,
-                      children: [
-                        Expanded(
-                          child: KitBar(
-                            value: members == 0
-                                ? 0
-                                : (int.tryParse(n.fields['read'] ?? '') ?? 0) /
-                                      members,
-                            color: const Color(0xff2bb3a3),
-                          ),
-                        ),
-                        Text(
-                          c.tr(
-                            'specials.read_by',
-                            namedArgs: {
-                              'n':
-                                  '${(int.tryParse(n.fields['read'] ?? '') ?? 0)}',
-                              'total': '$members',
-                            },
-                          ),
-                          style: TextStyle(fontSize: 12, color: c.muted),
-                        ),
-                      ],
-                    ),
+                    ?_readStats(c, n),
                   ],
                 ),
               ),
             ),
           ),
       ],
+    );
+  }
+
+  Widget? _readStats(BuildContext c, WorkspaceRecord notice) {
+    final read = int.tryParse(notice.fields['read'] ?? '');
+    final total = composer == null
+        ? members
+        : int.tryParse(notice.fields['of'] ?? '');
+    if (total == null || (composer != null && (read == null || read > total))) {
+      return null;
+    }
+    final count = read ?? 0;
+    return Padding(
+      padding: const EdgeInsets.only(top: 12),
+      child: Row(
+        spacing: 10,
+        children: [
+          Expanded(
+            child: KitBar(
+              value: total == 0 ? 0 : count / total,
+              color: const Color(0xff2bb3a3),
+            ),
+          ),
+          Text(
+            c.tr(
+              'specials.read_by',
+              namedArgs: {'n': '$count', 'total': '$total'},
+            ),
+            style: TextStyle(fontSize: 12, color: c.muted),
+          ),
+        ],
+      ),
     );
   }
 }

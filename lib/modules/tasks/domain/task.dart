@@ -175,9 +175,29 @@ class TaskFile {
 
 /// A list tab's tasks with the count for every tab.
 class TaskList {
-  const TaskList(this.tasks, this.counts);
+  const TaskList(
+    this.tasks,
+    this.counts, {
+    this.page = 1,
+    this.hasMore = false,
+  });
   final List<TaskItem> tasks;
   final Map<TaskScope, int> counts;
+
+  /// The last page loaded, and whether the server has more after it.
+  final int page;
+  final bool hasMore;
+
+  /// This list with [next] appended, skipping tasks already shown.
+  TaskList append(TaskList next) {
+    final seen = {for (final t in tasks) t.id};
+    return TaskList(
+      [...tasks, ...next.tasks.where((t) => !seen.contains(t.id))],
+      counts,
+      page: next.page,
+      hasMore: next.hasMore,
+    );
+  }
 }
 
 /// Who and what a new task can be assigned to.

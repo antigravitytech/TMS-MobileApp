@@ -5,6 +5,7 @@ import '../../../../shared/design/design_widgets.dart';
 import '../../../../shared/design/tms_icons.dart';
 import '../../../family/presentation/widgets/household_sheets.dart';
 import '../../application/family_plan_controller.dart';
+import 'family_plan_feedback.dart';
 
 part 'family_plan_choices.dart';
 
@@ -84,50 +85,54 @@ class _Builder extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        Container(
-                          padding: const EdgeInsets.all(4),
-                          decoration: BoxDecoration(
-                            border: Border.all(color: c.outline),
-                            borderRadius: BorderRadius.circular(15),
-                          ),
-                          child: Row(
-                            children: [
-                              for (var i = 0; i < 3; i++)
-                                Expanded(
-                                  child: GestureDetector(
-                                    onTap: () => d.changeMode(i),
-                                    child: AnimatedContainer(
-                                      duration: DesignMotion.fast,
-                                      height: 38,
-                                      alignment: Alignment.center,
-                                      decoration: BoxDecoration(
-                                        color: d.mode == i
-                                            ? c.raised
-                                            : Colors.transparent,
-                                        borderRadius: BorderRadius.circular(10),
-                                      ),
-                                      child: Text(
-                                        c.tr('family_plans.mode$i'),
-                                        style: TextStyle(
-                                          fontSize: 13,
-                                          fontWeight: FontWeight.w600,
+                        if (!d.isLive) ...[
+                          Container(
+                            padding: const EdgeInsets.all(4),
+                            decoration: BoxDecoration(
+                              border: Border.all(color: c.outline),
+                              borderRadius: BorderRadius.circular(15),
+                            ),
+                            child: Row(
+                              children: [
+                                for (var i = 0; i < 3; i++)
+                                  Expanded(
+                                    child: GestureDetector(
+                                      onTap: () => d.changeMode(i),
+                                      child: AnimatedContainer(
+                                        duration: DesignMotion.fast,
+                                        height: 38,
+                                        alignment: Alignment.center,
+                                        decoration: BoxDecoration(
                                           color: d.mode == i
-                                              ? c.foreground
-                                              : c.muted,
+                                              ? c.raised
+                                              : Colors.transparent,
+                                          borderRadius: BorderRadius.circular(
+                                            10,
+                                          ),
+                                        ),
+                                        child: Text(
+                                          c.tr('family_plans.mode$i'),
+                                          style: TextStyle(
+                                            fontSize: 13,
+                                            fontWeight: FontWeight.w600,
+                                            color: d.mode == i
+                                                ? c.foreground
+                                                : c.muted,
+                                          ),
                                         ),
                                       ),
                                     ),
                                   ),
-                                ),
-                            ],
+                              ],
+                            ),
                           ),
-                        ),
-                        const SizedBox(height: 10),
-                        Text(
-                          c.tr('family_plans.mode_detail${d.mode}'),
-                          style: TextStyle(fontSize: 12, color: c.muted),
-                        ),
-                        const SizedBox(height: 20),
+                          const SizedBox(height: 10),
+                          Text(
+                            c.tr('family_plans.mode_detail${d.mode}'),
+                            style: TextStyle(fontSize: 12, color: c.muted),
+                          ),
+                          const SizedBox(height: 20),
+                        ],
                         _label(c, 'family_plans.idea'),
                         const SizedBox(height: 5),
                         SingleChildScrollView(
@@ -152,9 +157,9 @@ class _Builder extends StatelessWidget {
                           spacing: 12,
                           runSpacing: 10,
                           children: [
-                            for (final name in familyPlanPeople)
+                            for (final person in d.people)
                               GestureDetector(
-                                onTap: () => d.toggleMember(name),
+                                onTap: () => d.toggleMember(person.id),
                                 child: SizedBox(
                                   width: 42,
                                   child: Column(
@@ -164,29 +169,29 @@ class _Builder extends StatelessWidget {
                                         decoration: BoxDecoration(
                                           shape: BoxShape.circle,
                                           border: Border.all(
-                                            color: d.members.contains(name)
+                                            color: d.members.contains(person.id)
                                                 ? DesignColor.purple
                                                 : Colors.transparent,
                                             width: 2,
                                           ),
                                         ),
                                         child: Opacity(
-                                          opacity: d.members.contains(name)
+                                          opacity: d.members.contains(person.id)
                                               ? 1
                                               : .4,
                                           child: DesignAvatar(
-                                            _initials(name),
-                                            color: householdColor(name),
+                                            _initials(person.name),
+                                            color: householdColor(person.name),
                                             size: 34,
                                           ),
                                         ),
                                       ),
                                       const SizedBox(height: 4),
                                       Text(
-                                        name,
+                                        person.name,
                                         style: TextStyle(
                                           fontSize: 10,
-                                          color: d.members.contains(name)
+                                          color: d.members.contains(person.id)
                                               ? c.foreground
                                               : c.muted,
                                         ),
@@ -197,6 +202,8 @@ class _Builder extends StatelessWidget {
                               ),
                           ],
                         ),
+                        if (d.needsReviewer)
+                          _label(c, 'family_plans.needs_reviewer'),
                         const SizedBox(height: 24),
                         Row(
                           children: [
@@ -302,10 +309,10 @@ class _Builder extends StatelessWidget {
                       flex: 2,
                       child: DesignButton(
                         c.tr('family_plans.create'),
-                        onPressed: d.busy || d.kept == 0
+                        onPressed: !d.canCreate
                             ? null
                             : () async {
-                                final ok = await d.create(
+                                final error = await d.create(
                                   c.tr(
                                     key == 'blank'
                                         ? 'family_plans.our_plan'
@@ -317,10 +324,10 @@ class _Builder extends StatelessWidget {
                                   ],
                                 );
                                 if (!c.mounted) return;
-                                if (ok) {
+                                if (error == null || d.pending != null) {
                                   Navigator.pop(c);
                                 } else {
-                                  designToast(c, c.tr('workspaces.try_again'));
+                                  designToast(c, familyPlanError(c, error));
                                 }
                               },
                       ),
@@ -336,13 +343,6 @@ class _Builder extends StatelessWidget {
   );
   Widget _label(BuildContext c, String key) =>
       Text(c.tr(key), style: TextStyle(fontSize: 13, color: c.muted));
-  String _initials(String name) => switch (name) {
-    'Ada' => 'AI',
-    'Bisi' => 'BO',
-    'Funmi' => 'FI',
-    'Ibrahim' => 'IM',
-    'Kwame' => 'KM',
-    'Sule' => 'SG',
-    _ => 'TI',
-  };
+  String _initials(String name) =>
+      familyPlanInitials(name, isLive: controller.isLive);
 }

@@ -14,6 +14,7 @@ import '../application/tasks_controller.dart';
 import '../domain/task.dart';
 import 'widgets/task_card.dart';
 import 'widgets/task_labels.dart';
+import 'widgets/task_page_loader.dart';
 
 part 'widgets/tasks_list_widgets.dart';
 part 'widgets/tasks_filter_sheet.dart';
@@ -28,7 +29,9 @@ String taskErrorMessage(BuildContext context, Object? error) =>
 typedef TaskFilters = ({TaskPriority? priority, String? place, int sort});
 
 class TasksScreen extends ConsumerStatefulWidget {
-  const TasksScreen({super.key});
+  const TasksScreen({super.key, this.navigation, this.createButton});
+
+  final Widget? navigation, createButton;
   @override
   ConsumerState<TasksScreen> createState() => _TasksScreenState();
 }
@@ -114,7 +117,8 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
     return DesignPage(
       title: context.tr('common.tasks'),
       tab: TmsRoute.tasks,
-      floatingActionButton: const QuickCreate(),
+      navigation: widget.navigation,
+      floatingActionButton: widget.createButton ?? const QuickCreate(),
       actions: [
         DesignIcon(
           icon: TmsIcons.search,
@@ -212,6 +216,8 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
               ))
                 _CompactTaskCard(task),
             ],
+        if (loaded != null && loaded.hasMore)
+          TaskPageLoader(key: ValueKey((scope, loaded.page)), scope: scope),
       ],
     );
   }

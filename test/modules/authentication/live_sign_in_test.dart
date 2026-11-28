@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:sabi_pipu_tms/modules/event/presentation/live_event_screen.dart';
 import 'package:sabi_pipu_tms/app/tms_app.dart';
 import 'package:sabi_pipu_tms/core/config/environment.dart';
 import 'package:sabi_pipu_tms/core/network/api_response.dart';
@@ -94,11 +95,15 @@ void main() {
     await tester.ensureVisible(guests);
     await tester.tap(guests);
     await tester.pumpAndSettle();
-    await _waitForDashboard(tester, 'Fixture guest');
-    expect(find.byType(LiveHomeScreen), findsOneWidget);
-    expect(find.text('Fixture Event'), findsOneWidget);
-    expect(find.text('Guest list'), findsOneWidget);
-    expect(find.text('Fixture guest'), findsOneWidget);
+    // Guests are live, so Home opens the Event planner's guest list, where
+    // each name is rich text ("name ×party").
+    final guest = find.textContaining('Fixture guest', findRichText: true);
+    for (var i = 0; i < 30 && guest.evaluate().isEmpty; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(find.byType(LiveEventScreen), findsOneWidget);
+    expect(find.text('Check-in at the door'), findsOneWidget);
+    expect(guest, findsOneWidget);
 
     await tester.tap(find.byTooltip('Your account'));
     await tester.pumpAndSettle();

@@ -9,6 +9,7 @@ import '../../domain/local_workspace.dart';
 import '../../domain/workspace_kind.dart';
 import '../../domain/workspace_fields.dart';
 import 'workspace_document.dart';
+import 'live_invoice_preview.dart';
 import 'workspace_activity.dart';
 import '../../../event/presentation/widgets/event_invitation.dart';
 import 'workspace_invoice.dart';
@@ -38,12 +39,14 @@ class WorkspaceRecordDetails extends StatelessWidget {
     required this.onAction,
     required this.onTodo,
     required this.workspaceId,
+    this.documentRecovery,
   });
 
   final WorkspaceRecord record;
   final String workspaceId;
   final ValueChanged<WorkspaceRecordAction> onAction;
   final ValueChanged<String> onTodo;
+  final Widget? documentRecovery;
 
   @override
   Widget build(BuildContext context) {
@@ -109,7 +112,9 @@ class WorkspaceRecordDetails extends StatelessWidget {
             ),
           ),
         ],
-        if (section == WorkspaceSection.invoices ||
+        if (documentRecovery case final recovery?)
+          recovery
+        else if (section == WorkspaceSection.invoices ||
             section == WorkspaceSection.proposals)
           DesignButton(
             context.tr('workspaces.doc.preview'),
@@ -118,7 +123,9 @@ class WorkspaceRecordDetails extends StatelessWidget {
             onPressed: () => designSheet<void>(
               context,
               title: context.tr('workspaces.doc.preview'),
-              builder: (_) => WorkspaceDocumentPreview(record: record),
+              builder: (_) => section == WorkspaceSection.invoices
+                  ? LiveInvoicePreview(workspaceId: workspaceId, record: record)
+                  : WorkspaceDocumentPreview(record: record),
             ),
           ),
         for (final f in section.detailFields)
@@ -273,12 +280,13 @@ class WorkspaceRecordDetails extends StatelessWidget {
             secondary: true,
             onPressed: () => onAction(WorkspaceRecordAction.flag),
           ),
-        DesignButton(
-          context.tr('workspaces.edit_record'),
-          secondary: true,
-          icon: TmsIcons.edit,
-          onPressed: () => onAction(WorkspaceRecordAction.edit),
-        ),
+        if (documentRecovery == null)
+          DesignButton(
+            context.tr('workspaces.edit_record'),
+            secondary: true,
+            icon: TmsIcons.edit,
+            onPressed: () => onAction(WorkspaceRecordAction.edit),
+          ),
         TextButton(
           onPressed: () => onAction(WorkspaceRecordAction.remove),
           child: Text(context.tr('workspaces.remove')),

@@ -34,18 +34,25 @@ class MockVisitorsRepository implements VisitorsRepository {
   Duration? get polling => null;
 
   @override
-  Future<List<VisitPass>> passes() async => List.of(_passes);
+  Future<List<VisitPass>> passes({bool desk = false}) async => List.of(_passes);
 
   @override
-  Future<VisitPass> invite(GuestInvite invite) async {
+  Future<VisitPass> invite(
+    GuestInvite invite, {
+    String? deskId,
+    bool walkIn = false,
+    int partySize = 1,
+  }) async {
     final pass = VisitPass(
       id: 'mock-${_next++}',
       code: 'K7Q-${_next}M',
       guest: invite.name,
       purpose: invite.purpose,
       validOn: invite.day,
-      status: 'expected',
+      status: walkIn ? 'waiting' : 'expected',
+      arrivedAt: walkIn ? DateTime.now() : null,
       canAnswer: true,
+      partySize: partySize,
     );
     _passes.insert(0, pass);
     return pass;
@@ -65,6 +72,46 @@ class MockVisitorsRepository implements VisitorsRepository {
         GuestAnswer.admit => 'admitted',
         GuestAnswer.hold => 'on_hold',
         GuestAnswer.decline => 'declined',
+      },
+    );
+    final i = _passes.indexWhere((p) => p.id == pass.id);
+    if (i >= 0) _passes[i] = updated;
+    return updated;
+  }
+
+  @override
+  Future<List<VisitorDesk>> desks() async => const [
+    (id: 'mock-desk', name: 'Front office', code: 'GEN', isDefault: true),
+  ];
+
+  @override
+  Future<VisitPass> findPass(String code) async {
+    final wanted = code.replaceAll('-', '').toUpperCase();
+    return _passes.firstWhere(
+      (p) => p.code.replaceAll('-', '').toUpperCase() == wanted,
+      orElse: () => throw const VisitorRefused(
+        'No pass with that code. Check it with the guest.',
+      ),
+    );
+  }
+
+  @override
+  Future<VisitPass> act(VisitPass pass, PassAction action) async {
+    final updated = VisitPass(
+      id: pass.id,
+      code: pass.code,
+      guest: pass.guest,
+      purpose: pass.purpose,
+      validOn: pass.validOn,
+      arrivedAt: action == PassAction.arrive ? DateTime.now() : pass.arrivedAt,
+      canAnswer: pass.canAnswer,
+      canDesk: pass.canDesk,
+      partySize: pass.partySize,
+      status: switch (action) {
+        PassAction.arrive || PassAction.ping => 'waiting',
+        PassAction.inside => 'inside',
+        PassAction.leave => 'left',
+        PassAction.cancel => 'cancelled',
       },
     );
     final i = _passes.indexWhere((p) => p.id == pass.id);

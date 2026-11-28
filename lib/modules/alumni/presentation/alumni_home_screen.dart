@@ -2,11 +2,13 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/config/environment.dart';
 import '../../specials/presentation/special_home_shell.dart';
 import '../../specials/presentation/widgets/special_widgets.dart';
 import '../../workspace/domain/local_workspace.dart';
 import '../../../shared/kit/kit.dart';
 import '../application/alumni_controller.dart';
+import 'live_alumni_dues_screen.dart';
 import 'widgets/alumni_groups.dart';
 import 'widgets/alumni_money.dart';
 
@@ -22,6 +24,9 @@ class AlumniHomeScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext c, WidgetRef ref) {
+    if (ref.watch(environmentProvider).isLive) {
+      return LiveAlumniDuesScreen(workspace: workspace, initial: initial);
+    }
     final args = (workspace.id, initial);
     final tab = ref.watch(alumniControllerProvider(args));
     final actions = ref.read(alumniControllerProvider(args).notifier);

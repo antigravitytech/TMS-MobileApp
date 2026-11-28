@@ -13,6 +13,8 @@ import '../domain/task.dart';
 part 'live_tasks_repository.dart';
 part 'mock_tasks_repository.dart';
 
+enum TaskOption { people, projects, teams }
+
 final tasksRepositoryProvider = Provider<TasksRepository>((ref) {
   if (!ref.watch(environmentProvider).isLive) {
     // Home and chat open a task by selecting it in the preview.
@@ -30,7 +32,8 @@ abstract class TasksRepository {
   /// The task another screen asked to open, when it isn't known by id.
   TaskItem? get opened;
 
-  Future<TaskList> list(TaskScope scope);
+  /// One page of tasks for [scope]. Page 1 also carries the tab counts.
+  Future<TaskList> list(TaskScope scope, {int page = 1});
 
   /// One task by id, for screens that only know its id.
   Future<TaskItem> byId(String id);
@@ -55,6 +58,12 @@ abstract class TasksRepository {
   /// Sends the task back; [note] says what needs to change.
   Future<void> returnTask(TaskItem task, String note);
 
-  Future<TaskOptions> options();
+  Future<TaskOptions> options({
+    Set<TaskOption> include = const {
+      TaskOption.people,
+      TaskOption.projects,
+      TaskOption.teams,
+    },
+  });
   Future<TaskItem> create(TaskDraft draft);
 }

@@ -17,29 +17,31 @@ final accountWorkspacesProvider =
         accountSessionProvider.select((account) => account?.id),
       );
       if (accountId == null) return [];
-      final session = ref.read(accountSessionProvider.notifier);
       final repository =
           ref.watch(authRepositoryProvider) as LiveAuthRepository;
-      try {
-        final workspaces = await repository.workspaces();
-        if (ref.mounted &&
-            workspaces.any((workspace) => workspace.approval == 'pending')) {
-          final timer = Timer(const Duration(seconds: 30), ref.invalidateSelf);
-          ref.onDispose(timer.cancel);
-        }
-        return workspaces;
-      } on AccountFailure catch (error) {
-        await session.expire(error, accountId: accountId);
-        rethrow;
+      final workspaces = await guardSession(ref, repository.workspaces);
+      if (ref.mounted &&
+          workspaces.any((workspace) => workspace.approval == 'pending')) {
+        final timer = Timer(const Duration(seconds: 30), ref.invalidateSelf);
+        ref.onDispose(timer.cancel);
       }
+      return workspaces;
     });
 
 class AccountSession extends Notifier<Account?> {
+  int _revision = 0;
+  int get revision => _revision;
+
   @override
   Account? build() => null;
 
   Future<Account?> restore() async {
+    final revision = _revision;
     final account = await ref.read(authRepositoryProvider).restore();
+    if (revision != _revision) {
+      throw const AccountFailure(NetworkFailureType.cancelled);
+    }
+    if (account?.id != state?.id) _revision++;
     state = account;
     return account;
   }
@@ -49,18 +51,24 @@ class AccountSession extends Notifier<Account?> {
     return progress != null && progress != 'complete';
   }
 
-  void update(Account account) => state = account;
-
-  Future<void> signOut() async {
-    await ref.read(authRepositoryProvider).signOut();
-    state = null;
+  void update(Account account, {bool newSession = false}) {
+    if (newSession || state?.id != account.id) _revision++;
+    state = account;
   }
 
-  Future<bool> expire(AccountFailure error, {String? accountId}) async {
-    if (error.type != NetworkFailureType.unauthorized) return false;
-    if (state == null || (accountId != null && state?.id != accountId)) {
-      return true;
+  Future<void> signOut() async {
+    final revision = ++_revision;
+    try {
+      await ref.read(authRepositoryProvider).signOut();
+    } finally {
+      if (ref.mounted && revision == _revision) state = null;
     }
+  }
+
+  Future<bool> expire(AccountFailure error, {int? revision}) async {
+    if (error.type != NetworkFailureType.unauthorized) return false;
+    if (revision != null && revision != _revision) return false;
+    if (state == null) return true;
     await signOut();
     return true;
   }
@@ -70,12 +78,17 @@ class AccountSession extends Notifier<Account?> {
 /// the session has expired.
 Future<T> guardSession<T>(Ref ref, Future<T> Function() operation) async {
   final session = ref.read(accountSessionProvider.notifier);
-  final accountId = ref.read(accountSessionProvider)?.id;
+  final revision = session.revision;
+  final signedIn = ref.read(accountSessionProvider) != null;
   try {
-    return await operation();
+    final result = await operation();
+    if (signedIn && session.revision != revision) {
+      throw const AccountFailure(NetworkFailureType.cancelled);
+    }
+    return result;
   } on AccountFailure catch (error) {
-    if (ref.mounted && accountId != null) {
-      await session.expire(error, accountId: accountId);
+    if (ref.mounted && signedIn) {
+      await session.expire(error, revision: revision);
     }
     rethrow;
   }

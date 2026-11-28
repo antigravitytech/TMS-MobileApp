@@ -141,7 +141,7 @@ class MockTasksRepository implements TasksRepository {
   );
 
   @override
-  Future<TaskList> list(TaskScope scope) async {
+  Future<TaskList> list(TaskScope scope, {int page = 1}) async {
     final all = _preview.tasks.map(_item).toList();
     return TaskList(
       [
@@ -239,11 +239,20 @@ class MockTasksRepository implements TasksRepository {
   }
 
   @override
-  Future<TaskOptions> options() async => TaskOptions(
+  Future<TaskOptions> options({
+    Set<TaskOption> include = const {
+      TaskOption.people,
+      TaskOption.projects,
+      TaskOption.teams,
+    },
+  }) async => TaskOptions(
     me: _me,
-    people: [for (final name in _people) TaskPerson('mock-$name', name)],
-    projects: _projects,
-    teams: _teams,
+    people: [
+      if (include.contains(TaskOption.people))
+        for (final name in _people) TaskPerson('mock-$name', name),
+    ],
+    projects: include.contains(TaskOption.projects) ? _projects : const [],
+    teams: include.contains(TaskOption.teams) ? _teams : const [],
   );
 
   @override

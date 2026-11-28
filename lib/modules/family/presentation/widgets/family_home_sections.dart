@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../shared/design/design_tokens.dart';
 import '../../../../shared/design/design_widgets.dart';
 import '../../../../shared/design/tms_icons.dart';
+import '../../../../shared/kit/kit.dart';
 import '../../../workspace/application/local_workspaces.dart';
 import '../../../workspace/domain/local_workspace.dart';
 import '../../../workspace/domain/workspace_kind.dart';
@@ -174,101 +175,128 @@ class FamilyShoppingRow extends StatelessWidget {
 }
 
 class FamilyRewardPanel extends StatelessWidget {
-  const FamilyRewardPanel({super.key, required this.workspace});
+  const FamilyRewardPanel({
+    super.key,
+    required this.workspace,
+    this.live = false,
+    this.leader,
+  });
   final LocalWorkspace workspace;
+  final bool live;
+  final ({String name, int balance})? leader;
+
   @override
-  Widget build(BuildContext c) => Container(
-    padding: const EdgeInsets.all(16),
-    decoration: BoxDecoration(
-      borderRadius: BorderRadius.circular(24),
-      gradient: const LinearGradient(
-        begin: Alignment.bottomLeft,
-        end: Alignment.topRight,
-        colors: [Color(0xff77501b), Color(0xffbd861f), Color(0xffebca7c)],
-      ),
-    ),
-    child: Column(
-      children: [
-        Row(
-          children: [
-            const DesignAvatar('TI', size: 46, color: DesignColor.amber),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    c.tr('family_home.star_house'),
-                    style: const TextStyle(
-                      color: Colors.white70,
-                      fontSize: 10,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: 1,
-                    ),
-                  ),
-                  const SizedBox(height: 3),
-                  Text(
-                    c.tr(
-                      'family_home.person_points',
-                      namedArgs: {
-                        'name': 'Tobi',
-                        'points': '${workspace.availablePoints('Tobi')}',
-                      },
-                    ),
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 17,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const Icon(TmsIcons.star, color: Colors.white, size: 29),
-          ],
+  Widget build(BuildContext c) {
+    final highlight = live
+        ? leader
+        : (name: 'Tobi', balance: workspace.availablePoints('Tobi'));
+    final balance = highlight?.balance ?? 0;
+    final number = NumberFormat.decimalPattern(c.locale.toString());
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(24),
+        gradient: const LinearGradient(
+          begin: Alignment.bottomLeft,
+          end: Alignment.topRight,
+          colors: [Color(0xff77501b), Color(0xffbd861f), Color(0xffebca7c)],
         ),
-        for (final r in workspace.items(WorkspaceSection.rewards))
-          Padding(
-            padding: const EdgeInsets.only(top: 8),
-            child: InkWell(
-              onTap: () => WorkspaceSection.rewards.open(c),
-              child: Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 11,
-                ),
-                decoration: BoxDecoration(
-                  color: r.points <= workspace.availablePoints('Tobi')
-                      ? Colors.white.withValues(alpha: .19)
-                      : const Color(0x30402000),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Row(
+      ),
+      child: Column(
+        children: [
+          Row(
+            children: [
+              if (highlight != null)
+                DesignAvatar(
+                  kitPerson(highlight.name).$1,
+                  size: 46,
+                  color: DesignColor.amber,
+                )
+              else
+                const Icon(TmsIcons.trophy, color: Colors.white, size: 36),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Expanded(
-                      child: Text(
-                        '${r.points <= 140 ? '✓ ' : ''}${r.title}',
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
-                        ),
+                    Text(
+                      c.tr('family_home.star_house'),
+                      style: const TextStyle(
+                        color: Colors.white70,
+                        fontSize: 10,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 1,
                       ),
                     ),
+                    const SizedBox(height: 3),
                     Text(
-                      '${r.points} pts',
+                      highlight == null
+                          ? c.tr('family_home.start_points')
+                          : c.tr(
+                              'family_home.person_points',
+                              namedArgs: {
+                                'name': highlight.name,
+                                'points': number.format(balance),
+                              },
+                            ),
                       style: const TextStyle(
                         color: Colors.white,
-                        fontSize: 12,
+                        fontSize: 17,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
                   ],
                 ),
               ),
-            ),
+              const Icon(TmsIcons.star, color: Colors.white, size: 29),
+            ],
           ),
-      ],
-    ),
-  );
+          for (final r in workspace.items(WorkspaceSection.rewards))
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: InkWell(
+                onTap: () => WorkspaceSection.rewards.open(c),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 11,
+                  ),
+                  decoration: BoxDecoration(
+                    color: r.points <= balance
+                        ? Colors.white.withValues(alpha: .19)
+                        : const Color(0x30402000),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          '${r.points <= balance ? '✓ ' : ''}${r.title}',
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                      Text(
+                        c.tr(
+                          'family.pts',
+                          namedArgs: {'n': number.format(r.points)},
+                        ),
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
 }

@@ -37,6 +37,7 @@ enum TmsRoute {
   visitors('/visitors'),
   profile('/profile'),
   settings('/settings'),
+  language('/settings/language'),
   familyTask('/family/task/new'),
   household('/family/household'),
   kidHome('/family/kid'),

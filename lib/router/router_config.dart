@@ -22,10 +22,12 @@ import '../modules/onboarding/presentation/account_screens.dart';
 import '../modules/onboarding/presentation/business_ready_screen.dart';
 import '../modules/onboarding/presentation/workspace_personalization.dart';
 import '../modules/onboarding/presentation/building_screen.dart';
+import '../modules/home/data/live_space_projection.dart';
 import '../modules/profile/presentation/profile_screen.dart';
 import '../modules/projects/presentation/projects_screen.dart';
 import '../modules/reports/presentation/reports_screen.dart';
 import '../modules/search/presentation/search_screen.dart';
+import '../modules/settings/presentation/language_screen.dart';
 import '../modules/settings/presentation/settings_screen.dart';
 import '../modules/tasks/presentation/task_forms.dart';
 import '../modules/tasks/presentation/task_detail_screen.dart';
@@ -80,6 +82,9 @@ class AppRouter extends RootStackRouter {
                 {
                   TmsRoute.account.name,
                   TmsRoute.home.name,
+                  TmsRoute.kidHome.name,
+                  TmsRoute.familyTask.name,
+                  TmsRoute.household.name,
                   TmsRoute.notifications.name,
                   TmsRoute.birthdays.name,
                   TmsRoute.chat.name,
@@ -98,10 +103,20 @@ class AppRouter extends RootStackRouter {
                   TmsRoute.visitors.name,
                   TmsRoute.profile.name,
                   TmsRoute.settings.name,
+                  TmsRoute.language.name,
                   TmsRoute.search.name,
                   TmsRoute.more.name,
                   TmsRoute.profileSetup.name,
-                }.contains(resolver.routeName));
+                }.contains(resolver.routeName)) ||
+            (destination == TmsRoute.account &&
+                resolver.routeName == TmsRoute.workspacePlan.name &&
+                liveWorkspaceSections.values.any(
+                  (sections) => sections.any(
+                    (s) =>
+                        s.name ==
+                        resolver.route.queryParams.getString('section', ''),
+                  ),
+                ));
         return allowed ? null : NamedRoute(destination.name);
       }),
   ];
@@ -144,6 +159,7 @@ class AppRouter extends RootStackRouter {
     TmsRoute.visitors: VisitorsScreen(),
     TmsRoute.profile: ProfileScreen(),
     TmsRoute.settings: SettingsScreen(),
+    TmsRoute.language: LanguageScreen(),
     TmsRoute.household: HouseholdScreen(),
     TmsRoute.familyTask: FamilyTaskScreen(),
     TmsRoute.kidHome: KidHomeScreen(),

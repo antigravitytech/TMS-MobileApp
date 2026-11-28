@@ -70,34 +70,6 @@ extension on _SettingsScreenState {
     }
   }
 
-  Future<void> _language(BuildContext context, bool live) async {
-    final locale = await designSheet<Locale>(
-      context,
-      title: context.tr('settings.language'),
-      builder: (sheet) => Column(
-        children: [
-          for (final option in sheet.supportedLocales)
-            DesignTile(
-              title: sheet.tr('locales.${option.toLanguageTag()}'),
-              trailing: option == sheet.locale
-                  ? const Icon(TmsIcons.check)
-                  : null,
-              onTap: () => Navigator.pop(sheet, option),
-            ),
-        ],
-      ),
-    );
-    if (context.mounted && locale != null) {
-      await context.setLocale(locale);
-      if (live && context.mounted) {
-        await _save(
-          context,
-          () => _actions.saveLanguage(locale.toLanguageTag()),
-        );
-      }
-    }
-  }
-
   Future<void> _edit(
     BuildContext context,
     WorkspacePreview state,

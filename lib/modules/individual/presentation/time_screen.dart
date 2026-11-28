@@ -5,13 +5,16 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../router/tms_routes.dart';
 import '../../../shared/design/design_tokens.dart';
 import '../../../shared/design/design_widgets.dart';
+import '../../../shared/design/tms_icons.dart';
 import '../../bills/presentation/widgets/bills_widgets.dart' show naira;
 import '../../workspace/domain/local_workspace.dart';
 import '../../workspace/domain/workspace_kind.dart';
 import '../../../shared/kit/kit.dart';
 import '../../../shared/kit/kit_visuals.dart';
 import '../../workspace/presentation/widgets/workspace_ui.dart';
+import '../application/individual_space.dart';
 import '../application/time_controller.dart';
+import 'widgets/time_entry_sheets.dart';
 import 'widgets/time_widgets.dart';
 
 class TimeScreen extends ConsumerWidget {
@@ -38,6 +41,11 @@ class TimeScreen extends ConsumerWidget {
         _ => day.format(d),
       };
     }
+
+    String meta(WorkspaceRecord e) => [
+      e.person.isEmpty ? adminClient : e.person,
+      when(e.date),
+    ].where((s) => s.isNotEmpty).join(' · ');
 
     Widget heading(String title, {Widget? trailing}) => Padding(
       padding: const EdgeInsets.only(top: 26, bottom: 12),
@@ -70,8 +78,29 @@ class TimeScreen extends ConsumerWidget {
               large: true,
               title: c.tr('workspaces.sections.time.title'),
               subtitle: workspaceName(c, workspace),
+              action: sum == null
+                  ? null
+                  : KitIconButton(
+                      primary: true,
+                      icon: TmsIcons.add,
+                      tooltip: c.tr('workspaces.sections.time.add'),
+                      onPressed: () =>
+                          showLogTimeSheet(c, actions, sum.clients),
+                    ),
             ),
-            if (sum != null)
+            if (sum == null)
+              Expanded(
+                child: Center(
+                  child: ref.watch(individualSpaceProvider(id)).hasError
+                      ? DesignButton(
+                          c.tr('workspaces.try_again'),
+                          onPressed: () =>
+                              ref.invalidate(individualSpaceProvider(id)),
+                        )
+                      : const CircularProgressIndicator(),
+                ),
+              )
+            else
               Expanded(
                 child: ListView(
                   padding: const EdgeInsets.fromLTRB(20, 4, 20, 30),
@@ -197,13 +226,18 @@ class TimeScreen extends ConsumerWidget {
                             _Entry(
                               key: ValueKey(e.id),
                               entry: e,
-                              meta: [
-                                e.person.isEmpty ? adminClient : e.person,
-                                when(e.date),
-                              ].where((s) => s.isNotEmpty).join(' · '),
+                              meta: meta(e),
+                              onOpen: () =>
+                                  showTimeEntrySheet(c, actions, e, meta(e)),
                               onFlip: () async {
-                                final ok = await actions.toggleBillable(e);
-                                if (!ok && c.mounted) {
+                                final outcome = await actions.toggleBillable(e);
+                                if (!c.mounted) return;
+                                if (outcome == TimeOutcome.unsupported) {
+                                  designToast(
+                                    c,
+                                    c.tr('individual.billable_fixed'),
+                                  );
+                                } else if (outcome == TimeOutcome.failed) {
                                   designToast(c, c.tr('workspaces.try_again'));
                                 }
                               },
@@ -226,61 +260,68 @@ class _Entry extends StatelessWidget {
     super.key,
     required this.entry,
     required this.meta,
+    required this.onOpen,
     required this.onFlip,
   });
   final WorkspaceRecord entry;
   final String meta;
-  final VoidCallback onFlip;
+  final VoidCallback onOpen, onFlip;
   @override
-  Widget build(BuildContext c) => ConstrainedBox(
-    constraints: const BoxConstraints(minHeight: 62),
-    child: Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      child: Row(
-        spacing: 12,
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  entry.title,
-                  style: const TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w600,
+  Widget build(BuildContext c) => InkWell(
+    onTap: onOpen,
+    child: ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 62),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        child: Row(
+          spacing: 12,
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    entry.title,
+                    style: const TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
-                ),
-                Text(meta, style: TextStyle(fontSize: 12, color: c.muted)),
-              ],
+                  Text(meta, style: TextStyle(fontSize: 12, color: c.muted)),
+                ],
+              ),
             ),
-          ),
-          Semantics(
-            button: true,
-            toggled: entry.flagged,
-            child: GestureDetector(
-              onTap: onFlip,
-              child: KitPop(
-                key: ValueKey(entry.flagged),
-                child: KitStatus(
-                  c.tr(
-                    entry.flagged
-                        ? 'individual.billable'
-                        : 'individual.not_billable',
+            Semantics(
+              button: true,
+              toggled: entry.flagged,
+              child: GestureDetector(
+                onTap: onFlip,
+                child: KitPop(
+                  key: ValueKey(entry.flagged),
+                  child: KitStatus(
+                    c.tr(
+                      entry.flagged
+                          ? 'individual.billable'
+                          : 'individual.not_billable',
+                    ),
+                    entry.flagged ? KitColor.done : c.muted,
                   ),
-                  entry.flagged ? KitColor.done : c.muted,
                 ),
               ),
             ),
-          ),
-          SizedBox(
-            width: 40,
-            child: Text(
-              timeHours(c, entry.duration),
-              textAlign: TextAlign.end,
-              style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+            SizedBox(
+              width: 40,
+              child: Text(
+                timeHours(c, entry.duration),
+                textAlign: TextAlign.end,
+                style: const TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     ),
   );

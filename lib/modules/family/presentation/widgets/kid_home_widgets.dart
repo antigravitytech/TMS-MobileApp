@@ -57,7 +57,8 @@ class KidHero extends StatelessWidget {
                       child: Text.rich(
                         key: ValueKey(points),
                         TextSpan(
-                          text: '$points ',
+                          text:
+                              '${NumberFormat.decimalPattern(c.locale.toString()).format(points)} ',
                           style: const TextStyle(
                             fontSize: 38,
                             height: 1.05,
@@ -96,7 +97,11 @@ class KidHero extends StatelessWidget {
                 Text(
                   c.tr(
                     'family.to_go_short',
-                    namedArgs: {'n': '${next!.points - points}'},
+                    namedArgs: {
+                      'n': NumberFormat.decimalPattern(
+                        c.locale.toString(),
+                      ).format(next!.points - points),
+                    },
                   ),
                   style: const TextStyle(
                     fontSize: 12,
@@ -254,12 +259,16 @@ class KidArriveButton extends StatelessWidget {
 class KidChoreCard extends StatelessWidget {
   const KidChoreCard({super.key, required this.chore, required this.onTap});
   final WorkspaceRecord chore;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
   @override
   Widget build(BuildContext c) {
     final done = chore.status == WorkspaceStatus.done;
     final key = chore.fields['dueKey'];
-    final due = key != null ? c.tr('chores.dues.$key') : chore.fields['due'];
+    final due = switch (chore.date) {
+      _ when key != null => c.tr('chores.dues.$key'),
+      final date? => DateFormat.MMMd(c.locale.toString()).format(date),
+      _ => chore.fields['due'],
+    };
     return GestureDetector(
       onTap: onTap,
       child: KitCard(

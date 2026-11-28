@@ -1,13 +1,16 @@
 part of 'home_screen.dart';
 
 class LiveHomeScreen extends ConsumerStatefulWidget {
-  const LiveHomeScreen({super.key});
+  const LiveHomeScreen({super.key, this.childOnly = false});
+
+  final bool childOnly;
 
   @override
   ConsumerState<LiveHomeScreen> createState() => _LiveHomeState();
 }
 
-class _LiveHomeState extends ConsumerState<LiveHomeScreen> {
+class _LiveHomeState extends ConsumerState<LiveHomeScreen>
+    with AutoRouteAwareStateMixin<LiveHomeScreen> {
   late final Timer _refreshTimer;
 
   @override
@@ -22,6 +25,22 @@ class _LiveHomeState extends ConsumerState<LiveHomeScreen> {
       }
       final workspace = ref.read(activeLiveWorkspaceProvider);
       if (workspace == null) return;
+      ref.invalidate(liveHomeProvider(workspace));
+      ref.invalidate(notificationUnreadProvider(workspace.id));
+    });
+  }
+
+  @override
+  void didPopNext() {
+    // Refresh after a feature page returns. Popup menus and dialogs do not
+    // trigger AutoRoute's page observer.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || ModalRoute.isCurrentOf(context) != true) return;
+      final workspace = ref.read(activeLiveWorkspaceProvider);
+      if (workspace == null ||
+          ref.read(liveHomeProvider(workspace)).isLoading) {
+        return;
+      }
       ref.invalidate(liveHomeProvider(workspace));
       ref.invalidate(notificationUnreadProvider(workspace.id));
     });
@@ -49,6 +68,9 @@ class _LiveHomeState extends ConsumerState<LiveHomeScreen> {
         TmsRoute.signIn.reset(context);
       }
     });
+    if (widget.childOnly && workspace.kind != 'family') {
+      return _kidUnavailable(context, 'kid_home.child_account_required');
+    }
     final dashboard = ref.watch(liveHomeProvider(workspace));
     return dashboard.when(
       loading: () =>
@@ -76,9 +98,36 @@ class _LiveHomeState extends ConsumerState<LiveHomeScreen> {
         final data = dashboard.data;
         Future<void> refresh() {
           ref.invalidate(notificationUnreadProvider(workspace.id));
+          if (familyHomeRole(data) == FamilyHomeRole.parent) {
+            ref.invalidate(familyHomeMembersProvider(workspace.id));
+          }
           return ref
               .refresh(liveHomeProvider(workspace).future)
               .then<void>((_) {}, onError: (Object _, StackTrace _) {});
+        }
+
+        if (workspace.kind == 'family') {
+          switch (familyHomeRole(data)) {
+            case FamilyHomeRole.child:
+              return LiveKidHome(
+                key: ValueKey((workspace.id, account.id)),
+                account: account,
+                dashboard: dashboard,
+              );
+            case FamilyHomeRole.parent:
+              if (widget.childOnly) {
+                return _kidUnavailable(
+                  context,
+                  'kid_home.child_account_required',
+                );
+              }
+            case null:
+              return _kidUnavailable(
+                context,
+                'kid_home.role_unavailable',
+                retry: refresh,
+              );
+          }
         }
 
         return workspace.kind == 'business'
@@ -98,6 +147,27 @@ class _LiveHomeState extends ConsumerState<LiveHomeScreen> {
       },
     );
   }
+
+  Widget _kidUnavailable(
+    BuildContext context,
+    String message, {
+    VoidCallback? retry,
+  }) => DesignPage(
+    title: context.tr(widget.childOnly ? 'kid_home.title' : 'common.home'),
+    children: [
+      DesignLabel(context.tr(message)),
+      if (retry != null)
+        DesignButton(context.tr('workspaces.try_again'), onPressed: retry),
+      DesignButton(
+        context.tr(
+          widget.childOnly ? 'family.back_home' : 'authentication.account',
+        ),
+        onPressed: () => widget.childOnly
+            ? TmsRoute.home.reset(context)
+            : TmsRoute.account.open(context),
+      ),
+    ],
+  );
 }
 
 String _dashboardError(BuildContext context, Object error) =>

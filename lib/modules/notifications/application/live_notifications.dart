@@ -1,7 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../authentication/application/account_session.dart';
-import '../../authentication/domain/account.dart';
 import '../data/live_notifications_repository.dart';
 
 final notificationUnreadProvider = FutureProvider.autoDispose
@@ -149,16 +148,6 @@ class LiveNotifications extends AsyncNotifier<NotificationInbox> {
     }
   }
 
-  Future<T> _withSession<T>(Future<T> Function() operation) async {
-    final session = ref.read(accountSessionProvider.notifier);
-    final accountId = ref.read(accountSessionProvider)?.id;
-    try {
-      return await operation();
-    } on AccountFailure catch (error) {
-      if (ref.mounted && accountId != null) {
-        await session.expire(error, accountId: accountId);
-      }
-      rethrow;
-    }
-  }
+  Future<T> _withSession<T>(Future<T> Function() operation) =>
+      guardSession(ref, operation);
 }

@@ -37,7 +37,7 @@ class SignInNotifier extends Notifier<SignInStatus> {
       account = await ref
           .read(authRepositoryProvider)
           .signIn(email.trim(), password, remember, delay);
-      if (account != null) session.update(account);
+      if (account != null) session.update(account, newSession: true);
     } on AccountFailure {
       if (ref.mounted) state = SignInStatus.idle;
       rethrow;

@@ -12,7 +12,7 @@ class LiveTeamsRepository implements TeamsRepository {
   @override
   Future<TeamDirectory> teams() async {
     final ws = workspace;
-    if (ws == null) throw const AccountFailure(NetworkFailureType.unauthorized);
+    if (ws == null) throw const AccountFailure(NetworkFailureType.forbidden);
     final page = accountPayload(
       await _network.get<_Json>(
         '/team/list-teams/${Uri.encodeComponent(ws.id)}/',

@@ -4,6 +4,8 @@ import '../../workspace/domain/local_workspace.dart';
 import '../../workspace/domain/workspace_kind.dart';
 import 'live_dashboard_data.dart';
 
+export 'live_workspace_sections.dart';
+
 LocalWorkspace projectLiveWorkspace(LiveHomeData data) {
   final workspace = data.workspace;
   final kindName = workspace.kind == 'specials'
@@ -36,19 +38,19 @@ LocalWorkspace projectLiveWorkspace(LiveHomeData data) {
     final question = dashboardText(module['question']);
     if (question.isNotEmpty) {
       final options = dashboardRows(module['options']);
+      final voted = module['voted'];
       records.add(
         WorkspaceRecord(
           id: 'poll-${section.name}',
           section: section,
           title: question,
-          options: options
-              .map(
-                (option) => dashboardText(
-                  option['label'],
-                  dashboardText(option['text']),
-                ),
-              )
-              .toList(),
+          options: [
+            for (final option in options)
+              dashboardText(option['label'], dashboardText(option['text'])),
+          ],
+          vote: voted is int && voted >= 0 && voted < options.length
+              ? voted
+              : null,
           fields: {
             for (final (index, option) in options.indexed)
               'votes$index':
@@ -160,21 +162,24 @@ void _add(
   int? paid,
 }) {
   final id = dashboardText(row['id']);
+  final notice = section == WorkspaceSection.notices;
   final title = dashboardText(
-    row['title'],
+    notice ? row['text'] : row['title'],
     dashboardText(
-      row['name'],
+      notice ? row['title'] : row['name'],
       dashboardText(row['text'], dashboardText(row['task'])),
     ),
   );
   if (id.isEmpty || title.isEmpty) return;
-  final date = dashboardDate(
+  var date = dashboardDate(
     row['date'] ??
         row['due_date'] ??
         row['first_visit'] ??
         row['due'] ??
-        row['next_due'],
+        row['next_due'] ??
+        (section == WorkspaceSection.minutes || notice ? row['at'] : null),
   );
+  if (notice) date = date?.toLocal();
   if (date == null &&
       const {
         WorkspaceSection.services,
@@ -182,6 +187,23 @@ void _add(
         WorkspaceSection.sessions,
       }.contains(section)) {
     return;
+  }
+  final schedule =
+      section == WorkspaceSection.meetings ||
+      section == WorkspaceSection.sessions;
+  if (schedule && date != null && row['time'] is String) {
+    final clock = RegExp(
+      r'^([01]\d|2[0-3]):([0-5]\d)(?::[0-5]\d)?$',
+    ).firstMatch(row['time'] as String);
+    if (clock != null) {
+      date = DateTime(
+        date.year,
+        date.month,
+        date.day,
+        int.parse(clock[1]!),
+        int.parse(clock[2]!),
+      );
+    }
   }
   final attendance = dashboardObject(row['attendance']);
   records.add(
@@ -192,13 +214,23 @@ void _add(
       date: date,
       notes: dashboardText(
         row['note'],
-        dashboardText(row['description'], dashboardText(row['notes'])),
+        dashboardText(
+          row['description'],
+          dashboardText(
+            row['notes'],
+            section == WorkspaceSection.clients
+                ? dashboardText(row['role'])
+                : '',
+          ),
+        ),
       ),
       person: dashboardText(
         row['owner'],
         dashboardText(row['lead'], dashboardText(row['client'])),
       ),
-      group: dashboardText(row['group']),
+      group: schedule
+          ? dashboardText(row['where'], dashboardText(row['group']))
+          : dashboardText(row['group']),
       amount: dashboardKobo(row['amount'] ?? row['target'] ?? row['quote']),
       paid:
           paid ??
@@ -231,6 +263,42 @@ void _add(
         _ => WorkspaceStatus.todo,
       },
       fields: {
+        if (section == WorkspaceSection.vendors) ...{
+          for (final key in [
+            'category',
+            'contact_name',
+            'phone',
+            'email',
+            'arrival_time',
+          ])
+            if (row[key] case final String value when value.isNotEmpty)
+              key: value,
+          if (row['rating'] case final num rating) 'rating': '$rating',
+        },
+        if (section == WorkspaceSection.guests) ...{
+          if (row['table_id'] case final String table when table.isNotEmpty)
+            'tableId': table,
+          if (dashboardCount(row['party_size']) case final seats?
+              when seats > 0)
+            'partySize': '$seats',
+          if (row['meal'] case final String meal when meal.isNotEmpty)
+            'meal': meal,
+        },
+        if (section == WorkspaceSection.seating) ...{
+          if (row['shape'] case final String shape) 'shape': shape,
+          if (row['x'] case final num x) 'px': '$x',
+          if (row['y'] case final num y) 'py': '$y',
+        },
+        if (section == WorkspaceSection.minutes || notice)
+          for (final key in ['read', 'of'])
+            if (dashboardCount(row[key]) case final count? when count >= 0)
+              key: '$count',
+        if (section == WorkspaceSection.clients) ...{
+          if (row['member_id'] case final String member when member.isNotEmpty)
+            'memberId': member,
+          if (row['email'] case final String email when email.isNotEmpty)
+            'email': email,
+        },
         if (row['stage'] case final String stage)
           'stage': stage == 'contacted' ? 'called' : stage,
         if (row['kind'] case final String kind) 'kind': kind,
@@ -255,4 +323,20 @@ int dashboardKobo(Object? value) {
   final whole = int.tryParse(match[2]!) ?? 0;
   final cents = int.parse((match[3] ?? '').padRight(2, '0').substring(0, 2));
   return (whole * 100 + cents) * (match[1] == '-' ? -1 : 1);
+}
+
+/// The live workspace as an empty local one: enough for a section screen,
+/// which loads its own records.
+LocalWorkspace? liveWorkspaceShell(AccountWorkspace workspace) {
+  final name = workspace.kind == 'specials'
+      ? workspace.subtype
+      : workspace.kind;
+  final kind = WorkspaceKind.values.where((k) => k.name == name).firstOrNull;
+  if (kind == null) return null;
+  return LocalWorkspace(
+    id: workspace.id,
+    kind: kind,
+    name: workspace.name,
+    records: const [],
+  );
 }

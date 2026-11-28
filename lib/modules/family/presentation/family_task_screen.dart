@@ -1,6 +1,8 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:auto_route/auto_route.dart';
+import '../../../core/config/environment.dart';
 import '../../../shared/kit/kit.dart';
+import 'live_family_task_screen.dart';
 import 'widgets/household_sheets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -20,6 +22,9 @@ class FamilyTaskScreen extends ConsumerWidget {
   const FamilyTaskScreen({super.key});
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    if (ref.watch(environmentProvider).isLive) {
+      return const LiveFamilyTaskScreen();
+    }
     final space = ref.watch(localWorkspacesProvider).asData?.value.active;
     if (space == null || space.kind != WorkspaceKind.family) {
       return DesignPage(

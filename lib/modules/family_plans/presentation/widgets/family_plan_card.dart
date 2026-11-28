@@ -3,16 +3,16 @@ import 'package:flutter/material.dart';
 import '../../../../shared/design/design_tokens.dart';
 import '../../../../shared/design/design_widgets.dart';
 import '../../../../shared/design/tms_icons.dart';
-import '../../../workspace/domain/local_workspace.dart';
+import '../../domain/family_plan.dart';
+import 'family_plan_feedback.dart';
 import '../../../family/presentation/widgets/household_sheets.dart';
 
 class FamilyPlanCard extends StatelessWidget {
-  const FamilyPlanCard({super.key, required this.plan, required this.onToggle});
-  final WorkspaceRecord plan;
-  final ValueChanged<String> onToggle;
+  const FamilyPlanCard({super.key, required this.plan, this.onAction});
+  final FamilyPlan plan;
+  final ValueChanged<FamilyPlanStep>? onAction;
   @override
   Widget build(BuildContext c) {
-    final done = plan.todos.values.where((v) => v).length;
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -50,7 +50,10 @@ class FamilyPlanCard extends StatelessWidget {
               Text(
                 c.tr(
                   'family_plans.done_count',
-                  namedArgs: {'done': '$done', 'total': '${plan.todos.length}'},
+                  namedArgs: {
+                    'done': '${plan.completed}',
+                    'total': '${plan.total}',
+                  },
                 ),
                 style: TextStyle(color: c.lavender, fontSize: 11),
               ),
@@ -67,10 +70,7 @@ class FamilyPlanCard extends StatelessWidget {
           ),
           const SizedBox(height: 16),
           TweenAnimationBuilder<double>(
-            tween: Tween(
-              begin: 0,
-              end: plan.todos.isEmpty ? 0 : done / plan.todos.length,
-            ),
+            tween: Tween(begin: 0, end: plan.progress),
             duration: DesignMotion.fast,
             builder: (c, value, _) => LinearProgressIndicator(
               value: value,
@@ -81,91 +81,122 @@ class FamilyPlanCard extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 8),
-          for (final (i, entry) in plan.todos.entries.indexed)
-            Container(
-              decoration: BoxDecoration(
-                border: Border(
-                  bottom: BorderSide(
-                    color: Colors.white.withValues(alpha: .07),
-                  ),
-                ),
-              ),
-              child: InkWell(
-                onTap: () => onToggle(entry.key),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 14),
-                  child: Row(
-                    children: [
-                      AnimatedContainer(
-                        duration: DesignMotion.fast,
-                        width: 29,
-                        height: 29,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: entry.value
-                              ? DesignColor.teal
-                              : Colors.transparent,
-                          border: Border.all(
-                            color: entry.value
-                                ? DesignColor.teal
-                                : Colors.white38,
-                            width: 1.5,
-                          ),
-                        ),
-                        child: entry.value
-                            ? const Icon(
-                                TmsIcons.check,
-                                size: 17,
-                                color: DesignColor.ink,
-                              )
-                            : null,
-                      ),
-                      const SizedBox(width: 14),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              entry.key,
-                              style: const TextStyle(
-                                fontSize: 13,
-                                fontWeight: FontWeight.w600,
-                                color: Colors.white,
-                              ),
-                            ),
-                            const SizedBox(height: 4),
-                            Text(
-                              plan.fields['owner$i'] ?? 'Ibrahim',
-                              style: TextStyle(color: c.lavender, fontSize: 11),
-                            ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      DesignAvatar(
-                        _initials(plan.fields['owner$i'] ?? 'Ibrahim'),
-                        size: 28,
-                        color: householdColor(
-                          plan.fields['owner$i'] ?? 'Ibrahim',
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
+          for (final step in plan.steps)
+            _PlanStep(
+              step: step,
+              onAction: onAction == null ? null : () => onAction!(step),
             ),
         ],
       ),
     );
   }
+}
 
-  String _initials(String name) => switch (name) {
-    'Ada' => 'AI',
-    'Bisi' => 'BO',
-    'Funmi' => 'FI',
-    'Ibrahim' => 'IM',
-    'Kwame' => 'KM',
-    'Sule' => 'SG',
-    _ => 'TI',
-  };
+class _PlanStep extends StatelessWidget {
+  const _PlanStep({required this.step, this.onAction});
+  final FamilyPlanStep step;
+  final VoidCallback? onAction;
+
+  @override
+  Widget build(BuildContext c) {
+    final toggle = step.action == PlanStepAction.toggle;
+    final status = switch (step.status) {
+      PlanStepStatus.notStarted => 'family_plans.status_not_started',
+      PlanStepStatus.inProgress => 'family_plans.status_in_progress',
+      PlanStepStatus.returned => 'family_plans.status_returned',
+      PlanStepStatus.submitted => 'family_plans.status_submitted',
+      PlanStepStatus.completed => 'family_plans.status_completed',
+    };
+    final action = switch (step.action) {
+      PlanStepAction.start => 'family_plans.action_start',
+      PlanStepAction.submit => 'family_plans.action_submit',
+      PlanStepAction.approve => 'family_plans.action_approve',
+      PlanStepAction.complete => 'family_plans.action_complete',
+      PlanStepAction.reopen => 'family_plans.action_reopen',
+      _ => null,
+    };
+    return Container(
+      decoration: BoxDecoration(
+        border: Border(
+          bottom: BorderSide(color: Colors.white.withValues(alpha: .07)),
+        ),
+      ),
+      child: InkWell(
+        onTap: toggle ? onAction : null,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 14),
+          child: Row(
+            children: [
+              Semantics(
+                checked: step.done,
+                child: AnimatedContainer(
+                  duration: DesignMotion.fast,
+                  width: 29,
+                  height: 29,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: step.done ? DesignColor.teal : Colors.transparent,
+                    border: Border.all(
+                      color: step.done ? DesignColor.teal : Colors.white38,
+                      width: 1.5,
+                    ),
+                  ),
+                  child: step.done
+                      ? const Icon(
+                          TmsIcons.check,
+                          size: 17,
+                          color: DesignColor.ink,
+                        )
+                      : null,
+                ),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      step.title,
+                      style: const TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                        color: Colors.white,
+                      ),
+                    ),
+                    if (step.owner.isNotEmpty) ...[
+                      const SizedBox(height: 4),
+                      Text(
+                        step.owner,
+                        style: TextStyle(color: c.lavender, fontSize: 11),
+                      ),
+                    ],
+                    if (!toggle) ...[
+                      const SizedBox(height: 4),
+                      Text(
+                        c.tr(status),
+                        style: TextStyle(color: c.lavender, fontSize: 11),
+                      ),
+                      if (action != null)
+                        TextButton(
+                          onPressed: onAction,
+                          child: Text(c.tr(action)),
+                        ),
+                    ],
+                  ],
+                ),
+              ),
+              if (step.owner.isNotEmpty) ...[
+                const SizedBox(width: 8),
+                DesignAvatar(
+                  familyPlanInitials(step.owner, isLive: !toggle),
+                  size: 28,
+                  color: householdColor(step.owner),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }

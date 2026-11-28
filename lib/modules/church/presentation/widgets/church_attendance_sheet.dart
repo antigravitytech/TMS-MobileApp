@@ -7,10 +7,13 @@ import '../../../workspace/domain/local_workspace.dart';
 import '../../application/church_controller.dart';
 
 /// Head counts per group for a service, stepped in fives.
+///
+/// [save] returns whether the counts were stored; live screens pass the
+/// Church API write and previews the local controller.
 Future<void> showAttendanceSheet(
   BuildContext context,
   WorkspaceRecord service,
-  ChurchController actions,
+  Future<bool> Function(Map<String, int> counts) save,
 ) => designSheet<void>(
   context,
   title: '',
@@ -118,7 +121,7 @@ Future<void> showAttendanceSheet(
                   namedArgs: {'n': '$total', 'service': service.title},
                 );
                 final failed = sheet.tr('workspaces.try_again');
-                final ok = await actions.saveAttendance(service, counts);
+                final ok = await save(counts);
                 navigator.pop();
                 messenger.showSnackBar(
                   SnackBar(

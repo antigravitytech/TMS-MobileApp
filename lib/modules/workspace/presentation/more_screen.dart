@@ -17,7 +17,10 @@ import '../../../core/config/environment.dart';
 import '../../../l10n/network_failure_localization.dart';
 import '../../authentication/application/account_session.dart';
 import '../../authentication/domain/account.dart';
+import '../../authentication/presentation/account_screen.dart';
 import '../../home/application/live_home.dart';
+import '../../family/data/kid_home_data.dart';
+import '../../home/data/live_space_projection.dart';
 import '../../notifications/application/live_notifications.dart';
 import '../../profile/application/profile_controller.dart';
 import '../../profile/presentation/widgets/presence_labels.dart';
@@ -30,8 +33,15 @@ class MoreScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(workspacePreviewProvider);
     final live = ref.watch(environmentProvider).isLive;
+    final active = live ? ref.watch(activeLiveWorkspaceProvider) : null;
+    if (live && active == null) return const AccountScreen();
     final me = _moreHeader(ref, live);
-    final workspace = ref.watch(localWorkspacesProvider).asData?.value.active;
+    final workspace = live
+        ? (active != null &&
+                  (active.kind == 'individual' || active.kind == 'family')
+              ? liveWorkspaceShell(active)
+              : null)
+        : ref.watch(localWorkspacesProvider).asData?.value.active;
     final head = workspace?.kind == WorkspaceKind.family
         ? workspace!
               .items(WorkspaceSection.household)
@@ -39,6 +49,8 @@ class MoreScreen extends ConsumerWidget {
               .firstOrNull
         : null;
     final headFace = head == null ? null : kitPerson(head.title);
+    final family = workspace?.kind == WorkspaceKind.family;
+    final familyRole = live && family ? _moreFamilyRole(ref, active!) : null;
     final solo = workspace?.kind == WorkspaceKind.individual;
     final church = workspace?.kind == WorkspaceKind.church;
     final alumni = workspace?.kind == WorkspaceKind.alumni;
@@ -47,7 +59,7 @@ class MoreScreen extends ConsumerWidget {
     final committee = workspace?.kind == WorkspaceKind.committee;
     final club = workspace?.kind == WorkspaceKind.club;
     // Family and Individual workspaces show the prototype's logo card.
-    final logoColor = head != null
+    final logoColor = family
         ? DesignColor.teal
         : solo
         ? KitColor.avatar(5)
@@ -109,12 +121,14 @@ class MoreScreen extends ConsumerWidget {
                 committee ||
                 club)
               DesignTile(
-                title: '${state.firstName} ${state.lastName}',
-                subtitle:
-                    '${state.jobTitle} · ${workspaceName(context, workspace!)}',
+                title: me.name,
+                subtitle: [
+                  me.job,
+                  workspaceName(context, workspace!),
+                ].where((value) => value.isNotEmpty).join(' · '),
                 leading: online(
                   DesignAvatar(
-                    kitPerson('${state.firstName} ${state.lastName}').$1,
+                    kitPerson(me.name).$1,
                     size: 52,
                     color: KitColor.avatar(solo ? 5 : 2),
                   ),
@@ -156,12 +170,14 @@ class MoreScreen extends ConsumerWidget {
                       : 'more.family_workspace',
                 ),
                 color: logoColor,
-                onSwitch: () => showWorkspacePicker(
-                  context,
-                  ref,
-                  state.workspace,
-                  returnHome: true,
-                ),
+                onSwitch: () => live
+                    ? _switchLiveWorkspace(context, ref)
+                    : showWorkspacePicker(
+                        context,
+                        ref,
+                        state.workspace,
+                        returnHome: true,
+                      ),
               )
             else
               DesignTile(
@@ -181,7 +197,7 @@ class MoreScreen extends ConsumerWidget {
                     : null,
                 icon: head != null ? null : workspace?.kind.icon,
                 trailing: TextButton(
-                  onPressed: () => live && workspace == null
+                  onPressed: () => live
                       ? _switchLiveWorkspace(context, ref)
                       : showWorkspacePicker(
                           context,
@@ -194,9 +210,31 @@ class MoreScreen extends ConsumerWidget {
               ),
           ],
         ),
-        WorkspaceTools(kind: workspace?.kind ?? WorkspaceKind.business),
+        if (!live || !family || familyRole == FamilyHomeRole.parent)
+          WorkspaceTools(
+            kind: workspace?.kind ?? WorkspaceKind.business,
+            live: live,
+          )
+        else if (familyRole == FamilyHomeRole.child)
+          DesignTile(
+            title: context.tr('kid_home.title'),
+            icon: TmsIcons.smile,
+            onTap: () => TmsRoute.kidHome.open(context),
+          ),
         DesignSection(
           children: [
+            // Pending and rejected workspaces, and email verification, are on
+            // the Account screen; the switcher lists approved ones only.
+            if (live)
+              DesignTile(
+                title: context.tr('more.account_workspaces'),
+                subtitle: switch (pendingWorkspaces(ref)) {
+                  0 => null,
+                  final n => context.plural('more.pending_workspaces', n),
+                },
+                icon: TmsIcons.person,
+                onTap: () => TmsRoute.account.open(context),
+              ),
             DesignTile(
               title: context.tr('common.settings'),
               icon: TmsIcons.settings,

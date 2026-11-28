@@ -35,10 +35,22 @@ class BillRow extends StatelessWidget {
         : bill.paid > 0
         ? ('part', KitColor.submitted)
         : ('unpaid', KitColor.overdue);
+    // Typed wording (preview), ready text, or a server date to format.
     final typed = bill.fields['dueText'];
-    final due =
-        bill.fields['due'] ??
-        (typed == null ? '' : c.tr('bills.due_on', namedArgs: {'date': typed}));
+    final raw = bill.fields['due'];
+    final dueOn = bill.dueOn;
+    final due = typed != null
+        ? c.tr('bills.due_on', namedArgs: {'date': typed})
+        : raw != null && DateTime.tryParse(raw) == null
+        ? raw
+        : dueOn != null
+        ? c.tr(
+            'bills.due_on',
+            namedArgs: {
+              'date': DateFormat.MMMd(c.locale.toString()).format(dueOn),
+            },
+          )
+        : '';
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       child: Column(
@@ -120,9 +132,8 @@ class BillRow extends StatelessWidget {
 /// "Record a payment" for a bill, on the shared payment sheet.
 Future<void> showBillPayment(
   BuildContext context,
-  String workspaceId,
   WorkspaceRecord bill,
-  BillsController actions,
+  Future<bool> Function(int) onPay,
 ) => showPaymentSheet(
   context,
   eyebrow: context.tr('bills.record'),
@@ -148,7 +159,7 @@ Future<void> showBillPayment(
   methods: billMethods,
   method: (m) => context.tr('bills.methods.$m'),
   amount: (kobo) => naira(context, kobo),
-  onConfirm: (kobo, method) => actions.payKobo(bill, kobo),
+  onConfirm: (kobo, method) => onPay(kobo),
   saved: (kobo) => context.tr(
     'bills.recorded',
     namedArgs: {'amount': naira(context, kobo), 'name': bill.billName},

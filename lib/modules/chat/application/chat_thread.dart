@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../authentication/application/account_session.dart';
-import '../../authentication/domain/account.dart';
 import '../data/chat_directory.dart';
 import '../data/chat_repository.dart';
 
@@ -88,16 +87,6 @@ class ChatThread extends AsyncNotifier<List<ChatMessage>> {
     ]);
   }
 
-  Future<T> _session<T>(Future<T> Function() operation) async {
-    final session = ref.read(accountSessionProvider.notifier);
-    final accountId = ref.read(accountSessionProvider)?.id;
-    try {
-      return await operation();
-    } on AccountFailure catch (error) {
-      if (ref.mounted && accountId != null) {
-        await session.expire(error, accountId: accountId);
-      }
-      rethrow;
-    }
-  }
+  Future<T> _session<T>(Future<T> Function() operation) =>
+      guardSession(ref, operation);
 }

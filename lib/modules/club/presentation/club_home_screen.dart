@@ -2,6 +2,8 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/config/environment.dart';
+import '../../../shared/design/design_widgets.dart';
 import '../../specials/presentation/special_home_shell.dart';
 import '../../specials/presentation/widgets/special_widgets.dart';
 import '../../workspace/domain/local_workspace.dart';
@@ -9,6 +11,7 @@ import '../../workspace/domain/workspace_kind.dart';
 import '../../../shared/kit/kit.dart';
 import '../application/club_controller.dart';
 import 'widgets/club_tabs.dart';
+import 'live_club_screen.dart';
 
 /// Ikoyi Sunday League FC's home: five tabs on the shared Specials shell.
 class ClubHomeScreen extends ConsumerWidget {
@@ -22,6 +25,9 @@ class ClubHomeScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext c, WidgetRef ref) {
+    if (ref.watch(environmentProvider).isLive) {
+      return LiveClubScreen(workspace: workspace, initial: initial);
+    }
     final args = (workspace.id, initial);
     final tab = ref.watch(clubControllerProvider(args));
     final actions = ref.read(clubControllerProvider(args).notifier);
@@ -55,9 +61,19 @@ class ClubHomeScreen extends ConsumerWidget {
                 add: 'club.add_fee',
               ),
               ClubTab.attendance => ClubAttendance(
-                workspace: workspace,
                 view: view,
-                actions: actions,
+                onMark: (member, mark) async {
+                  final ok = await actions.mark(member, mark.index);
+                  if (!ok && c.mounted) {
+                    designToast(c, c.tr('workspaces.try_again'));
+                  }
+                },
+                onAdd: () => addSpecialRecord(
+                  c,
+                  ref,
+                  workspace,
+                  WorkspaceSection.attendance,
+                ),
               ),
               ClubTab.notices => SpecialNotices(
                 workspaceId: workspace.id,

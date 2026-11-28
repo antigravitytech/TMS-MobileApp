@@ -13,6 +13,7 @@ import '../../../shared/kit/kit.dart';
 import '../../../shared/kit/kit_visuals.dart';
 import '../../workspace/presentation/widgets/workspace_ui.dart';
 import '../application/bills_controller.dart';
+import '../application/bills_list.dart';
 import 'widgets/bill_add_sheet.dart';
 import 'widgets/bills_widgets.dart';
 
@@ -57,59 +58,77 @@ class BillsScreen extends ConsumerWidget {
                 onPressed: () => showBillAdd(c, id),
               ),
             ),
-            Expanded(
-              child: ListView(
-                padding: const EdgeInsets.fromLTRB(20, 10, 20, 30),
-                children: [
-                  DesignEntrance(
-                    child: SpecialMoneyHero(
-                      label: c.tr('bills.paid_so_far'),
-                      amount: naira(c, sum.paid),
-                      sub: c.tr(
-                        'bills.of_total',
-                        namedArgs: {'amount': naira(c, sum.total)},
+            if (ref.watch(billsListProvider(id)) case final load
+                when !load.hasValue)
+              Expanded(
+                child: Center(
+                  child: load.hasError
+                      ? DesignButton(
+                          c.tr('workspaces.try_again'),
+                          onPressed: () =>
+                              ref.invalidate(billsListProvider(id)),
+                        )
+                      : const CircularProgressIndicator(),
+                ),
+              )
+            else
+              Expanded(
+                child: ListView(
+                  padding: const EdgeInsets.fromLTRB(20, 10, 20, 30),
+                  children: [
+                    DesignEntrance(
+                      child: SpecialMoneyHero(
+                        label: c.tr('bills.paid_so_far'),
+                        amount: naira(c, sum.paid),
+                        sub: c.tr(
+                          'bills.of_total',
+                          namedArgs: {'amount': naira(c, sum.total)},
+                        ),
+                        ratio: share,
+                        trio: [
+                          (
+                            c.tr('bills.trio.outstanding'),
+                            naira(c, sum.outstanding),
+                          ),
+                          (
+                            c.tr('bills.trio.due_week'),
+                            naira(c, sum.dueThisWeek),
+                          ),
+                          (c.tr('bills.trio.count'), '${sum.bills.length}'),
+                        ],
                       ),
-                      ratio: share,
-                      trio: [
-                        (
-                          c.tr('bills.trio.outstanding'),
-                          naira(c, sum.outstanding),
-                        ),
-                        (
-                          c.tr('bills.trio.due_week'),
-                          naira(c, sum.dueThisWeek),
-                        ),
-                        (c.tr('bills.trio.count'), '${sum.bills.length}'),
+                    ),
+                    const SizedBox(height: 16),
+                    KitTabs(
+                      padding: 0,
+                      children: [
+                        for (final f in BillFilter.values)
+                          KitChip(
+                            label: c.tr('bills.filters.${f.name}'),
+                            selected: state.filter == f,
+                            onTap: () => actions.filter(f),
+                          ),
                       ],
                     ),
-                  ),
-                  const SizedBox(height: 16),
-                  KitTabs(
-                    padding: 0,
-                    children: [
-                      for (final f in BillFilter.values)
-                        KitChip(
-                          label: c.tr('bills.filters.${f.name}'),
-                          selected: state.filter == f,
-                          onTap: () => actions.filter(f),
-                        ),
-                    ],
-                  ),
-                  const SizedBox(height: 12),
-                  KitList(
-                    key: ValueKey(state.filter),
-                    children: [
-                      for (final bill in visible)
-                        BillRow(
-                          key: ValueKey(bill.id),
-                          bill: bill,
-                          onPay: () => showBillPayment(c, id, bill, actions),
-                        ),
-                    ],
-                  ),
-                ],
+                    const SizedBox(height: 12),
+                    KitList(
+                      key: ValueKey(state.filter),
+                      children: [
+                        for (final bill in visible)
+                          BillRow(
+                            key: ValueKey(bill.id),
+                            bill: bill,
+                            onPay: () => showBillPayment(
+                              c,
+                              bill,
+                              (amount) => actions.payKobo(bill, amount),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ],
+                ),
               ),
-            ),
           ],
         ),
       ),

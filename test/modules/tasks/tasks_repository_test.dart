@@ -100,8 +100,10 @@ void main() {
         'scope': 'mine',
         'sort_by': 'due',
         'sort_dir': 'asc',
-        'page_size': 100,
+        'page': 1,
+        'page_size': 20,
       });
+      expect(list.hasMore, isFalse);
       expect(list.counts, {
         TaskScope.mine: 1,
         TaskScope.requests: 2,
@@ -115,6 +117,42 @@ void main() {
       );
       expect(task.assignee?.name, 'Ari Lee');
       expect(task.permissions.canSubmit, isTrue);
+    });
+
+    test('scrolling to the end loads and appends the next page', () async {
+      transport.pages = 2;
+      keep(c, tasksListProvider(TaskScope.mine));
+      final first = await c.read(tasksListProvider(TaskScope.mine).future);
+      expect((first.page, first.hasMore), (1, true));
+      transport.reads.clear();
+      final ok = await c
+          .read(tasksListProvider(TaskScope.mine).notifier)
+          .loadMore();
+      expect(ok, isTrue);
+      // The next page alone; tab counts came with the first.
+      expect(transport.reads, ['/task/list-tasks/ws/']);
+      expect(transport.queries['/task/list-tasks/ws/']?['page'], 2);
+      final list = c.read(tasksListProvider(TaskScope.mine)).requireValue;
+      expect(list.tasks.map((t) => t.reference), ['TK-142', 'TK-143']);
+      expect((list.page, list.hasMore), (2, false));
+      expect(list.counts[TaskScope.all], 6);
+      // Nothing more to load.
+      transport.reads.clear();
+      await c.read(tasksListProvider(TaskScope.mine).notifier).loadMore();
+      expect(transport.reads, isEmpty);
+    });
+
+    test('a failed next page keeps the list for a retry', () async {
+      transport.pages = 2;
+      keep(c, tasksListProvider(TaskScope.mine));
+      await c.read(tasksListProvider(TaskScope.mine).future);
+      transport.broken = true;
+      expect(
+        await c.read(tasksListProvider(TaskScope.mine).notifier).loadMore(),
+        isFalse,
+      );
+      final list = c.read(tasksListProvider(TaskScope.mine)).requireValue;
+      expect((list.tasks.length, list.hasMore), (1, true));
     });
 
     test('opening a task needs no request; tabs load on their own', () async {
@@ -238,6 +276,7 @@ class _TaskTransport implements NetworkCallsRepository {
   final queries = <String, Map<String, dynamic>?>{};
   final writes = <(String, Object?)>[];
   var broken = false;
+  var pages = 1;
 
   @override
   Future<ApiResponse<T>> get<T>(
@@ -254,7 +293,16 @@ class _TaskTransport implements NetworkCallsRepository {
     queries[path] = queryParameters;
     final Object body = switch (path) {
       '/task/list-tasks/ws/' => {
-        'items': broken ? 'oops' : [_task()],
+        'items': broken
+            ? 'oops'
+            : [
+                if (queryParameters?['page'] == 2)
+                  {..._task(), 'id': 't2', 'reference': 'TK-143'}
+                else
+                  _task(),
+              ],
+        'page': queryParameters?['page'],
+        'total_pages': pages,
       },
       '/task/get-summary/ws/' => {
         'tabs': {'mine': 1, 'requests': 2, 'team': 3, 'all': 6},

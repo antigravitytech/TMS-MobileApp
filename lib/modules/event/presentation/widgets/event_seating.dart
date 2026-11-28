@@ -15,16 +15,51 @@ class EventSeating extends StatelessWidget {
     required this.view,
     required this.state,
     required this.actions,
+    this.onSeat,
+    this.onUnseat,
+    this.onAddTable,
+    this.onEditTable,
+    this.onRemoveTable,
+    this.busy = false,
   });
   final EventView view;
   final EventState state;
   final EventController actions;
+  final Future<bool> Function(WorkspaceRecord, WorkspaceRecord)? onSeat;
+  final ValueChanged<WorkspaceRecord>? onUnseat, onEditTable, onRemoveTable;
+  final VoidCallback? onAddTable;
+  final bool busy;
   @override
   Widget build(BuildContext c) {
     final unseated = view.unseated;
     final picked = view.guests.where((g) => g.id == state.pick).firstOrNull;
-    final peek = view.tables.where((t) => t.title == state.peek).firstOrNull;
+    final peek = view.tables
+        .where((t) => view.tableKey(t) == state.peek)
+        .firstOrNull;
+    Future<void> selectTable(WorkspaceRecord t) async {
+      if (busy) return;
+      final key = view.tableKey(t);
+      if (picked == null) return actions.peekTable(key);
+      final done = c.tr(
+        'event.seated_at',
+        namedArgs: {'name': picked.title, 'table': t.title},
+      );
+      final full = c.tr('event.table_full');
+      if (onSeat case final seat?) {
+        final ok = await seat(picked, t);
+        if (ok && c.mounted) {
+          actions.pickGuest(null);
+          actions.peekTable(key);
+          designToast(c, done);
+        }
+      } else {
+        final ok = await actions.seatPicked(t.title);
+        if (c.mounted) designToast(c, ok ? done : full);
+      }
+    }
+
     return ListView(
+      physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.fromLTRB(20, 14, 20, 110),
       children: [
         Row(
@@ -53,19 +88,25 @@ class EventSeating extends StatelessWidget {
                 style: const TextStyle(fontSize: 13.5),
               ),
             ),
-            KitMiniButton(
-              c.tr('event.auto_seat'),
-              onPressed: () async {
-                final n = unseated.length;
-                final msg = n == 0
-                    ? c.tr('event.all_seated_toast')
-                    : c.plural('event.auto_seated', n);
-                final ok = await actions.autoSeat();
-                if (c.mounted) {
-                  designToast(c, ok ? msg : c.tr('workspaces.try_again'));
-                }
-              },
-            ),
+            if (onAddTable case final add?)
+              KitMiniButton(
+                c.tr('event.live.table_add'),
+                onPressed: busy ? null : add,
+              )
+            else
+              KitMiniButton(
+                c.tr('event.auto_seat'),
+                onPressed: () async {
+                  final n = unseated.length;
+                  final msg = n == 0
+                      ? c.tr('event.all_seated_toast')
+                      : c.plural('event.auto_seated', n);
+                  final ok = await actions.autoSeat();
+                  if (c.mounted) {
+                    designToast(c, ok ? msg : c.tr('workspaces.try_again'));
+                  }
+                },
+              ),
           ],
         ),
         const SizedBox(height: 10),
@@ -95,27 +136,27 @@ class EventSeating extends StatelessWidget {
                         child: _Chair(
                           guest: g,
                           on: g.id == state.pick,
-                          onTap: () => actions.pickGuest(g.id),
+                          onTap: busy ? null : () => actions.pickGuest(g.id),
                         ),
                       ),
                   ],
                 ),
         ),
         const SizedBox(height: 12),
-        EventFloor(
-          view: view,
-          targeting: picked != null,
-          onTable: (t) async {
-            if (picked == null) return actions.peekTable(t.title);
-            final done = c.tr(
-              'event.seated_at',
-              namedArgs: {'name': picked.title, 'table': t.title},
-            );
-            final full = c.tr('event.table_full');
-            final ok = await actions.seatPicked(t.title);
-            if (c.mounted) designToast(c, ok ? done : full);
-          },
-        ),
+        EventFloor(view: view, targeting: picked != null, onTable: selectTable),
+        if (view.live && view.tables.isNotEmpty) ...[
+          const SizedBox(height: 10),
+          Wrap(
+            spacing: 6,
+            children: [
+              for (final table in view.tables)
+                ActionChip(
+                  label: Text(table.title),
+                  onPressed: busy ? null : () => selectTable(table),
+                ),
+            ],
+          ),
+        ],
         const SizedBox(height: 10),
         Text(
           c.tr('event.floor_hint'),
@@ -124,7 +165,7 @@ class EventSeating extends StatelessWidget {
         if (peek != null) ...[
           const SizedBox(height: 10),
           KitPop(
-            key: ValueKey(peek.title),
+            key: ValueKey(view.tableKey(peek)),
             child: KitCard(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -134,7 +175,7 @@ class EventSeating extends StatelessWidget {
                       'event.peek',
                       namedArgs: {
                         'table': peek.title,
-                        'n': '${view.seatedAt(peek.title)}',
+                        'n': '${view.seatedAt(view.tableKey(peek))}',
                         'seats': '${peek.duration}',
                       },
                     ),
@@ -144,13 +185,42 @@ class EventSeating extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 4),
-                  Text(() {
-                    final who = view.guests
-                        .where((g) => g.group == peek.title)
-                        .map((g) => g.title)
-                        .join(', ');
-                    return who.isEmpty ? c.tr('event.nobody') : who;
-                  }(), style: TextStyle(fontSize: 12, color: c.muted)),
+                  if (onUnseat case final unseat?) ...[
+                    for (final guest in view.guestsAt(view.tableKey(peek)))
+                      Row(
+                        children: [
+                          Expanded(child: Text(guest.title)),
+                          TextButton(
+                            onPressed: busy ? null : () => unseat(guest),
+                            child: Text(c.tr('event.live.unseat')),
+                          ),
+                        ],
+                      ),
+                    if (view.guestsAt(view.tableKey(peek)).isEmpty)
+                      Text(c.tr('event.nobody')),
+                    Wrap(
+                      spacing: 8,
+                      children: [
+                        if (onEditTable case final edit?)
+                          TextButton(
+                            onPressed: busy ? null : () => edit(peek),
+                            child: Text(c.tr('event.live.table_edit')),
+                          ),
+                        if (onRemoveTable case final remove?)
+                          TextButton(
+                            onPressed: busy ? null : () => remove(peek),
+                            child: Text(c.tr('event.live.table_remove')),
+                          ),
+                      ],
+                    ),
+                  ] else
+                    Text(() {
+                      final who = view
+                          .guestsAt(view.tableKey(peek))
+                          .map((g) => g.title)
+                          .join(', ');
+                      return who.isEmpty ? c.tr('event.nobody') : who;
+                    }(), style: TextStyle(fontSize: 12, color: c.muted)),
                 ],
               ),
             ),
@@ -166,7 +236,7 @@ class _Chair extends StatelessWidget {
   const _Chair({required this.guest, required this.on, required this.onTap});
   final WorkspaceRecord guest;
   final bool on;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
   @override
   Widget build(BuildContext c) {
     final (initials, color) = kitPerson(guest.title);
@@ -190,7 +260,7 @@ class _Chair extends StatelessWidget {
           children: [
             DesignAvatar(initials, size: 30, color: color),
             Text(
-              '${guest.title} ×${guest.duration < 1 ? 1 : guest.duration}',
+              '${guest.title} ×${EventView.guestsInParty(guest)}',
               style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
             ),
           ],

@@ -190,12 +190,16 @@ class KitChip extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             spacing: 7,
             children: [
-              Text(
-                label,
-                style: TextStyle(
-                  fontSize: compact ? 12.5 : 13.5,
-                  fontWeight: FontWeight.w600,
-                  color: selected ? c.background : c.foreground,
+              Flexible(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: compact ? 12.5 : 13.5,
+                    fontWeight: FontWeight.w600,
+                    color: selected ? c.background : c.foreground,
+                  ),
                 ),
               ),
               if (count != null)
@@ -252,7 +256,7 @@ class KitMiniButton extends StatelessWidget {
     this.primary = false,
   });
   final String label;
-  final VoidCallback onPressed;
+  final VoidCallback? onPressed;
   final bool primary;
   @override
   Widget build(BuildContext c) => SizedBox(
