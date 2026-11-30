@@ -9,7 +9,6 @@ import '../../authentication/presentation/widgets/sign_out.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../onboarding/presentation/business_ready_screen.dart';
 import '../../../core/config/environment.dart';
 import '../../../router/dashboard_tabs.dart';
 import '../../../router/tms_routes.dart';
@@ -29,6 +28,8 @@ import '../../workspace/presentation/workspace_home.dart';
 import '../../authentication/application/account_session.dart';
 import '../../authentication/domain/account.dart';
 import '../../authentication/presentation/account_screen.dart';
+import '../../authentication/presentation/awaiting_approval_screen.dart';
+import '../../authentication/presentation/widgets/sign_in_loading.dart';
 import '../../authentication/presentation/widgets/account_action_form.dart';
 import '../../notifications/application/live_notifications.dart';
 import '../../notifications/presentation/widgets/live_notification_bell.dart';
@@ -100,7 +101,12 @@ class HomeScreen extends ConsumerWidget {
                 _HomeHeader(state: state),
                 Expanded(
                   child: ListView(
-                    padding: const EdgeInsets.fromLTRB(20, 14, 20, 16),
+                    padding: const EdgeInsets.fromLTRB(
+                      20,
+                      14,
+                      20,
+                      DesignSpace.fabClearance,
+                    ),
                     children: [
                       DesignEntrance(
                         child: _HomeOverview(
@@ -112,7 +118,7 @@ class HomeScreen extends ConsumerWidget {
                           reviews: reviews.length,
                         ),
                       ),
-                      const SizedBox(height: 26),
+                      const SizedBox(height: DesignSpace.section),
                       _Heading(
                         context.tr('home.daily_report'),
                         trailing: _StatusBadge(
@@ -128,7 +134,7 @@ class HomeScreen extends ConsumerWidget {
                       ),
                       const SizedBox(height: 12),
                       _DailyReport(sent: state.reportSent),
-                      const SizedBox(height: 26),
+                      const SizedBox(height: DesignSpace.section),
                       _Heading(
                         context.tr('home.due_heading'),
                         count: due.length,
@@ -145,7 +151,7 @@ class HomeScreen extends ConsumerWidget {
                           open: () => _openTask(context, state, task),
                         ),
                       ],
-                      const SizedBox(height: 26),
+                      const SizedBox(height: DesignSpace.section),
                       _Heading(
                         context.tr('home.awaiting_heading'),
                         count: reviews.length,
@@ -201,7 +207,7 @@ class HomeScreen extends ConsumerWidget {
                           ],
                         ),
                       ),
-                      const SizedBox(height: 26),
+                      const SizedBox(height: DesignSpace.section),
                       _Heading(
                         context.tr('home.team_today'),
                         trailing: _HomeLink(
@@ -212,7 +218,7 @@ class HomeScreen extends ConsumerWidget {
                       const SizedBox(height: 12),
                       const _TeamSummary(),
                       if (upcoming != null) ...[
-                        const SizedBox(height: 26),
+                        const SizedBox(height: DesignSpace.section),
                         _Heading(
                           context.tr('home.coming_up'),
                           trailing: _HomeCaption(context.tr('home.next_week')),

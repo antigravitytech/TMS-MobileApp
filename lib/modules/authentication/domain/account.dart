@@ -61,10 +61,19 @@ class AccountWorkspace {
 }
 
 class AccountFailure implements Exception {
-  const AccountFailure(this.type, {this.code});
+  const AccountFailure(this.type, {this.code, this.detail});
 
   final NetworkFailureType type;
   final String? code;
+
+  /// The server's message, such as which workspace awaits approval.
+  final String? detail;
+
+  /// Sign-in was refused because no workspace is approved yet.
+  bool get awaitingApproval => code == 'workspace_pending_approval';
+
+  /// Sign-in was refused because every workspace was declined.
+  bool get declined => code == 'workspace_rejected';
 
   @override
   String toString() => 'AccountFailure(${type.name})';
@@ -76,6 +85,9 @@ T accountPayload<T>(ApiResponse<T> response) {
   throw AccountFailure(
     response.failureType ?? NetworkFailureType.invalidResponse,
     code: body is Map && body['code'] is String ? body['code'] as String : null,
+    detail: body is Map && body['detail'] is String
+        ? body['detail'] as String
+        : null,
   );
 }
 

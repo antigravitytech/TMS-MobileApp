@@ -37,7 +37,10 @@ class VerifyEmailStep extends StatelessWidget {
       padding: EdgeInsets.zero,
       minimumSize: const Size(0, 36),
       tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-      textStyle: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w500),
+      textStyle: Theme.of(context).textTheme.labelLarge?.copyWith(
+        fontSize: 14.5,
+        fontWeight: FontWeight.w500,
+      ),
     );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,

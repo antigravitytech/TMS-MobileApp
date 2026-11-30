@@ -13,6 +13,11 @@ class _LiveHomeState extends ConsumerState<LiveHomeScreen>
     with AutoRouteAwareStateMixin<LiveHomeScreen> {
   late final Timer _refreshTimer;
 
+  /// The dashboard shows once its first load is in. Until then the
+  /// sign-in loading page ticks through the account, workspaces and home;
+  /// data that's already loaded (as after sign-in) shows straight away.
+  bool _revealed = false, _built = false;
+
   @override
   void initState() {
     super.initState();
@@ -51,30 +56,50 @@ class _LiveHomeState extends ConsumerState<LiveHomeScreen>
 
   @override
   Widget build(BuildContext context) {
+    listenForExpiredSession(context, ref);
     final account = ref.watch(accountSessionProvider);
     final directory = ref.watch(accountWorkspacesProvider);
     if (account == null || (directory.hasError && !directory.hasValue)) {
       return const AccountScreen();
     }
-    if (directory.value == null) {
-      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    final workspaces = directory.value;
+    final selected = ref.watch(activeLiveWorkspaceProvider);
+    if (workspaces != null && selected == null) {
+      _built = true;
+      // Nothing approved yet: every workspace type waits on this page,
+      // whether the user just signed up or signed in.
+      return workspaces.isEmpty
+          ? const AccountScreen()
+          : AwaitingApprovalScreen(workspaces: workspaces);
     }
-    final workspace = ref.watch(activeLiveWorkspaceProvider);
-    if (workspace == null) {
-      // A new Business workspace awaiting approval waits on "You're all
-      // set"; the dashboard opens only once it's approved.
-      final pending = directory.value!.any(
-        (w) => w.approval == 'pending' && w.kind == 'business',
-      );
-      return pending ? const BusinessReadyScreen() : const AccountScreen();
+    final dashboard = selected == null
+        ? null
+        : ref.watch(liveHomeProvider(selected));
+    final loaded =
+        dashboard != null && (dashboard.hasValue || dashboard.hasError);
+    if (!_revealed) {
+      if (loaded && !_built) {
+        _revealed = true;
+      } else {
+        _built = true;
+        return SignInLoading(
+          name: account.firstName,
+          done: workspaces == null
+              ? 1
+              : loaded
+              ? 3
+              : 2,
+          onDone: () {
+            if (mounted) setState(() => _revealed = true);
+          },
+        );
+      }
     }
-
-    listenForExpiredSession(context, ref);
+    final workspace = selected!;
     if (widget.childOnly && workspace.kind != 'family') {
       return _kidUnavailable(context, 'kid_home.child_account_required');
     }
-    final dashboard = ref.watch(liveHomeProvider(workspace));
-    final page = dashboard.when(
+    final page = dashboard!.when(
       skipError: true,
       loading: () =>
           const Scaffold(body: Center(child: CircularProgressIndicator())),
@@ -101,6 +126,10 @@ class _LiveHomeState extends ConsumerState<LiveHomeScreen>
         final data = dashboard.data;
         Future<void> refresh() {
           ref.invalidate(notificationUnreadProvider(workspace.id));
+          if (workspace.kind == 'individual') {
+            ref.invalidate(profileProvider);
+            ref.invalidate(profileStreakHistoryProvider);
+          }
           if (familyHomeRole(data) == FamilyHomeRole.parent) {
             ref.invalidate(familyHomeMembersProvider(workspace.id));
           }

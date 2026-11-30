@@ -35,7 +35,12 @@ class DesignPage extends StatelessWidget {
     this.footer,
     this.headerTop,
     this.padding = const EdgeInsets.fromLTRB(20, 8, 20, 30),
+    this.gap = DesignSpace.item,
   });
+
+  /// Space between [children]; forms made of sections use
+  /// [DesignSpace.section].
+  final double gap;
   final String title;
   final String? subtitle;
   final bool subtitleBelow;
@@ -136,7 +141,13 @@ class DesignPage extends StatelessWidget {
               ),
               Expanded(
                 child: ListView(
-                  padding: padding,
+                  padding: floatingActionButton == null
+                      ? padding
+                      : padding.copyWith(
+                          bottom: padding.bottom < DesignSpace.fabClearance
+                              ? DesignSpace.fabClearance
+                              : padding.bottom,
+                        ),
                   keyboardDismissBehavior:
                       ScrollViewKeyboardDismissBehavior.onDrag,
                   children: [
@@ -146,7 +157,7 @@ class DesignPage extends StatelessWidget {
                         order: i,
                         child: Padding(
                           padding: EdgeInsets.only(
-                            bottom: i == children.length - 1 ? 0 : 12,
+                            bottom: i == children.length - 1 ? 0 : gap,
                           ),
                           child: children[i],
                         ),

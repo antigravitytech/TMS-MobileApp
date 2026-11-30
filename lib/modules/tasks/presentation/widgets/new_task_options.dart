@@ -217,3 +217,78 @@ class _TaskTypeSwitch extends StatelessWidget {
     ),
   );
 }
+
+/// The row of people a new task can be assigned to.
+class _TaskAssignees extends StatelessWidget {
+  const _TaskAssignees({
+    required this.people,
+    required this.selected,
+    required this.label,
+    required this.onSelected,
+  });
+  final List<TaskPerson> people;
+  final TaskPerson selected;
+  final String Function(TaskPerson) label;
+  final ValueChanged<TaskPerson> onSelected;
+
+  @override
+  Widget build(BuildContext context) => SingleChildScrollView(
+    scrollDirection: Axis.horizontal,
+    child: Row(
+      children: [
+        for (final p in people)
+          SizedBox(
+            width: 68,
+            child: Semantics(
+              button: true,
+              selected: p.id == selected.id,
+              child: GestureDetector(
+                onTap: () => onSelected(p),
+                child: Column(
+                  spacing: 6,
+                  children: [
+                    AnimatedContainer(
+                      duration: DesignMotion.fast,
+                      padding: const EdgeInsets.all(3),
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                          color: p.id == selected.id
+                              ? DesignColor.purple
+                              : Colors.transparent,
+                          width: 2,
+                        ),
+                      ),
+                      child: CircleAvatar(
+                        radius: 24,
+                        backgroundColor: kitPerson(p.name).$2,
+                        child: Text(
+                          kitPerson(p.name).$1,
+                          style: const TextStyle(
+                            color: DesignColor.ink,
+                            fontWeight: FontWeight.w700,
+                            fontSize: 15,
+                          ),
+                        ),
+                      ),
+                    ),
+                    Text(
+                      label(p),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: p.id == selected.id
+                            ? context.foreground
+                            : context.muted,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+      ],
+    ),
+  );
+}

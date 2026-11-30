@@ -156,6 +156,17 @@
       "on_time": "Ní àkókò",
       "late": "Pẹ́",
       "absent": "Kò wá"
+    },
+    "settings": {
+      "tab": "Ètò",
+      "save": "Fi àwọn àyípadà pamọ́",
+      "schedule": "Wákàtí iṣẹ́",
+      "start": "Bẹ̀rẹ̀",
+      "end": "Parí",
+      "days": "Ọjọ́ iṣẹ́",
+      "holiday_date": "Ọjọ́",
+      "add": "Fi kún un",
+      "remove": "Yọ kúrò"
     }
   },
   "birthdays": {
@@ -325,7 +336,49 @@
     "now": "báyìí",
     "say_hello": "Kò sí ọ̀rọ̀ síbẹ̀. Kí wọn!",
     "request_note": "Gbígbà yóò jẹ́ kí ẹ lè fi ọ̀rọ̀ ránṣẹ́ sí ara yín. Kò fún un ní àǹfààní sí àyè iṣẹ́ rẹ.",
-    "request_accepted": "Ìwọ àti {name} lè fi ọ̀rọ̀ ránṣẹ́ báyìí"
+    "request_accepted": "Ìwọ àti {name} lè fi ọ̀rọ̀ ránṣẹ́ báyìí",
+    "sending": "Ó ń lọ",
+    "delivered": "Ó ti dé",
+    "attach_files": "So fáìlì mọ́ ọn",
+    "link_a_task": "So iṣẹ́ pọ̀",
+    "mention_someone": "Dárúkọ ẹnìkan",
+    "voice_message": "Ìfiránṣẹ́ ohùn",
+    "create_a_task": "Ṣẹ̀dá iṣẹ́",
+    "people": "Àwọn ènìyàn",
+    "tasks": "iṣẹ́",
+    "create_task_title": "Ṣẹ̀dá iṣẹ́ láti inú ìjíròrò",
+    "create_task_hint": "A máa fi sí ibí gẹ́gẹ́ bí káàdì iṣẹ́, kí gbogbo ènìyàn lè ṣí ìtọ́sọ́nà.",
+    "what_needs_doing": "Kí ló yẹ kí a ṣe?",
+    "instructions": "Ìtọ́sọ́nà",
+    "instructions_hint": "Àlàyé, ìjápọ̀ àti bí ìparí ṣe máa rí…",
+    "target_date": "Ọjọ́ àfojúsùn",
+    "priority": {
+      "medium": "Àárín",
+      "high": "Gíga",
+      "critical": "Pàtàkì gan-an",
+      "low": "Kékeré"
+    },
+    "no_project": "Kò sí iṣẹ́ àkànṣe",
+    "approver": "Olùfọwọ́sí: {name}",
+    "create_and_post": "Ṣẹ̀dá kí o sì fi sí i",
+    "poll_closed": "Ó ti tì",
+    "actions": {
+      "title": "Ìgbésẹ̀ ìfiránṣẹ́",
+      "copy": "Dà ọ̀rọ̀ kọ",
+      "copied": "A ti dà á kọ",
+      "unpin": "Yọ lẹ̀mọ́",
+      "pinned": "A ti lẹ̀ ẹ́",
+      "save": "Fi pamọ́",
+      "deleted": "A ti pa ìfiránṣẹ́ rẹ́"
+    },
+    "details": {
+      "title": "Àlàyé",
+      "open": "Àlàyé ìjíròrò",
+      "notify": "Ìfitónilétí",
+      "notify_all": "Gbogbo ìfiránṣẹ́",
+      "notify_muted": "A ti pa ohùn rẹ̀",
+      "files": "Àwọn fáìlì"
+    }
   },
   "common": {
     "all": "Gbogbo",
@@ -396,7 +449,8 @@
     "tomorrow": "Ọ̀la",
     "urgent": "Kánjúkánjú",
     "visitors": "Àwọn àlejò",
-    "wedding": "Ìgbéyàwó"
+    "wedding": "Ìgbéyàwó",
+    "cancel": "Fagi lé"
   },
   "files": {
     "add_a_file": "Fi fáìlì kún un",
@@ -515,7 +569,12 @@
     "to_review": "{count} láti ṣàyẹ̀wò",
     "view_all": "Wo gbogbo rẹ̀",
     "view_daily_report": "Wo ìròyìn òní",
-    "wish_tunde": "Kí Tunde kú ọjọ́ ìbí"
+    "wish_tunde": "Kí Tunde kú ọjọ́ ìbí",
+    "report_frequency_daily": "Ojoojúmọ́",
+    "report_frequency_weekdays": "Ọjọ́ iṣẹ́",
+    "report_frequency_weekly": "Ọ̀sọ̀ọ̀sẹ̀",
+    "report_frequency_monthly": "Oṣooṣù",
+    "log_report": "Kọ ìjábọ̀"
   },
   "journal": {
     "new_notes_will_appear_in_your_journal": "Àwọn àkọsílẹ̀ tuntun yóò hàn nínú ìwé-ìrántí rẹ.",
@@ -530,7 +589,10 @@
     "unpin": "Yọ lẹ̀mọ́",
     "untitled": "Aláìlórúkọ",
     "yours_alone_not_your_managers": "Tìrẹ nìkan. Kì í ṣe ti alábòójútó rẹ.",
-    "thought_hint": "Kọ èrò tí kò tíì pé…"
+    "thought_hint": "Kọ èrò tí kò tíì pé…",
+    "all_notes": "Gbogbo àkọsílẹ̀",
+    "today_at": "Òní, {time}",
+    "clear_reminder": "Pa ìrántí rẹ́"
   },
   "more": {
     "personal": "Ti ara ẹni",
@@ -585,7 +647,8 @@
       "committee": "Ìgbìmọ̀",
       "club": "Ẹgbẹ́ àjọ",
       "together": "Papọ̀",
-      "members": "Àwọn ọmọ ẹgbẹ́"
+      "members": "Àwọn ọmọ ẹgbẹ́",
+      "returned": "Wọ́n dá padà fún mi"
     },
     "family_workspace": "Àyè iṣẹ́ ẹbí",
     "individual_workspace": "Àyè iṣẹ́ ti ara ẹni",
@@ -665,7 +728,8 @@
     "tunde_mentioned_you": "Tunde dárúkọ rẹ",
     "unread_only": "Àwọn tí a kò kà nìkan",
     "work": "Iṣẹ́",
-    "youre_all_caught_up": "O ti parí gbogbo rẹ̀"
+    "youre_all_caught_up": "O ti parí gbogbo rẹ̀",
+    "unread": "A kò tíì kà á"
   },
   "authentication": {
     "account": "Àkáǹtì rẹ",
@@ -815,7 +879,17 @@
     "step_of_four": "{step} nínú 4",
     "choose_profile_photo": "Yan àwòrán àkọsílẹ̀",
     "profile_preferences_save_failed": "A kò lè fi àṣàyàn rẹ pamọ́. Tún gbìyànjú.",
-    "photo_pick_failed": "A kò lè ṣí àwòrán. Tún gbìyànjú."
+    "photo_pick_failed": "A kò lè ṣí àwòrán. Tún gbìyànjú.",
+    "work_email": "Ímeèlì iṣẹ́",
+    "phone_optional": "Fóònù (kò pọn dandan)",
+    "password_hint": "Ó kéré tán lẹ́tà 8",
+    "verify": {
+      "title": "Jẹ́rìí ímeèlì rẹ",
+      "code": "Kóòdù ìjẹ́rìí",
+      "submit": "Jẹ́rìí kí o sì tẹ̀síwájú",
+      "resend": "Tún kóòdù fi ránṣẹ́",
+      "wrong_email": "Ímeèlì tí kò tọ̀nà?"
+    }
   },
   "profile": {
     "appraisal_export": "Gbé ìgbéléwọ̀n jáde (CSV)",
@@ -1138,7 +1212,8 @@
       "commented": "{name} sọ àsọyé",
       "attachment_added": "{name} so fáìlì kan mọ́"
     },
-    "load_more": "A kò lè gbé iṣẹ́ míì wọlé. Tún gbìyànjú"
+    "load_more": "A kò lè gbé iṣẹ́ míì wọlé. Tún gbìyànjú",
+    "waiting_for_review": "Ó ń dúró de àyẹ̀wò"
   },
   "teams": {
     "this_week": "Ọ̀sẹ̀ yìí",
@@ -1185,7 +1260,146 @@
       "other": "Ní ibi ìgbàlejò · dé ní ìṣẹ́jú {} sẹ́yìn"
     },
     "nobody_waiting": "Kò sí ẹni tí ń dúró dè ọ́.",
-    "nobody_expected": "A kò retí àlejò kankan. Pe ẹnìkan láti fún un ní kóòdù."
+    "nobody_expected": "A kò retí àlejò kankan. Pe ẹnìkan láti fún un ní kóòdù.",
+    "desk": {
+      "tabs": {
+        "inside": "Àwọn tó wà nínú ilé báyìí",
+        "log": "Àkọsílẹ̀ àlejò"
+      },
+      "action": {
+        "leave": "Mú jáde"
+      },
+      "done": {
+        "leave": "{name} ti jáde"
+      }
+    },
+    "setup": {
+      "tabs": {
+        "qr": "Kóòdù QR",
+        "settings": "Ètò",
+        "audit": "Àkọsílẹ̀ àyẹ̀wò"
+      },
+      "desks_title": {
+        "family": "Ilé"
+      },
+      "desk_name": "Orúkọ",
+      "qr_intro": "Tẹ̀ ẹ́ jáde ní fífẹ̀ cm 6 ó kéré tán kí fóònù lè ṣàyẹ̀wò rẹ̀ láti cm 60. Kóòdù náà kì í yí padà, nítorí náà ẹ̀ẹ̀kan ṣoṣo ni o máa tẹ̀ ẹ́.",
+      "turn_on": "Tan ìforúkọsílẹ̀ àlejò",
+      "copy_link": "Dà ìjápọ̀ kọ",
+      "copied": "A ti dà ìjápọ̀ kọ",
+      "regenerate": "Ṣe lákọ̀tun",
+      "regenerated": "Kóòdù tuntun ti ṣetán. Tẹ ìpolówó tuntun jáde.",
+      "replaced": "A ti rọ́pò rẹ̀",
+      "guest_page": "Ojú-ìwé àlejò",
+      "enabled": "Ìforúkọsílẹ̀ àlejò ti tàn",
+      "enabled_body": "Pípa á máa dá kóòdù tí a tẹ̀ dúró títí o fi tún tàn án.",
+      "display_name": "Orúkọ àjọ lórí ojú-ìwé àlejò",
+      "welcome": "Ìfiránṣẹ́ ìkíni",
+      "reasons": "Ìdí ìbẹ̀wò",
+      "reasons_hint": "A máa béèrè àkíyèsí kúkúrú lọ́wọ́ àwọn àlejò tó yan “Òmíràn”.",
+      "add_reason": "Fi ìdí kan kún un",
+      "new_reason": "Ìdí tuntun",
+      "reasons_error": "Fi ìdí kan ó kéré tán sílẹ̀",
+      "consent": "Ìfọwọ́sí àti àṣírí",
+      "consent_text": "Ọ̀rọ̀ ìfọwọ́sí",
+      "consent_hint": "A máa fi hàn lẹ́gbẹ̀ẹ́ àpótí tí àlejò gbọ́dọ̀ sàmì sí kí wọ́n tó forúkọ sílẹ̀.",
+      "privacy": "Ìjápọ̀ ìlànà àṣírí (kò pọn dandan)",
+      "ask": "Ohun tí a ń béèrè",
+      "host_search": "Béèrè ẹni tí wọ́n wá bẹ̀ wò",
+      "host_search_body": "Àwọn àlejò lè wá ẹni tí wọ́n wá rí.",
+      "email_host": "Fi ímeèlì ránṣẹ́ sí agbàlejò",
+      "email_host_body": "Ẹni tí a wá bẹ̀ wò máa gba ímeèlì nígbà tí àlejò rẹ̀ bá dé.",
+      "phone": "Gba nọ́ńbà fóònù",
+      "phone_body": "Kò pọn dandan fún àlejò, a sì máa pa á mọ́ nínú àkọsílẹ̀ ìbẹ̀wò nìkan.",
+      "email": "Gba àdírẹ́sì ímeèlì",
+      "email_body": "Kò pọn dandan fún àlejò. A máa lò ó láti fi ìjápọ̀ ìjáde ìfọwọ́kan ṣoṣo ránṣẹ́.",
+      "host_scope": "Ẹni tí àlejò lè yàn gẹ́gẹ́ bí agbàlejò",
+      "scope": {
+        "all": "Ẹnikẹ́ni ní ibi iṣẹ́",
+        "admins": "Olùní àti alábòójútó nìkan",
+        "custom": "Àwọn díẹ̀ tí a yàn"
+      },
+      "closing": "Títì àti pípa ìbẹ̀wò mọ́",
+      "auto_close": "Ti ìbẹ̀wò tó ṣí ní",
+      "auto_close_body": "A máa sàmì sí àwọn àlejò tó ṣì wà nínú pé ó tì fúnra rẹ̀.",
+      "retention": "Pa ìbẹ̀wò rẹ́ lẹ́yìn",
+      "retention_body": "A máa pa àwọn ìbẹ̀wò tó pẹ́ ju èyí lọ rẹ́ pátápátá.",
+      "save": "Fi ètò pamọ́",
+      "access": "Ẹni tó lè rí àlejò",
+      "access_body": "Ààbò lè mú àlejò jáde, sàmì sí, fagi lé àti gbé jáde. Olùgbàlejò lè wo àkọsílẹ̀ àti mú àlejò jáde. Olùní àti alábòójútó máa ń ní àṣẹ kíkún nígbà gbogbo.",
+      "roles": {
+        "full": "Àṣẹ kíkún",
+        "security": "Ààbò",
+        "reception": "Gbígbà àlejò",
+        "none": "Kò sí àṣẹ"
+      },
+      "audit_any": "Ìgbésẹ̀kígbésẹ̀",
+      "audit_empty": "A kò tíì kọ nǹkan sílẹ̀",
+      "audit_empty_body": "Ìmújáde ipá, ìfagilé, àmì, ìparẹ́, ìgbéjáde àti àyípadà ètò máa hàn níbí.",
+      "actions": {
+        "FORCE_CHECKOUT": "Mú àlejò jáde",
+        "VOID": "Fagi lé ìbẹ̀wò",
+        "DELETE": "Pa ìbẹ̀wò rẹ́",
+        "LOCATION_CHANGE": "Yí ibì kan padà"
+      }
+    },
+    "checkin": {
+      "tabs": {
+        "log": "Àkọsílẹ̀ àlejò",
+        "inside": "Àwọn tó wà nínú ilé báyìí"
+      },
+      "search": "Orúkọ, fóònù, ímeèlì tàbí kóòdù",
+      "range": {
+        "today": "Òní",
+        "yesterday": "Àná"
+      },
+      "any_status": "Ipòkípò",
+      "status": {
+        "IN_BUILDING": "Ó wà nínú ilé",
+        "CHECKED_OUT": "Ó ti jáde",
+        "AUTO_CLOSED": "Ó tì fúnra rẹ̀",
+        "VOIDED": "A ti fagi lé e"
+      },
+      "empty": "Kò sí àlejò síbẹ̀",
+      "empty_body": "Ìbẹ̀wò máa hàn níbí ní kété tí àlejò bá ṣàyẹ̀wò kóòdù rẹ.",
+      "no_match": "Kò sí ìbẹ̀wò tó bá a mu",
+      "no_match_body": "Gbìyànjú àsẹ́ mìíràn tàbí àkókò mìíràn.",
+      "host_line": "{reason} · agbàlejò {host}",
+      "flagged": "A ti sàmì sí i",
+      "export": "Gbé jáde",
+      "check_out": "Mú jáde",
+      "check_out_title": "Mú {name} jáde?",
+      "check_out_body": "Wọ́n forúkọ sílẹ̀ ní {time}. A máa kọ èyí sílẹ̀ gẹ́gẹ́ bí ìmújáde láti ọwọ́ alábòójútó.",
+      "checked_out": "{name} ti jáde",
+      "note": "Àkíyèsí (kò pọn dandan)",
+      "flag": "Sàmì sí ìbẹ̀wò",
+      "unflag": "Yọ àmì kúrò",
+      "flag_body": "Ìbẹ̀wò tí a sàmì sí máa yọ jáde nínú àkọsílẹ̀ fún àyẹ̀wò kejì.",
+      "flagged_toast": "A ti sàmì sí ìbẹ̀wò",
+      "unflagged_toast": "A ti yọ àmì kúrò",
+      "void": "Fagi lé ìbẹ̀wò",
+      "void_body": "Lo èyí fún àwúrúju tàbí àdánwò. A máa pa á mọ́ nínú àkọsílẹ̀ gẹ́gẹ́ bí èyí tí a fagi lé.",
+      "voided": "A ti fagi lé ìbẹ̀wò",
+      "delete_title": "Pa ìbẹ̀wò {name} rẹ́?",
+      "delete_body": "Lo èyí nígbà tí àlejò bá béèrè kí a yọ dátà wọn kúrò. A kò lè dá a padà láti ibí.",
+      "deleted": "A ti pa ìbẹ̀wò rẹ́",
+      "email": "Ímeèlì",
+      "location": "Ibi",
+      "reason": "Ìdí",
+      "host": "Agbàlejò",
+      "locations": "Àwọn ibi",
+      "locations_body": "Ẹnu ọ̀nà tàbí ẹ̀ka ju ọ̀kan lọ? Fún ọ̀kọ̀ọ̀kan ní kóòdù tirẹ̀ tí kò yí padà. Ibi kọ̀ọ̀kan máa pa ìbẹ̀wò tirẹ̀ mọ́.",
+      "new_location": "Ibi tuntun",
+      "location_name": "Orúkọ",
+      "address": "Àdírẹ́sì (kò pọn dandan)",
+      "download": "Gbà sílẹ̀",
+      "limits": "Ààlà",
+      "limit_phone": "Ìforúkọsílẹ̀ tí a gbà láàyè fún fóònù kọ̀ọ̀kan ní ìṣẹ́jú 10",
+      "limit_org": "Ìforúkọsílẹ̀ tí a gbà láàyè fún gbogbo àjọ ní ìṣẹ́jú 10",
+      "limit_codes": "Kóòdù ìjáde tí kò tọ̀nà kí ó tó dúró díẹ̀",
+      "limit_flag": "Sàmì sí ìbẹ̀wò tó kúrú ju (ìṣẹ́jú-àáyá)",
+      "limit_flag_body": "Ìbẹ̀wò tó tì kíákíá báyìí lè jẹ́ ìṣàyẹ̀wò láti inú fọ́tò."
+    }
   },
   "welcome": {
     "all_in_one_place": "gbogbo rẹ̀ ní ibì kan",
@@ -2758,8 +2972,6 @@
     "not_started": "A kò tíì bẹ̀rẹ̀",
     "rhythm": "Ìlù rẹ",
     "performance": "Iṣẹ́ ṣíṣe",
-    "streak_title": "Ọjọ́ 3 léraléra ní àkókò",
-    "streak_body": "Ìpele 1 · àmì 360 · 140 sí ìpele 2",
     "invite_title": "Pe ẹgbẹ́ rẹ àti àwọn oníbàárà",
     "invite_body": "Àwọn oníbàárà ń rí ohun tí o gbà láàyè nìkan: ìlọsíwájú, fáìlì, ìwé-owó àti àkókò.",
     "new_client": "Oníbàárà tuntun",
@@ -3038,7 +3250,14 @@
     "first_name_hint": "Orúkọ wọn, láti inú káàdì ìkíni",
     "first_note": "Wọ́n bẹ̀rẹ̀ gẹ́gẹ́ bí Tuntun. Ẹni tí ó kọ́kọ́ pè wọ́n ni yóò tẹ̀lé wọn.",
     "first_added": "A ti fi {name} kún un",
-    "add": "Fi kún un"
+    "add": "Fi kún un",
+    "live": {
+      "theme": "Àwọ̀",
+      "role": "Ipa",
+      "member": "Ọmọ ẹgbẹ́",
+      "name": "Orúkọ",
+      "description": "Àpèjúwe (kò pọn dandan)"
+    }
   },
   "specials": {
     "days_to_go": {
@@ -3187,6 +3406,12 @@
         "fixing": "À ń tún un ṣe",
         "fixed": "A ti tún un ṣe"
       }
+    },
+    "gate": {
+      "party_size": "Àwọn ènìyàn",
+      "fewer": "Dín ènìyàn kù",
+      "more": "Fi ènìyàn kún un",
+      "tomorrow": "Ọ̀la"
     }
   },
   "event": {
@@ -3278,6 +3503,19 @@
       "before": "Ṣáájú",
       "reception": "Gbígbà àlejò",
       "after": "Lẹ́yìn"
+    },
+    "vendor_categories": {
+      "cake": "Àkàrà òyìnbó",
+      "security": "Ààbò",
+      "other": "Àwọn mìíràn"
+    },
+    "live": {
+      "when": "Ìgbà",
+      "vendor_status": "Ipò",
+      "programme_location": "Ibi",
+      "programme_status": {
+        "done": "Ó ti parí"
+      }
     }
   },
   "committee": {
@@ -3401,5 +3639,294 @@
       "edo": "Ẹdó",
       "ijaw": "Ìjọ̀"
     }
+  },
+  "calendar": {
+    "today": "Òní",
+    "next": "Èyí tó kàn",
+    "views": {
+      "month": "Oṣù"
+    },
+    "all": "Gbogbo",
+    "kinds": {
+      "reminder": "Àwọn ìrántí",
+      "task": "iṣẹ́",
+      "birthday": "Ọjọ́ ìbí",
+      "milestone": "Àwọn ìpele"
+    },
+    "kind": {
+      "reminder": "Ìrántí",
+      "birthday": "Ọjọ́ ìbí",
+      "milestone": "Ìpele"
+    },
+    "act": {
+      "open": "Ṣí i",
+      "review": "Ṣàyẹ̀wò",
+      "details": "Àlàyé"
+    },
+    "requests": {
+      "from": "láti ọ̀dọ̀ {name}"
+    },
+    "meeting": {
+      "people": "Àwọn ènìyàn",
+      "note": "Àkọsílẹ̀",
+      "accept": "Gbà á",
+      "decline": "Kọ̀ ọ́",
+      "date": "Ọjọ́",
+      "start": "Bẹ̀rẹ̀"
+    },
+    "book": {
+      "title_label": "Àkọlé",
+      "note_label": "Àkíyèsí (kò pọn dandan)"
+    },
+    "reminder": {
+      "date": "Ọjọ́",
+      "save": "Fi pamọ́",
+      "edit": "Ṣàtúnṣe"
+    }
+  },
+  "admin": {
+    "group": "Ibi iṣẹ́",
+    "titles": {
+      "business": "Àwọn olùmúlò"
+    },
+    "members": {
+      "search": "Wá orúkọ tàbí ímeèlì",
+      "no_users": "Kò sí olùmúlò tó bá a mu.",
+      "add_user": "Fi olùmúlò kún un",
+      "filters": {
+        "all": "Gbogbo",
+        "active": "Ó ń ṣiṣẹ́",
+        "invited": "A ti pè é",
+        "admins": "Àwọn alábòójútó",
+        "deactivated": "A ti dá a dúró"
+      },
+      "status": {
+        "active": "Ó ń ṣiṣẹ́",
+        "invited": "A ti pè é",
+        "suspended": "A ti dá a dúró"
+      },
+      "roles": {
+        "owner": "Olùní",
+        "admin": "Alábòójútó",
+        "member": "Ọmọ ẹgbẹ́"
+      },
+      "reports_to": "Ń jábọ̀ fún {name}",
+      "job_title": "Ipò iṣẹ́",
+      "team": "Ẹgbẹ́",
+      "admin_access": "Àṣẹ alábòójútó",
+      "admin_access_body": "Ó máa fi Olùmúlò, Àtẹ ètò òṣìṣẹ́, Irú ìfọwọ́sí, àti Ètò ilé-iṣẹ́ kún un. Wọ́n ṣì máa ní iṣẹ́ tiwọn gẹ́gẹ́ bí olùmúlò gbogbogbò.",
+      "now_admin": "{name} ti di alábòójútó báyìí",
+      "admin_removed": "A ti yọ àṣẹ alábòójútó kúrò lọ́wọ́ {name}",
+      "workspace_owner": "Olùní ibi iṣẹ́",
+      "cant_change_own": "O kò lè yí àṣẹ tìrẹ padà",
+      "deactivate": "Dá dúró",
+      "deactivate_title": "Dá {name} dúró",
+      "deactivated": "A ti dá {name} dúró",
+      "reactivate": "Tún mú ṣiṣẹ́",
+      "restores_access": "Ó máa dá àṣẹ padà",
+      "reactivated": "A ti tún mú {name} ṣiṣẹ́",
+      "removed": "A ti yọ {name} kúrò",
+      "resent_to": "A tún fi ìpè ránṣẹ́ sí {email}",
+      "cancelled": "A fagi lé ìpè"
+    },
+    "invite": {
+      "title": "Fi olùmúlò kún un",
+      "body": "Àwọn olùmúlò tuntun máa darapọ̀ gẹ́gẹ́ bí olùmúlò gbogbogbò, wọ́n á sì gba ímeèlì ìpè tó máa wúlò fún ọjọ́ 7.",
+      "first_name": "Orúkọ àkọ́kọ́",
+      "last_name": "Orúkọ ìdílé",
+      "email": "Ímeèlì iṣẹ́",
+      "job_title": "Ipò iṣẹ́",
+      "job_hint": "bí àpẹẹrẹ Olùtúpalẹ̀ dátà",
+      "another": "Fi òmíràn kún un lẹ́yìn èyí",
+      "send": "Fi kún un kí o sì fi ìpè ránṣẹ́",
+      "sent_to": "A fi ìpè ránṣẹ́ sí {email}"
+    },
+    "routines": {
+      "title": "Iṣẹ́ ojoojúmọ́",
+      "intro": "Ìjábọ̀ àtúnṣe tí àwọn ènìyàn ń kọ láti Pátákó wọn. Ètò ló ń pinnu ẹni tó máa kọ, ìgbà wo, ohun tí wọ́n máa kún, àti bóyá kíkọ pẹ́ máa kà.",
+      "filters": {
+        "all": "Gbogbo",
+        "active": "Ó ń ṣiṣẹ́",
+        "paused": "A dá a dúró"
+      },
+      "title_label": "Àkọlé",
+      "everyone": "Gbogbo ènìyàn",
+      "person": "Ènìyàn kan",
+      "pick_team": "Yan ẹgbẹ́ kan",
+      "pick_person": "Yan ènìyàn kan",
+      "freq": {
+        "daily": "Ojoojúmọ́",
+        "weekdays": "Ọjọ́ iṣẹ́",
+        "weekly": "Ọ̀sọ̀ọ̀sẹ̀",
+        "monthly": "Oṣooṣù"
+      },
+      "weekday": "Ọjọ́",
+      "review": "Ṣàyẹ̀wò",
+      "priority": "Pàtàkì",
+      "saved": "A ti fi iṣẹ́ ojoojúmọ́ pamọ́",
+      "cell": {
+        "logged": "A ti kọ ọ́",
+        "waiting": "Ó ń dúró de àyẹ̀wò",
+        "reviewed": "A ti ṣàyẹ̀wò rẹ̀"
+      },
+      "need_title": "Fún iṣẹ́ ojoojúmọ́ ní àkọlé",
+      "remove": "Yọ kúrò"
+    },
+    "approvals": {
+      "title": "Irú ìfọwọ́sí àti àṣẹ",
+      "intro": "Àwọn òfin wọ̀nyí wà nínú Sabi Pipu TMS. Yí ẹni tó ń fọwọ́ sí padà nípa ṣíṣe àtúnṣe ìlà ìjábọ̀, olórí ẹgbẹ́, àti alákòóso iṣẹ́ àkànṣe.",
+      "rules": {
+        "project": "Iṣẹ́ iṣẹ́ àkànṣe",
+        "project_body": "Ó ń tẹ̀lé ìlànà ìfọwọ́sí iṣẹ́ àkànṣe: alákòóso iṣẹ́ nìkan, alákòóso pẹ̀lú igbákejì gẹ́gẹ́ bí àfidípò, tàbí èyíkéyìí nínú wọn, ẹni tó bá kọ́kọ́ ṣe.",
+        "team": "Iṣẹ́ ẹgbẹ́",
+        "team_body": "Olórí ẹgbẹ́ ló ń fọwọ́ sí i. Bí olórí bá jẹ́ ẹni tí a yan iṣẹ́ fún, olùyanṣẹ́ ló máa fọwọ́ sí i.",
+        "standalone": "Iṣẹ́ dá dúró tàbí àtúnṣe",
+        "standalone_body": "Alákòóso tààrà ẹni tí a yan iṣẹ́ fún ló ń fọwọ́ sí i. Bí kò bá sí, olùyanṣẹ́ ló máa fọwọ́ sí i. Iṣẹ́ tí o yàn fún ara rẹ jẹ́ ti ara ẹni, kò sì ní ìgbésẹ̀ ìfọwọ́sí.",
+        "self": "O kò lè fọwọ́ sí tìrẹ",
+        "self_body": "Ẹni tí a yan iṣẹ́ fún kì í fọwọ́ sí iṣẹ́ ara rẹ̀. Iṣẹ́ iṣẹ́ àkànṣe tí a yàn fún olùfọwọ́sí kan ṣoṣo iṣẹ́ àkànṣe náà máa kọ̀."
+      },
+      "roles": "Àwọn ipa",
+      "level": {
+        "yes": "A gbà á láàyè",
+        "no": "A kò gbà á láàyè",
+        "some": "Ní àwọn ìgbà kan"
+      },
+      "perm": {
+        "settings": "Ṣe ìmúdójúìwọ̀n ètò ibi iṣẹ́ àti àmì",
+        "invite": "Pe ènìyàn kí o sì ṣètò ipa",
+        "invite_note": "Olùní nìkan ló lè fún ẹnìkan ní ipa olùní",
+        "deactivate": "Dá dúró, tún mú ṣiṣẹ́, àti yọ ọmọ ẹgbẹ́ kúrò",
+        "teams": "Ṣẹ̀dá ẹgbẹ́ kí o sì yan olórí",
+        "projects": "Ṣẹ̀dá iṣẹ́ àkànṣe",
+        "projects_note": "Ẹni tó ṣẹ̀dá rẹ̀ ló máa di alákòóso iṣẹ́",
+        "tasks": "Ṣẹ̀dá kí o sì yan iṣẹ́",
+        "approve": "Fọwọ́ sí tàbí dá ohun tí a fi sílẹ̀ padà",
+        "approve_note": "Olùfọwọ́sí tí ó dé ọ̀dọ̀ rẹ̀ nìkan",
+        "dashboard": "Wo pátákó àjọ",
+        "confidential": "Wo iṣẹ́ àṣírí",
+        "confidential_note": "Nígbà tí a bá yàn án nìkan; a kì í fi alábòójútó kún un fúnra rẹ̀",
+        "delete": "Pa ibi iṣẹ́ rẹ́",
+        "delete_note": "Olùní tó ṣẹ̀dá rẹ̀"
+      }
+    },
+    "settings": {
+      "title": "Ètò ilé-iṣẹ́",
+      "workspace": "Ibi iṣẹ́",
+      "name": "Orúkọ àjọ",
+      "industry": "Ẹ̀ka iṣẹ́",
+      "choose": "Yan…",
+      "industries": {
+        "Other": "Àwọn mìíràn"
+      },
+      "timezone": "Agbègbè àkókò",
+      "working_hours": "Wákàtí iṣẹ́",
+      "to": "sí",
+      "working_days": "Ọjọ́ iṣẹ́",
+      "defaults": "Àtìbẹ̀rẹ̀",
+      "visibility": "Ìrísí iṣẹ́ àtìbẹ̀rẹ̀",
+      "public": "Gbangba",
+      "confidential": "Àṣírí",
+      "points": "Máàkì",
+      "points_body": "Fún ní máàkì +20 fún iṣẹ́ kọ̀ọ̀kan tí a fọwọ́ sí",
+      "badges": "Àmì ẹ̀yẹ",
+      "badges_body": "Ìtẹ̀léra, tọ̀nà lẹ́ẹ̀kan, àti àwọn ìpele",
+      "board": "Àtẹ àwọn aṣáájú",
+      "board_body": "Fi márùn-ún àkọ́kọ́ hàn lórí pátákó",
+      "save": "Fi àwọn àyípadà pamọ́",
+      "saved": "A ti fi ètò ibi iṣẹ́ pamọ́",
+      "need_day": "Yan ọjọ́ iṣẹ́ kan ó kéré tán"
+    },
+    "try_again": "Gbìyànjú lẹ́ẹ̀kan sí i",
+    "org": {
+      "title": "Àtẹ ètò òṣìṣẹ́",
+      "find": "Wá ènìyàn kan"
+    },
+    "add_modes": {
+      "one": "Ènìyàn kan",
+      "several": "Púpọ̀ lẹ́ẹ̀kan"
+    },
+    "bulk": {
+      "send": "Fi ìpè ránṣẹ́",
+      "done": "Ó ti parí"
+    },
+    "link": {
+      "copy": "Dà ìjápọ̀ kọ",
+      "copied": "A ti dà ìjápọ̀ kọ"
+    },
+    "requests": {
+      "approve": "Fọwọ́ sí i"
+    }
+  },
+  "project": {
+    "add_task": "Fi iṣẹ́ kún un",
+    "tabs": {
+      "overview": "Àkópọ̀",
+      "files": "Àwọn fáìlì",
+      "people": "Àwọn ènìyàn",
+      "reports": "Àwọn ìjábọ̀"
+    },
+    "next_milestone": "Ìpele tó kàn",
+    "on_time": "Ní àkókò",
+    "needs_attention": "Ó nílò àfiyèsí",
+    "milestones": "Àwọn ìpele",
+    "add": "Fi kún un",
+    "due": "Ìparí {date}",
+    "del": {
+      "not_started": "A kò tíì bẹ̀rẹ̀",
+      "in_progress": "Ó ń lọ lọ́wọ́",
+      "returned": "A ti dá padà"
+    },
+    "review": "Ṣàyẹ̀wò",
+    "submit_for_review": "Fi sílẹ̀ fún àyẹ̀wò",
+    "health": {
+      "title": "Ìlera",
+      "green": "Ó ń lọ dáadáa",
+      "amber": "Ó wà nínú ewu",
+      "red": "Ó ti yà kúrò"
+    },
+    "open_item": "Ṣí i",
+    "activity": "Ìṣẹ̀lẹ̀",
+    "work": {
+      "all": "Gbogbo",
+      "today": "Òní",
+      "upcoming": "Ó ń bọ̀",
+      "done": "Ó ti parí"
+    },
+    "sheet": {
+      "owner": "Olùní",
+      "due": "Ó tó àkókò",
+      "tasks": "iṣẹ́",
+      "return": "Dá a padà"
+    },
+    "add_deliverable": {
+      "name": "Orúkọ",
+      "owner": "Olùní"
+    },
+    "need_reason": "Sọ ohun tó nílò àyípadà",
+    "ctl": {
+      "critical": "Pàtàkì gan-an",
+      "members": "Àwọn ọmọ ẹgbẹ́",
+      "overdue": "Àkókò ti kọjá",
+      "none": "Kò sí",
+      "attention": "Ó nílò àfiyèsí",
+      "approve": "Fọwọ́ sí i",
+      "decline": "Kọ̀ ọ́",
+      "gate_status": {
+        "notStarted": "A kò tíì bẹ̀rẹ̀",
+        "approved": "fọwọ́ sí"
+      },
+      "close": "Pa dé",
+      "closed": "Ó ti tì",
+      "risk_closed": "Ó ti tì",
+      "change_status": {
+        "approved": "fọwọ́ sí"
+      },
+      "finish": "Parí"
+    }
+  },
+  "password_reset": {
+    "send_link": "Fi ìjápọ̀ àtúntò ránṣẹ́",
+    "back_to_sign_in": "Padà sí ìwọlé",
+    "new_password": "Ọ̀rọ̀ aṣínà tuntun"
   }
 }

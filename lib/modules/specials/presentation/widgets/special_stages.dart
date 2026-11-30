@@ -95,7 +95,7 @@ class _SpecialStageListState extends ConsumerState<SpecialStageList> {
     final tones = [c.muted, KitColor.progress, KitColor.done];
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
-      padding: const EdgeInsets.fromLTRB(20, 14, 20, 110),
+      padding: const EdgeInsets.fromLTRB(20, 14, 20, DesignSpace.fabClearance),
       children: [
         specialIntro(c, '${widget.copy}.intro'),
         Wrap(

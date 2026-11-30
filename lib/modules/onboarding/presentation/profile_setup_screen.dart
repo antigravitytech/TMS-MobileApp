@@ -72,11 +72,9 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
         );
       case ProfileSetupResult.complete:
         if (ref.read(environmentProvider).isLive) {
-          // A new Business account sees "You're all set" first.
-          (ref.read(profileSetupProvider.notifier).endsOnReady
-                  ? TmsRoute.businessReady
-                  : TmsRoute.home)
-              .reset(context);
+          // Home waits on "Waiting for approval" until a workspace is
+          // approved, then loads the dashboard.
+          TmsRoute.home.reset(context);
           return;
         }
         final directory = await ref

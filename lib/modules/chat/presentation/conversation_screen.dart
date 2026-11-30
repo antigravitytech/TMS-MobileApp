@@ -5,6 +5,7 @@ import 'package:auto_route/auto_route.dart';
 import 'package:easy_localization/easy_localization.dart';
 import '../../../shared/widgets/tms_chip.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/config/environment.dart';
@@ -22,6 +23,9 @@ import '../../../shared/kit/kit_visuals.dart';
 import '../../workspace/presentation/widgets/workspace_ui.dart';
 import '../application/chat_session.dart';
 import '../application/chat_thread.dart';
+import '../data/chat_repository.dart';
+import '../../../shared/kit/kit_controls.dart';
+import '../../../shared/widgets/tms_confirm_dialog.dart';
 import '../application/chat_voice.dart';
 import '../data/chat_directory.dart';
 import 'widgets/chat_widgets.dart';
@@ -35,6 +39,7 @@ part 'widgets/chat_composer_tools.dart';
 part 'widgets/chat_message_content.dart';
 part 'widgets/chat_task_sheet.dart';
 part 'widgets/chat_poll_sheet.dart';
+part 'widgets/message_actions.dart';
 
 class ConversationScreen extends ConsumerWidget {
   const ConversationScreen({super.key});

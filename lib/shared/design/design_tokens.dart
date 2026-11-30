@@ -34,3 +34,26 @@ abstract final class DesignMotion {
   static Duration duration(BuildContext context, Duration value) =>
       MediaQuery.disableAnimationsOf(context) ? Duration.zero : value;
 }
+
+/// The spacing scale on the 4px Material grid. Use these instead of
+/// one-off values so pages line up.
+abstract final class DesignSpace {
+  /// Page side margin.
+  static const page = 20.0;
+
+  /// Between a section heading and its content, or between related rows.
+  static const item = 12.0;
+
+  /// Between a field's label and the field.
+  static const label = 8.0;
+
+  /// Between form fields in a group.
+  static const field = 16.0;
+
+  /// Between sections.
+  static const section = 24.0;
+
+  /// Bottom room under scrolling content when a floating button sits over
+  /// it, so the last item can scroll clear of the button.
+  static const fabClearance = 110.0;
+}

@@ -17,6 +17,7 @@ import '../../workspace/domain/workspace_kind.dart';
 import '../domain/chat_models.dart';
 
 part 'live_chat_repository.dart';
+part 'live_chat_actions.dart';
 part 'live_chat_composer.dart';
 part 'mock_chat_repository.dart';
 
@@ -85,6 +86,17 @@ abstract class ChatRepository {
   Future<ChatMessage> send(String conversationId, ChatOutgoing message);
   Future<void> markRead(String conversationId, String messageId);
   Future<ChatMessage> toggleHeart(ChatMessage message);
+
+  /// Adds my [emoji] reaction, or takes it back.
+  Future<ChatMessage> react(ChatMessage message, String emoji);
+  Future<ChatMessage> pin(ChatMessage message, {required bool pinned});
+  Future<ChatMessage> edit(ChatMessage message, String body);
+  Future<void> delete(ChatMessage message);
+
+  /// A conversation's pinned messages, and the files shared in it.
+  Future<List<ChatMessage>> pinnedMessages(String conversationId);
+  Future<List<(ChatAttachment, String)>> files(String conversationId);
+  Future<void> setNotify(String conversationId, ChatNotify notify);
 
   /// Workspace members matching [query], for `@` mentions.
   Future<List<ChatMember>> members(String query);

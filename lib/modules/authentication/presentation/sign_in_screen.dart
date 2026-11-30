@@ -25,6 +25,8 @@ import '../application/sign_in_notifier.dart';
 import 'widgets/sign_in_widgets.dart';
 import '../../../shared/widgets/tms_text_field.dart';
 import 'widgets/sign_in_loading.dart';
+import 'widgets/sign_out.dart';
+import 'awaiting_approval_screen.dart';
 
 part 'widgets/sign_in_form.dart';
 part 'widgets/sign_in_demo_section.dart';
@@ -73,6 +75,9 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
             context,
             context.tr('onboarding.enter_an_email_address_and_password'),
           );
+        case SignInResult.awaitingApproval:
+          // The waiting page takes over; nothing to commit for autofill yet.
+          break;
         case SignInResult.preview:
           _showSignedIn();
         case SignInResult.authenticated:
@@ -175,7 +180,22 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
       if (status == SignInStatus.busy) FocusScope.of(context).unfocus();
     });
     final live = ref.watch(environmentProvider).isLive;
-    if (ref.watch(signInProvider) == SignInStatus.signedIn) {
+    final status = ref.watch(signInProvider);
+    if (status == SignInStatus.awaitingApproval ||
+        status == SignInStatus.declined) {
+      final notifier = ref.read(signInProvider.notifier);
+      return AwaitingApprovalScreen(
+        declined: status == SignInStatus.declined,
+        message: notifier.approvalDetail,
+        onRefresh: notifier.checkApproval,
+        onSignOut: () async {
+          if (!await askSignOut(this.context) || !mounted) return;
+          notifier.leaveApproval();
+          TmsRoute.welcome.reset(this.context);
+        },
+      );
+    }
+    if (status == SignInStatus.signedIn) {
       final account = ref.watch(accountSessionProvider);
       if (account != null) {
         return SignInLoading(

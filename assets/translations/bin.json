@@ -6,6 +6,21 @@
       "submitted": "Ẹ viẹ re",
       "team": "Otu",
       "in_progress": "Ọ rrọ ẹre"
+    },
+    "people": "Emwa",
+    "tasks": "Iwinna",
+    "priority": {
+      "medium": "Ọ rre ẹkhẹ",
+      "high": "Okhuo",
+      "critical": "Ọ wegbe",
+      "low": "Kherhe"
+    },
+    "actions": {
+      "save": "Bọ"
+    },
+    "details": {
+      "notify": "Iyẹn",
+      "files": "Fayil"
     }
   },
   "common": {
@@ -37,7 +52,8 @@
     "tasks": "Iwinna",
     "team": "Otu",
     "today": "Ẹrhunmwunda",
-    "tomorrow": "Akhuẹ"
+    "tomorrow": "Akhuẹ",
+    "cancel": "Mu ye"
   },
   "files": {
     "upload": "Fi ye"
@@ -179,7 +195,10 @@
     "next": {
       "class": "Ọmwa"
     },
-    "add": "Gbe ye"
+    "add": "Gbe ye",
+    "live": {
+      "member": "Ọmwa"
+    }
   },
   "specials": {
     "reports": "Ripọti",
@@ -189,10 +208,19 @@
     "days": {
       "today": "Ẹrhunmwunda",
       "tomorrow": "Akhuẹ"
+    },
+    "gate": {
+      "party_size": "Emwa",
+      "tomorrow": "Akhuẹ"
     }
   },
   "event": {
-    "next": "Lele"
+    "next": "Lele",
+    "live": {
+      "programme_status": {
+        "done": "Fo"
+      }
+    }
   },
   "committee": {
     "live": {
@@ -205,5 +233,93 @@
       }
     },
     "save": "Bọ"
+  },
+  "calendar": {
+    "today": "Ẹrhunmwunda",
+    "next": "Lele",
+    "kinds": {
+      "task": "Iwinna"
+    },
+    "act": {
+      "open": "Rhie ẹkhu"
+    },
+    "meeting": {
+      "people": "Emwa"
+    },
+    "reminder": {
+      "save": "Bọ",
+      "edit": "Kọkọ"
+    }
+  },
+  "admin": {
+    "titles": {
+      "business": "Emwa"
+    },
+    "members": {
+      "roles": {
+        "owner": "Ọnọ nọ ye",
+        "member": "Ọmwa"
+      },
+      "team": "Otu"
+    },
+    "bulk": {
+      "done": "Fo"
+    }
+  },
+  "project": {
+    "tabs": {
+      "files": "Fayil",
+      "people": "Emwa",
+      "reports": "Ripọti"
+    },
+    "add": "Gbe ye",
+    "del": {
+      "not_started": "Ọ ma i sẹtin",
+      "in_progress": "Ọ rrọ ẹre",
+      "returned": "Ẹ rhie gbe"
+    },
+    "open_item": "Rhie ẹkhu",
+    "work": {
+      "today": "Ẹrhunmwunda",
+      "done": "Fo"
+    },
+    "sheet": {
+      "owner": "Ọnọ nọ ye",
+      "tasks": "Iwinna"
+    },
+    "add_deliverable": {
+      "owner": "Ọnọ nọ ye"
+    },
+    "ctl": {
+      "critical": "Ọ wegbe",
+      "overdue": "Ẹghẹ gbe",
+      "gate_status": {
+        "notStarted": "Ọ ma i sẹtin"
+      },
+      "close": "Gu"
+    }
+  },
+  "visitors": {
+    "setup": {
+      "tabs": {
+        "settings": "Saitin"
+      },
+      "desks_title": {
+        "family": "Owa"
+      }
+    },
+    "checkin": {
+      "range": {
+        "today": "Ẹrhunmwunda",
+        "yesterday": "Ode"
+      },
+      "download": "Yo"
+    }
+  },
+  "attendance": {
+    "settings": {
+      "tab": "Saitin",
+      "add": "Gbe ye"
+    }
   }
 }

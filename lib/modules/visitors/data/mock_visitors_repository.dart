@@ -30,11 +30,94 @@ class MockVisitorsRepository implements VisitorsRepository {
     ];
   }();
 
+  /// Other hosts' guests, which only the front desk sees.
+  late final List<VisitPass> _others = () {
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    VisitPass pass(
+      String id,
+      String code,
+      String guest,
+      String status, {
+      String host = '',
+      String desk = 'Front office',
+      String purpose = '',
+      int minutesAgo = 0,
+      int party = 1,
+    }) => VisitPass(
+      id: id,
+      code: code,
+      guest: guest,
+      validOn: today,
+      status: status,
+      purpose: purpose,
+      host: host,
+      desk: desk,
+      partySize: party,
+      arrivedAt: status == 'expected'
+          ? null
+          : now.subtract(Duration(minutes: minutesAgo)),
+    );
+    return [
+      pass(
+        'mock-john',
+        'FIN-J54E',
+        'John Okafor',
+        'expected',
+        host: 'Ngozi Adeyemi',
+        desk: 'Finance',
+        purpose: 'Audit documents',
+      ),
+      pass(
+        'mock-tunde',
+        'LOG-XPZG',
+        'Tunde Lawal',
+        'expected',
+        host: 'Amaka Eze',
+        desk: 'Logistics',
+        purpose: 'Delivery',
+      ),
+      pass(
+        'mock-amaka',
+        'LOG-AUDP',
+        'Amaka Bello',
+        'waiting',
+        host: 'Amaka Eze',
+        desk: 'Logistics',
+        purpose: 'Meeting',
+        minutesAgo: 3,
+      ),
+      pass(
+        'mock-kunle',
+        'GEN-K2LM',
+        'Kunle Ade',
+        'inside',
+        host: 'David Mensah',
+        purpose: 'Vendor demo',
+        minutesAgo: 48,
+        party: 2,
+      ),
+      pass(
+        'mock-sade',
+        'GEN-S9QA',
+        'Sade Martins',
+        'left',
+        host: 'Sarah Johnson',
+        purpose: 'Interview',
+        minutesAgo: 140,
+      ),
+    ];
+  }();
+
   @override
   Duration? get polling => null;
 
   @override
-  Future<List<VisitPass>> passes({bool desk = false}) async => List.of(_passes);
+  Future<List<VisitPass>> passes({bool desk = false}) async => desk
+      ? [
+          for (final p in [..._passes, ..._others]) p.copyWith(canDesk: true),
+        ]
+      : List.of(_passes);
 
   @override
   Future<VisitPass> invite(
@@ -87,7 +170,7 @@ class MockVisitorsRepository implements VisitorsRepository {
   @override
   Future<VisitPass> findPass(String code) async {
     final wanted = code.replaceAll('-', '').toUpperCase();
-    return _passes.firstWhere(
+    return [..._passes, ..._others].firstWhere(
       (p) => p.code.replaceAll('-', '').toUpperCase() == wanted,
       orElse: () => throw const VisitorRefused(
         'No pass with that code. Check it with the guest.',
@@ -97,16 +180,8 @@ class MockVisitorsRepository implements VisitorsRepository {
 
   @override
   Future<VisitPass> act(VisitPass pass, PassAction action) async {
-    final updated = VisitPass(
-      id: pass.id,
-      code: pass.code,
-      guest: pass.guest,
-      purpose: pass.purpose,
-      validOn: pass.validOn,
-      arrivedAt: action == PassAction.arrive ? DateTime.now() : pass.arrivedAt,
-      canAnswer: pass.canAnswer,
-      canDesk: pass.canDesk,
-      partySize: pass.partySize,
+    final updated = pass.copyWith(
+      arrivedAt: action == PassAction.arrive ? DateTime.now() : null,
       status: switch (action) {
         PassAction.arrive || PassAction.ping => 'waiting',
         PassAction.inside => 'inside',
@@ -114,8 +189,10 @@ class MockVisitorsRepository implements VisitorsRepository {
         PassAction.cancel => 'cancelled',
       },
     );
-    final i = _passes.indexWhere((p) => p.id == pass.id);
-    if (i >= 0) _passes[i] = updated;
+    for (final list in [_passes, _others]) {
+      final i = list.indexWhere((p) => p.id == pass.id);
+      if (i >= 0) list[i] = updated;
+    }
     return updated;
   }
 }

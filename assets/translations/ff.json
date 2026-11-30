@@ -9,6 +9,21 @@
       "submitted": "Neldaama",
       "team": "Fedde",
       "in_progress": "Ina wuurtude"
+    },
+    "people": "Yimɓe",
+    "tasks": "Golle",
+    "priority": {
+      "medium": "Hakkunde",
+      "high": "Dow",
+      "critical": "Ko hitti",
+      "low": "Les"
+    },
+    "actions": {
+      "save": "Danndu"
+    },
+    "details": {
+      "notify": "Kabaruuji",
+      "files": "Fiilde"
     }
   },
   "common": {
@@ -40,7 +55,8 @@
     "tasks": "Golle",
     "team": "Fedde",
     "today": "Hannde",
-    "tomorrow": "Jaŋngo"
+    "tomorrow": "Jaŋngo",
+    "cancel": "Haaytu"
   },
   "files": {
     "upload": "Yollu"
@@ -193,7 +209,10 @@
     "next": {
       "class": "Tergal"
     },
-    "add": "Ɓeydu"
+    "add": "Ɓeydu",
+    "live": {
+      "member": "Tergal"
+    }
   },
   "specials": {
     "reports": "Rapooruuji",
@@ -203,10 +222,19 @@
     "days": {
       "today": "Hannde",
       "tomorrow": "Jaŋngo"
+    },
+    "gate": {
+      "party_size": "Yimɓe",
+      "tomorrow": "Jaŋngo"
     }
   },
   "event": {
-    "next": "Ɗo yaha"
+    "next": "Ɗo yaha",
+    "live": {
+      "programme_status": {
+        "done": "Gasii"
+      }
+    }
   },
   "committee": {
     "live": {
@@ -219,5 +247,94 @@
       }
     },
     "save": "Danndu"
+  },
+  "calendar": {
+    "today": "Hannde",
+    "next": "Ɗo yaha",
+    "kinds": {
+      "task": "Golle"
+    },
+    "act": {
+      "open": "Uddit"
+    },
+    "meeting": {
+      "people": "Yimɓe"
+    },
+    "reminder": {
+      "save": "Danndu",
+      "edit": "Wayliu"
+    }
+  },
+  "admin": {
+    "titles": {
+      "business": "Huutortooɓe"
+    },
+    "members": {
+      "roles": {
+        "owner": "Jom",
+        "admin": "Hooreejo",
+        "member": "Tergal"
+      },
+      "team": "Fedde"
+    },
+    "bulk": {
+      "done": "Gasii"
+    }
+  },
+  "project": {
+    "tabs": {
+      "files": "Fiilde",
+      "people": "Yimɓe",
+      "reports": "Rapooruuji"
+    },
+    "add": "Ɓeydu",
+    "del": {
+      "not_started": "Fuɗɗaaki",
+      "in_progress": "Ina wuurtude",
+      "returned": "Rutaama"
+    },
+    "open_item": "Uddit",
+    "work": {
+      "today": "Hannde",
+      "done": "Gasii"
+    },
+    "sheet": {
+      "owner": "Jom",
+      "tasks": "Golle"
+    },
+    "add_deliverable": {
+      "owner": "Jom"
+    },
+    "ctl": {
+      "critical": "Ko hitti",
+      "overdue": "Sahaa ɓennii",
+      "gate_status": {
+        "notStarted": "Fuɗɗaaki"
+      },
+      "close": "Uddu"
+    }
+  },
+  "visitors": {
+    "setup": {
+      "tabs": {
+        "settings": "Teelte"
+      },
+      "desks_title": {
+        "family": "Galle"
+      }
+    },
+    "checkin": {
+      "range": {
+        "today": "Hannde",
+        "yesterday": "Haŋki"
+      },
+      "download": "Aawto"
+    }
+  },
+  "attendance": {
+    "settings": {
+      "tab": "Teelte",
+      "add": "Ɓeydu"
+    }
   }
 }

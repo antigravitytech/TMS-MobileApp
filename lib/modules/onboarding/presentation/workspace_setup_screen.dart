@@ -122,7 +122,7 @@ class _WorkspaceSetupScreenState extends ConsumerState<WorkspaceSetupScreen> {
         await ref.read(workspaceEnrollmentProvider).create(signup);
         if (mounted) {
           ref.invalidate(accountWorkspacesProvider);
-          TmsRoute.account.reset(context);
+          TmsRoute.home.reset(context);
         }
       } else {
         // "About you" comes next and creates the account with this

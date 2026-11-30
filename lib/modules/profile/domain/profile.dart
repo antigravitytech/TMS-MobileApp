@@ -55,7 +55,8 @@ class ProfileSummary {
     required this.streak,
     required this.earned,
     this.bestStreak,
-  });
+    int? pointsToNextLevel,
+  }) : pointsToNextLevel = pointsToNextLevel ?? (500 - points % 500);
 
   final String firstName, lastName, jobTitle, department;
   final Presence presence;
@@ -69,7 +70,7 @@ class ProfileSummary {
 
   /// My first team's name, if I'm on one.
   final String? team;
-  final int points, level, streak;
+  final int points, level, streak, pointsToNextLevel;
   final Set<Badge> earned;
 
   /// Not available from the server; null hides it.
@@ -94,6 +95,7 @@ class ProfileSummary {
     streak: streak,
     earned: earned,
     bestStreak: bestStreak,
+    pointsToNextLevel: pointsToNextLevel,
   );
 }
 

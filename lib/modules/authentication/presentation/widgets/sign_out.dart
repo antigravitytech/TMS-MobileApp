@@ -12,17 +12,19 @@ import '../../application/account_session.dart';
 /// Welcome opens first and the session clears behind it, so screens that
 /// react to a missing account never show on the way out.
 Future<void> confirmSignOut(BuildContext context, WidgetRef ref) async {
-  final confirmed = await showTmsConfirmDialog(
-    context,
-    title: context.tr('authentication.sign_out_title'),
-    message: context.tr('authentication.sign_out_message'),
-    confirmLabel: context.tr('common.sign_out'),
-    icon: TmsIcons.logout,
-    destructive: true,
-  );
-  if (!confirmed || !context.mounted) return;
+  if (!await askSignOut(context) || !context.mounted) return;
   await signOutToWelcome(context, ref);
 }
+
+/// The sign-out confirmation on its own; true when the user confirms.
+Future<bool> askSignOut(BuildContext context) => showTmsConfirmDialog(
+  context,
+  title: context.tr('authentication.sign_out_title'),
+  message: context.tr('authentication.sign_out_message'),
+  confirmLabel: context.tr('common.sign_out'),
+  icon: TmsIcons.logout,
+  destructive: true,
+);
 
 /// Opens Welcome, then clears the session. A failed server sign-out still
 /// clears the local session, so it isn't reported.

@@ -101,11 +101,15 @@ class _ReportFormState extends ConsumerState<_ReportForm> {
     final reviewer = report.reviewer;
     final dueTime = _formattedDueTime(context);
     final submissionMessage = _submissionMessage;
+    // A label sits with its own field; groups are a section apart.
+    Widget group(String label, Widget child) =>
+        TmsFormSection(label: label, child: child);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 12,
+      spacing: DesignSpace.section,
       children: [
         Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Container(
               width: 44,
@@ -175,33 +179,35 @@ class _ReportFormState extends ConsumerState<_ReportForm> {
           ],
         ),
         for (final f in report.fields)
-          if (f.role != ReportRole.blockers) ...[
-            DesignLabel(f.label),
-            _field(
-              f,
-              hint: f.role == ReportRole.plan
-                  ? context.tr('reports.tomorrows_focus')
-                  : null,
+          if (f.role != ReportRole.blockers)
+            group(
+              f.label,
+              _field(
+                f,
+                hint: f.role == ReportRole.plan
+                    ? context.tr('reports.tomorrows_focus')
+                    : null,
+              ),
             ),
-          ],
-        if (report.projects.isNotEmpty) ...[
-          DesignLabel(context.tr('reports.link_to_a_project')),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              for (final (i, name) in [
-                context.tr('common.standalone'),
-                ...report.projects,
-              ].indexed)
-                TmsChip(
-                  label: name,
-                  selected: project == i,
-                  onTap: () => setState(() => project = i),
-                ),
-            ],
+        if (report.projects.isNotEmpty)
+          group(
+            context.tr('reports.link_to_a_project'),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (final (i, name) in [
+                  context.tr('common.standalone'),
+                  ...report.projects,
+                ].indexed)
+                  TmsChip(
+                    label: name,
+                    selected: project == i,
+                    onTap: () => setState(() => project = i),
+                  ),
+              ],
+            ),
           ),
-        ],
         if (blockers != null) ...[
           DesignCard(
             child: Row(
@@ -277,15 +283,15 @@ class _ReportFormState extends ConsumerState<_ReportForm> {
               ],
             ),
           ),
-          if (blocked) ...[DesignLabel(blockers.label), _field(blockers)],
+          if (blocked) group(blockers.label, _field(blockers)),
         ],
         if (submissionMessage != null)
           Semantics(
             liveRegion: true,
             child: DesignLabel(context.tr(submissionMessage)),
           ),
-        DesignButton(
-          context.tr('reports.send_report'),
+        TmsButton(
+          label: context.tr('reports.send_report'),
           onPressed: submissionMessage == null ? _send : null,
         ),
       ],

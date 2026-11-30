@@ -6,6 +6,21 @@
       "submitted": "Yikko",
       "team": "Kungiya",
       "in_progress": "Ladə"
+    },
+    "people": "Kam",
+    "tasks": "Leji",
+    "priority": {
+      "medium": "Dəlwo",
+      "high": "Kura",
+      "critical": "Kura ngawo",
+      "low": "Gana"
+    },
+    "actions": {
+      "save": "Ajiye"
+    },
+    "details": {
+      "notify": "Labar",
+      "files": "Fayil"
     }
   },
   "common": {
@@ -37,7 +52,8 @@
     "tasks": "Leji",
     "team": "Kungiya",
     "today": "Kəsasau",
-    "tomorrow": "Bərzə"
+    "tomorrow": "Bərzə",
+    "cancel": "Kasəm"
   },
   "files": {
     "upload": "Dora"
@@ -179,7 +195,10 @@
     "next": {
       "class": "Kam"
     },
-    "add": "Ngəlam"
+    "add": "Ngəlam",
+    "live": {
+      "member": "Kam"
+    }
   },
   "specials": {
     "reports": "Ripot",
@@ -189,10 +208,19 @@
     "days": {
       "today": "Kəsasau",
       "tomorrow": "Bərzə"
+    },
+    "gate": {
+      "party_size": "Kam",
+      "tomorrow": "Bərzə"
     }
   },
   "event": {
-    "next": "Gade"
+    "next": "Gade",
+    "live": {
+      "programme_status": {
+        "done": "Dəmaro"
+      }
+    }
   },
   "committee": {
     "live": {
@@ -205,5 +233,93 @@
       }
     },
     "save": "Ajiye"
+  },
+  "calendar": {
+    "today": "Kəsasau",
+    "next": "Gade",
+    "kinds": {
+      "task": "Leji"
+    },
+    "act": {
+      "open": "Kəlam"
+    },
+    "meeting": {
+      "people": "Kam"
+    },
+    "reminder": {
+      "save": "Ajiye",
+      "edit": "Gyara"
+    }
+  },
+  "admin": {
+    "titles": {
+      "business": "Kam"
+    },
+    "members": {
+      "roles": {
+        "owner": "Mai",
+        "member": "Kam"
+      },
+      "team": "Kungiya"
+    },
+    "bulk": {
+      "done": "Dəmaro"
+    }
+  },
+  "project": {
+    "tabs": {
+      "files": "Fayil",
+      "people": "Kam",
+      "reports": "Ripot"
+    },
+    "add": "Ngəlam",
+    "del": {
+      "not_started": "Badiyaro",
+      "in_progress": "Ladə",
+      "returned": "Waltə"
+    },
+    "open_item": "Kəlam",
+    "work": {
+      "today": "Kəsasau",
+      "done": "Dəmaro"
+    },
+    "sheet": {
+      "owner": "Mai",
+      "tasks": "Leji"
+    },
+    "add_deliverable": {
+      "owner": "Mai"
+    },
+    "ctl": {
+      "critical": "Kura ngawo",
+      "overdue": "Lokte kərgo",
+      "gate_status": {
+        "notStarted": "Badiyaro"
+      },
+      "close": "Kəlam"
+    }
+  },
+  "visitors": {
+    "setup": {
+      "tabs": {
+        "settings": "Saitin"
+      },
+      "desks_title": {
+        "family": "Fato"
+      }
+    },
+    "checkin": {
+      "range": {
+        "today": "Kəsasau",
+        "yesterday": "Bəlin"
+      },
+      "download": "Sauke"
+    }
+  },
+  "attendance": {
+    "settings": {
+      "tab": "Saitin",
+      "add": "Ngəlam"
+    }
   }
 }

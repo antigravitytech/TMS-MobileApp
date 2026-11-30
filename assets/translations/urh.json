@@ -6,6 +6,21 @@
       "submitted": "Ẹ vwọ kẹ",
       "team": "Ogba",
       "in_progress": "Ọ dia"
+    },
+    "people": "Ihworho",
+    "tasks": "Iruo",
+    "priority": {
+      "medium": "Ọ dia ẹmrẹ",
+      "high": "Ọ ghanre",
+      "critical": "Ọ ghanre ọmamọ",
+      "low": "Ọ kpẹ"
+    },
+    "actions": {
+      "save": "Kọn"
+    },
+    "details": {
+      "notify": "Iyẹnrẹn",
+      "files": "Fayil"
     }
   },
   "common": {
@@ -37,7 +52,8 @@
     "tasks": "Iruo",
     "team": "Ogba",
     "today": "Nonẹna",
-    "tomorrow": "Ọkpọvo"
+    "tomorrow": "Ọkpọvo",
+    "cancel": "Kuphiyọ"
   },
   "files": {
     "upload": "Fi phiyọ"
@@ -179,7 +195,10 @@
     "next": {
       "class": "Ọmọ"
     },
-    "add": "Ruọ"
+    "add": "Ruọ",
+    "live": {
+      "member": "Ọmọ"
+    }
   },
   "specials": {
     "reports": "Ripọti",
@@ -189,10 +208,19 @@
     "days": {
       "today": "Nonẹna",
       "tomorrow": "Ọkpọvo"
+    },
+    "gate": {
+      "party_size": "Ihworho",
+      "tomorrow": "Ọkpọvo"
     }
   },
   "event": {
-    "next": "Ọ rhe"
+    "next": "Ọ rhe",
+    "live": {
+      "programme_status": {
+        "done": "Re"
+      }
+    }
   },
   "committee": {
     "live": {
@@ -205,5 +233,93 @@
       }
     },
     "save": "Kọn"
+  },
+  "calendar": {
+    "today": "Nonẹna",
+    "next": "Ọ rhe",
+    "kinds": {
+      "task": "Iruo"
+    },
+    "act": {
+      "open": "Rhovwi"
+    },
+    "meeting": {
+      "people": "Ihworho"
+    },
+    "reminder": {
+      "save": "Kọn",
+      "edit": "Brọn"
+    }
+  },
+  "admin": {
+    "titles": {
+      "business": "Ihworho"
+    },
+    "members": {
+      "roles": {
+        "owner": "Ọ nẹ ọ",
+        "member": "Ọmọ"
+      },
+      "team": "Ogba"
+    },
+    "bulk": {
+      "done": "Re"
+    }
+  },
+  "project": {
+    "tabs": {
+      "files": "Fayil",
+      "people": "Ihworho",
+      "reports": "Ripọti"
+    },
+    "add": "Ruọ",
+    "del": {
+      "not_started": "Ọ vwọ mukpahọn",
+      "in_progress": "Ọ dia",
+      "returned": "Ẹ rhẹ yan"
+    },
+    "open_item": "Rhovwi",
+    "work": {
+      "today": "Nonẹna",
+      "done": "Re"
+    },
+    "sheet": {
+      "owner": "Ọ nẹ ọ",
+      "tasks": "Iruo"
+    },
+    "add_deliverable": {
+      "owner": "Ọ nẹ ọ"
+    },
+    "ctl": {
+      "critical": "Ọ ghanre ọmamọ",
+      "overdue": "Oke rhe",
+      "gate_status": {
+        "notStarted": "Ọ vwọ mukpahọn"
+      },
+      "close": "Phọ"
+    }
+  },
+  "visitors": {
+    "setup": {
+      "tabs": {
+        "settings": "Saitin"
+      },
+      "desks_title": {
+        "family": "Uwevwin"
+      }
+    },
+    "checkin": {
+      "range": {
+        "today": "Nonẹna",
+        "yesterday": "Ẹnyẹ"
+      },
+      "download": "Mu"
+    }
+  },
+  "attendance": {
+    "settings": {
+      "tab": "Saitin",
+      "add": "Ruọ"
+    }
   }
 }

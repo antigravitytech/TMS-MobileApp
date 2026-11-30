@@ -8,6 +8,8 @@ import '../../../shared/design/design_widgets.dart';
 import '../../../shared/design/tms_icons.dart';
 import '../../../shared/kit/kit.dart';
 import '../../../shared/kit/qr_painter.dart';
+import '../../../router/tms_routes.dart';
+import '../../admin/application/admin_controller.dart';
 import '../../tasks/presentation/tasks_screen.dart' show taskErrorMessage;
 import '../application/visitors_controller.dart';
 import '../domain/visit_pass.dart';
@@ -227,6 +229,14 @@ class _VisitorsScreenState extends ConsumerState<VisitorsScreen> {
       subtitle: context.tr(
         'visitors.invite_guests_and_answer_when_they_arrive',
       ),
+      actions: [
+        if (ref.watch(canManageWorkspaceProvider))
+          KitIconButton(
+            icon: TmsIcons.badge,
+            tooltip: context.tr('visitors.desk.open'),
+            onPressed: () => TmsRoute.frontDesk.open(context),
+          ),
+      ],
       footer: DesignButton(
         context.tr('visitors.invite_a_guest'),
         icon: TmsIcons.add,

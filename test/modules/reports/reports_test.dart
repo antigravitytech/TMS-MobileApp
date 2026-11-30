@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:sabi_pipu_tms/shared/widgets/tms_button.dart';
 import 'package:sabi_pipu_tms/core/config/environment.dart';
 import 'package:sabi_pipu_tms/core/network/api_response.dart';
 import 'package:sabi_pipu_tms/core/network/network_calls_repository.dart';
@@ -14,7 +15,6 @@ import 'package:sabi_pipu_tms/modules/reports/application/reports_controller.dar
 import 'package:sabi_pipu_tms/modules/reports/data/reports_repository.dart';
 import 'package:sabi_pipu_tms/modules/reports/domain/report.dart';
 import 'package:sabi_pipu_tms/modules/reports/presentation/reports_screen.dart';
-import 'package:sabi_pipu_tms/shared/design/design_widgets.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../support/english_catalog.dart';
@@ -173,9 +173,7 @@ void main() {
         expect(find.text(message), findsOneWidget);
         expect(
           tester
-              .widget<DesignButton>(
-                find.widgetWithText(DesignButton, 'Send report'),
-              )
+              .widget<TmsButton>(find.widgetWithText(TmsButton, 'Send report'))
               .onPressed,
           isNull,
         );
@@ -190,13 +188,13 @@ void main() {
         final hint = find.text(
           'Answer all required questions to send your report.',
         );
-        final send = find.widgetWithText(DesignButton, 'Send report');
+        final send = find.widgetWithText(TmsButton, 'Send report');
         expect(hint, findsOneWidget);
-        expect(tester.widget<DesignButton>(send).onPressed, isNull);
+        expect(tester.widget<TmsButton>(send).onPressed, isNull);
         await tester.enterText(find.byType(TextField), 'Shipped it');
         await tester.pump();
         expect(hint, findsNothing);
-        expect(tester.widget<DesignButton>(send).onPressed, isNotNull);
+        expect(tester.widget<TmsButton>(send).onPressed, isNotNull);
       },
     );
 

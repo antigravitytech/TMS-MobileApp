@@ -152,11 +152,11 @@ void main() {
     expect(about.verifyEmail, 'ada@acme.ng');
   });
 
-  test('only a new Business account ends on You\'re all set', () {
+  test('only a new Business is named on About you', () {
     start(WorkspaceKind.business);
-    expect(c.read(profileSetupProvider.notifier).endsOnReady, isTrue);
+    expect(c.read(profileSetupProvider).askWorkspace, isTrue);
     start(WorkspaceKind.family);
-    expect(c.read(profileSetupProvider.notifier).endsOnReady, isFalse);
+    expect(c.read(profileSetupProvider).askWorkspace, isFalse);
   });
 
   test('a short password or bad email sends nothing', () async {

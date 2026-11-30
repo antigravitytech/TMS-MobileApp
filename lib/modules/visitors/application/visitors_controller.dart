@@ -55,3 +55,86 @@ class VisitorsController extends AsyncNotifier<List<VisitPass>> {
     ]);
   }
 }
+
+/// Every pass for today, for the front desk. Desk steps update the list and
+/// my guests.
+final frontDeskProvider =
+    AsyncNotifierProvider.autoDispose<FrontDeskController, List<VisitPass>>(
+      FrontDeskController.new,
+      retry: (_, _) => null,
+    );
+
+class FrontDeskController extends AsyncNotifier<List<VisitPass>> {
+  VisitorsRepository get _repository => ref.read(visitorsRepositoryProvider);
+
+  @override
+  Future<List<VisitPass>> build() async {
+    final repository = ref.watch(visitorsRepositoryProvider);
+    if (repository.polling case final every?) {
+      final timer = Timer.periodic(every, (_) => _poll());
+      ref.onDispose(timer.cancel);
+    }
+    return guardSession(ref, () => repository.passes(desk: true));
+  }
+
+  Future<void> _poll() async {
+    if (state.isLoading) return;
+    try {
+      final passes = await _repository.passes(desk: true);
+      if (ref.mounted) state = AsyncData(passes);
+    } catch (_) {
+      // The next poll tries again.
+    }
+  }
+
+  void _put(VisitPass pass) {
+    final list = state.value ?? const <VisitPass>[];
+    state = AsyncData(
+      list.any((p) => p.id == pass.id)
+          ? [for (final p in list) p.id == pass.id ? pass : p]
+          : [pass, ...list],
+    );
+    ref.invalidate(visitorsProvider);
+  }
+
+  /// The pass with [code], also added to the list when it wasn't there.
+  Future<VisitPass> find(String code) async {
+    final pass = await guardSession(ref, () => _repository.findPass(code));
+    if (ref.mounted) _put(pass);
+    return pass;
+  }
+
+  Future<VisitPass> act(VisitPass pass, PassAction action) async {
+    final updated = await guardSession(
+      ref,
+      () => _repository.act(pass, action),
+    );
+    if (ref.mounted) _put(updated);
+    return updated;
+  }
+
+  /// A guest without a code: makes a pass for today and tells the desk.
+  Future<VisitPass> walkIn(
+    GuestInvite invite, {
+    String? deskId,
+    int partySize = 1,
+  }) async {
+    final pass = await guardSession(
+      ref,
+      () => _repository.invite(
+        invite,
+        deskId: deskId,
+        walkIn: true,
+        partySize: partySize,
+      ),
+    );
+    if (ref.mounted) _put(pass);
+    return pass;
+  }
+}
+
+/// The workspace's desks, for walk-ins.
+final visitorDesksProvider = FutureProvider.autoDispose<List<VisitorDesk>>(
+  (ref) => guardSession(ref, ref.watch(visitorsRepositoryProvider).desks),
+  retry: (_, _) => null,
+);

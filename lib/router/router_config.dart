@@ -7,6 +7,11 @@ import '../modules/authentication/application/account_session.dart';
 import '../modules/authentication/presentation/account_link_screen.dart';
 import '../modules/authentication/presentation/oauth_callback_screen.dart';
 import '../modules/authentication/presentation/widgets/account_action_form.dart';
+import '../modules/admin/presentation/approval_types_screen.dart';
+import '../modules/admin/presentation/members_screen.dart';
+import '../modules/admin/presentation/organogram_screen.dart';
+import '../modules/admin/presentation/routines_screen.dart';
+import '../modules/admin/presentation/workspace_settings_screen.dart';
 import '../modules/approvals/presentation/approvals_screen.dart';
 import '../modules/attendance/presentation/attendance_screen.dart';
 import '../modules/authentication/presentation/account_screen.dart';
@@ -15,6 +20,7 @@ import '../modules/authentication/presentation/welcome_screen.dart';
 import '../modules/authentication/presentation/forgot_password_screen.dart';
 import '../modules/authentication/presentation/reset_password_screen.dart';
 import '../modules/birthdays/presentation/birthdays_screen.dart';
+import '../modules/calendar/presentation/calendar_screen.dart';
 import '../modules/chat/presentation/chat_screens.dart';
 import '../modules/files/presentation/files_screen.dart';
 import '../modules/home/presentation/home_screen.dart';
@@ -26,6 +32,7 @@ import '../modules/onboarding/presentation/workspace_personalization.dart';
 import '../modules/onboarding/presentation/building_screen.dart';
 import '../modules/home/data/live_space_projection.dart';
 import '../modules/profile/presentation/profile_screen.dart';
+import '../modules/projects/presentation/project_detail_screen.dart';
 import '../modules/projects/presentation/projects_screen.dart';
 import '../modules/reports/presentation/reports_screen.dart';
 import '../modules/search/presentation/search_screen.dart';
@@ -35,6 +42,9 @@ import '../modules/tasks/presentation/task_forms.dart';
 import '../modules/tasks/presentation/task_detail_screen.dart';
 import '../modules/tasks/presentation/tasks_screen.dart';
 import '../modules/teams/presentation/teams_screen.dart';
+import '../modules/visitors/presentation/front_desk_screen.dart';
+import '../modules/visitors/presentation/self_checkin_screen.dart';
+import '../modules/visitors/presentation/visitor_setup_screen.dart';
 import '../modules/visitors/presentation/visitors_screen.dart';
 import '../modules/workspace/presentation/more_screen.dart';
 import '../modules/family/presentation/family_task_screen.dart';
@@ -95,6 +105,16 @@ class AppRouter extends RootStackRouter {
                   TmsRoute.household.name,
                   TmsRoute.notifications.name,
                   TmsRoute.birthdays.name,
+                  TmsRoute.calendar.name,
+                  TmsRoute.members.name,
+                  TmsRoute.routines.name,
+                  TmsRoute.approvalTypes.name,
+                  TmsRoute.workspaceSettings.name,
+                  TmsRoute.project.name,
+                  TmsRoute.organogram.name,
+                  TmsRoute.frontDesk.name,
+                  TmsRoute.visitorSetup.name,
+                  TmsRoute.selfCheckin.name,
                   TmsRoute.chat.name,
                   TmsRoute.conversation.name,
                   TmsRoute.tasks.name,
@@ -180,6 +200,16 @@ class AppRouter extends RootStackRouter {
     TmsRoute.familyTask: FamilyTaskScreen(),
     TmsRoute.kidHome: KidHomeScreen(),
     TmsRoute.workspacePlan: WorkspacePlanScreen(),
+    TmsRoute.calendar: CalendarScreen(),
+    TmsRoute.members: MembersScreen(),
+    TmsRoute.routines: RoutinesScreen(),
+    TmsRoute.approvalTypes: ApprovalTypesScreen(),
+    TmsRoute.workspaceSettings: WorkspaceSettingsScreen(),
+    TmsRoute.project: ProjectDetailScreen(),
+    TmsRoute.organogram: OrganogramScreen(),
+    TmsRoute.frontDesk: FrontDeskScreen(),
+    TmsRoute.visitorSetup: VisitorSetupScreen(),
+    TmsRoute.selfCheckin: SelfCheckinScreen(),
   };
 
   @override

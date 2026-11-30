@@ -197,6 +197,37 @@ class ChatThread extends AsyncNotifier<List<ChatMessage>> {
     ]);
   }
 
+  void _replace(ChatMessage updated) {
+    final current = state.value;
+    if (!ref.mounted || current == null) return;
+    state = AsyncData([
+      for (final m in current) m.id == updated.id ? updated : m,
+    ]);
+  }
+
+  Future<void> react(ChatMessage message, String emoji) async =>
+      _replace(await _session(() => _repository.react(message, emoji)));
+
+  Future<void> pin(ChatMessage message) async {
+    _replace(
+      await _session(() => _repository.pin(message, pinned: !message.pinned)),
+    );
+    ref.invalidate(chatPinnedProvider(conversationId));
+  }
+
+  Future<void> edit(ChatMessage message, String body) async =>
+      _replace(await _session(() => _repository.edit(message, body)));
+
+  Future<void> delete(ChatMessage message) async {
+    await _session(() => _repository.delete(message));
+    final current = state.value;
+    if (!ref.mounted || current == null) return;
+    state = AsyncData([
+      for (final m in current)
+        if (m.id != message.id) m,
+    ]);
+  }
+
   /// Creates a task from the chat and adds its card to the feed.
   Future<void> createTask(ChatTaskDraft draft) async {
     final card = await _session(
@@ -228,3 +259,21 @@ class ChatThread extends AsyncNotifier<List<ChatMessage>> {
   Future<T> _session<T>(Future<T> Function() operation) =>
       guardSession(ref, operation);
 }
+
+/// A conversation's pinned messages.
+final chatPinnedProvider = FutureProvider.autoDispose
+    .family<List<ChatMessage>, String>(
+      (ref, id) => guardSession(
+        ref,
+        () => ref.watch(chatRepositoryProvider).pinnedMessages(id),
+      ),
+      retry: (_, _) => null,
+    );
+
+/// Files shared in a conversation, with who shared them.
+final chatFilesProvider = FutureProvider.autoDispose
+    .family<List<(ChatAttachment, String)>, String>(
+      (ref, id) =>
+          guardSession(ref, () => ref.watch(chatRepositoryProvider).files(id)),
+      retry: (_, _) => null,
+    );

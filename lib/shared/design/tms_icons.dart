@@ -102,7 +102,7 @@ abstract final class TmsIcons {
   static const school = Iconsax.teacher_copy;
   static const search = Iconsax.search_normal_1_copy;
   static const send = Iconsax.send_2_copy;
-  static const star = Iconsax.star_1_copy;
+  static const star = Iconsax.star_copy;
   static const like = Iconsax.like_1_copy;
   static const starFilled = Iconsax.star_1;
   static const crown = LucideIcons.crown;
@@ -122,6 +122,7 @@ abstract final class TmsIcons {
   static const visibility = Iconsax.eye_copy;
   static const visibilityOff = Iconsax.eye_slash_copy;
   static const warning = Iconsax.danger_copy;
+  static const wifi = Iconsax.wifi_copy;
   static const work = Iconsax.briefcase_copy;
 
   // Lucide supplies glyphs unavailable in Iconsax.

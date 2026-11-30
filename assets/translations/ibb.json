@@ -6,6 +6,21 @@
       "submitted": "Önö",
       "team": "Otu",
       "in_progress": "Ke edinam"
+    },
+    "people": "Owo",
+    "tasks": "Utom",
+    "priority": {
+      "medium": "Uföt",
+      "high": "Ököñ",
+      "critical": "Akwa",
+      "low": "Ösuhöre"
+    },
+    "actions": {
+      "save": "Nim"
+    },
+    "details": {
+      "notify": "Etop",
+      "files": "Fayil"
     }
   },
   "common": {
@@ -37,7 +52,8 @@
     "tasks": "Utom",
     "team": "Otu",
     "today": "Mfin",
-    "tomorrow": "Mkpöñ"
+    "tomorrow": "Mkpöñ",
+    "cancel": "Tre"
   },
   "files": {
     "upload": "Dön"
@@ -179,7 +195,10 @@
     "next": {
       "class": "Andibuana"
     },
-    "add": "Dian"
+    "add": "Dian",
+    "live": {
+      "member": "Andibuana"
+    }
   },
   "specials": {
     "reports": "Ripot",
@@ -189,10 +208,19 @@
     "days": {
       "today": "Mfin",
       "tomorrow": "Mkpöñ"
+    },
+    "gate": {
+      "party_size": "Owo",
+      "tomorrow": "Mkpöñ"
     }
   },
   "event": {
-    "next": "Ke iso"
+    "next": "Ke iso",
+    "live": {
+      "programme_status": {
+        "done": "Okure"
+      }
+    }
   },
   "committee": {
     "live": {
@@ -205,5 +233,93 @@
       }
     },
     "save": "Nim"
+  },
+  "calendar": {
+    "today": "Mfin",
+    "next": "Ke iso",
+    "kinds": {
+      "task": "Utom"
+    },
+    "act": {
+      "open": "Berre"
+    },
+    "meeting": {
+      "people": "Owo"
+    },
+    "reminder": {
+      "save": "Nim",
+      "edit": "Nam"
+    }
+  },
+  "admin": {
+    "titles": {
+      "business": "Mme owo"
+    },
+    "members": {
+      "roles": {
+        "owner": "Andinyene",
+        "member": "Andibuana"
+      },
+      "team": "Otu"
+    },
+    "bulk": {
+      "done": "Okure"
+    }
+  },
+  "project": {
+    "tabs": {
+      "files": "Fayil",
+      "people": "Owo",
+      "reports": "Ripot"
+    },
+    "add": "Dian",
+    "del": {
+      "not_started": "Ikötöñöke",
+      "in_progress": "Ke edinam",
+      "returned": "Afiak"
+    },
+    "open_item": "Berre",
+    "work": {
+      "today": "Mfin",
+      "done": "Okure"
+    },
+    "sheet": {
+      "owner": "Andinyene",
+      "tasks": "Utom"
+    },
+    "add_deliverable": {
+      "owner": "Andinyene"
+    },
+    "ctl": {
+      "critical": "Akwa",
+      "overdue": "Ini ama ebe",
+      "gate_status": {
+        "notStarted": "Ikötöñöke"
+      },
+      "close": "Bööp"
+    }
+  },
+  "visitors": {
+    "setup": {
+      "tabs": {
+        "settings": "Saitin"
+      },
+      "desks_title": {
+        "family": "Ufok"
+      }
+    },
+    "checkin": {
+      "range": {
+        "today": "Mfin",
+        "yesterday": "Mkpöñ"
+      },
+      "download": "Bö"
+    }
+  },
+  "attendance": {
+    "settings": {
+      "tab": "Saitin",
+      "add": "Dian"
+    }
   }
 }

@@ -30,7 +30,7 @@ class WorkPersonalization extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(context.tr('workspaces.setup.job'), style: setupLabel(context)),
-        const SizedBox(height: 4),
+        const SizedBox(height: DesignSpace.label),
         LayoutBuilder(
           builder: (context, bounds) => Wrap(
             spacing: 8,
@@ -75,7 +75,7 @@ class WorkPersonalization extends StatelessWidget {
           context.tr('setup_details.clients_question'),
           style: setupLabel(context),
         ),
-        const SizedBox(height: 4),
+        const SizedBox(height: DesignSpace.label),
         Container(
           padding: const EdgeInsets.all(4),
           decoration: BoxDecoration(

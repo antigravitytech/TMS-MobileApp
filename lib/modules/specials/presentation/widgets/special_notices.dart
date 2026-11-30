@@ -32,7 +32,7 @@ class SpecialNotices extends ConsumerWidget {
     final live = composer != null;
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
-      padding: const EdgeInsets.fromLTRB(20, 14, 20, 110),
+      padding: const EdgeInsets.fromLTRB(20, 14, 20, DesignSpace.fabClearance),
       children: [
         Text(c.tr(intro), style: TextStyle(fontSize: 13.5, color: c.muted)),
         const SizedBox(height: 12),

@@ -92,6 +92,12 @@ class ChatRequest {
 /// so a message the server stored counts as delivered.
 enum ChatDelivery { sending, failed, delivered, seen }
 
+/// One emoji's reactions on a message.
+typedef ChatReaction = ({String emoji, int count, bool mine});
+
+/// What a conversation notifies me about.
+enum ChatNotify { all, mentions, muted }
+
 /// A message in a server conversation.
 class ChatMessage {
   const ChatMessage({
@@ -109,8 +115,15 @@ class ChatMessage {
     this.task,
     this.poll,
     this.outgoing,
+    this.reactions = const [],
+    this.pinned = false,
+    this.edited = false,
   });
   final String id, body, sender;
+
+  /// Every emoji reaction, including hearts.
+  final List<ChatReaction> reactions;
+  final bool pinned, edited;
   final bool mine, system, hearted;
   final DateTime at;
 
@@ -149,6 +162,9 @@ class ChatMessage {
     task: task,
     poll: poll,
     outgoing: outgoing,
+    reactions: reactions,
+    pinned: pinned,
+    edited: edited,
   );
 
   ChatMessage withPoll(ChatPoll value) => ChatMessage(

@@ -64,17 +64,12 @@ class _LivePersonalOverview extends StatelessWidget {
 
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.fromLTRB(20, 12, 20, 88),
       children: [
-        Text(
-          context.tr('home.greeting', namedArgs: {'name': account.firstName}),
-          style: Theme.of(
-            context,
-          ).textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.bold),
-        ),
-        const SizedBox(height: 20),
+        IndividualGreeting(account.firstName),
+        const SizedBox(height: 14),
         LiveQuickTaskEntry(workspaceId: workspace.id, onCreated: onCreated),
-        const SizedBox(height: 20),
+        const SizedBox(height: 22),
         DesignTitle(context.tr('individual.your_business')),
         const SizedBox(height: 12),
         IndividualKpiGrid(
@@ -106,6 +101,8 @@ class _LivePersonalOverview extends StatelessWidget {
               child: _LiveRecordCard(record),
             ),
           ),
+        const SizedBox(height: 16),
+        const IndividualRhythm(),
       ],
     );
   }

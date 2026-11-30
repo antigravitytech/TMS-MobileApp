@@ -102,7 +102,7 @@ class SpecialCollectionTab extends ConsumerWidget {
           ).format(kobo / 100);
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
-      padding: const EdgeInsets.fromLTRB(20, 14, 20, 110),
+      padding: const EdgeInsets.fromLTRB(20, 14, 20, DesignSpace.fabClearance),
       children: [
         specialIntro(c, intro),
         DesignEntrance(

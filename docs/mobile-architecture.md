@@ -60,6 +60,22 @@ notifications and supports an unread filter and individual and bulk read
 actions. Home and the inbox share a workspace-scoped unread count that
 refreshes after a read action.
 
+## Calendar and workspace admin
+
+**More → My calendar** is in every workspace. It merges meetings, journal
+reminders, my tasks, reviews, birthdays and, in mock mode, dated workspace
+records into month and week views with a day agenda. Meetings are mock-only
+until the backend has a meetings API, so live mode hides booking and meeting
+requests.
+
+Owners and admins also see a **Workspace** group in More: members and roles,
+routines, the organogram and approval types (Business) and workspace settings.
+Business and Individual also get **Returned to me**, which opens My tasks on
+the Returned filter, and Visitors has a **Front desk** for owners and admins. These pages are
+shared by every workspace kind and use the workspace, people and routine
+APIs in live mode. See [backend integration](backend-integration.md#calendar)
+for the endpoints and gaps.
+
 ## Local workspace previews
 
 In mock mode use **More → Switch** to select a workspace or **New workspace** to create one. **Sign in → Try a demo** opens the selected preview with fictional records. Home shows workspace-specific totals, shortcuts and upcoming work. Plan uses a section selector, compact lists, and bottom sheets. Company uses its own tabs and preview state. Use the web workspace prototype when available to check the intended flows.

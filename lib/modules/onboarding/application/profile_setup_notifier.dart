@@ -37,7 +37,6 @@ class ProfileSetupNotifier extends Notifier<ProfileSetupState> {
     }
     final account = ref.read(accountSessionProvider);
     final pending = account == null ? ref.read(pendingSignupProvider) : null;
-    endsOnReady = pending?.kind == WorkspaceKind.business;
     final today = DateTime.now();
     return ProfileSetupState(
       withAccount: pending != null,
@@ -97,9 +96,6 @@ class ProfileSetupNotifier extends Notifier<ProfileSetupState> {
   void setWorkspace(String value) => state = state.copyWith(workspace: value);
   void setPhone(String value) => state = state.copyWith(phone: value);
   void setPassword(String value) => state = state.copyWith(password: value);
-
-  /// A new Business sign-up ends on "You're all set" before the dashboard.
-  bool endsOnReady = false;
 
   /// Why creating the account failed, for the screen's message.
   AccountFailure? failure;

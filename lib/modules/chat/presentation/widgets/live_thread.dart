@@ -194,7 +194,11 @@ class _LiveThreadState extends ConsumerState<_LiveThread> {
       body: SafeArea(
         child: Column(
           children: [
-            _ConversationHeader(peer: widget.peer, call: false),
+            _ConversationHeader(
+              peer: widget.peer,
+              call: false,
+              onDetails: () => _showChatDetails(context, widget.peer.id),
+            ),
             Expanded(
               child: switch (thread) {
                 AsyncValue(value: final messages?) => ListView(
@@ -225,8 +229,14 @@ class _LiveThreadState extends ConsumerState<_LiveThread> {
                           message: m,
                           onRetry: () =>
                               act(() => ref.read(provider.notifier).retry(m)),
-                          onHeart: () => act(
-                            () => ref.read(provider.notifier).toggleHeart(m),
+                          onHeart: () => _showMessageActions(
+                            context,
+                            ref,
+                            widget.peer.id,
+                            m,
+                          ),
+                          onReact: (emoji) => act(
+                            () => ref.read(provider.notifier).react(m, emoji),
                           ),
                           onVote: (option) => act(
                             () => ref.read(provider.notifier).vote(m, option),

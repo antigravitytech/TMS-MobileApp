@@ -84,6 +84,33 @@ class MockChatRepository implements ChatRepository {
       throw UnsupportedError('Prototype threads are local');
 
   @override
+  Future<ChatMessage> react(ChatMessage message, String emoji) =>
+      throw UnsupportedError('Prototype threads are local');
+
+  @override
+  Future<ChatMessage> pin(ChatMessage message, {required bool pinned}) =>
+      throw UnsupportedError('Prototype threads are local');
+
+  @override
+  Future<ChatMessage> edit(ChatMessage message, String body) =>
+      throw UnsupportedError('Prototype threads are local');
+
+  @override
+  Future<void> delete(ChatMessage message) =>
+      throw UnsupportedError('Prototype threads are local');
+
+  @override
+  Future<List<ChatMessage>> pinnedMessages(String conversationId) async =>
+      const [];
+
+  @override
+  Future<List<(ChatAttachment, String)>> files(String conversationId) async =>
+      const [];
+
+  @override
+  Future<void> setNotify(String conversationId, ChatNotify notify) async {}
+
+  @override
   Future<List<ChatMember>> members(String query) async => const [];
 
   @override

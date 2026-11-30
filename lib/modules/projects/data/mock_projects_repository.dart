@@ -46,7 +46,7 @@ class MockProjectsRepository implements ProjectsRepository {
         name: 'Q4 hiring plan',
         health: ProjectHealth.atRisk,
         owner: _me,
-        mode: 'Simple',
+        mode: 'Intermediate',
         progress: 62,
         milestone: ProjectMilestone('Discovery', at(3)),
       ),

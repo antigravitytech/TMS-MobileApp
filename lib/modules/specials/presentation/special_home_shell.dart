@@ -28,12 +28,15 @@ class SpecialHomeShell<T> extends StatelessWidget {
     this.notificationBell,
     this.quickAdd,
     this.navigation,
+    this.caption,
+    this.profileAction,
   });
   final LocalWorkspace workspace;
   final Color logoColor;
   final VoidCallback? openAccount;
   final Widget? notificationBell, leading;
-  final Widget? quickAdd, navigation;
+  final Widget? quickAdd, navigation, profileAction;
+  final String? caption;
 
   /// Logo text; defaults to the workspace's initials.
   final String? logo;
@@ -91,7 +94,7 @@ class SpecialHomeShell<T> extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          workspace.kind.label(c),
+                          caption ?? workspace.kind.label(c),
                           style: TextStyle(fontSize: 12, color: c.muted),
                         ),
                         Text(
@@ -107,7 +110,9 @@ class SpecialHomeShell<T> extends StatelessWidget {
                     ),
                   ),
                   ?notificationBell,
-                  if (openAccount != null)
+                  if (profileAction != null)
+                    profileAction!
+                  else if (openAccount != null)
                     KitIconButton(
                       icon: TmsIcons.person,
                       tooltip: c.tr('authentication.account'),
@@ -135,16 +140,17 @@ class SpecialHomeShell<T> extends StatelessWidget {
                 ],
               ),
             ),
-            TmsChipRow(
-              children: [
-                for (final t in tabs)
-                  TmsChip(
-                    label: label(t),
-                    selected: selected == t,
-                    onTap: () => onTab(t),
-                  ),
-              ],
-            ),
+            if (tabs.isNotEmpty)
+              TmsChipRow(
+                children: [
+                  for (final t in tabs)
+                    TmsChip(
+                      label: label(t),
+                      selected: selected == t,
+                      onTap: () => onTab(t),
+                    ),
+                ],
+              ),
             Expanded(
               child: AnimatedSwitcher(
                 duration: DesignMotion.fast,

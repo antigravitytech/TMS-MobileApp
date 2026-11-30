@@ -6,6 +6,21 @@
       "submitted": "A je",
       "team": "Ọkpa",
       "in_progress": "Ọ dẹ ọle"
+    },
+    "people": "Ọnya",
+    "tasks": "Ọle",
+    "priority": {
+      "medium": "Ọ yọ",
+      "high": "Ọ dụ",
+      "critical": "Ọ dụ hiẹ",
+      "low": "Ọ kẹ"
+    },
+    "actions": {
+      "save": "Gbo"
+    },
+    "details": {
+      "notify": "Ihi",
+      "files": "Fayil"
     }
   },
   "common": {
@@ -37,7 +52,8 @@
     "tasks": "Ọle",
     "team": "Ọkpa",
     "today": "Ọnu",
-    "tomorrow": "Ọchẹ"
+    "tomorrow": "Ọchẹ",
+    "cancel": "Ma"
   },
   "files": {
     "upload": "Ta"
@@ -179,7 +195,10 @@
     "next": {
       "class": "Ọnya ọkpa"
     },
-    "add": "Ta"
+    "add": "Ta",
+    "live": {
+      "member": "Ọnya ọkpa"
+    }
   },
   "specials": {
     "reports": "Ripoti",
@@ -189,10 +208,19 @@
     "days": {
       "today": "Ọnu",
       "tomorrow": "Ọchẹ"
+    },
+    "gate": {
+      "party_size": "Ọnya",
+      "tomorrow": "Ọchẹ"
     }
   },
   "event": {
-    "next": "Ọkpo"
+    "next": "Ọkpo",
+    "live": {
+      "programme_status": {
+        "done": "Gu"
+      }
+    }
   },
   "committee": {
     "live": {
@@ -205,5 +233,93 @@
       }
     },
     "save": "Gbo"
+  },
+  "calendar": {
+    "today": "Ọnu",
+    "next": "Ọkpo",
+    "kinds": {
+      "task": "Ọle"
+    },
+    "act": {
+      "open": "Ho"
+    },
+    "meeting": {
+      "people": "Ọnya"
+    },
+    "reminder": {
+      "save": "Gbo",
+      "edit": "Gba"
+    }
+  },
+  "admin": {
+    "titles": {
+      "business": "Ọnya"
+    },
+    "members": {
+      "roles": {
+        "owner": "Onye ọ",
+        "member": "Ọnya ọkpa"
+      },
+      "team": "Ọkpa"
+    },
+    "bulk": {
+      "done": "Gu"
+    }
+  },
+  "project": {
+    "tabs": {
+      "files": "Fayil",
+      "people": "Ọnya",
+      "reports": "Ripoti"
+    },
+    "add": "Ta",
+    "del": {
+      "not_started": "A ka hie",
+      "in_progress": "Ọ dẹ ọle",
+      "returned": "A che"
+    },
+    "open_item": "Ho",
+    "work": {
+      "today": "Ọnu",
+      "done": "Gu"
+    },
+    "sheet": {
+      "owner": "Onye ọ",
+      "tasks": "Ọle"
+    },
+    "add_deliverable": {
+      "owner": "Onye ọ"
+    },
+    "ctl": {
+      "critical": "Ọ dụ hiẹ",
+      "overdue": "Ẹhị gu",
+      "gate_status": {
+        "notStarted": "A ka hie"
+      },
+      "close": "Kpa"
+    }
+  },
+  "visitors": {
+    "setup": {
+      "tabs": {
+        "settings": "Saitin"
+      },
+      "desks_title": {
+        "family": "Oyi"
+      }
+    },
+    "checkin": {
+      "range": {
+        "today": "Ọnu",
+        "yesterday": "Ọnụ hụ"
+      },
+      "download": "Gbo"
+    }
+  },
+  "attendance": {
+    "settings": {
+      "tab": "Saitin",
+      "add": "Ta"
+    }
   }
 }

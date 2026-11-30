@@ -9,6 +9,7 @@ import '../../../shared/design/design_widgets.dart';
 import '../../../shared/design/tms_icons.dart';
 import '../../../shared/kit/kit.dart';
 import '../../tasks/presentation/tasks_screen.dart' show taskErrorMessage;
+import '../application/project_detail_controller.dart';
 import '../application/projects_controller.dart';
 import '../domain/project.dart';
 

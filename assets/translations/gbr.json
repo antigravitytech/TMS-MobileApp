@@ -6,6 +6,21 @@
       "submitted": "A na",
       "team": "Kpanshi",
       "in_progress": "A wu tunu"
+    },
+    "people": "Gbagyi",
+    "tasks": "Tunu",
+    "priority": {
+      "medium": "Tsakiya",
+      "high": "Dyi",
+      "critical": "Dyi koko",
+      "low": "Ka kpi"
+    },
+    "actions": {
+      "save": "Kpe"
+    },
+    "details": {
+      "notify": "Labari",
+      "files": "Fayil"
     }
   },
   "common": {
@@ -37,7 +52,8 @@
     "tasks": "Tunu",
     "team": "Kpanshi",
     "today": "Wuyi",
-    "tomorrow": "Ebe"
+    "tomorrow": "Ebe",
+    "cancel": "Bwo"
   },
   "files": {
     "upload": "Dora"
@@ -179,7 +195,10 @@
     "next": {
       "class": "Gbagyi kpanshi"
     },
-    "add": "Za"
+    "add": "Za",
+    "live": {
+      "member": "Gbagyi kpanshi"
+    }
   },
   "specials": {
     "reports": "Ripoti",
@@ -189,10 +208,19 @@
     "days": {
       "today": "Wuyi",
       "tomorrow": "Ebe"
+    },
+    "gate": {
+      "party_size": "Gbagyi",
+      "tomorrow": "Ebe"
     }
   },
   "event": {
-    "next": "Bwo ye"
+    "next": "Bwo ye",
+    "live": {
+      "programme_status": {
+        "done": "A mi"
+      }
+    }
   },
   "committee": {
     "live": {
@@ -205,5 +233,93 @@
       }
     },
     "save": "Kpe"
+  },
+  "calendar": {
+    "today": "Wuyi",
+    "next": "Bwo ye",
+    "kinds": {
+      "task": "Tunu"
+    },
+    "act": {
+      "open": "Pwo"
+    },
+    "meeting": {
+      "people": "Gbagyi"
+    },
+    "reminder": {
+      "save": "Kpe",
+      "edit": "Gyara"
+    }
+  },
+  "admin": {
+    "titles": {
+      "business": "Gbagyi"
+    },
+    "members": {
+      "roles": {
+        "owner": "Nyi",
+        "member": "Gbagyi kpanshi"
+      },
+      "team": "Kpanshi"
+    },
+    "bulk": {
+      "done": "A mi"
+    }
+  },
+  "project": {
+    "tabs": {
+      "files": "Fayil",
+      "people": "Gbagyi",
+      "reports": "Ripoti"
+    },
+    "add": "Za",
+    "del": {
+      "not_started": "A ka shi",
+      "in_progress": "A wu tunu",
+      "returned": "A yewu"
+    },
+    "open_item": "Pwo",
+    "work": {
+      "today": "Wuyi",
+      "done": "A mi"
+    },
+    "sheet": {
+      "owner": "Nyi",
+      "tasks": "Tunu"
+    },
+    "add_deliverable": {
+      "owner": "Nyi"
+    },
+    "ctl": {
+      "critical": "Dyi koko",
+      "overdue": "Dyi shewu",
+      "gate_status": {
+        "notStarted": "A ka shi"
+      },
+      "close": "Gbo"
+    }
+  },
+  "visitors": {
+    "setup": {
+      "tabs": {
+        "settings": "Saitin"
+      },
+      "desks_title": {
+        "family": "Sukwo"
+      }
+    },
+    "checkin": {
+      "range": {
+        "today": "Wuyi",
+        "yesterday": "Ekye"
+      },
+      "download": "Sauke"
+    }
+  },
+  "attendance": {
+    "settings": {
+      "tab": "Saitin",
+      "add": "Za"
+    }
   }
 }

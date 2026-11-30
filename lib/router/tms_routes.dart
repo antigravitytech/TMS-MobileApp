@@ -44,7 +44,17 @@ enum TmsRoute {
   familyTask('/family/task/new'),
   household('/family/household'),
   kidHome('/family/kid'),
-  workspacePlan('/workspace/plan');
+  workspacePlan('/workspace/plan'),
+  calendar('/calendar'),
+  members('/workspace/members'),
+  routines('/workspace/routines'),
+  approvalTypes('/workspace/approval-types'),
+  workspaceSettings('/workspace/settings'),
+  project('/projects/detail'),
+  organogram('/workspace/organogram'),
+  frontDesk('/visitors/desk'),
+  visitorSetup('/visitors/setup'),
+  selfCheckin('/visitors/check-ins');
 
   const TmsRoute(this.path);
   final String path;

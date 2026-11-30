@@ -63,7 +63,7 @@ class _TmsTextFieldState extends State<TmsTextField> {
     );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 5,
+      spacing: DesignSpace.label,
       children: [
         ExcludeSemantics(
           child: Text(

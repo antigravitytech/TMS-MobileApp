@@ -6,6 +6,21 @@
       "submitted": "Tindi",
       "team": "Mbatom",
       "in_progress": "Ngu sha"
+    },
+    "people": "Ior",
+    "tasks": "Tom",
+    "priority": {
+      "medium": "Hen ataka",
+      "high": "Kehe",
+      "critical": "Kehe kpishi",
+      "low": "Kiriki"
+    },
+    "actions": {
+      "save": "Koso"
+    },
+    "details": {
+      "notify": "Kwaghfan",
+      "files": "Fayil"
     }
   },
   "common": {
@@ -37,7 +52,8 @@
     "tasks": "Tom",
     "team": "Mbatom",
     "today": "Imongo",
-    "tomorrow": "Ken"
+    "tomorrow": "Ken",
+    "cancel": "Gema"
   },
   "files": {
     "upload": "Ver"
@@ -179,7 +195,10 @@
     "next": {
       "class": "Or u mbatom"
     },
-    "add": "Seer"
+    "add": "Seer",
+    "live": {
+      "member": "Or u mbatom"
+    }
   },
   "specials": {
     "reports": "Ripoti",
@@ -189,10 +208,19 @@
     "days": {
       "today": "Imongo",
       "tomorrow": "Ken"
+    },
+    "gate": {
+      "party_size": "Ior",
+      "tomorrow": "Ken"
     }
   },
   "event": {
-    "next": "Hen ijime"
+    "next": "Hen ijime",
+    "live": {
+      "programme_status": {
+        "done": "Bee"
+      }
+    }
   },
   "committee": {
     "live": {
@@ -205,5 +233,93 @@
       }
     },
     "save": "Koso"
+  },
+  "calendar": {
+    "today": "Imongo",
+    "next": "Hen ijime",
+    "kinds": {
+      "task": "Tom"
+    },
+    "act": {
+      "open": "Bugh"
+    },
+    "meeting": {
+      "people": "Ior"
+    },
+    "reminder": {
+      "save": "Koso",
+      "edit": "Gber"
+    }
+  },
+  "admin": {
+    "titles": {
+      "business": "Mbaiv"
+    },
+    "members": {
+      "roles": {
+        "owner": "Orya",
+        "member": "Or u mbatom"
+      },
+      "team": "Mbatom"
+    },
+    "bulk": {
+      "done": "Bee"
+    }
+  },
+  "project": {
+    "tabs": {
+      "files": "Fayil",
+      "people": "Ior",
+      "reports": "Ripoti"
+    },
+    "add": "Seer",
+    "del": {
+      "not_started": "Hii ga",
+      "in_progress": "Ngu sha",
+      "returned": "Hide"
+    },
+    "open_item": "Bugh",
+    "work": {
+      "today": "Imongo",
+      "done": "Bee"
+    },
+    "sheet": {
+      "owner": "Orya",
+      "tasks": "Tom"
+    },
+    "add_deliverable": {
+      "owner": "Orya"
+    },
+    "ctl": {
+      "critical": "Kehe kpishi",
+      "overdue": "Shighe kar",
+      "gate_status": {
+        "notStarted": "Hii ga"
+      },
+      "close": "Kar"
+    }
+  },
+  "visitors": {
+    "setup": {
+      "tabs": {
+        "settings": "Saitin"
+      },
+      "desks_title": {
+        "family": "Ya"
+      }
+    },
+    "checkin": {
+      "range": {
+        "today": "Imongo",
+        "yesterday": "Wa"
+      },
+      "download": "Yi"
+    }
+  },
+  "attendance": {
+    "settings": {
+      "tab": "Saitin",
+      "add": "Seer"
+    }
   }
 }

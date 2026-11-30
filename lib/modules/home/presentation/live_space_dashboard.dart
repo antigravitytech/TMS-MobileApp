@@ -30,6 +30,7 @@ import '../../family/presentation/live_family_overview.dart';
 import '../../family/presentation/widgets/live_family_quick_add.dart';
 import '../../individual/presentation/widgets/individual_home_parts.dart';
 import '../../individual/presentation/widgets/individual_home_widgets.dart';
+import '../../individual/presentation/widgets/individual_rhythm.dart';
 import '../../individual/presentation/widgets/live_individual_quick_add.dart';
 import '../../individual/presentation/widgets/live_quick_task_entry.dart';
 import '../../notifications/presentation/widgets/live_notification_bell.dart';
@@ -94,10 +95,22 @@ class _LiveSpaceDashboardState extends State<LiveSpaceDashboard> {
 
     return SpecialHomeShell<WorkspaceSection?>(
       workspace: workspace,
-      logoColor: workspace.kind == WorkspaceKind.family
-          ? DesignColor.teal
-          : DesignColor.purple,
-      openAccount: () => TmsRoute.account.open(context),
+      logoColor: switch (workspace.kind) {
+        WorkspaceKind.individual => individualHeaderColor,
+        WorkspaceKind.family => DesignColor.teal,
+        _ => DesignColor.purple,
+      },
+      caption: individual
+          ? DateFormat.MMMMEEEEd(
+              context.locale.toString(),
+            ).format(DateTime.now())
+          : null,
+      profileAction: individual
+          ? IndividualProfileButton(
+              '${widget.account.firstName} ${widget.account.lastName}',
+            )
+          : null,
+      openAccount: individual ? null : () => TmsRoute.account.open(context),
       navigation: individual || family
           ? WorkspaceNavigation(kind: workspace.kind, active: TmsRoute.home)
           : null,
@@ -117,7 +130,7 @@ class _LiveSpaceDashboardState extends State<LiveSpaceDashboard> {
           ? const EventQuickAdd()
           : null,
       notificationBell: LiveNotificationBell(workspaceId: workspace.id),
-      tabs: [null, ...sections],
+      tabs: individual ? const [] : [null, ...sections],
       selected: _selected,
       label: (section) => section == null
           ? context.tr('home.live_overview')
@@ -233,7 +246,7 @@ class _LiveRecords extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ListView.separated(
     physics: const AlwaysScrollableScrollPhysics(),
-    padding: const EdgeInsets.all(20),
+    padding: const EdgeInsets.fromLTRB(20, 20, 20, DesignSpace.fabClearance),
     itemCount: records.isEmpty ? 1 : records.length,
     separatorBuilder: (_, _) => const SizedBox(height: 10),
     itemBuilder: (context, index) => records.isEmpty

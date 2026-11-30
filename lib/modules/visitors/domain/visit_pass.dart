@@ -49,6 +49,27 @@ class VisitPass {
 
   bool get needsAnswer =>
       canAnswer && (status == 'waiting' || status == 'hold_over');
+
+  VisitPass copyWith({
+    String? status,
+    DateTime? arrivedAt,
+    bool? canDesk,
+    DateTime? Function()? holdUntil,
+  }) => VisitPass(
+    id: id,
+    code: code,
+    guest: guest,
+    validOn: validOn,
+    status: status ?? this.status,
+    purpose: purpose,
+    arrivedAt: arrivedAt ?? this.arrivedAt,
+    canAnswer: canAnswer,
+    canDesk: canDesk ?? this.canDesk,
+    desk: desk,
+    host: host,
+    partySize: partySize,
+    holdUntil: holdUntil == null ? this.holdUntil : holdUntil(),
+  );
 }
 
 /// How I answered a waiting guest.

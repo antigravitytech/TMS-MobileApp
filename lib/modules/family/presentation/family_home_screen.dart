@@ -105,7 +105,12 @@ class FamilyHomeScreen extends ConsumerWidget {
             ),
             Expanded(
               child: ListView(
-                padding: const EdgeInsets.fromLTRB(20, 8, 20, 22),
+                padding: const EdgeInsets.fromLTRB(
+                  20,
+                  8,
+                  20,
+                  DesignSpace.fabClearance,
+                ),
                 children: [
                   Text(
                     context.tr('family_reference.greeting'),
@@ -182,7 +187,7 @@ class FamilyHomeScreen extends ConsumerWidget {
                         ),
                     ],
                   ),
-                  const SizedBox(height: 26),
+                  const SizedBox(height: DesignSpace.section),
                   _title(context, 'workspaces.today_at_home'),
                   const SizedBox(height: 14),
                   for (var row = 0; row < 2; row++)
@@ -214,23 +219,25 @@ class FamilyHomeScreen extends ConsumerWidget {
                       ],
                     ),
                   ),
-                  const SizedBox(height: 30),
+                  const SizedBox(height: DesignSpace.section),
                   DesignTitle(
                     context.tr('family_home.points_rewards'),
                     action: context.tr('workspaces.points_board'),
                     onTap: () => WorkspaceSection.rewards.open(context),
                   ),
-                  const SizedBox(height: 14),
+                  const SizedBox(height: DesignSpace.item),
                   FamilyRewardPanel(workspace: workspace),
-                  const SizedBox(height: 30),
+                  const SizedBox(height: DesignSpace.section),
                   DesignTitle(
                     context.tr('family_home.errands_money'),
                     action: context.tr('family_home.say_errand'),
                     onTap: () => WorkspaceSection.errands.open(context),
                   ),
-                  const SizedBox(height: 14),
-                  FamilyErrandsPanel(workspace: workspace),
-                  const SizedBox(height: 12),
+                  if (workspace.items(WorkspaceSection.errands).isNotEmpty) ...[
+                    const SizedBox(height: DesignSpace.item),
+                    FamilyErrandsPanel(workspace: workspace),
+                  ],
+                  const SizedBox(height: DesignSpace.item),
                   DesignCard(
                     color: DesignColor.purple.withValues(alpha: .18),
                     child: Row(
@@ -258,7 +265,7 @@ class FamilyHomeScreen extends ConsumerWidget {
                       ],
                     ),
                   ),
-                  const SizedBox(height: 30),
+                  const SizedBox(height: DesignSpace.section),
                   _title(context, 'family_home.coming_up', count: 5),
                   const SizedBox(height: 14),
                   FamilyUpcomingPanel(workspace: workspace),

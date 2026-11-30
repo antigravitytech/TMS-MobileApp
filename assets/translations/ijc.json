@@ -6,6 +6,21 @@
       "submitted": "Pi bo",
       "team": "Ogbo",
       "in_progress": "Ye tobou"
+    },
+    "people": "Kimi",
+    "tasks": "Tobou",
+    "priority": {
+      "medium": "Mu otoru",
+      "high": "Kurou",
+      "critical": "Kurou duo",
+      "low": "Pere"
+    },
+    "actions": {
+      "save": "Kuro"
+    },
+    "details": {
+      "notify": "Ikɛ ba",
+      "files": "Fayil"
     }
   },
   "common": {
@@ -36,7 +51,8 @@
     "tasks": "Tobou",
     "team": "Ogbo",
     "today": "Ani ere",
-    "tomorrow": "Kirin"
+    "tomorrow": "Kirin",
+    "cancel": "Bu"
   },
   "files": {
     "upload": "Pa"
@@ -178,7 +194,10 @@
     "next": {
       "class": "Ogbo kimi"
     },
-    "add": "Pa"
+    "add": "Pa",
+    "live": {
+      "member": "Ogbo kimi"
+    }
   },
   "specials": {
     "reports": "Ripoti",
@@ -188,10 +207,19 @@
     "days": {
       "today": "Ani ere",
       "tomorrow": "Kirin"
+    },
+    "gate": {
+      "party_size": "Kimi",
+      "tomorrow": "Kirin"
     }
   },
   "event": {
-    "next": "Seri"
+    "next": "Seri",
+    "live": {
+      "programme_status": {
+        "done": "Ya baa"
+      }
+    }
   },
   "committee": {
     "live": {
@@ -204,5 +232,93 @@
       }
     },
     "save": "Kuro"
+  },
+  "calendar": {
+    "today": "Ani ere",
+    "next": "Seri",
+    "kinds": {
+      "task": "Tobou"
+    },
+    "act": {
+      "open": "Tin"
+    },
+    "meeting": {
+      "people": "Kimi"
+    },
+    "reminder": {
+      "save": "Kuro",
+      "edit": "Sun"
+    }
+  },
+  "admin": {
+    "titles": {
+      "business": "Kimi"
+    },
+    "members": {
+      "roles": {
+        "owner": "Ama-owei",
+        "member": "Ogbo kimi"
+      },
+      "team": "Ogbo"
+    },
+    "bulk": {
+      "done": "Ya baa"
+    }
+  },
+  "project": {
+    "tabs": {
+      "files": "Fayil",
+      "people": "Kimi",
+      "reports": "Ripoti"
+    },
+    "add": "Pa",
+    "del": {
+      "not_started": "Bein sa",
+      "in_progress": "Ye tobou",
+      "returned": "Ye kpo"
+    },
+    "open_item": "Tin",
+    "work": {
+      "today": "Ani ere",
+      "done": "Ya baa"
+    },
+    "sheet": {
+      "owner": "Ama-owei",
+      "tasks": "Tobou"
+    },
+    "add_deliverable": {
+      "owner": "Ama-owei"
+    },
+    "ctl": {
+      "critical": "Kurou duo",
+      "overdue": "Seri tin",
+      "gate_status": {
+        "notStarted": "Bein sa"
+      },
+      "close": "Kpo"
+    }
+  },
+  "visitors": {
+    "setup": {
+      "tabs": {
+        "settings": "Saitin"
+      },
+      "desks_title": {
+        "family": "Wari"
+      }
+    },
+    "checkin": {
+      "range": {
+        "today": "Ani ere",
+        "yesterday": "Iye"
+      },
+      "download": "Kan"
+    }
+  },
+  "attendance": {
+    "settings": {
+      "tab": "Saitin",
+      "add": "Pa"
+    }
   }
 }

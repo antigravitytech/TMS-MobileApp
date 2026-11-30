@@ -1,8 +1,11 @@
 part of '../attendance_screen.dart';
 
 class _AttendanceTabs extends StatelessWidget {
-  const _AttendanceTabs(this.tab, this.onChanged);
+  const _AttendanceTabs(this.tab, this.onChanged, {this.settings = false});
   final int tab;
+
+  /// Whether to show the admins' Settings tab.
+  final bool settings;
   final ValueChanged<int> onChanged;
   @override
   Widget build(BuildContext context) => Container(
@@ -14,7 +17,7 @@ class _AttendanceTabs extends StatelessWidget {
     ),
     child: Row(
       children: [
-        for (var i = 0; i < 3; i++)
+        for (var i = 0; i < (settings ? 4 : 3); i++)
           Expanded(
             child: GestureDetector(
               onTap: () => onChanged(i),
@@ -28,7 +31,12 @@ class _AttendanceTabs extends StatelessWidget {
                 ),
                 child: Text(
                   context.tr(
-                    ['common.today', 'attendance.history', 'common.team'][i],
+                    [
+                      'common.today',
+                      'attendance.history',
+                      'common.team',
+                      'attendance.settings.tab',
+                    ][i],
                   ),
                   style: TextStyle(
                     color: tab == i ? context.foreground : context.muted,

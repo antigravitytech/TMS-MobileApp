@@ -108,6 +108,10 @@
       "exempt": "E no concern am",
       "upcoming": "E dey come",
       "absent": "E no come"
+    },
+    "settings": {
+      "schedule": "Work hours",
+      "days": "Work days"
     }
   },
   "birthdays": {
@@ -193,7 +197,31 @@
     "in_workspace": "Inside {workspace}",
     "say_hello": "No message yet. Talk hello!",
     "request_note": "If you accept, una fit message each other. E no go give am access to your workspace.",
-    "request_accepted": "You and {name} fit message now"
+    "request_accepted": "You and {name} fit message now",
+    "sending": "E dey send",
+    "delivered": "E don reach",
+    "link_a_task": "Connect work",
+    "mention_someone": "Mention person",
+    "create_a_task": "Create work",
+    "tasks": "work",
+    "create_task_title": "Create work from chat",
+    "create_task_hint": "E go post here as work card, so everybody fit open di instructions.",
+    "what_needs_doing": "Wetin need to happen?",
+    "instructions_hint": "Background, links and how finish go look…",
+    "priority": {
+      "medium": "Normal",
+      "critical": "Very serious",
+      "low": "Small"
+    },
+    "approver": "Approver: {name}",
+    "poll_closed": "E don close",
+    "actions": {
+      "copied": "E don copy",
+      "deleted": "Message don delete"
+    },
+    "details": {
+      "notify_muted": "E don mute"
+    }
   },
   "common": {
     "back": "Go back",
@@ -285,7 +313,11 @@
     "sent_today": "Dem send am today",
     "tech_team_4_in": "Tech Team · 4 don enter",
     "view_all": "See all",
-    "view_daily_report": "See daily report"
+    "view_daily_report": "See daily report",
+    "report_frequency_daily": "Every day",
+    "report_frequency_weekdays": "Work days",
+    "report_frequency_weekly": "Every week",
+    "report_frequency_monthly": "Every month"
   },
   "journal": {
     "new_notes_will_appear_in_your_journal": "New notes go show for your journal.",
@@ -293,7 +325,8 @@
     "search_notes": "Find notes",
     "untitled": "No name",
     "yours_alone_not_your_managers": "Na your own alone. No be your oga own.",
-    "thought_hint": "Write that thought wey never complete…"
+    "thought_hint": "Write that thought wey never complete…",
+    "today_at": "Today, {time}"
   },
   "more": {
     "personal": "Your own",
@@ -311,7 +344,8 @@
       "clients": "Customers",
       "collaborators": "People wey you dey work with",
       "chat": "chat",
-      "alumni": "Old students"
+      "alumni": "Old students",
+      "returned": "Dem return am give me"
     },
     "alumni_workspace": "Old students workspace",
     "pending_workspaces": {
@@ -367,7 +401,8 @@
     "send_a_card_1h": "Send card · 1h",
     "tunde_mentioned_you": "Tunde mention you",
     "unread_only": "Only di ones wey you never read",
-    "youre_all_caught_up": "You don clear everything"
+    "youre_all_caught_up": "You don clear everything",
+    "unread": "You never read"
   },
   "authentication": {
     "add_workspace": "Add workspace",
@@ -454,7 +489,16 @@
     },
     "choose_profile_photo": "Pick profile photo",
     "profile_preferences_save_failed": "We no fit save your settings. Try again.",
-    "photo_pick_failed": "Photos no gree open. Try again."
+    "photo_pick_failed": "Photos no gree open. Try again.",
+    "phone_optional": "Phone (if you like)",
+    "password_hint": "At least 8 letters",
+    "verify": {
+      "title": "Confirm your email",
+      "code": "Confirmation code",
+      "submit": "Confirm and continue",
+      "resend": "Send code again",
+      "wrong_email": "Na wrong email?"
+    }
   },
   "profile": {
     "activity_description": "Work wey you do on time, last 15 weeks",
@@ -649,7 +693,9 @@
       "commented": "{name} comment",
       "attachment_added": "{name} attach file"
     },
-    "load_more": "More tasks no gree load. Try again"
+    "load_more": "More tasks no gree load. Try again",
+    "remove_attachment": "Remove {name}",
+    "waiting_for_review": "E dey wait make dem check am"
   },
   "teams": {
     "this_week": "Dis week",
@@ -683,7 +729,102 @@
       "other": "For reception · e land {} min ago"
     },
     "nobody_waiting": "Nobody dey wait for you.",
-    "nobody_expected": "No guest dey come. Invite person make you give am code."
+    "nobody_expected": "No guest dey come. Invite person make you give am code.",
+    "desk": {
+      "tabs": {
+        "inside": "Who dey inside now"
+      },
+      "done": {
+        "leave": "{name} don check out"
+      }
+    },
+    "setup": {
+      "qr_intro": "Print am at least 6 cm wide make phone fit scan am from 60 cm. Di code no dey change, so you go print am only once.",
+      "turn_on": "On visitor check-in",
+      "copied": "Link don copy",
+      "regenerate": "Make new one",
+      "regenerated": "New code don ready. Print di new poster.",
+      "replaced": "Dem change am",
+      "guest_page": "Visitor page",
+      "enabled": "Visitor check-in dey on",
+      "enabled_body": "If you off am, di printed codes no go work until you on am again.",
+      "display_name": "Organisation name for visitor page",
+      "reasons_hint": "Visitors wey pick “Other” go write short note.",
+      "add_reason": "Add reason",
+      "reasons_error": "Leave at least one reason",
+      "consent_hint": "E go show near di checkbox wey visitors must tick before dem check in.",
+      "privacy": "Privacy policy link (if you like)",
+      "ask": "Wetin we dey ask",
+      "host_search": "Ask who dem come see",
+      "host_search_body": "Visitors fit find di person wey dem come see.",
+      "email_host": "Email di host",
+      "email_host_body": "Di person wey dem come see go get email when dem visitor reach.",
+      "phone": "Collect phone number",
+      "phone_body": "Visitors no must give am, and e go dey only for visit record.",
+      "email": "Collect email address",
+      "email_body": "Visitors no must give am. We dey use am send one-tap check-out link.",
+      "host_scope": "Who visitors fit pick as host",
+      "scope": {
+        "all": "Anybody for di workspace",
+        "admins": "Only owners and admins",
+        "custom": "Few people wey we choose"
+      },
+      "auto_close": "Close open visits by",
+      "auto_close_body": "Visitors wey still dey inside go mark as auto-closed.",
+      "retention_body": "Visits wey old pass dis one go comot finish.",
+      "access": "Who fit see visitors",
+      "access_body": "Security fit check visitors out, mark, cancel and export. Reception fit see di log and check visitors out. Owners and admins always get full access.",
+      "audit_empty": "Nothing record yet",
+      "audit_empty_body": "Force check-outs, voids, marks, deletes, exports and settings changes go show here.",
+      "actions": {
+        "FORCE_CHECKOUT": "Check visitor out",
+        "VOID": "Cancel one visit",
+        "DELETE": "Delete one visit",
+        "LOCATION_CHANGE": "Change one location"
+      }
+    },
+    "checkin": {
+      "tabs": {
+        "inside": "Who dey inside now"
+      },
+      "range": {
+        "yesterday": "Yẹ́stadé"
+      },
+      "status": {
+        "IN_BUILDING": "E dey inside",
+        "CHECKED_OUT": "E don comot",
+        "AUTO_CLOSED": "E close by itself",
+        "VOIDED": "Dem cancel am"
+      },
+      "empty": "No visitor yet",
+      "empty_body": "Visits go show here once visitor scan your code.",
+      "no_match": "No visit match",
+      "no_match_body": "Try another filter or date.",
+      "host_line": "{reason} · host {host}",
+      "flagged": "Dem mark am",
+      "check_out_title": "Check {name} out?",
+      "check_out_body": "Dem check in by {time}. Dis one go record as admin check-out.",
+      "checked_out": "{name} don check out",
+      "note": "Note (if you like)",
+      "flag": "Mark visit",
+      "unflag": "Remove mark",
+      "flag_body": "Visits wey dem mark go stand out for log make dem look am again.",
+      "flagged_toast": "Visit don mark",
+      "unflagged_toast": "Mark don comot",
+      "void": "Cancel visit",
+      "void_body": "Use dis one for spam or test. E go remain for log as cancelled.",
+      "voided": "Visit don cancel",
+      "delete_title": "Delete {name} visit?",
+      "delete_body": "Use dis one when visitor ask make dem remove dem data. You no fit undo am from here.",
+      "deleted": "Visit don delete",
+      "locations_body": "Una get more than one entrance or branch? Give each one im own permanent code. Each location dey keep im own visits.",
+      "address": "Address (if you like)",
+      "limit_phone": "Check-ins wey one phone fit do for 10 minutes",
+      "limit_org": "Check-ins wey di whole organisation fit do for 10 minutes",
+      "limit_codes": "Wrong check-out codes before e pause",
+      "limit_flag": "Mark visits wey short pass (seconds)",
+      "limit_flag_body": "Visit wey close dis quick fit be scan from photo."
+    }
   },
   "welcome": {
     "all_in_one_place": "everything for one place",
@@ -1620,7 +1761,6 @@
     "standalone": "E dey alone",
     "not_started": "E never start",
     "rhythm": "Your way",
-    "streak_title": "3 days on time straight",
     "invite_title": "Invite your team and customers",
     "invite_body": "Customers go see only wetin you allow: progress, files, invoices and timeline.",
     "new_client": "New customer",
@@ -1793,7 +1933,10 @@
     "nobody": "Nobody dey follow up",
     "moved": "{name} don move to {stage}",
     "first_note": "Dem go start as New. Whoever call dem first go follow dem up.",
-    "first_added": "{name} don add"
+    "first_added": "{name} don add",
+    "live": {
+      "description": "Description (if you like)"
+    }
   },
   "specials": {
     "days_to_go": {
@@ -1886,6 +2029,11 @@
         "fixing": "Dem dey fix am",
         "fixed": "E don fix"
       }
+    },
+    "gate": {
+      "fewer": "Reduce people",
+      "more": "Add people",
+      "tomorrow": "Tumọ́ro"
     }
   },
   "event": {
@@ -2104,5 +2252,188 @@
     "names": {
       "pidgin": "Naija Pidgin"
     }
+  },
+  "calendar": {
+    "kinds": {
+      "task": "work"
+    },
+    "act": {
+      "review": "Check"
+    },
+    "requests": {
+      "from": "from {name}"
+    },
+    "meeting": {
+      "decline": "Reject"
+    },
+    "book": {
+      "note_label": "Note (if you like)"
+    }
+  },
+  "admin": {
+    "members": {
+      "search": "Find name or email",
+      "no_users": "No user match.",
+      "filters": {
+        "active": "E dey active",
+        "invited": "Dem invite am",
+        "deactivated": "Dem deactivate am"
+      },
+      "status": {
+        "active": "E dey active",
+        "invited": "Dem invite am",
+        "suspended": "Dem deactivate am"
+      },
+      "reports_to": "Dey report to {name}",
+      "admin_access_body": "E go add Users, Organogram, Approval types, and Company settings. Dem still keep dem own work as normal user.",
+      "now_admin": "{name} don be admin now",
+      "admin_removed": "Admin access don comot from {name}",
+      "workspace_owner": "Di workspace owner",
+      "cant_change_own": "You no fit change your own access",
+      "deactivate_title": "Deactivate {name}",
+      "deactivated": "{name} don deactivate",
+      "reactivate": "Activate again",
+      "restores_access": "E go return access",
+      "reactivated": "{name} don active again",
+      "removed": "{name} don comot",
+      "resent_to": "Invite don go again to {email}",
+      "cancelled": "Invite cancel"
+    },
+    "invite": {
+      "body": "New users go join as normal users and dem go get invite email wey go last 7 days.",
+      "last_name": "Surname",
+      "job_hint": "like Data Analyst",
+      "another": "Add another one after dis",
+      "sent_to": "Invite don go {email}"
+    },
+    "routines": {
+      "intro": "Reports wey dey repeat wey people dey log from dem Dashboard. Di settings dey decide who go log, when, wetin dem go fill, and whether late log go count.",
+      "filters": {
+        "active": "E dey active",
+        "paused": "E pause"
+      },
+      "everyone": "Everybody",
+      "pick_team": "Choose team",
+      "pick_person": "Choose person",
+      "freq": {
+        "weekdays": "Work days",
+        "weekly": "Every week",
+        "monthly": "Every month"
+      },
+      "review": "Check",
+      "saved": "Routine don save",
+      "cell": {
+        "logged": "E don log",
+        "waiting": "E dey wait make dem check am",
+        "reviewed": "Dem don check am"
+      },
+      "need_title": "Give di routine title"
+    },
+    "approvals": {
+      "intro": "Dis rules dey inside Sabi Pipu TMS. Change who dey approve by editing who report to who, team leads, and project managers.",
+      "rules": {
+        "project": "Project work",
+        "project_body": "E dey follow di project approval policy: only PM, PM with alternate PM as backup, or any PM wey first act.",
+        "team": "Team work",
+        "team_body": "Na team lead dey approve. If na lead dem give di work, na assigner go approve.",
+        "standalone": "Standalone or repeating work",
+        "standalone_body": "Na di line manager of di person wey get di work dey approve. If no line manager, na assigner go approve. Work wey you give yourself na your personal work and e no need approval.",
+        "self": "You no fit approve your own",
+        "self_body": "Person wey dem give work no fit approve im own work. Project work wey dem give di only approver for di project go reject."
+      },
+      "level": {
+        "yes": "E dey allowed",
+        "no": "E no dey allowed",
+        "some": "Sometimes"
+      },
+      "perm": {
+        "invite_note": "Na only owners fit give owner role",
+        "deactivate": "Deactivate, activate again, and remove members",
+        "teams": "Create teams and set di lead",
+        "projects_note": "Di person wey create am go be PM",
+        "tasks": "Create and give work",
+        "approve": "Approve or return submission",
+        "approve_note": "Only di approver wey e reach",
+        "dashboard": "See di organisation dashboard",
+        "confidential": "See secret work",
+        "confidential_note": "Only when dem choose am; admins no dey add by themselves",
+        "delete": "Delete di workspace",
+        "delete_note": "Di owner wey create am"
+      }
+    },
+    "settings": {
+      "title": "Company settings",
+      "industries": {
+        "Other": "Others"
+      },
+      "timezone": "Time zone",
+      "working_hours": "Work hours",
+      "working_days": "Work days",
+      "defaults": "Default",
+      "visibility": "Default work visibility",
+      "confidential": "Secret",
+      "points_body": "Give +20 points for every work wey dem approve",
+      "badges_body": "Streak, correct first time, and milestones",
+      "board_body": "Show top 5 for dashboard",
+      "saved": "Workspace settings don save",
+      "need_day": "Pick at least one work day"
+    },
+    "org": {
+      "find": "Find person"
+    },
+    "add_modes": {
+      "several": "Plenty at once"
+    },
+    "bulk": {
+      "done": "Don finish"
+    },
+    "link": {
+      "copied": "Link don copy"
+    }
+  },
+  "project": {
+    "add_task": "Add work",
+    "needs_attention": "E need attention",
+    "due": "E due {date}",
+    "del": {
+      "not_started": "E never start",
+      "in_progress": "E dey go on",
+      "returned": "Dem return am"
+    },
+    "review": "Check",
+    "submit_for_review": "Submit make dem check",
+    "health": {
+      "green": "E dey go well",
+      "amber": "E fit spoil",
+      "red": "E don comot road"
+    },
+    "work": {
+      "upcoming": "E dey come",
+      "done": "Don finish"
+    },
+    "sheet": {
+      "due": "E due",
+      "tasks": "work",
+      "return": "Return am"
+    },
+    "need_reason": "Talk wetin need to change",
+    "ctl": {
+      "critical": "Very serious",
+      "overdue": "Time don pass",
+      "attention": "E need attention",
+      "decline": "Reject",
+      "gate_status": {
+        "notStarted": "E never start",
+        "approved": "approve"
+      },
+      "closed": "E don close",
+      "risk_closed": "E don close",
+      "change_status": {
+        "approved": "approve"
+      }
+    }
+  },
+  "password_reset": {
+    "back_to_sign_in": "Go back to sign in"
   }
 }

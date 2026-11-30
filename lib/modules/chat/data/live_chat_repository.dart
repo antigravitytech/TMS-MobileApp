@@ -2,7 +2,9 @@ part of 'chat_repository.dart';
 
 /// Chat over the `/chat` API for the signed-in workspace. There is no
 /// realtime channel yet, so screens poll as the integration guide suggests.
-class LiveChatRepository with _LiveChatComposer implements ChatRepository {
+class LiveChatRepository
+    with _LiveChatComposer, _LiveChatActions
+    implements ChatRepository {
   const LiveChatRepository(this._network, {this.workspace, this.me});
 
   @override
@@ -314,6 +316,16 @@ class LiveChatRepository with _LiveChatComposer implements ChatRepository {
       at: DateTime.parse(m['created_at'] as String).toLocal(),
       hearts: hearts?['count'] as int? ?? 0,
       hearted: hearts?['reacted_by_me'] as bool? ?? false,
+      reactions: [
+        for (final r in (m['reactions'] as List? ?? const []).cast<Json>())
+          (
+            emoji: r['emoji'] as String? ?? '',
+            count: r['count'] as int? ?? 0,
+            mine: r['reacted_by_me'] as bool? ?? false,
+          ),
+      ],
+      pinned: m['is_pinned'] == true,
+      edited: m['edited_at'] != null,
       attachments: _LiveChatComposer._attachments(m['attachments']),
       task: type == 'task' ? _LiveChatComposer._taskBrief(m['task']) : null,
       poll: type == 'poll' ? _LiveChatComposer._poll(m['poll']) : null,

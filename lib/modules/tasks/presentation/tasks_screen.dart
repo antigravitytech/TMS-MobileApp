@@ -55,6 +55,28 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
   TaskStatus? status;
   TaskFilters filters = (priority: null, place: null, sort: 0);
 
+  @override
+  void initState() {
+    super.initState();
+    final requested = ref.read(taskStatusRequestProvider);
+    if (requested != null) {
+      status = requested;
+      Future.microtask(
+        () => ref.read(taskStatusRequestProvider.notifier).clear(),
+      );
+    }
+  }
+
+  /// Shows my tasks with [requested], as "Returned to me" asks.
+  void _apply(TaskStatus? requested) {
+    if (requested == null) return;
+    setState(() {
+      scope = TaskScope.mine;
+      status = requested;
+    });
+    ref.read(taskStatusRequestProvider.notifier).clear();
+  }
+
   void reset() => setState(() {
     status = null;
     filters = (priority: null, place: null, sort: 0);
@@ -103,6 +125,7 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
   );
 
   Widget _buildPage(BuildContext context) {
+    ref.listen(taskStatusRequestProvider, (_, next) => _apply(next));
     final list = ref.watch(tasksListProvider(scope));
     final loaded = list.value;
     final today = DateTime.now();

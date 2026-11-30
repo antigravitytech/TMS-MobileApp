@@ -156,6 +156,17 @@
       "on_time": "A kan lokaci",
       "late": "Latti",
       "absent": "Ba ya nan"
+    },
+    "settings": {
+      "tab": "Saituna",
+      "save": "Ajiye canje-canje",
+      "schedule": "Lokutan aiki",
+      "start": "Fara",
+      "end": "Gama",
+      "days": "Ranakun aiki",
+      "holiday_date": "Kwanan wata",
+      "add": "Ƙara",
+      "remove": "Cire"
     }
   },
   "birthdays": {
@@ -325,7 +336,49 @@
     "now": "yanzu",
     "say_hello": "Babu saƙo tukuna. Ka gaisa!",
     "request_note": "Karɓa zai ba ku damar aika wa juna saƙo. Ba zai ba da damar shiga wurin aikin ka ba.",
-    "request_accepted": "Kai da {name} yanzu kuna iya aika saƙo"
+    "request_accepted": "Kai da {name} yanzu kuna iya aika saƙo",
+    "sending": "Ana aikawa",
+    "delivered": "Ya isa",
+    "attach_files": "Haɗa fayiloli",
+    "link_a_task": "Haɗa aiki",
+    "mention_someone": "Ambaci wani",
+    "voice_message": "Saƙon murya",
+    "create_a_task": "Ƙirƙiri aiki",
+    "people": "Mutane",
+    "tasks": "ayyuka",
+    "create_task_title": "Ƙirƙiri aiki daga hira",
+    "create_task_hint": "Ana saka shi a nan a matsayin katin aiki, don kowa ya iya buɗe umarnin.",
+    "what_needs_doing": "Me ya kamata a yi?",
+    "instructions": "Umarni",
+    "instructions_hint": "Bayani, hanyoyi da yadda kammalawa za ta kasance…",
+    "target_date": "Ranar manufa",
+    "priority": {
+      "medium": "Matsakaici",
+      "high": "Babba",
+      "critical": "Mai muhimmanci sosai",
+      "low": "Ƙasa"
+    },
+    "no_project": "Babu aikin aiki",
+    "approver": "Mai amincewa: {name}",
+    "create_and_post": "Ƙirƙira ka saka",
+    "poll_closed": "An rufe",
+    "actions": {
+      "title": "Ayyukan saƙo",
+      "copy": "Kwafi rubutu",
+      "copied": "An kwafa",
+      "unpin": "Cire manne",
+      "pinned": "An manne",
+      "save": "Ajiye",
+      "deleted": "An goge saƙo"
+    },
+    "details": {
+      "title": "Cikakkun bayanai",
+      "open": "Bayanan hira",
+      "notify": "Sanarwa",
+      "notify_all": "Duk saƙonni",
+      "notify_muted": "An kashe sauti",
+      "files": "Fayiloli"
+    }
   },
   "common": {
     "all": "Duka",
@@ -396,7 +449,8 @@
     "tomorrow": "Gobe",
     "urgent": "Gaggawa",
     "visitors": "Baƙi",
-    "wedding": "Bikin aure"
+    "wedding": "Bikin aure",
+    "cancel": "Soke"
   },
   "files": {
     "add_a_file": "Ƙara fayil",
@@ -515,7 +569,12 @@
     "to_review": "{count} don dubawa",
     "view_all": "Duba duka",
     "view_daily_report": "Duba rahoton yau",
-    "wish_tunde": "Taya Tunde murna"
+    "wish_tunde": "Taya Tunde murna",
+    "report_frequency_daily": "Kowace rana",
+    "report_frequency_weekdays": "Ranakun aiki",
+    "report_frequency_weekly": "Kowane mako",
+    "report_frequency_monthly": "Kowane wata",
+    "log_report": "Rubuta rahoto"
   },
   "journal": {
     "new_notes_will_appear_in_your_journal": "Sabbin rubutu za su bayyana a littafin ka.",
@@ -530,7 +589,10 @@
     "unpin": "Cire manne",
     "untitled": "Mara suna",
     "yours_alone_not_your_managers": "Naka kaɗai. Ba na shugaban ka ba.",
-    "thought_hint": "Rubuta tunanin da bai cika ba…"
+    "thought_hint": "Rubuta tunanin da bai cika ba…",
+    "all_notes": "Duk rubuce-rubuce",
+    "today_at": "Yau, {time}",
+    "clear_reminder": "Share tunatarwa"
   },
   "more": {
     "personal": "Na kai",
@@ -585,7 +647,8 @@
       "committee": "Kwamiti",
       "club": "Kulob",
       "together": "Tare",
-      "members": "Membobi"
+      "members": "Membobi",
+      "returned": "An dawo mini da su"
     },
     "family_workspace": "Wurin aikin iyali",
     "individual_workspace": "Wurin aiki na kai",
@@ -665,7 +728,8 @@
     "tunde_mentioned_you": "Tunde ya ambace ka",
     "unread_only": "Waɗanda ba a karanta ba kawai",
     "work": "Aiki",
-    "youre_all_caught_up": "Ka gama duka"
+    "youre_all_caught_up": "Ka gama duka",
+    "unread": "Ba a karanta ba"
   },
   "authentication": {
     "account": "Asusun ka",
@@ -815,7 +879,17 @@
     "step_of_four": "{step} cikin 4",
     "choose_profile_photo": "Zaɓi hoton bayanan ka",
     "profile_preferences_save_failed": "Ba a iya ajiye zaɓin ka ba. Sake gwadawa.",
-    "photo_pick_failed": "Ba a iya buɗe hotuna ba. Sake gwadawa."
+    "photo_pick_failed": "Ba a iya buɗe hotuna ba. Sake gwadawa.",
+    "work_email": "Imel na aiki",
+    "phone_optional": "Waya (ba dole ba)",
+    "password_hint": "Aƙalla haruffa 8",
+    "verify": {
+      "title": "Tabbatar da imel ɗinka",
+      "code": "Lambar tabbatarwa",
+      "submit": "Tabbatar ka ci gaba",
+      "resend": "Sake aika lamba",
+      "wrong_email": "Imel ba daidai ba?"
+    }
   },
   "profile": {
     "appraisal_export": "Fitar da kimantawa (CSV)",
@@ -1138,7 +1212,8 @@
       "commented": "{name} ya yi sharhi",
       "attachment_added": "{name} ya haɗa fayil"
     },
-    "load_more": "Ba a iya loda ƙarin ayyuka ba. Sake gwadawa"
+    "load_more": "Ba a iya loda ƙarin ayyuka ba. Sake gwadawa",
+    "waiting_for_review": "Ana jiran dubawa"
   },
   "teams": {
     "this_week": "Wannan makon",
@@ -1185,7 +1260,146 @@
       "other": "A wurin karɓar baƙi · ya iso minti {} da suka wuce"
     },
     "nobody_waiting": "Babu wanda ke jiran ka.",
-    "nobody_expected": "Ba a sa ran baƙi ba. Gayyaci wani don ba shi lamba."
+    "nobody_expected": "Ba a sa ran baƙi ba. Gayyaci wani don ba shi lamba.",
+    "desk": {
+      "tabs": {
+        "inside": "Masu cikin gini yanzu",
+        "log": "Rajistar baƙi"
+      },
+      "action": {
+        "leave": "Fitar"
+      },
+      "done": {
+        "leave": "{name} ya fita"
+      }
+    },
+    "setup": {
+      "tabs": {
+        "qr": "Lambar QR",
+        "settings": "Saituna",
+        "audit": "Rajistar bincike"
+      },
+      "desks_title": {
+        "family": "Gida"
+      },
+      "desk_name": "Suna",
+      "qr_intro": "Buga ta aƙalla faɗin cm 6 don wayoyi su iya duba ta daga nisan cm 60. Lambar ba ta canzawa, don haka sau ɗaya kawai za ka buga.",
+      "turn_on": "Kunna rajistar baƙi",
+      "copy_link": "Kwafi hanya",
+      "copied": "An kwafi hanya",
+      "regenerate": "Sabunta",
+      "regenerated": "Sabuwar lamba ta shirya. Buga sabuwar fosta.",
+      "replaced": "An maye",
+      "guest_page": "Shafin baƙi",
+      "enabled": "Rajistar baƙi tana kunne",
+      "enabled_body": "Kashe ta yana hana lambobin da aka buga aiki har sai ka sake kunnawa.",
+      "display_name": "Sunan ƙungiyar aiki a shafin baƙi",
+      "welcome": "Saƙon maraba",
+      "reasons": "Dalilan ziyara",
+      "reasons_hint": "Baƙin da suka zaɓi “Wani” ana tambayarsu gajeren bayani.",
+      "add_reason": "Ƙara dalili",
+      "new_reason": "Sabon dalili",
+      "reasons_error": "Bar aƙalla dalili ɗaya",
+      "consent": "Yarda da sirri",
+      "consent_text": "Rubutun yarda",
+      "consent_hint": "Ana nuna shi kusa da akwatin da baƙi dole su duba kafin su yi rajista.",
+      "privacy": "Hanyar manufar sirri (ba dole ba)",
+      "ask": "Abin da muke tambaya",
+      "host_search": "Tambayi wanda suke ziyarta",
+      "host_search_body": "Baƙi suna iya nemo mutumin da suka zo gani.",
+      "email_host": "Aika wa mai masauki imel",
+      "email_host_body": "Mutumin da ake ziyarta yana samun imel idan baƙonsa ya iso.",
+      "phone": "Karɓi lambar waya",
+      "phone_body": "Ba dole ba ga baƙi, kuma ana ajiye ta a rajistar ziyara kawai.",
+      "email": "Karɓi adireshin imel",
+      "email_body": "Ba dole ba ga baƙi. Ana amfani da shi don aika hanyar fita ta taɓawa ɗaya.",
+      "host_scope": "Wanda baƙi za su iya zaɓa a matsayin mai masauki",
+      "scope": {
+        "all": "Kowa a wurin aiki",
+        "admins": "Masu shi da masu gudanarwa kawai",
+        "custom": "Zaɓaɓɓu kaɗan"
+      },
+      "closing": "Rufewa da ajiye ziyarori",
+      "auto_close": "Rufe buɗaɗɗun ziyarori da",
+      "auto_close_body": "Baƙin da har yanzu suke ciki ana yi musu alamar an rufe kai tsaye.",
+      "retention": "Goge ziyarori bayan",
+      "retention_body": "Ziyarorin da suka fi wannan tsufa ana goge su har abada.",
+      "save": "Ajiye saituna",
+      "access": "Wa zai iya ganin baƙi",
+      "access_body": "Tsaro suna iya fitar da baƙi, yin alama, soke da fitar da bayanai. Masu karɓar baƙi suna iya ganin rajista da fitar da baƙi. Masu shi da masu gudanarwa koyaushe suna da cikakken iko.",
+      "roles": {
+        "full": "Cikakken iko",
+        "security": "Tsaro",
+        "reception": "Karɓar baƙi",
+        "none": "Babu iko"
+      },
+      "audit_any": "Kowane aiki",
+      "audit_empty": "Ba a rubuta komai ba tukuna",
+      "audit_empty_body": "Fitarwa ta tilas, sokewa, alamu, gogewa, fitarwa da canje-canjen saiti suna bayyana a nan.",
+      "actions": {
+        "FORCE_CHECKOUT": "Ya fitar da baƙo",
+        "VOID": "Ya soke ziyara",
+        "DELETE": "Ya goge ziyara",
+        "LOCATION_CHANGE": "Ya canza wuri"
+      }
+    },
+    "checkin": {
+      "tabs": {
+        "log": "Rajistar baƙi",
+        "inside": "Masu cikin gini yanzu"
+      },
+      "search": "Suna, waya, imel ko lamba",
+      "range": {
+        "today": "Yau",
+        "yesterday": "Jiya"
+      },
+      "any_status": "Kowane matsayi",
+      "status": {
+        "IN_BUILDING": "Yana cikin gini",
+        "CHECKED_OUT": "Ya fita",
+        "AUTO_CLOSED": "An rufe kai tsaye",
+        "VOIDED": "An soke"
+      },
+      "empty": "Babu baƙi tukuna",
+      "empty_body": "Ziyarori suna bayyana a nan da zarar baƙo ya duba lambarka.",
+      "no_match": "Babu ziyara da ta dace",
+      "no_match_body": "Gwada wata matattara ko wani lokaci.",
+      "host_line": "{reason} · mai masauki {host}",
+      "flagged": "An yi alama",
+      "export": "Fitar",
+      "check_out": "Fitar",
+      "check_out_title": "A fitar da {name}?",
+      "check_out_body": "Ya yi rajista da {time}. Za a rubuta wannan a matsayin fitarwa ta mai gudanarwa.",
+      "checked_out": "{name} ya fita",
+      "note": "Bayani (ba dole ba)",
+      "flag": "Yi wa ziyara alama",
+      "unflag": "Cire alama",
+      "flag_body": "Ziyarorin da aka yi wa alama suna fitowa a rajista don a sake duba su.",
+      "flagged_toast": "An yi wa ziyara alama",
+      "unflagged_toast": "An cire alama",
+      "void": "Soke ziyara",
+      "void_body": "Yi amfani da wannan don shirme ko gwaji. Ana ajiye shi a rajista a matsayin wanda aka soke.",
+      "voided": "An soke ziyara",
+      "delete_title": "A goge ziyarar {name}?",
+      "delete_body": "Yi amfani da wannan idan baƙo ya nemi a cire bayanansa. Ba za a iya dawo da shi daga nan ba.",
+      "deleted": "An goge ziyara",
+      "email": "Imel",
+      "location": "Wuri",
+      "reason": "Dalili",
+      "host": "Mai masauki",
+      "locations": "Wurare",
+      "locations_body": "Fiye da ƙofa ko reshe ɗaya? Ba kowane lambarsa ta dindindin. Kowane wuri yana riƙe ziyarorinsa.",
+      "new_location": "Sabon wuri",
+      "location_name": "Suna",
+      "address": "Adireshi (ba dole ba)",
+      "download": "Sauke",
+      "limits": "Iyakoki",
+      "limit_phone": "Rajistar da aka yarda da ita a kowace waya cikin minti 10",
+      "limit_org": "Rajistar da aka yarda da ita ga duk ƙungiyar aiki cikin minti 10",
+      "limit_codes": "Lambobin fita marasa daidai kafin a dakata",
+      "limit_flag": "Yi wa ziyarorin da suka gajarta da (daƙiƙa) alama",
+      "limit_flag_body": "Ziyarar da aka rufe da sauri haka mai yiwuwa duba hoto ce."
+    }
   },
   "welcome": {
     "all_in_one_place": "duka a wuri ɗaya",
@@ -2758,8 +2972,6 @@
     "not_started": "Ba a fara ba",
     "rhythm": "Tsarin ka",
     "performance": "Ƙwazo",
-    "streak_title": "Jere na kwana 3 a kan lokaci",
-    "streak_body": "Mataki 1 · maki 360 · 140 zuwa mataki 2",
     "invite_title": "Gayyaci ƙungiyar ka da abokan ciniki",
     "invite_body": "Abokan ciniki suna ganin abin da ka yarda kawai: ci gaba, fayiloli, takardun kuɗi da jadawali.",
     "new_client": "Sabon abokin ciniki",
@@ -3038,7 +3250,14 @@
     "first_name_hint": "Sunan su, daga katin maraba",
     "first_note": "Suna farawa a matsayin Sabo. Duk wanda ya fara kiran su shi zai bibiya.",
     "first_added": "An ƙara {name}",
-    "add": "Ƙara"
+    "add": "Ƙara",
+    "live": {
+      "theme": "Jigo",
+      "role": "Matsayi",
+      "member": "Memba",
+      "name": "Suna",
+      "description": "Bayani (ba dole ba)"
+    }
   },
   "specials": {
     "days_to_go": {
@@ -3187,6 +3406,12 @@
         "fixing": "Ana gyarawa",
         "fixed": "An gyara"
       }
+    },
+    "gate": {
+      "party_size": "Mutane",
+      "fewer": "Rage mutane",
+      "more": "Ƙara mutane",
+      "tomorrow": "Gobe"
     }
   },
   "event": {
@@ -3278,6 +3503,19 @@
       "before": "Kafin",
       "reception": "Karɓar baƙi",
       "after": "Bayan"
+    },
+    "vendor_categories": {
+      "cake": "Kek",
+      "security": "Tsaro",
+      "other": "Wasu"
+    },
+    "live": {
+      "when": "Yaushe",
+      "vendor_status": "Matsayi",
+      "programme_location": "Wuri",
+      "programme_status": {
+        "done": "An gama"
+      }
     }
   },
   "committee": {
@@ -3397,5 +3635,294 @@
       "yoruba": "Yarbanci",
       "pidgin": "Pidgin na Najeriya"
     }
+  },
+  "calendar": {
+    "today": "Yau",
+    "next": "Na gaba",
+    "views": {
+      "month": "Wata"
+    },
+    "all": "Duka",
+    "kinds": {
+      "reminder": "Tunatarwa",
+      "task": "ayyuka",
+      "birthday": "Ranakun haihuwa",
+      "milestone": "Matakai"
+    },
+    "kind": {
+      "reminder": "Tunatarwa",
+      "birthday": "Ranar haihuwa",
+      "milestone": "Mataki"
+    },
+    "act": {
+      "open": "Buɗe",
+      "review": "Duba",
+      "details": "Cikakkun bayanai"
+    },
+    "requests": {
+      "from": "daga {name}"
+    },
+    "meeting": {
+      "people": "Mutane",
+      "note": "Rubutu",
+      "accept": "Karɓa",
+      "decline": "Ƙi",
+      "date": "Kwanan wata",
+      "start": "Fara"
+    },
+    "book": {
+      "title_label": "Take",
+      "note_label": "Bayani (ba dole ba)"
+    },
+    "reminder": {
+      "date": "Rana",
+      "save": "Ajiye",
+      "edit": "Gyara"
+    }
+  },
+  "admin": {
+    "group": "Wurin aiki",
+    "titles": {
+      "business": "Masu amfani"
+    },
+    "members": {
+      "search": "Nemo suna ko imel",
+      "no_users": "Babu mai amfani da ya dace.",
+      "add_user": "Ƙara mai amfani",
+      "filters": {
+        "all": "Duka",
+        "active": "Yana aiki",
+        "invited": "An gayyata",
+        "admins": "Masu gudanarwa",
+        "deactivated": "An kashe"
+      },
+      "status": {
+        "active": "Yana aiki",
+        "invited": "An gayyata",
+        "suspended": "An kashe"
+      },
+      "roles": {
+        "owner": "Mai shi",
+        "admin": "Mai gudanarwa",
+        "member": "Memba"
+      },
+      "reports_to": "Yana kai rahoto ga {name}",
+      "job_title": "Matsayin aiki",
+      "team": "Ƙungiya",
+      "admin_access": "Ikon gudanarwa",
+      "admin_access_body": "Yana ƙara Masu amfani, Tsarin ma'aikata, Nau'o'in amincewa, da Saitunan kamfani. Suna riƙe ayyukansu a matsayin mai amfani na gaba ɗaya.",
+      "now_admin": "{name} ya zama mai gudanarwa",
+      "admin_removed": "An cire ikon gudanarwa daga {name}",
+      "workspace_owner": "Mai wurin aiki",
+      "cant_change_own": "Ba za ka iya canza ikonka ba",
+      "deactivate": "Kashe",
+      "deactivate_title": "Kashe {name}",
+      "deactivated": "An kashe {name}",
+      "reactivate": "Sake kunnawa",
+      "restores_access": "Yana mayar da shiga",
+      "reactivated": "An sake kunna {name}",
+      "removed": "An cire {name}",
+      "resent_to": "An sake aika gayyata zuwa {email}",
+      "cancelled": "An soke gayyata"
+    },
+    "invite": {
+      "title": "Ƙara masu amfani",
+      "body": "Sababbin masu amfani suna shiga a matsayin masu amfani na gaba ɗaya kuma suna samun imel ɗin gayyata mai aiki na kwana 7.",
+      "first_name": "Sunan farko",
+      "last_name": "Sunan iyali",
+      "email": "Imel na aiki",
+      "job_title": "Matsayin aiki",
+      "job_hint": "misali Mai nazarin bayanai",
+      "another": "Ƙara wani bayan wannan",
+      "send": "Ƙara ka aika gayyata",
+      "sent_to": "An aika gayyata zuwa {email}"
+    },
+    "routines": {
+      "title": "Ayyukan yau da kullum",
+      "intro": "Rahotanni masu maimaituwa da mutane ke rubutawa daga allon bayanansu. Saitunan suna yanke wanda zai rubuta, yaushe, me zai cike, da ko rubutu a makare yana ƙidaya.",
+      "filters": {
+        "all": "Duka",
+        "active": "Yana aiki",
+        "paused": "An dakatar"
+      },
+      "title_label": "Take",
+      "everyone": "Kowa",
+      "person": "Mutum ɗaya",
+      "pick_team": "Zaɓi ƙungiya",
+      "pick_person": "Zaɓi mutum",
+      "freq": {
+        "daily": "Kowace rana",
+        "weekdays": "Ranakun aiki",
+        "weekly": "Kowane mako",
+        "monthly": "Kowane wata"
+      },
+      "weekday": "Rana",
+      "review": "Duba",
+      "priority": "Muhimmanci",
+      "saved": "An ajiye aikin yau da kullum",
+      "cell": {
+        "logged": "An rubuta",
+        "waiting": "Ana jiran dubawa",
+        "reviewed": "An duba"
+      },
+      "need_title": "Ba aikin yau da kullum take",
+      "remove": "Cire"
+    },
+    "approvals": {
+      "title": "Nau'o'in amincewa da izini",
+      "intro": "Waɗannan dokoki suna cikin Sabi Pipu TMS. Canza wanda ke amincewa ta hanyar gyara layukan rahoto, shugabannin ƙungiya, da manajojin aiki.",
+      "rules": {
+        "project": "Aikin aikin aiki",
+        "project_body": "Yana bin tsarin amincewar aikin aiki: manajan aiki kawai, manajan aiki tare da mataimakinsa a matsayin madadi, ko kowanne daga cikinsu, wanda ya fara.",
+        "team": "Aikin ƙungiya",
+        "team_body": "Shugaban ƙungiya ne ke amincewa. Idan shugaba ne aka ba aikin, mai ba da aiki ne ke amincewa.",
+        "standalone": "Aiki shi kaɗai ko mai maimaituwa",
+        "standalone_body": "Manajan layin wanda aka ba aiki ne ke amincewa. Idan babu, mai ba da aiki ne ke amincewa. Ayyukan da ka ba kanka na kai ne kuma ba su da matakin amincewa.",
+        "self": "Ba za ka taɓa amincewa da naka ba",
+        "self_body": "Wanda aka ba aiki ba ya taɓa amincewa da aikinsa. Aikin aikin aiki da aka ba wa mai amincewa ɗaya tilo na aikin ana ƙin shi."
+      },
+      "roles": "Matsayi",
+      "level": {
+        "yes": "An yarda",
+        "no": "Ba a yarda ba",
+        "some": "A wasu lokuta"
+      },
+      "perm": {
+        "settings": "Sabunta saitunan wurin aiki da tambari",
+        "invite": "Gayyaci mutane ka saita matsayi",
+        "invite_note": "Masu shi ne kawai ke ba da matsayin mai shi",
+        "deactivate": "Kashe, sake kunnawa, da cire membobi",
+        "teams": "Ƙirƙiri ƙungiyoyi ka saita shugaba",
+        "projects": "Ƙirƙiri ayyukan aiki",
+        "projects_note": "Wanda ya ƙirƙira ya zama manajan aiki",
+        "tasks": "Ƙirƙiri da ba da ayyuka",
+        "approve": "Amince ko dawo da abin da aka miƙa",
+        "approve_note": "Mai amincewar da aka tura wa kawai",
+        "dashboard": "Duba allon bayanan ƙungiyar aiki",
+        "confidential": "Duba ayyukan sirri",
+        "confidential_note": "Sai idan an zaɓa; ba a ƙara masu gudanarwa kai tsaye",
+        "delete": "Goge wurin aiki",
+        "delete_note": "Mai shi wanda ya ƙirƙira shi"
+      }
+    },
+    "settings": {
+      "title": "Saitunan kamfani",
+      "workspace": "Wurin aiki",
+      "name": "Sunan ƙungiyar aiki",
+      "industry": "Masana'antu",
+      "choose": "Zaɓi…",
+      "industries": {
+        "Other": "Wasu"
+      },
+      "timezone": "Yankin lokaci",
+      "working_hours": "Lokutan aiki",
+      "to": "zuwa",
+      "working_days": "Ranakun aiki",
+      "defaults": "Na asali",
+      "visibility": "Ganuwar aiki ta asali",
+      "public": "Na kowa",
+      "confidential": "Sirri",
+      "points": "Maki",
+      "points_body": "Ba da maki +20 ga kowane aikin da aka amince da shi",
+      "badges": "Lambobin yabo",
+      "badges_body": "Jerin nasara, daidai a karon farko, da matakai",
+      "board": "Jerin gwanaye",
+      "board_body": "Nuna manyan 5 a allon bayanai",
+      "save": "Ajiye canje-canje",
+      "saved": "An ajiye saitunan wurin aiki",
+      "need_day": "Zaɓi aƙalla ranar aiki ɗaya"
+    },
+    "try_again": "Sake gwadawa",
+    "org": {
+      "title": "Tsarin ma'aikata",
+      "find": "Nemo mutum"
+    },
+    "add_modes": {
+      "one": "Mutum ɗaya",
+      "several": "Da yawa a lokaci ɗaya"
+    },
+    "bulk": {
+      "send": "Aika gayyatai",
+      "done": "An gama"
+    },
+    "link": {
+      "copy": "Kwafi hanya",
+      "copied": "An kwafi hanya"
+    },
+    "requests": {
+      "approve": "Amince"
+    }
+  },
+  "project": {
+    "add_task": "Ƙara aiki",
+    "tabs": {
+      "overview": "Taƙaitawa",
+      "files": "Fayiloli",
+      "people": "Mutane",
+      "reports": "Rahotanni"
+    },
+    "next_milestone": "Mataki na gaba",
+    "on_time": "A kan lokaci",
+    "needs_attention": "Yana buƙatar kulawa",
+    "milestones": "Matakai",
+    "add": "Ƙara",
+    "due": "Ƙarshe {date}",
+    "del": {
+      "not_started": "Ba a fara ba",
+      "in_progress": "Ana kan aiki",
+      "returned": "An dawo da shi"
+    },
+    "review": "Duba",
+    "submit_for_review": "Miƙa don dubawa",
+    "health": {
+      "title": "Lafiya",
+      "green": "Yana tafiya daidai",
+      "amber": "Yana cikin haɗari",
+      "red": "Ya kauce hanya"
+    },
+    "open_item": "Buɗe",
+    "activity": "Ayyukan baya",
+    "work": {
+      "all": "Duka",
+      "today": "Yau",
+      "upcoming": "Mai zuwa",
+      "done": "An gama"
+    },
+    "sheet": {
+      "owner": "Mai shi",
+      "due": "Lokacinsa ya yi",
+      "tasks": "ayyuka",
+      "return": "Dawo da shi"
+    },
+    "add_deliverable": {
+      "name": "Suna",
+      "owner": "Mai shi"
+    },
+    "need_reason": "Faɗi abin da ya kamata ya canza",
+    "ctl": {
+      "critical": "Mai muhimmanci sosai",
+      "members": "Membobi",
+      "overdue": "Lokaci ya wuce",
+      "none": "Babu",
+      "attention": "Yana buƙatar kulawa",
+      "approve": "Amince",
+      "decline": "Ƙi",
+      "gate_status": {
+        "notStarted": "Ba a fara ba",
+        "approved": "ya amince da"
+      },
+      "close": "Rufe",
+      "closed": "An rufe",
+      "risk_closed": "An rufe",
+      "change_status": {
+        "approved": "ya amince da"
+      },
+      "finish": "Gama"
+    }
+  },
+  "password_reset": {
+    "send_link": "Aika hanyar sake saitawa",
+    "back_to_sign_in": "Koma wurin shiga",
+    "new_password": "Sabuwar kalmar sirri"
   }
 }

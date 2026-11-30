@@ -68,7 +68,9 @@ class _TmsConfirmDialog extends StatelessWidget {
       borderRadius: BorderRadius.circular(15),
     );
     const buttonSize = Size(0, 50);
-    const label = TextStyle(fontSize: 15, fontWeight: FontWeight.w700);
+    final label = Theme.of(
+      context,
+    ).textTheme.labelLarge?.copyWith(fontSize: 15, fontWeight: FontWeight.w700);
     return SafeArea(
       child: Center(
         child: Padding(

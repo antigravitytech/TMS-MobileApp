@@ -2,6 +2,7 @@ import 'dart:ui' as ui;
 import 'package:auto_route/auto_route.dart';
 import 'package:easy_localization/easy_localization.dart';
 import '../../../shared/widgets/tms_chip.dart';
+import '../../../shared/widgets/tms_form_section.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -165,6 +166,7 @@ class _NewTaskScreenState extends ConsumerState<NewTaskScreen> {
     return DesignPage(
       title: context.tr('common.new_task'),
       headerTop: 12,
+      gap: DesignSpace.section,
       leading: DesignIcon(
         icon: TmsIcons.close,
         label: context.tr('common.back'),
@@ -186,150 +188,126 @@ class _NewTaskScreenState extends ConsumerState<NewTaskScreen> {
                     },
             ),
       children: [
-        TextField(
-          controller: title,
-          onChanged: (_) => setState(() {}),
-          style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w700),
-          decoration: InputDecoration(
-            border: UnderlineInputBorder(),
-            hintText: context.tr('tasks.what_needs_doing'),
-            isDense: true,
-          ),
-        ),
-        TextField(
-          controller: description,
-          maxLines: 2,
-          decoration: InputDecoration(
-            border: InputBorder.none,
-            hintText: context.tr('tasks.description_hint'),
-            isDense: true,
-          ),
-        ),
-        DesignLabel(context.tr('tasks.type')),
-        _TaskTypeSwitch(
-          type: type,
-          onChanged: (t) => setState(() {
-            type = t;
-            place = null;
-          }),
-        ),
-        if (type != TaskType.standalone)
-          DesignCard(
-            onTap: places.isEmpty ? null : () => _pickPlace(places),
-            child: Row(
-              children: [
-                Icon(
-                  type == TaskType.recurring ? TmsIcons.history : TmsIcons.work,
-                  color: type == TaskType.recurring
-                      ? DesignColor.teal
-                      : context.lavender,
-                  size: 20,
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Text(
-                    type == TaskType.recurring
-                        ? context.tr('tasks.every_weekday_by_5_00_pm')
-                        : chosenPlace?.$2 ?? context.tr('tasks.none_to_pick'),
-                    style: const TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ),
-                if (places.length > 1)
-                  Icon(TmsIcons.chevronNext, size: 16, color: context.muted),
-              ],
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: DesignSpace.item,
+          children: [
+            TextField(
+              controller: title,
+              onChanged: (_) => setState(() {}),
+              style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w700),
+              decoration: InputDecoration(
+                border: UnderlineInputBorder(),
+                hintText: context.tr('tasks.what_needs_doing'),
+                isDense: true,
+              ),
             ),
-          ),
-        DesignLabel(context.tr('tasks.assign_to')),
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: Row(
+            TextField(
+              controller: description,
+              maxLines: 2,
+              decoration: InputDecoration(
+                border: InputBorder.none,
+                hintText: context.tr('tasks.description_hint'),
+                isDense: true,
+              ),
+            ),
+          ],
+        ),
+        TmsFormSection(
+          label: context.tr('tasks.type'),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: DesignSpace.item,
             children: [
-              for (final p in people)
-                SizedBox(
-                  width: 68,
-                  child: GestureDetector(
-                    onTap: () => setState(() => person = p),
-                    child: Column(
-                      children: [
-                        AnimatedContainer(
-                          duration: DesignMotion.fast,
-                          padding: const EdgeInsets.all(3),
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            border: Border.all(
-                              color: p.id == assignee.id
-                                  ? DesignColor.purple
-                                  : Colors.transparent,
-                              width: 2,
-                            ),
-                          ),
-                          child: CircleAvatar(
-                            radius: 24,
-                            backgroundColor: kitPerson(p.name).$2,
-                            child: Text(
-                              kitPerson(p.name).$1,
-                              style: const TextStyle(
-                                color: DesignColor.ink,
-                                fontWeight: FontWeight.w700,
-                                fontSize: 15,
-                              ),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 5),
-                        Text(
-                          personLabel(p),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: p.id == assignee.id
-                                ? context.foreground
-                                : context.muted,
+              _TaskTypeSwitch(
+                type: type,
+                onChanged: (t) => setState(() {
+                  type = t;
+                  place = null;
+                }),
+              ),
+              if (type != TaskType.standalone)
+                DesignCard(
+                  onTap: places.isEmpty ? null : () => _pickPlace(places),
+                  child: Row(
+                    children: [
+                      Icon(
+                        type == TaskType.recurring
+                            ? TmsIcons.history
+                            : TmsIcons.work,
+                        color: type == TaskType.recurring
+                            ? DesignColor.teal
+                            : context.lavender,
+                        size: 20,
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text(
+                          type == TaskType.recurring
+                              ? context.tr('tasks.every_weekday_by_5_00_pm')
+                              : chosenPlace?.$2 ??
+                                    context.tr('tasks.none_to_pick'),
+                          style: const TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
                           ),
                         ),
-                      ],
-                    ),
+                      ),
+                      if (places.length > 1)
+                        Icon(
+                          TmsIcons.chevronNext,
+                          size: 16,
+                          color: context.muted,
+                        ),
+                    ],
                   ),
                 ),
             ],
           ),
         ),
-        DesignLabel(context.tr('tasks.due')),
-        _TaskDueOptions(
-          due: due,
-          custom: customDue,
-          today: _today,
-          friday: _friday,
-          onChanged: (day, {required custom}) => setState(() {
-            due = day;
-            customDue = custom;
-          }),
+        TmsFormSection(
+          label: context.tr('tasks.assign_to'),
+          child: _TaskAssignees(
+            people: people,
+            selected: assignee,
+            label: personLabel,
+            onSelected: (p) => setState(() => person = p),
+          ),
         ),
-        DesignLabel(
-          context.tr('tasks.this_becomes_the_original_target_it_never'),
+        TmsFormSection(
+          label: context.tr('tasks.due'),
+          helper: context.tr('tasks.this_becomes_the_original_target_it_never'),
+          child: _TaskDueOptions(
+            due: due,
+            custom: customDue,
+            today: _today,
+            friday: _friday,
+            onChanged: (day, {required custom}) => setState(() {
+              due = day;
+              customDue = custom;
+            }),
+          ),
         ),
-        DesignLabel(context.tr('common.priority')),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            for (final (i, p) in TaskPriority.values.indexed)
-              _TaskChip(
-                taskPriorityText(context, p),
-                selected: priority == p,
-                color: [
-                  context.muted,
-                  DesignColor.amber,
-                  const Color(0xfff59562),
-                  DesignColor.red,
-                ][i],
-                onTap: () => setState(() => priority = p),
-              ),
-          ],
+        TmsFormSection(
+          label: context.tr('common.priority'),
+          child: Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final (i, p) in TaskPriority.values.indexed)
+                _TaskChip(
+                  taskPriorityText(context, p),
+                  selected: priority == p,
+                  color: [
+                    context.muted,
+                    DesignColor.amber,
+                    const Color(0xfff59562),
+                    DesignColor.red,
+                  ][i],
+                  onTap: () => setState(() => priority = p),
+                ),
+            ],
+          ),
         ),
         _TaskPrivacy(
           value: confidential,

@@ -74,6 +74,7 @@ class LiveProfileRepository implements ProfileRepository {
         points: (game['points'] as num).toInt(),
         level: (game['level'] as num).toInt(),
         streak: (game['streak'] as num).toInt(),
+        pointsToNextLevel: (game['points_to_next_level'] as num?)?.toInt(),
         earned: {
           for (final b in (game['badges'] as List? ?? const []).cast<_Json>())
             if (b['earned'] == true) ?badgeFromKey(b['key'] as String? ?? ''),

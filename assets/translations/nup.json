@@ -6,6 +6,21 @@
       "submitted": "A yi o",
       "team": "Egbe",
       "in_progress": "Be tun"
+    },
+    "people": "Eza",
+    "tasks": "Eyin",
+    "priority": {
+      "medium": "Ni tsakiya",
+      "high": "Gbangba",
+      "critical": "Gbangba gan",
+      "low": "Wangi"
+    },
+    "actions": {
+      "save": "Ga"
+    },
+    "details": {
+      "notify": "Labari",
+      "files": "Fayil"
     }
   },
   "common": {
@@ -37,7 +52,8 @@
     "tasks": "Eyin",
     "team": "Egbe",
     "today": "Ezangi",
-    "tomorrow": "Tsuwo"
+    "tomorrow": "Tsuwo",
+    "cancel": "Kpe"
   },
   "files": {
     "upload": "Dora"
@@ -179,7 +195,10 @@
     "next": {
       "class": "Eza egbe"
     },
-    "add": "Ka ye"
+    "add": "Ka ye",
+    "live": {
+      "member": "Eza egbe"
+    }
   },
   "specials": {
     "reports": "Rahoto",
@@ -189,10 +208,19 @@
     "days": {
       "today": "Ezangi",
       "tomorrow": "Tsuwo"
+    },
+    "gate": {
+      "party_size": "Eza",
+      "tomorrow": "Tsuwo"
     }
   },
   "event": {
-    "next": "Lo gaba"
+    "next": "Lo gaba",
+    "live": {
+      "programme_status": {
+        "done": "O kpe"
+      }
+    }
   },
   "committee": {
     "live": {
@@ -205,5 +233,93 @@
       }
     },
     "save": "Ga"
+  },
+  "calendar": {
+    "today": "Ezangi",
+    "next": "Lo gaba",
+    "kinds": {
+      "task": "Eyin"
+    },
+    "act": {
+      "open": "Kpe"
+    },
+    "meeting": {
+      "people": "Eza"
+    },
+    "reminder": {
+      "save": "Ga",
+      "edit": "Gyara"
+    }
+  },
+  "admin": {
+    "titles": {
+      "business": "Eza"
+    },
+    "members": {
+      "roles": {
+        "owner": "Nya emi",
+        "member": "Eza egbe"
+      },
+      "team": "Egbe"
+    },
+    "bulk": {
+      "done": "O kpe"
+    }
+  },
+  "project": {
+    "tabs": {
+      "files": "Fayil",
+      "people": "Eza",
+      "reports": "Rahoto"
+    },
+    "add": "Ka ye",
+    "del": {
+      "not_started": "A ma tan",
+      "in_progress": "Be tun",
+      "returned": "A ya kpe"
+    },
+    "open_item": "Kpe",
+    "work": {
+      "today": "Ezangi",
+      "done": "O kpe"
+    },
+    "sheet": {
+      "owner": "Nya emi",
+      "tasks": "Eyin"
+    },
+    "add_deliverable": {
+      "owner": "Nya emi"
+    },
+    "ctl": {
+      "critical": "Gbangba gan",
+      "overdue": "Gan wo",
+      "gate_status": {
+        "notStarted": "A ma tan"
+      },
+      "close": "Gun"
+    }
+  },
+  "visitors": {
+    "setup": {
+      "tabs": {
+        "settings": "Saitin"
+      },
+      "desks_title": {
+        "family": "Emi"
+      }
+    },
+    "checkin": {
+      "range": {
+        "today": "Ezangi",
+        "yesterday": "Sangi"
+      },
+      "download": "Sauke"
+    }
+  },
+  "attendance": {
+    "settings": {
+      "tab": "Saitin",
+      "add": "Ka ye"
+    }
   }
 }

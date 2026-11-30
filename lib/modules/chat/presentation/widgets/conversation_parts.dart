@@ -6,8 +6,12 @@ class _ConversationHeader extends StatelessWidget {
     required this.peer,
     this.status,
     this.call = true,
+    this.onDetails,
   });
   final ChatRow peer;
+
+  /// Opens pinned messages, files and notifications for server threads.
+  final VoidCallback? onDetails;
   final String? status;
 
   /// Calls have no backend yet, so server threads leave the button out.
@@ -54,6 +58,12 @@ class _ConversationHeader extends StatelessWidget {
             ],
           ),
         ),
+        if (onDetails != null)
+          IconButton(
+            icon: const Icon(TmsIcons.more, size: 20),
+            tooltip: context.tr('chat.details.open'),
+            onPressed: onDetails,
+          ),
         if (call)
           Tooltip(
             message: context.tr('chat.voice_call'),

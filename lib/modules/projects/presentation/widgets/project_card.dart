@@ -222,6 +222,18 @@ class _ProjectCard extends StatelessWidget {
                             ),
                           ],
                         ),
+                      Consumer(
+                        builder: (context, ref, _) => DesignButton(
+                          context.tr('project.open'),
+                          icon: TmsIcons.arrowForward,
+                          onPressed: () {
+                            ref
+                                .read(openedProjectProvider.notifier)
+                                .open(project.id, project.name);
+                            TmsRoute.project.open(context);
+                          },
+                        ),
+                      ),
                       Row(
                         spacing: 6,
                         children: [

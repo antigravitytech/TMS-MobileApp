@@ -6,6 +6,21 @@
       "submitted": "Nyia",
       "team": "Byin",
       "in_progress": "Mi a̱kpat"
+    },
+    "people": "A̱niet",
+    "tasks": "A̱kpat",
+    "priority": {
+      "medium": "Zwuo",
+      "high": "A̱shong",
+      "critical": "A̱shong kya",
+      "low": "A̱byin"
+    },
+    "actions": {
+      "save": "Gbat"
+    },
+    "details": {
+      "notify": "Labari",
+      "files": "Fayil"
     }
   },
   "common": {
@@ -37,7 +52,8 @@
     "tasks": "A̱kpat",
     "team": "Byin",
     "today": "Swa̱",
-    "tomorrow": "Ka̱nkan"
+    "tomorrow": "Ka̱nkan",
+    "cancel": "Ba̱t"
   },
   "files": {
     "upload": "Ta̱m"
@@ -179,7 +195,10 @@
     "next": {
       "class": "A̱niet byin"
     },
-    "add": "Ta̱m"
+    "add": "Ta̱m",
+    "live": {
+      "member": "A̱niet byin"
+    }
   },
   "specials": {
     "reports": "Ripot",
@@ -189,10 +208,19 @@
     "days": {
       "today": "Swa̱",
       "tomorrow": "Ka̱nkan"
+    },
+    "gate": {
+      "party_size": "A̱niet",
+      "tomorrow": "Ka̱nkan"
     }
   },
   "event": {
-    "next": "Tak"
+    "next": "Tak",
+    "live": {
+      "programme_status": {
+        "done": "Kyang"
+      }
+    }
   },
   "committee": {
     "live": {
@@ -205,5 +233,93 @@
       }
     },
     "save": "Gbat"
+  },
+  "calendar": {
+    "today": "Swa̱",
+    "next": "Tak",
+    "kinds": {
+      "task": "A̱kpat"
+    },
+    "act": {
+      "open": "Huk"
+    },
+    "meeting": {
+      "people": "A̱niet"
+    },
+    "reminder": {
+      "save": "Gbat",
+      "edit": "Bwak"
+    }
+  },
+  "admin": {
+    "titles": {
+      "business": "A̱niet"
+    },
+    "members": {
+      "roles": {
+        "owner": "A̱gwam",
+        "member": "A̱niet byin"
+      },
+      "team": "Byin"
+    },
+    "bulk": {
+      "done": "Kyang"
+    }
+  },
+  "project": {
+    "tabs": {
+      "files": "Fayil",
+      "people": "A̱niet",
+      "reports": "Ripot"
+    },
+    "add": "Ta̱m",
+    "del": {
+      "not_started": "A̱ zang ba",
+      "in_progress": "Mi a̱kpat",
+      "returned": "Byen"
+    },
+    "open_item": "Huk",
+    "work": {
+      "today": "Swa̱",
+      "done": "Kyang"
+    },
+    "sheet": {
+      "owner": "A̱gwam",
+      "tasks": "A̱kpat"
+    },
+    "add_deliverable": {
+      "owner": "A̱gwam"
+    },
+    "ctl": {
+      "critical": "A̱shong kya",
+      "overdue": "Tazwa nyia",
+      "gate_status": {
+        "notStarted": "A̱ zang ba"
+      },
+      "close": "Kpat"
+    }
+  },
+  "visitors": {
+    "setup": {
+      "tabs": {
+        "settings": "Saitin"
+      },
+      "desks_title": {
+        "family": "A̱ywan"
+      }
+    },
+    "checkin": {
+      "range": {
+        "today": "Swa̱",
+        "yesterday": "Ka̱ndang"
+      },
+      "download": "Shyia"
+    }
+  },
+  "attendance": {
+    "settings": {
+      "tab": "Saitin",
+      "add": "Ta̱m"
+    }
   }
 }

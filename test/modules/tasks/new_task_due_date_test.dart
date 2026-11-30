@@ -52,7 +52,10 @@ void main() {
         tester.element(find.byType(NewTaskScreen)),
       );
       final pickDate = find.text('Pick a date');
+      // Centre it in the list so the footer button doesn't take the tap.
       await tester.ensureVisible(pickDate);
+      await tester.drag(find.byType(ListView).first, const Offset(0, -120));
+      await tester.pumpAndSettle();
       await tester.tap(pickDate);
       await tester.pumpAndSettle();
 

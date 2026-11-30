@@ -8,9 +8,13 @@ class _LiveMessage extends StatelessWidget {
     required this.onRetry,
     required this.onHeart,
     required this.onVote,
+    required this.onReact,
   });
   final ChatMessage message;
+
+  /// [onHeart] opens the message actions; [onReact] toggles one emoji.
   final VoidCallback onRetry, onHeart;
+  final ValueChanged<String> onReact;
   final ValueChanged<String> onVote;
 
   @override
@@ -40,6 +44,34 @@ class _LiveMessage extends StatelessWidget {
               _PollCard(poll: poll, onVote: m.local ? null : onVote),
             if (m.body.isNotEmpty) Text(m.body),
             if (m.attachments.isNotEmpty) _MessageAttachments(m.attachments),
+            if (m.reactions.isNotEmpty)
+              Wrap(
+                spacing: 6,
+                runSpacing: 4,
+                children: [
+                  for (final r in m.reactions)
+                    InkWell(
+                      borderRadius: BorderRadius.circular(12),
+                      onTap: () => onReact(r.emoji),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 7,
+                          vertical: 2,
+                        ),
+                        decoration: BoxDecoration(
+                          color: r.mine
+                              ? DesignColor.purple.withValues(alpha: .28)
+                              : context.raised,
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Text(
+                          '${r.emoji} ${r.count}',
+                          style: const TextStyle(fontSize: 12),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
             Row(
               mainAxisSize: MainAxisSize.min,
               spacing: 4,
@@ -49,7 +81,14 @@ class _LiveMessage extends StatelessWidget {
                   style: TextStyle(fontSize: 11, color: context.muted),
                 ),
                 if (m.mine) _DeliveryMark(m),
-                if (m.hearts > 0) ...[
+                if (m.pinned)
+                  Icon(TmsIcons.pin, size: 12, color: context.lavender),
+                if (m.edited)
+                  Text(
+                    context.tr('chat.actions.edited'),
+                    style: TextStyle(fontSize: 11, color: context.muted),
+                  ),
+                if (m.reactions.isEmpty && m.hearts > 0) ...[
                   Icon(
                     TmsIcons.heart,
                     size: 14,

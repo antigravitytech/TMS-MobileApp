@@ -91,7 +91,12 @@ class _LiveBusinessHomeState extends ConsumerState<_LiveBusinessHome> {
                     onRefresh: widget.refresh,
                     child: SingleChildScrollView(
                       physics: const AlwaysScrollableScrollPhysics(),
-                      padding: const EdgeInsets.fromLTRB(20, 14, 20, 16),
+                      padding: const EdgeInsets.fromLTRB(
+                        20,
+                        14,
+                        20,
+                        DesignSpace.fabClearance,
+                      ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
@@ -126,7 +131,7 @@ class _LiveBusinessHomeState extends ConsumerState<_LiveBusinessHome> {
                             DesignLabel(context.tr('home.live_partial')),
                           ],
                           if (report != null && reportWeek != null) ...[
-                            const SizedBox(height: 26),
+                            const SizedBox(height: DesignSpace.section),
                             _Heading(
                               context.tr('home.daily_report'),
                               trailing: _LiveReportStatus(
@@ -143,7 +148,7 @@ class _LiveBusinessHomeState extends ConsumerState<_LiveBusinessHome> {
                             ),
                           ],
                           if (!data.failed.contains('due')) ...[
-                            const SizedBox(height: 26),
+                            const SizedBox(height: DesignSpace.section),
                             _Heading(
                               context.tr('home.due_heading'),
                               count: dashboardCount(mine['due_today']),
@@ -164,7 +169,7 @@ class _LiveBusinessHomeState extends ConsumerState<_LiveBusinessHome> {
                             ],
                           ],
                           if (!data.failed.contains('review')) ...[
-                            const SizedBox(height: 26),
+                            const SizedBox(height: DesignSpace.section),
                             _Heading(
                               context.tr('home.awaiting_heading'),
                               count: dashboardCount(review['waiting']),
@@ -212,7 +217,7 @@ class _LiveBusinessHomeState extends ConsumerState<_LiveBusinessHome> {
                             ],
                           ],
                           if (team.isNotEmpty) ...[
-                            const SizedBox(height: 26),
+                            const SizedBox(height: DesignSpace.section),
                             _Heading(context.tr('home.team_today')),
                             const SizedBox(height: 12),
                             DesignCard(
@@ -232,7 +237,7 @@ class _LiveBusinessHomeState extends ConsumerState<_LiveBusinessHome> {
                             ),
                           ],
                           if (upcoming.isNotEmpty) ...[
-                            const SizedBox(height: 26),
+                            const SizedBox(height: DesignSpace.section),
                             _Heading(
                               context.tr('home.coming_up'),
                               trailing: _HomeCaption(

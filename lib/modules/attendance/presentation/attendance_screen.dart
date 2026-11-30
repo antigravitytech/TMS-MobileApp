@@ -7,10 +7,13 @@ import '../../../shared/design/design_tokens.dart';
 import '../../../shared/design/design_widgets.dart';
 import '../../../shared/design/tms_icons.dart';
 import '../../../shared/kit/kit.dart';
+import '../../admin/application/admin_controller.dart'
+    show canManageWorkspaceProvider;
 import '../../tasks/presentation/tasks_screen.dart' show taskErrorMessage;
 import '../../workspace/application/workspace_preview.dart';
 import '../application/attendance_controller.dart';
 import '../domain/attendance.dart';
+import 'widgets/attendance_settings_tab.dart';
 
 part 'widgets/attendance_widgets.dart';
 part 'widgets/attendance_lists.dart';
@@ -76,6 +79,8 @@ class _AttendanceScreenState extends ConsumerState<AttendanceScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final admin = ref.watch(canManageWorkspaceProvider);
+    if (!admin && tab == 3) tab = 0;
     return DesignPage(
       title: context.tr('common.attendance'),
       leading: const SizedBox.shrink(),
@@ -87,7 +92,7 @@ class _AttendanceScreenState extends ConsumerState<AttendanceScreen> {
         ),
       ],
       children: [
-        _AttendanceTabs(tab, (i) => setState(() => tab = i)),
+        _AttendanceTabs(tab, (i) => setState(() => tab = i), settings: admin),
         if (tab == 0) ...[
           _states(
             ref.watch(attendanceTodayProvider),
@@ -129,6 +134,7 @@ class _AttendanceScreenState extends ConsumerState<AttendanceScreen> {
             attendanceBoardProvider,
             (board) => _AttendanceTeam(board),
           ),
+        if (tab == 3) const AttendanceSettingsTab(),
       ],
     );
   }

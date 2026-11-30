@@ -86,6 +86,18 @@ class TasksList extends AsyncNotifier<TaskList> {
   }
 }
 
+/// A status another screen asked My tasks to show, such as "Returned to
+/// me". The Tasks tab applies it once and clears it.
+final taskStatusRequestProvider =
+    NotifierProvider<TaskStatusRequest, TaskStatus?>(TaskStatusRequest.new);
+
+class TaskStatusRequest extends Notifier<TaskStatus?> {
+  @override
+  TaskStatus? build() => null;
+  void show(TaskStatus status) => state = status;
+  void clear() => state = null;
+}
+
 /// The task on the detail screen: the tapped task, passed along so opening
 /// it needs no request. Actions replace it with the server's copy.
 final openedTaskProvider = NotifierProvider<OpenedTask, TaskItem?>(
