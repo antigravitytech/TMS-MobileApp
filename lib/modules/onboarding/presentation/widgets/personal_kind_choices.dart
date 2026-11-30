@@ -19,30 +19,38 @@ class PersonalKindChoices extends StatelessWidget {
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      Text(
-        context.tr('onboarding.setup_personal').toUpperCase(),
-        style: setupLabel(context).copyWith(
-          letterSpacing: 1,
-          fontSize: 11.5,
-          fontWeight: FontWeight.w700,
+      DesignRise(
+        child: Text(
+          context.tr('onboarding.setup_personal').toUpperCase(),
+          style: setupLabel(context).copyWith(
+            letterSpacing: 1,
+            fontSize: 11.5,
+            fontWeight: FontWeight.w700,
+          ),
         ),
       ),
       const SizedBox(height: 8),
-      Text(
-        context.tr('onboarding.setup_personal_title'),
-        style: const TextStyle(
-          fontSize: 28,
-          height: 1.12,
-          letterSpacing: -.7,
-          fontWeight: FontWeight.w700,
+      DesignRise(
+        order: 1,
+        child: Text(
+          context.tr('onboarding.setup_personal_title'),
+          style: const TextStyle(
+            fontSize: 28,
+            height: 1.12,
+            letterSpacing: -.7,
+            fontWeight: FontWeight.w700,
+          ),
         ),
       ),
       const SizedBox(height: 8),
-      Text(
-        context.tr('onboarding.setup_personal_description'),
-        style: setupLabel(
-          context,
-        ).copyWith(fontSize: 15, fontWeight: FontWeight.w400),
+      DesignRise(
+        order: 2,
+        child: Text(
+          context.tr('onboarding.setup_personal_description'),
+          style: setupLabel(
+            context,
+          ).copyWith(fontSize: 15, fontWeight: FontWeight.w400),
+        ),
       ),
       const SizedBox(height: 24),
       for (final kind in const [
@@ -50,10 +58,13 @@ class PersonalKindChoices extends StatelessWidget {
         WorkspaceKind.family,
       ]) ...[
         if (kind == WorkspaceKind.family) const SizedBox(height: 14),
-        _KindCard(
-          kind: kind,
-          selected: selected == kind,
-          onTap: () => onSelected(kind),
+        DesignRise(
+          order: kind == WorkspaceKind.family ? 4 : 3,
+          child: _KindCard(
+            kind: kind,
+            selected: selected == kind,
+            onTap: () => onSelected(kind),
+          ),
         ),
       ],
     ],

@@ -9,7 +9,7 @@ import 'package:sabi_pipu_tms/core/config/environment.dart';
 import 'package:sabi_pipu_tms/core/network/api_response.dart';
 import 'package:sabi_pipu_tms/modules/authentication/data/auth_repository.dart';
 import 'package:sabi_pipu_tms/modules/authentication/domain/account.dart';
-import 'package:sabi_pipu_tms/modules/authentication/presentation/widgets/sign_in_ready.dart';
+import 'package:sabi_pipu_tms/modules/authentication/presentation/widgets/sign_in_loading.dart';
 import 'package:sabi_pipu_tms/router/router_config.dart';
 import 'package:sabi_pipu_tms/router/tms_routes.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -81,9 +81,13 @@ void main() {
     tester.testTextInput.log.clear();
     await tester.ensureVisible(submit);
     await tester.tap(submit);
-    await tester.pumpAndSettle();
+    // Welcome back keeps animating while it loads the day, so pump frames
+    // rather than waiting for it to settle.
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
     expect(repository.attempts, 2);
-    expect(find.byType(SignInReady), findsOneWidget);
+    expect(find.byType(SignInLoading), findsOneWidget);
     expect(finishes().first.arguments, isTrue);
     expect(finishes().where((call) => call.arguments == true), hasLength(1));
   });

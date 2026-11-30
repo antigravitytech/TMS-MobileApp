@@ -5,11 +5,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../core/config/environment.dart';
 import '../l10n/locale_fallbacks.dart';
-import '../modules/authentication/application/account_session.dart';
+import '../modules/settings/application/settings_controller.dart';
 import '../modules/settings/domain/app_language.dart';
-import '../modules/workspace/application/workspace_preview.dart';
 import '../router/router_config.dart';
 import '../theme/tms_theme.dart';
 
@@ -49,15 +47,7 @@ class _LocalizedApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final router = ref.watch(routerConfigProvider);
-    final mode = ref.watch(environmentProvider).isLive
-        ? switch (ref.watch(
-            accountSessionProvider.select((account) => account?.theme),
-          )) {
-            'light' => ThemeMode.light,
-            'dark' => ThemeMode.dark,
-            _ => ThemeMode.system,
-          }
-        : ref.watch(workspacePreviewProvider.select((state) => state.theme));
+    final mode = ref.watch(appThemeModeProvider);
 
     return MaterialApp.router(
       debugShowCheckedModeBanner: false,

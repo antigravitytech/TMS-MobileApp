@@ -264,7 +264,7 @@ void main() {
       expect(router.current.path, TmsRoute.familyTask.path);
       await tester.tap(find.widgetWithText(FilledButton, 'Save'));
       await tester.pumpAndSettle();
-      expect(router.current.path, TmsRoute.home.path);
+      expect(router.currentPath, TmsRoute.home.path);
       expect(find.text('Tomatoes'), findsOneWidget);
     },
   );

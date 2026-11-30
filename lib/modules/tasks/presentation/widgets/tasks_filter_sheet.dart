@@ -75,8 +75,9 @@ class _TaskFilterSheetState extends State<_TaskFilterSheet> {
                 ),
               ],
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 14),
             DesignLabel(context.tr('tasks.sort_by')),
+            const SizedBox(height: 4),
             Container(
               padding: const EdgeInsets.all(4),
               decoration: BoxDecoration(
@@ -115,6 +116,7 @@ class _TaskFilterSheetState extends State<_TaskFilterSheet> {
             ),
             const SizedBox(height: 18),
             DesignLabel(context.tr('common.priority')),
+            const SizedBox(height: 4),
             Wrap(
               spacing: 8,
               runSpacing: 8,
@@ -137,6 +139,7 @@ class _TaskFilterSheetState extends State<_TaskFilterSheet> {
             ),
             const SizedBox(height: 18),
             DesignLabel(context.tr('common.project')),
+            const SizedBox(height: 4),
             Wrap(
               spacing: 8,
               runSpacing: 8,
@@ -189,38 +192,11 @@ class _FilterChoice extends StatelessWidget {
   final VoidCallback onTap;
   final Color? dot;
   @override
-  Widget build(BuildContext context) => Material(
-    color: selected ? context.foreground : Colors.transparent,
-    shape: RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(24),
-      side: BorderSide(color: context.outline),
-    ),
-    child: InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(24),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (dot != null) ...[
-              Container(
-                width: 8,
-                height: 8,
-                decoration: BoxDecoration(color: dot, shape: BoxShape.circle),
-              ),
-              const SizedBox(width: 6),
-            ],
-            Text(
-              label,
-              style: TextStyle(
-                fontSize: 13,
-                color: selected ? context.background : context.muted,
-              ),
-            ),
-          ],
-        ),
-      ),
-    ),
+  Widget build(BuildContext context) => TmsChip(
+    label: label,
+    selected: selected,
+    onTap: onTap,
+    color: dot,
+    dot: dot != null,
   );
 }

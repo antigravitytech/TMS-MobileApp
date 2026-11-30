@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/config/environment.dart';
+import '../../../router/dashboard_tabs.dart';
 import '../../home/application/live_home.dart';
 import '../../home/data/live_space_projection.dart';
 import '../../family/application/family_space.dart';
@@ -11,6 +12,7 @@ import '../../individual/application/individual_space.dart';
 import '../../individual/application/invoice_recovery.dart';
 import '../../individual/data/invoice_documents_repository.dart';
 import '../../individual/presentation/widgets/invoice_document_recovery_card.dart';
+import '../application/workspace_tab_refresh.dart';
 import '../application/workspace_writer.dart';
 
 import '../../../router/tms_routes.dart';
@@ -34,19 +36,31 @@ import '../../../shared/design/tms_icons.dart';
 part 'widgets/workspace_plan_actions.dart';
 
 class WorkspacePlanScreen extends ConsumerWidget {
-  const WorkspacePlanScreen({super.key});
+  const WorkspacePlanScreen({super.key, this.dashboardSection});
+
+  final WorkspaceSection? dashboardSection;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    // Tab switches replace this route with a new query; rebuild for them.
-    context.watchRouter;
+    final page = _buildPage(context, ref);
+    final section = dashboardSection;
+    if (section == null) return page;
+    return DashboardTabRefresh(
+      child: page,
+      onReturn: () => ref.read(refreshWorkspaceTabProvider)(section),
+    );
+  }
+
+  Widget _buildPage(BuildContext context, WidgetRef ref) {
     final live = ref.watch(environmentProvider).isLive;
     final directory = live ? null : ref.watch(localWorkspacesProvider);
     final liveSpace = ref.watch(activeLiveWorkspaceProvider);
     final shell = live && liveSpace != null
         ? liveWorkspaceShell(liveSpace)
         : null;
-    final query = context.routeData.queryParams.getString('section', '');
+    final query =
+        dashboardSection?.name ??
+        context.routeData.queryParams.getString('section', '');
     final base = live ? shell : directory?.asData?.value.active;
     final options = base?.kind.sections ?? const <WorkspaceSection>[];
     final requested = options
@@ -123,7 +137,9 @@ class WorkspacePlanScreen extends ConsumerWidget {
     }
     // Live family visitors are the gate visitor, not guest passes.
     final dedicated = usesHub ? null : sectionScreen(workspace, initial);
-    if (dedicated != null) return dedicated;
+    if (dedicated != null) {
+      return KeyedSubtree(key: ValueKey(workspace.id), child: dedicated);
+    }
     final initialFilter =
         initial.view == WorkspaceView.review &&
             context.routeData.queryParams.getString('status', '') ==
@@ -210,7 +226,6 @@ class _WorkspaceSectionsState extends _WorkspacePlanActions {
           kind: workspace.kind,
           active: TmsRoute.workspacePlan,
           section: section,
-          onSection: selectSection,
         ),
         create: () => workspace.kind == WorkspaceKind.individual
             ? showNewInvoiceSheet(context, workspace.id)
@@ -233,7 +248,6 @@ class _WorkspaceSectionsState extends _WorkspacePlanActions {
         kind: workspace.kind,
         active: special ? TmsRoute.home : TmsRoute.workspacePlan,
         section: section,
-        onSection: selectSection,
       ),
       actions: [
         if (items.isNotEmpty)

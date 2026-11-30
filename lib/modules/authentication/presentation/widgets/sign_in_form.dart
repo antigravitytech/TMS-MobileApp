@@ -15,9 +15,9 @@ extension on _SignInScreenState {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 16,
         children: [
-          DesignEntrance(
+          SlideUpEntrance.ordered(
             order: 2,
-            child: SignInField(
+            child: TmsTextField(
               label: tr('onboarding.email'),
               controller: _email,
               keyboardType: TextInputType.emailAddress,
@@ -26,31 +26,19 @@ extension on _SignInScreenState {
                   : null,
             ),
           ),
-          DesignEntrance(
+          SlideUpEntrance.ordered(
             order: 3,
-            child: SignInField(
+            child: TmsTextField(
               label: tr('onboarding.password'),
               controller: _password,
-              obscure: !_shown,
+              password: true,
               autofillHints: environment.isLive
                   ? const [AutofillHints.password]
                   : null,
               onSubmitted: (_) => _continue(),
-              suffix: IconButton(
-                tooltip: tr(
-                  _shown
-                      ? 'onboarding.hide_password'
-                      : 'onboarding.show_password',
-                ),
-                icon: Icon(
-                  _shown ? TmsIcons.visibilityOff : TmsIcons.visibility,
-                  size: 20,
-                ),
-                onPressed: _togglePassword,
-              ),
             ),
           ),
-          DesignEntrance(
+          SlideUpEntrance.ordered(
             order: 3,
             child: Wrap(
               alignment: WrapAlignment.spaceBetween,
@@ -113,50 +101,17 @@ extension on _SignInScreenState {
               ],
             ),
           ),
-          DesignEntrance(
+          SlideUpEntrance.ordered(
             order: 4,
-            child: FilledButton(
-              style: FilledButton.styleFrom(
-                minimumSize: const Size(0, 52),
-                backgroundColor: DesignColor.purple,
-                foregroundColor: DesignColor.ink,
-                disabledBackgroundColor: DesignColor.purple,
-                disabledForegroundColor: DesignColor.ink,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(15),
-                ),
-                textStyle: Theme.of(context).textTheme.labelLarge?.copyWith(
-                  fontSize: 15.5,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              onPressed: _busy ? null : _continue,
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                spacing: 8,
-                children: [
-                  if (_busy)
-                    const SizedBox.square(
-                      dimension: 18,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2.5,
-                        color: DesignColor.ink,
-                        backgroundColor: Color(0x40161826),
-                      ),
-                    ),
-                  Flexible(
-                    child: Text(
-                      tr(
-                        _busy ? 'onboarding.signing_you_in' : 'common.sign_in',
-                      ),
-                    ),
-                  ),
-                ],
-              ),
+            child: TmsButton(
+              label: tr('common.sign_in'),
+              busyLabel: tr('onboarding.signing_you_in'),
+              busy: _busy,
+              onPressed: _continue,
             ),
           ),
           if (showSocial)
-            DesignEntrance(
+            SlideUpEntrance.ordered(
               order: 4,
               child: Row(
                 spacing: 12,
@@ -168,7 +123,7 @@ extension on _SignInScreenState {
               ),
             ),
           if (showSocial)
-            DesignEntrance(
+            SlideUpEntrance.ordered(
               order: 5,
               child: Row(
                 spacing: 10,

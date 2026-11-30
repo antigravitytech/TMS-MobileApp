@@ -3,10 +3,14 @@ import 'dart:math' as math;
 import '../../../shared/kit/kit.dart';
 import 'package:auto_route/auto_route.dart';
 import 'package:easy_localization/easy_localization.dart';
+import '../../../shared/widgets/tms_chip.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/config/environment.dart';
+import '../../../core/services/browser_service.dart';
+import '../../../core/services/media_service.dart';
+import '../../../shared/design/attachment_source_sheet.dart';
 import '../../../router/tms_routes.dart';
 import '../../../shared/design/design_tokens.dart';
 import '../../../shared/design/design_widgets.dart';
@@ -18,6 +22,7 @@ import '../../../shared/kit/kit_visuals.dart';
 import '../../workspace/presentation/widgets/workspace_ui.dart';
 import '../application/chat_session.dart';
 import '../application/chat_thread.dart';
+import '../application/chat_voice.dart';
 import '../data/chat_directory.dart';
 import 'widgets/chat_widgets.dart';
 
@@ -25,6 +30,11 @@ part 'widgets/conversation_motion.dart';
 part 'widgets/conversation_composer.dart';
 part 'widgets/conversation_parts.dart';
 part 'widgets/live_thread.dart';
+part 'widgets/live_message.dart';
+part 'widgets/chat_composer_tools.dart';
+part 'widgets/chat_message_content.dart';
+part 'widgets/chat_task_sheet.dart';
+part 'widgets/chat_poll_sheet.dart';
 
 class ConversationScreen extends ConsumerWidget {
   const ConversationScreen({super.key});
@@ -33,6 +43,33 @@ class ConversationScreen extends ConsumerWidget {
     final workspace = ref.watch(environmentProvider).isLive
         ? ref.watch(activeLiveWorkspaceProvider)
         : null;
+    if (ref.watch(environmentProvider).isLive) {
+      final params = context.routeData.queryParams;
+      final id = params.getString('conversation', '');
+      final workspaceId = params.getString('workspace', '');
+      if (id.isNotEmpty && workspaceId.isNotEmpty) {
+        final target = (id: id, workspaceId: workspaceId);
+        final detail = conversationDetailProvider(target);
+        return ref
+            .watch(detail)
+            .when(
+              data: (peer) => _LiveThread(key: ValueKey(target), peer: peer),
+              loading: () => const Scaffold(
+                body: Center(child: CircularProgressIndicator()),
+              ),
+              error: (error, _) => DesignPage(
+                title: context.tr('common.chat'),
+                children: [
+                  DesignLabel(chatErrorMessage(context, error)),
+                  DesignButton(
+                    context.tr('workspaces.try_again'),
+                    onPressed: () => ref.invalidate(detail),
+                  ),
+                ],
+              ),
+            );
+      }
+    }
     if (workspace != null) {
       final peer = ref.watch(
         chatSessionProvider(workspace.id).select((s) => s.selected),
@@ -213,8 +250,8 @@ class _ThreadState extends ConsumerState<_Thread> {
                     bubble(_VoicePreview(duration: example.voice)),
                     Align(
                       alignment: Alignment.centerLeft,
-                      child: DesignPill(
-                        '${voiceReaction ? 2 : 1}',
+                      child: TmsChip(
+                        label: '${voiceReaction ? 2 : 1}',
                         icon: TmsIcons.like,
                         selected: voiceReaction,
                         onTap: () =>

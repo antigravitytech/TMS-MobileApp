@@ -108,70 +108,79 @@ class _ProgressCard extends StatelessWidget {
     return DesignCard(
       child: Column(
         children: [
-          Row(
+          Stack(
             children: [
-              for (var i = 0; i < steps.length; i++)
-                Expanded(
-                  child: Column(
-                    children: [
-                      SizedBox(
-                        height: 32,
-                        child: Stack(
-                          alignment: Alignment.center,
-                          children: [
-                            if (i > 0)
-                              Positioned(
-                                left: 0,
-                                right: 16,
-                                child: Container(
-                                  height: 2,
-                                  color: i <= current
-                                      ? DesignColor.purple
-                                      : context.outline,
-                                ),
-                              ),
-                            CircleAvatar(
-                              radius: 14,
-                              backgroundColor: i < current
-                                  ? DesignColor.purple
-                                  : (i == current
-                                        ? context.background
-                                        : context.raised),
-                              child: i < current
-                                  ? const Icon(
-                                      TmsIcons.check,
-                                      size: 16,
-                                      color: DesignColor.ink,
-                                    )
-                                  : i == current
-                                  ? Container(
-                                      width: 11,
-                                      height: 11,
-                                      decoration: const BoxDecoration(
-                                        color: DesignColor.purple,
-                                        shape: BoxShape.circle,
-                                      ),
-                                    )
-                                  : null,
-                            ),
-                          ],
-                        ),
+              Positioned(
+                top: 15,
+                left: 0,
+                right: 0,
+                child: FractionallySizedBox(
+                  widthFactor: (steps.length - 1) / steps.length,
+                  child: SizedBox(
+                    height: 2,
+                    child: ColoredBox(
+                      color: context.outline,
+                      child: FractionallySizedBox(
+                        widthFactor: current / (steps.length - 1),
+                        alignment: AlignmentDirectional.centerStart,
+                        child: const ColoredBox(color: DesignColor.purple),
                       ),
-                      const SizedBox(height: 5),
-                      Text(
-                        steps[i],
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          fontSize: 10,
-                          fontWeight: FontWeight.w600,
-                          color: i == current
-                              ? context.foreground
-                              : context.muted,
-                        ),
-                      ),
-                    ],
+                    ),
                   ),
                 ),
+              ),
+              Row(
+                children: [
+                  for (var i = 0; i < steps.length; i++)
+                    Expanded(
+                      child: Column(
+                        children: [
+                          SizedBox(
+                            height: 32,
+                            child: Center(
+                              child: CircleAvatar(
+                                radius: 14,
+                                backgroundColor: i < current
+                                    ? DesignColor.purple
+                                    : (i == current
+                                          ? context.background
+                                          : context.raised),
+                                child: i < current
+                                    ? const Icon(
+                                        TmsIcons.check,
+                                        size: 16,
+                                        color: DesignColor.ink,
+                                      )
+                                    : i == current
+                                    ? Container(
+                                        width: 11,
+                                        height: 11,
+                                        decoration: const BoxDecoration(
+                                          color: DesignColor.purple,
+                                          shape: BoxShape.circle,
+                                        ),
+                                      )
+                                    : null,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 5),
+                          Text(
+                            steps[i],
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              fontSize: 10,
+                              fontWeight: FontWeight.w600,
+                              color: i == current
+                                  ? context.foreground
+                                  : context.muted,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                ],
+              ),
             ],
           ),
           const SizedBox(height: 18),

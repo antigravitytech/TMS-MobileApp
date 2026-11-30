@@ -75,53 +75,50 @@ class _ProfileView extends ConsumerWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              if (manager != null || p.directReportCount > 0) ...[
-                DesignCard(
-                  padding: EdgeInsets.zero,
-                  child: Column(
-                    children: [
-                      if (manager != null)
-                        _ProfileRelation(
-                          avatar: DesignAvatar(
-                            _initials(manager.name),
-                            size: 36,
-                            color: const Color(0xffa3c8f1),
-                          ),
-                          title: manager.name,
-                          detail: context.tr('profile.reports_to'),
-                          captionFirst: true,
-                          // A live person's chat opens from the inbox.
-                          route: manager.id.isEmpty
-                              ? TmsRoute.conversation
-                              : TmsRoute.chat,
-                          beforeOpen: manager.id.isEmpty
-                              ? ref
-                                    .read(
-                                      chatSessionProvider('business').notifier,
-                                    )
-                                    .openDefault
-                              : null,
+              DesignCard(
+                padding: EdgeInsets.zero,
+                child: Column(
+                  children: [
+                    if (manager != null)
+                      _ProfileRelation(
+                        avatar: DesignAvatar(
+                          _initials(manager.name),
+                          size: 36,
+                          color: const Color(0xffa3c8f1),
                         ),
-                      if (manager != null && p.directReportCount > 0)
-                        Divider(
-                          height: 1,
-                          color: context.outline.withValues(alpha: .08),
-                        ),
-                      if (p.directReportCount > 0)
-                        _ProfileRelation(
-                          avatar: _ReportAvatars(p.directReports),
-                          title: context.plural(
-                            'profile.direct_reports_count',
-                            p.directReportCount,
-                          ),
-                          detail: p.team ?? '',
-                          route: TmsRoute.teams,
-                        ),
-                    ],
-                  ),
+                        title: manager.name,
+                        detail: context.tr('profile.reports_to'),
+                        captionFirst: true,
+                        // A live person's chat opens from the inbox.
+                        route: manager.id.isEmpty
+                            ? TmsRoute.conversation
+                            : TmsRoute.chat,
+                        beforeOpen: manager.id.isEmpty
+                            ? ref
+                                  .read(
+                                    chatSessionProvider('business').notifier,
+                                  )
+                                  .openDefault
+                            : null,
+                      ),
+                    if (manager != null)
+                      Divider(
+                        height: 1,
+                        color: context.outline.withValues(alpha: .08),
+                      ),
+                    _ProfileRelation(
+                      avatar: _ReportAvatars(p.directReports),
+                      title: context.plural(
+                        'profile.direct_reports_count',
+                        p.directReportCount,
+                      ),
+                      detail: p.team ?? '',
+                      route: TmsRoute.teams,
+                    ),
+                  ],
                 ),
-                const SizedBox(height: 12),
-              ],
+              ),
+              const SizedBox(height: 12),
               Row(
                 spacing: 10,
                 children: [
@@ -182,20 +179,8 @@ class _ProfileView extends ConsumerWidget {
                     ),
                 ],
               ),
-              if (p.streakHistory) ...[
-                const SizedBox(height: 26),
-                Row(
-                  spacing: 8,
-                  children: [
-                    Expanded(
-                      child: DesignTitle(context.tr('profile.streak_history')),
-                    ),
-                    _ProfileCaption(context.tr('profile.last_15_weeks')),
-                  ],
-                ),
-                const SizedBox(height: 12),
-                const _StreakGrid(),
-              ],
+              const SizedBox(height: 26),
+              const _StreakHistory(),
               const SizedBox(height: 26),
               DesignTitle(context.tr('profile.badges')),
               const SizedBox(height: 12),

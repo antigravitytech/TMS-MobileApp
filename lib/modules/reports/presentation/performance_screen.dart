@@ -1,4 +1,5 @@
 import 'package:easy_localization/easy_localization.dart';
+import '../../../shared/widgets/tms_chip.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -49,8 +50,8 @@ class _PerformanceScreenState extends ConsumerState<PerformanceScreen> {
             spacing: 8,
             children: [
               for (final p in ReportPeriod.values)
-                _PeriodChip(
-                  context.tr(
+                TmsChip(
+                  label: context.tr(
                     'reports.${p.name.replaceAllMapped(RegExp('[A-Z]'), (m) => '_${m[0]!.toLowerCase()}')}',
                   ),
                   selected: period == p,

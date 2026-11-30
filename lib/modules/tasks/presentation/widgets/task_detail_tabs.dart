@@ -117,7 +117,7 @@ class _ActivityPanel extends ConsumerWidget {
     taskActivityProvider(task),
     (rows) => Column(
       children: [
-        for (final a in rows)
+        for (final (index, a) in rows.indexed)
           _ActivityRow(
             a.actor?.name ?? '',
             context.tr(
@@ -125,6 +125,8 @@ class _ActivityPanel extends ConsumerWidget {
               namedArgs: {'name': a.actor?.firstName ?? ''},
             ),
             _when(context, a.at),
+            previous: index > 0,
+            next: index < rows.length - 1,
           ),
       ],
     ),
@@ -132,38 +134,68 @@ class _ActivityPanel extends ConsumerWidget {
 }
 
 class _ActivityRow extends StatelessWidget {
-  const _ActivityRow(this.name, this.title, this.time);
+  const _ActivityRow(
+    this.name,
+    this.title,
+    this.time, {
+    required this.previous,
+    required this.next,
+  });
   final String name, title, time;
+  final bool previous, next;
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(bottom: 18),
-    child: Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        CircleAvatar(
-          radius: 18,
-          backgroundColor: kitPerson(name).$2,
-          child: Text(
-            kitPerson(name).$1,
-            style: const TextStyle(
-              fontSize: 11,
-              fontWeight: FontWeight.w700,
-              color: DesignColor.ink,
+  Widget build(BuildContext context) => Stack(
+    children: [
+      if (previous)
+        PositionedDirectional(
+          start: 17,
+          top: 0,
+          height: 18,
+          width: 2,
+          child: ColoredBox(color: context.outline),
+        ),
+      if (next)
+        PositionedDirectional(
+          start: 17,
+          top: 18,
+          bottom: 0,
+          width: 2,
+          child: ColoredBox(color: context.outline),
+        ),
+      Padding(
+        padding: const EdgeInsets.only(bottom: 18),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            CircleAvatar(
+              radius: 18,
+              backgroundColor: kitPerson(name).$2,
+              child: Text(
+                kitPerson(name).$1,
+                style: const TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w700,
+                  color: DesignColor.ink,
+                ),
+              ),
             ),
-          ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title, style: const TextStyle(fontSize: 13)),
+                  const SizedBox(height: 3),
+                  Text(
+                    time,
+                    style: TextStyle(fontSize: 11, color: context.muted),
+                  ),
+                ],
+              ),
+            ),
+          ],
         ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(title, style: const TextStyle(fontSize: 13)),
-              const SizedBox(height: 3),
-              Text(time, style: TextStyle(fontSize: 11, color: context.muted)),
-            ],
-          ),
-        ),
-      ],
-    ),
+      ),
+    ],
   );
 }

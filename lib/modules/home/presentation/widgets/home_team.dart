@@ -61,12 +61,9 @@ class _HomeHeader extends StatelessWidget {
             ],
           ),
         Tooltip(
-          message: context.tr(
-            state == null ? 'authentication.account' : 'home.my_profile',
-          ),
+          message: context.tr('home.my_profile'),
           child: InkWell(
-            onTap: () => (state == null ? TmsRoute.account : TmsRoute.profile)
-                .open(context),
+            onTap: () => TmsRoute.profile.open(context),
             borderRadius: BorderRadius.circular(22),
             child: SizedBox.square(
               dimension: 44,

@@ -1,3 +1,4 @@
+import '../../../../shared/animation/slide_up_entrance.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 
@@ -36,7 +37,7 @@ class BirthdaySetup extends StatelessWidget {
     final month = DateFormat.MMMM(locale);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
+      children: SlideUpEntrance.staggered([
         Text(
           tr('onboarding.birthday_description'),
           style: TextStyle(
@@ -212,7 +213,7 @@ class BirthdaySetup extends StatelessWidget {
             ],
           ),
         ),
-      ],
+      ], from: 2),
     );
   }
 }

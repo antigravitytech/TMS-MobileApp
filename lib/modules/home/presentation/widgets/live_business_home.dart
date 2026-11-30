@@ -59,6 +59,9 @@ class _LiveBusinessHomeState extends ConsumerState<_LiveBusinessHome> {
         .rows('routines')
         .where((entry) => dashboardObject(entry['routine'])['kind'] == 'report')
         .firstOrNull;
+    final reportWeek = report == null
+        ? null
+        : ReportWeek.fromRoutine(report, DateTime.now());
     final due = data.rows('due');
     final reviews = data.rows('review');
     final upcoming = data
@@ -69,6 +72,7 @@ class _LiveBusinessHomeState extends ConsumerState<_LiveBusinessHome> {
     return Scaffold(
       backgroundColor: context.background,
       bottomNavigationBar: _LiveHomeNavigation(data: data, home: _top),
+      floatingActionButton: QuickCreate(firstName: widget.account.firstName),
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
@@ -121,12 +125,19 @@ class _LiveBusinessHomeState extends ConsumerState<_LiveBusinessHome> {
                             const SizedBox(height: 12),
                             DesignLabel(context.tr('home.live_partial')),
                           ],
-                          if (report != null) ...[
+                          if (report != null && reportWeek != null) ...[
                             const SizedBox(height: 26),
-                            _Heading(context.tr('home.daily_report')),
+                            _Heading(
+                              context.tr('home.daily_report'),
+                              trailing: _LiveReportStatus(
+                                report,
+                                sent: reportWeek.loggedToday,
+                              ),
+                            ),
                             const SizedBox(height: 12),
                             _LiveDailyReport(
                               report: report,
+                              week: reportWeek,
                               actions: actions,
                               busy: busy,
                             ),
@@ -164,7 +175,10 @@ class _LiveBusinessHomeState extends ConsumerState<_LiveBusinessHome> {
                             ),
                             const SizedBox(height: 12),
                             if (reviews.isEmpty)
-                              DesignLabel(context.tr('home.review_clear')),
+                              DesignLabel(
+                                context.tr('home.review_clear'),
+                                centered: true,
+                              ),
                             for (final (index, task) in reviews.indexed) ...[
                               if (index > 0) const SizedBox(height: 10),
                               _ReviewCard(

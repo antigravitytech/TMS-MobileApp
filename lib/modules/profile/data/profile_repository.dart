@@ -27,6 +27,8 @@ abstract class ProfileRepository {
   /// My profile in the active workspace.
   Future<ProfileSummary> summary();
 
+  Future<List<StreakDay>> streakHistory();
+
   /// My current status alone, for screens that only show that.
   Future<Presence> presence();
 

@@ -27,7 +27,7 @@ void main() {
     final p = await c.read(profileProvider.future);
     expect(p.reportsTo?.name, 'Ibrahim Musa');
     expect(p.earned.length, 3);
-    expect(p.streakHistory, isTrue);
+    expect(await c.read(profileStreakHistoryProvider.future), hasLength(105));
     await c.read(profileProvider.notifier).setPresence(Presence.focusing);
     expect(c.read(profileProvider).requireValue.presence, Presence.focusing);
     expect(c.read(workspacePreviewProvider).status, 'profile.focusing');
@@ -96,7 +96,15 @@ void main() {
       expect((p.directReportCount, p.team), (2, 'Tech Team'));
       expect((p.points, p.level, p.streak), (1240, 3, 12));
       expect(p.earned, {Badge.firstTime});
-      expect((p.bestStreak, p.streakHistory), (null, false));
+      expect(p.bestStreak, isNull);
+    });
+
+    test('streak history uses report dates and fills gaps with zero', () async {
+      final days = await c.read(profileStreakHistoryProvider.future);
+      expect(transport.reads, {'/report/get-person/ws/me/'});
+      expect(days, hasLength(90));
+      expect(days.reversed.take(3).map((day) => day.count), [2, 0, 1]);
+      expect(days.last.date.difference(days.first.date).inDays, 89);
     });
 
     test('my status alone needs one request', () async {
@@ -167,6 +175,25 @@ class _Transport implements NetworkCallsRepository {
     void Function(int, int)? onReceiveProgress,
   }) async {
     reads.add(path);
+    if (path == '/report/get-person/ws/me/') {
+      final today = profileCalendarDay(DateTime.now());
+      return ApiResponse<T>.success(
+        {
+              'streak_heatmap': [
+                {'date': today.toIso8601String().split('T').first, 'count': 2},
+                {
+                  'date': today
+                      .subtract(const Duration(days: 2))
+                      .toIso8601String()
+                      .split('T')
+                      .first,
+                  'count': 1,
+                },
+              ],
+            }
+            as T,
+      );
+    }
     return ApiResponse<T>.success(_bodies[path] as T);
   }
 

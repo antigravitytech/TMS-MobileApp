@@ -15,6 +15,7 @@ import '../domain/birthday.dart';
 
 part 'widgets/birthday_card_sheet.dart';
 part 'widgets/birthday_overview.dart';
+part 'widgets/birthday_upcoming.dart';
 
 class BirthdaysScreen extends ConsumerStatefulWidget {
   const BirthdaysScreen({super.key});
@@ -77,35 +78,39 @@ class _BirthdaysScreenState extends ConsumerState<BirthdaysScreen> {
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
     DateTime dateOf(int daysAway) => today.add(Duration(days: daysAway));
+    // Birthdays repeat yearly, so a date 11 months out belongs to the
+    // month before this one. Offsets run from -2 to 9: twelve distinct months.
     int monthOf(int daysAway) {
       final date = dateOf(daysAway);
-      return (date.year - today.year) * 12 + date.month - today.month;
+      final m = (date.year - today.year) * 12 + date.month - today.month;
+      return (m + 2) % 12 - 2;
     }
 
-    final people = [
+    final List<_Upcoming> people = [
       for (final p in data?.members ?? const <BirthdayPerson>[])
-        (p.name, p.daysAway),
+        (p.name, p.daysAway, p.jobTitle),
       for (final e in data?.entries ?? const <BirthdayEntry>[])
-        (e.name, e.daysAway),
-    ];
+        (e.name, e.daysAway, _BirthdayOverview.entryDetails(context, e)),
+    ]..sort((a, b) => a.$2.compareTo(b.$2));
     final counts = <int, int>{};
-    for (final (_, away) in people) {
+    for (final (_, away, _) in people) {
       counts.update(monthOf(away), (n) => n + 1, ifAbsent: () => 1);
     }
-    // The two months before this one, this one, then months with birthdays.
-    final months = [
-      -2,
-      -1,
-      0,
-      for (var m = 1; m < 12; m++)
-        if ((counts[m] ?? 0) > 0) m,
-    ];
-    final inMonth = people.where((p) => monthOf(p.$2) == month).toList()
-      ..sort((a, b) => a.$2.compareTo(b.$2));
+    final months = [for (var m = -2; m < 10; m++) m];
+    final inMonth = people.where((p) => monthOf(p.$2) == month).toList();
+    final next = people.where((p) => p.$2 > 0).firstOrNull;
+    final empty = _BirthdayEmpty(
+      next: next?.$1,
+      nextDate: next == null ? null : dateOf(next.$2),
+      onNext: next == null
+          ? null
+          : () => setState(() => month = monthOf(next.$2)),
+    );
     final locale = context.locale.toString();
 
     return DesignPage(
       title: context.tr('common.birthdays'),
+      subtitleBelow: true,
       subtitle: data == null
           ? null
           : context.plural('birthdays.to_celebrate', people.length),
@@ -156,22 +161,18 @@ class _BirthdaysScreenState extends ConsumerState<BirthdaysScreen> {
               dateOf: dateOf,
               onSend: compose,
               onCelebrate: celebrate,
+              empty: empty,
             )
           else if (inMonth.isEmpty)
-            DesignEmpty(
-              context.tr('birthdays.nothing_to_celebrate_this_month'),
-              context.tr('birthdays.choose_another_month'),
-              icon: TmsIcons.birthday,
-            )
-          else ...[
-            DesignTitle(context.tr('birthdays.coming_up')),
-            for (final (name, away) in inMonth)
-              DesignTile(
-                title: name,
-                subtitle: DateFormat.MMMMd(locale).format(dateOf(away)),
-                leading: DesignAvatar(kitPerson(name).$1),
-              ),
-          ],
+            empty
+          else
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _SectionHeading(context.tr('birthdays.coming_up')),
+                _UpcomingList(rows: inMonth, dateOf: dateOf),
+              ],
+            ),
         ],
       ],
     );
@@ -202,7 +203,9 @@ class _MonthChip extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: 12),
         decoration: BoxDecoration(
           color: selected ? DesignColor.purple : context.panel,
-          border: Border.all(color: context.outline),
+          border: Border.all(
+            color: selected ? Colors.transparent : context.outline,
+          ),
           borderRadius: BorderRadius.circular(15),
         ),
         child: Column(

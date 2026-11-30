@@ -4,11 +4,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show ProviderOrFamily;
 
-import '../../../router/tms_routes.dart';
 import '../../../shared/design/design_tokens.dart';
 import '../../../shared/design/design_widgets.dart';
 import '../../../shared/design/tms_icons.dart';
 import '../../../shared/kit/kit.dart';
+import '../application/task_attachment_controller.dart';
 import '../application/tasks_controller.dart';
 import '../domain/task.dart';
 import 'tasks_screen.dart' show taskErrorMessage;
@@ -42,57 +42,29 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
   OpenedTask get _task => ref.read(openedTaskProvider.notifier);
 
   /// Runs a workflow action, then shows [done] or the failure.
-  Future<void> _act(Future<void> Function() action, String done) async {
+  Future<bool> _act(Future<void> Function() action, String done) async {
     setState(() => busy = true);
     try {
       await action();
       if (mounted) designToast(context, done);
+      return true;
     } catch (error) {
       if (mounted) designToast(context, taskErrorMessage(context, error));
+      return false;
     } finally {
       if (mounted) setState(() => busy = false);
     }
   }
 
   Future<void> _submit(TaskItem task) async {
-    final confirmed = await designSheet<bool>(
-      context,
-      title: context.tr('tasks.submit_for_review'),
-      builder: (sheet) => Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(
-            context.tr('tasks.submit_explanation'),
-            style: TextStyle(color: context.muted),
-          ),
-          const SizedBox(height: 16),
-          Text(context.tr('tasks.note_for_assigner')),
-          const SizedBox(height: 7),
-          TextField(
-            controller: note,
-            maxLines: 3,
-            decoration: InputDecoration(
-              filled: true,
-              fillColor: context.raised,
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(14),
-              ),
-            ),
-          ),
-          const SizedBox(height: 20),
-          DesignButton(
-            context.tr('tasks.submit'),
-            onPressed: () => Navigator.pop(sheet, true),
-          ),
-        ],
-      ),
-    );
+    final name = task.approver?.firstName.trim() ?? '';
+    final confirmed = await _confirmTaskSubmission(context, note, name);
     if (!mounted || confirmed != true) return;
     final done = context.tr(
-      'tasks.sent_to',
-      namedArgs: {'name': task.assigner?.firstName ?? ''},
+      name.isEmpty ? 'tasks.sent_for_review' : 'tasks.sent_to',
+      namedArgs: {'name': name},
     );
-    await _act(() => _task.submit(note.text), done);
+    if (!await _act(() => _task.submit(note.text), done)) return;
     note.clear();
     if (mounted) setState(() => tab = 0);
   }
@@ -123,6 +95,7 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
       );
     }
     final submitted = task.status == TaskStatus.submitted;
+    final reviewer = task.approver?.firstName.trim() ?? '';
     return Container(
       height: 52,
       alignment: Alignment.center,
@@ -133,8 +106,10 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
       child: Text(
         submitted
             ? context.tr(
-                'tasks.waiting_for',
-                namedArgs: {'name': task.assigner?.firstName ?? ''},
+                reviewer.isEmpty
+                    ? 'tasks.waiting_for_review'
+                    : 'tasks.waiting_for',
+                namedArgs: {'name': reviewer},
               )
             : taskStatusText(context, task.status),
         style: TextStyle(

@@ -15,6 +15,9 @@ class MockChatRepository implements ChatRepository {
   Duration? get threadPolling => null;
 
   @override
+  Future<int> unreadCount() async => (await inbox()).unread;
+
+  @override
   Future<ChatDirectory> inbox() async {
     final data = await fixtures();
     final active = await workspace();
@@ -63,10 +66,14 @@ class MockChatRepository implements ChatRepository {
   Future<void> respond(ChatRequest request, {required bool accept}) async {}
 
   @override
+  Future<ChatRow> conversation(String id, {required String workspaceId}) =>
+      throw UnsupportedError('Prototype threads are local');
+
+  @override
   Future<List<ChatMessage>> messages(String conversationId) async => const [];
 
   @override
-  Future<ChatMessage> send(String conversationId, String text) =>
+  Future<ChatMessage> send(String conversationId, ChatOutgoing message) =>
       throw UnsupportedError('Prototype threads are local');
 
   @override
@@ -74,5 +81,31 @@ class MockChatRepository implements ChatRepository {
 
   @override
   Future<ChatMessage> toggleHeart(ChatMessage message) =>
+      throw UnsupportedError('Prototype threads are local');
+
+  @override
+  Future<List<ChatMember>> members(String query) async => const [];
+
+  @override
+  Future<List<ChatTaskBrief>> tasks(String query) async => const [];
+
+  @override
+  Future<ChatTaskOptions> taskOptions() async =>
+      const ChatTaskOptions(people: [], projects: []);
+
+  @override
+  Future<String?> approver(String assigneeId, {String? projectId}) async =>
+      null;
+
+  @override
+  Future<ChatMessage> createTask(String conversationId, ChatTaskDraft draft) =>
+      throw UnsupportedError('Prototype threads are local');
+
+  @override
+  Future<void> createPoll(String conversationId, ChatPollDraft draft) =>
+      throw UnsupportedError('Prototype threads are local');
+
+  @override
+  Future<ChatPoll> vote(ChatPoll poll, Set<String> optionIds) =>
       throw UnsupportedError('Prototype threads are local');
 }

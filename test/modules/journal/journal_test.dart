@@ -35,6 +35,15 @@ void main() {
     final idea = c.read(journalProvider).requireValue[1];
     await c.read(journalProvider.notifier).togglePin(idea);
     expect(c.read(journalProvider).requireValue.first.title, 'Idea');
+    await c.read(journalProvider.notifier).edit(
+      c.read(journalProvider).requireValue.first,
+      (title: 'Idea v2', body: 'Edited', color: 'sky', remindAt: null),
+    );
+    final edited = c.read(journalProvider).requireValue.first;
+    expect(
+      (edited.title, edited.body, edited.color, edited.pinned),
+      ('Idea v2', 'Edited', 'sky', true),
+    );
   });
 
   group('live journal', () {
@@ -107,6 +116,26 @@ void main() {
       expect(transport.write?.$1, '/note/pin-note/n2/');
       expect(transport.write?.$2, {'pinned': true});
       expect(c.read(journalProvider).requireValue.first.title, 'Old');
+
+      final supplier = c
+          .read(journalProvider)
+          .requireValue
+          .firstWhere((n) => n.title == 'Call the supplier');
+      await c.read(journalProvider.notifier).edit(supplier, (
+        title: 'Call back',
+        body: 'Quantities',
+        color: 'rose',
+        remindAt: null,
+      ));
+      expect(transport.writes.map((w) => w.$1), [
+        '/note/update-note/n1/',
+        '/note/clear-reminder/n1/',
+      ]);
+      expect(transport.writes.first.$2, {
+        'title': 'Call back',
+        'body': 'Quantities',
+        'color': 'rose',
+      });
     });
   });
 }
@@ -132,6 +161,33 @@ Map<String, dynamic> _note(
 class _Transport implements NetworkCallsRepository {
   Map<String, dynamic>? query;
   (String, Object?)? write;
+  final writes = <(String, Object?)>[];
+
+  @override
+  Future<ApiResponse<T>> patch<T>(
+    String path, {
+    Object? data,
+    Map<String, dynamic>? queryParameters,
+    bool withToken = true,
+    CancelToken? cancelToken,
+    bool logResponse = false,
+  }) async {
+    writes.add((path, data));
+    return ApiResponse<T>.success(_note('n1', 'Call back', 'rose') as T);
+  }
+
+  @override
+  Future<ApiResponse<T>> delete<T>(
+    String path, {
+    Object? data,
+    Map<String, dynamic>? queryParameters,
+    bool withToken = true,
+    CancelToken? cancelToken,
+    bool logResponse = false,
+  }) async {
+    writes.add((path, data));
+    return ApiResponse<T>.success(_note('n1', 'Call back', 'rose') as T);
+  }
 
   @override
   Future<ApiResponse<T>> get<T>(

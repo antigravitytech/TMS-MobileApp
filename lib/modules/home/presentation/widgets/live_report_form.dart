@@ -4,12 +4,13 @@ void _openReportForm(
   BuildContext context,
   LiveHomeActions actions,
   String id,
-  String date,
-) {
+  String date, {
+  required String title,
+}) {
   final routine = actions.routine(id);
   designSheet<void>(
     context,
-    title: context.tr('home.log_todays_report'),
+    title: title,
     builder: (context) => FutureBuilder(
       future: routine,
       builder: (context, snapshot) {

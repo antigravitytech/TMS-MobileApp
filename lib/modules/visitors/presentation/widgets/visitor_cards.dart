@@ -216,7 +216,7 @@ class _VisitorInput extends StatelessWidget {
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
       Text(label, style: TextStyle(color: context.muted, fontSize: 13)),
-      const SizedBox(height: 10),
+      const SizedBox(height: 4),
       TextFormField(
         initialValue: initialValue,
         onChanged: onChanged,
@@ -252,7 +252,7 @@ class _VisitorDateField extends StatelessWidget {
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
       Text(label, style: TextStyle(color: context.muted, fontSize: 13)),
-      const SizedBox(height: 10),
+      const SizedBox(height: 4),
       Material(
         color: context.raised.withValues(alpha: .35),
         shape: RoundedRectangleBorder(

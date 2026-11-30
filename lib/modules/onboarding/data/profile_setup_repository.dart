@@ -27,8 +27,9 @@ abstract class ProfileSetupRepository {
     String first,
     String last,
     String job,
-    Uint8List? photo,
-  );
+    Uint8List? photo, {
+    String? phone,
+  });
   Future<void> saveBirthday(DateTime? date, bool visible);
   Future<void> saveNotices(Map<String, bool> notices, {String? workspaceId});
 }
@@ -43,8 +44,9 @@ class MockProfileSetupRepository implements ProfileSetupRepository {
     String first,
     String last,
     String job,
-    Uint8List? photo,
-  ) async {
+    Uint8List? photo, {
+    String? phone,
+  }) async {
     _save(first, last, job);
     return null;
   }
@@ -91,11 +93,13 @@ class LiveProfileSetupRepository implements ProfileSetupRepository {
     String first,
     String last,
     String job,
-    Uint8List? photo,
-  ) async {
+    Uint8List? photo, {
+    String? phone,
+  }) async {
     final fields = {
       'first_name': first.trim(),
       'last_name': last.trim(),
+      if (phone != null && phone.trim().isNotEmpty) 'phone': phone.trim(),
       'job_title': job.trim(),
     };
     if (photo != null) {

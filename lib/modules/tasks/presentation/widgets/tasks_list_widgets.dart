@@ -65,39 +65,6 @@ class _TaskGroupTabs extends StatelessWidget {
   );
 }
 
-class _TaskFilterChip extends StatelessWidget {
-  const _TaskFilterChip(
-    this.label, {
-    required this.selected,
-    required this.onTap,
-  });
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-  @override
-  Widget build(BuildContext context) => Material(
-    color: selected ? context.foreground : Colors.transparent,
-    shape: RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(24),
-      side: BorderSide(color: context.outline),
-    ),
-    child: InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(24),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-        child: Text(
-          label,
-          style: TextStyle(
-            fontSize: 13,
-            color: selected ? context.background : context.muted,
-          ),
-        ),
-      ),
-    ),
-  );
-}
-
 class _CompactTaskCard extends ConsumerWidget {
   const _CompactTaskCard(this.task);
   final TaskItem task;

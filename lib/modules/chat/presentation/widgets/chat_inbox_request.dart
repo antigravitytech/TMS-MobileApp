@@ -47,32 +47,3 @@ extension _InboxRequest on _InboxState {
     ),
   );
 }
-
-class _ChatFilter extends StatelessWidget {
-  const _ChatFilter(this.label, {required this.selected, required this.onTap});
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-  @override
-  Widget build(BuildContext context) => Material(
-    color: selected ? context.foreground : Colors.transparent,
-    shape: RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(24),
-      side: BorderSide(color: context.outline),
-    ),
-    child: InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(24),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-        child: Text(
-          label,
-          style: TextStyle(
-            fontSize: 13,
-            color: selected ? context.background : context.muted,
-          ),
-        ),
-      ),
-    ),
-  );
-}

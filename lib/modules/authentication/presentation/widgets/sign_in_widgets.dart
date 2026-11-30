@@ -1,14 +1,21 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 
+import '../../../../shared/animation/slide_up_entrance.dart';
+
 import '../../../../shared/design/design_tokens.dart';
-import '../../../../shared/design/design_widgets.dart';
 import '../../../../shared/design/tms_icons.dart';
 import '../../../../shared/design/setup_controls.dart';
 import '../../../../shared/design/hero_gradient.dart';
 
+/// The hero header shared by sign-in and the password pages: the wordmark,
+/// a title and a short line under it. [onBack] adds a back button.
 class SignInHeader extends StatelessWidget {
-  const SignInHeader({super.key});
+  const SignInHeader({super.key, this.title, this.subtitle, this.onBack});
+
+  /// Defaults to the sign-in welcome copy.
+  final String? title, subtitle;
+  final VoidCallback? onBack;
   @override
   Widget build(BuildContext context) {
     const wordmark = TextStyle(
@@ -24,26 +31,46 @@ class SignInHeader extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Semantics(
-              label: context.tr('onboarding.sabi_pipu'),
-              excludeSemantics: true,
-              child: Row(
-                spacing: 4,
-                children: [
-                  Text(context.tr('sign_in.brand_start'), style: wordmark),
-                  const Icon(
-                    TmsIcons.check,
-                    size: 22,
-                    color: Color(0xff2bb3a3),
+            Row(
+              children: [
+                if (onBack != null)
+                  Padding(
+                    padding: const EdgeInsetsDirectional.only(end: 6),
+                    child: IconButton(
+                      tooltip: MaterialLocalizations.of(
+                        context,
+                      ).backButtonTooltip,
+                      onPressed: onBack,
+                      color: const Color(0xfff3f5fe),
+                      style: IconButton.styleFrom(
+                        backgroundColor: const Color(0x1ff3f5fe),
+                      ),
+                      icon: const Icon(TmsIcons.chevronBack, size: 20),
+                    ),
                   ),
-                  Text(context.tr('sign_in.brand_end'), style: wordmark),
-                ],
-              ),
+                Semantics(
+                  label: context.tr('onboarding.sabi_pipu'),
+                  excludeSemantics: true,
+                  child: Row(
+                    spacing: 4,
+                    children: [
+                      Text(context.tr('sign_in.brand_start'), style: wordmark),
+                      const Icon(
+                        TmsIcons.check,
+                        size: 22,
+                        color: Color(0xff2bb3a3),
+                      ),
+                      Text(context.tr('sign_in.brand_end'), style: wordmark),
+                    ],
+                  ),
+                ),
+              ],
             ),
             const SizedBox(height: 26),
-            DesignEntrance(
+            SlideUpEntrance.ordered(
+              order: 0,
               child: Text(
-                context.tr('onboarding.welcome_back'),
+                title ?? context.tr('onboarding.welcome_back'),
                 style: const TextStyle(
                   color: Color(0xfff3f5fe),
                   fontSize: 28,
@@ -54,10 +81,11 @@ class SignInHeader extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 6),
-            DesignEntrance(
+            SlideUpEntrance.ordered(
               order: 1,
               child: Text(
-                context.tr('onboarding.one_sign_in_for_everyone_well_open'),
+                subtitle ??
+                    context.tr('onboarding.one_sign_in_for_everyone_well_open'),
                 style: const TextStyle(
                   color: Color(0xffc9cbe0),
                   fontSize: 15,
@@ -69,70 +97,6 @@ class SignInHeader extends StatelessWidget {
           ],
         ),
       ),
-    );
-  }
-}
-
-class SignInField extends StatelessWidget {
-  const SignInField({
-    super.key,
-    required this.label,
-    required this.controller,
-    this.obscure = false,
-    this.keyboardType,
-    this.suffix,
-    this.onSubmitted,
-    this.autofillHints,
-  });
-  final String label;
-  final TextEditingController controller;
-  final bool obscure;
-  final TextInputType? keyboardType;
-  final Widget? suffix;
-  final ValueChanged<String>? onSubmitted;
-  final Iterable<String>? autofillHints;
-
-  @override
-  Widget build(BuildContext context) {
-    final border = OutlineInputBorder(
-      borderRadius: BorderRadius.circular(15),
-      borderSide: BorderSide(color: context.outline),
-    );
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Text(label, style: setupLabel(context)),
-        const SizedBox(height: 8),
-        Semantics(
-          label: label,
-          child: TextFormField(
-            controller: controller,
-            obscureText: obscure,
-            keyboardType: keyboardType,
-            onFieldSubmitted: onSubmitted,
-            autofillHints: autofillHints,
-            textInputAction: onSubmitted == null
-                ? TextInputAction.next
-                : TextInputAction.done,
-            style: const TextStyle(fontSize: 16, letterSpacing: 0),
-            decoration: InputDecoration(
-              isDense: true,
-              filled: true,
-              fillColor: context.panel,
-              constraints: const BoxConstraints(minHeight: 54),
-              contentPadding: const EdgeInsets.symmetric(
-                horizontal: 16,
-                vertical: 16,
-              ),
-              enabledBorder: border,
-              focusedBorder: border.copyWith(
-                borderSide: const BorderSide(color: DesignColor.purple),
-              ),
-              suffixIcon: suffix,
-            ),
-          ),
-        ),
-      ],
     );
   }
 }

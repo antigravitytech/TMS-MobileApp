@@ -1,6 +1,6 @@
 part of '../reports_screen.dart';
 
-/// Who sent today's report, with what they did and what blocks them.
+/// Submitted work and blockers, with today's roster when available.
 class _TeamSummaries extends StatefulWidget {
   const _TeamSummaries(this.team);
   final TeamReports team;
@@ -11,10 +11,17 @@ class _TeamSummaries extends StatefulWidget {
 class _TeamSummariesState extends State<_TeamSummaries> {
   final nudged = <String>{};
 
+  String _personName(BuildContext context, TeamReport person) =>
+      person.name.isEmpty ? context.tr('common.member') : person.name;
+
   @override
   Widget build(BuildContext context) {
     final team = widget.team;
     final total = team.people.length;
+    final date = team.date;
+    final title = team.title.isEmpty
+        ? context.tr('reports.team_summaries')
+        : team.title;
     return Column(
       children: [
         Container(
@@ -32,19 +39,32 @@ class _TeamSummariesState extends State<_TeamSummaries> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                context.tr(
-                  'reports.today_named',
-                  namedArgs: {'name': team.title},
-                ),
+                date != null
+                    ? context.tr(
+                        'reports.team_summaries_on_date',
+                        namedArgs: {
+                          'date': DateFormat.yMMMd(
+                            context.locale.toString(),
+                          ).format(date),
+                          'name': title,
+                        },
+                      )
+                    : context.tr(
+                        'reports.today_named',
+                        namedArgs: {'name': title},
+                      ),
                 style: TextStyle(color: context.lavender, fontSize: 13),
               ),
               const SizedBox(height: 6),
               Text(
                 [
-                  context.tr(
-                    'reports.sent_of',
-                    namedArgs: {'n': '${team.sent}', 'total': '$total'},
-                  ),
+                  if (team.hasCompleteRoster)
+                    context.tr(
+                      'reports.sent_of',
+                      namedArgs: {'n': '${team.sent}', 'total': '$total'},
+                    )
+                  else
+                    context.plural('reports.summaries_submitted', team.sent),
                   if (team.blockers > 0)
                     context.plural('reports.blocker_count', team.blockers),
                 ].join(' · '),
@@ -53,14 +73,16 @@ class _TeamSummariesState extends State<_TeamSummaries> {
                   fontWeight: FontWeight.w700,
                 ),
               ),
-              const SizedBox(height: 16),
-              LinearProgressIndicator(
-                value: total == 0 ? 0 : team.sent / total,
-                minHeight: 6,
-                color: context.foreground,
-                backgroundColor: Colors.white24,
-                borderRadius: BorderRadius.circular(8),
-              ),
+              if (team.hasCompleteRoster && total > 0) ...[
+                const SizedBox(height: 16),
+                LinearProgressIndicator(
+                  value: team.sent / total,
+                  minHeight: 6,
+                  color: context.foreground,
+                  backgroundColor: Colors.white24,
+                  borderRadius: BorderRadius.circular(8),
+                ),
+              ],
             ],
           ),
         ),
@@ -76,8 +98,8 @@ class _TeamSummariesState extends State<_TeamSummaries> {
                   Row(
                     children: [
                       DesignAvatar(
-                        kitPerson(person.name).$1,
-                        color: kitPerson(person.name).$2,
+                        kitPerson(_personName(context, person)).$1,
+                        color: kitPerson(_personName(context, person)).$2,
                         size: 36,
                       ),
                       const SizedBox(width: 12),
@@ -86,7 +108,7 @@ class _TeamSummariesState extends State<_TeamSummaries> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              person.name,
+                              _personName(context, person),
                               style: const TextStyle(
                                 fontSize: 16,
                                 fontWeight: FontWeight.w700,

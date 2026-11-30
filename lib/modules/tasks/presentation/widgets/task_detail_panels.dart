@@ -120,37 +120,65 @@ class _CommentsPanelState extends ConsumerState<_CommentsPanel> {
 class _FilesPanel extends ConsumerWidget {
   const _FilesPanel(this.task);
   final TaskItem task;
-  @override
-  Widget build(BuildContext context, WidgetRef ref) => Column(
-    spacing: 12,
-    children: [
-      _tabState(
-        context,
-        ref,
-        ref.watch(taskFilesProvider(task)),
-        taskFilesProvider(task),
-        (rows) => DesignSection(
-          children: [
-            for (final f in rows)
-              DesignTile(
-                title: f.name,
-                subtitle: '${(f.size / 1024).ceil()} KB',
-                icon: TmsIcons.file,
-              ),
-          ],
-        ),
-      ),
-      DesignSection(
-        children: [
-          DesignTile(
-            title: context.tr('tasks.attach_a_file'),
-            icon: TmsIcons.add,
-            onTap: () => TmsRoute.files.open(context),
+  Future<void> _attach(BuildContext context, WidgetRef ref) async {
+    try {
+      final result = await ref
+          .read(taskAttachmentProvider(task).notifier)
+          .attach();
+      if (context.mounted && result != TaskAttachmentOutcome.cancelled) {
+        designToast(
+          context,
+          context.tr(
+            result == TaskAttachmentOutcome.uploaded
+                ? 'tasks.file_attached'
+                : 'files.the_file_picker_could_not_open',
           ),
-        ],
-      ),
-    ],
-  );
+        );
+      }
+    } catch (error) {
+      if (context.mounted) {
+        designToast(context, taskErrorMessage(context, error));
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final uploading = ref.watch(taskAttachmentProvider(task));
+    return Column(
+      spacing: 12,
+      children: [
+        _tabState(
+          context,
+          ref,
+          ref.watch(taskFilesProvider(task)),
+          taskFilesProvider(task),
+          (rows) => DesignSection(
+            children: [
+              for (final f in rows)
+                DesignTile(
+                  title: f.name,
+                  subtitle: '${(f.size / 1024).ceil()} KB',
+                  icon: TmsIcons.file,
+                ),
+            ],
+          ),
+        ),
+        if (task.permissions.canUpload)
+          DesignSection(
+            children: [
+              DesignTile(
+                title: context.tr(
+                  uploading ? 'tasks.attaching_file' : 'tasks.attach_a_file',
+                ),
+                icon: TmsIcons.add,
+                onTap: uploading ? null : () => _attach(context, ref),
+              ),
+            ],
+          ),
+      ],
+    );
+  }
 }
 
 class _DetailsPanel extends StatelessWidget {
@@ -187,6 +215,56 @@ class _DetailRow extends StatelessWidget {
           ),
         ),
         Text(value, style: const TextStyle(fontSize: 13)),
+      ],
+    ),
+  );
+}
+
+Future<bool?> _confirmTaskSubmission(
+  BuildContext context,
+  TextEditingController noteController,
+  String name,
+) {
+  final args = {'name': name};
+  return designSheet<bool>(
+    context,
+    title: context.tr('tasks.submit_for_review'),
+    builder: (sheet) => Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          context.tr(
+            name.isEmpty
+                ? 'tasks.submit_explanation_generic'
+                : 'tasks.submit_explanation_named',
+            namedArgs: args,
+          ),
+          style: TextStyle(color: context.muted),
+        ),
+        const SizedBox(height: 16),
+        Text(
+          context.tr(
+            name.isEmpty
+                ? 'tasks.note_for_reviewer'
+                : 'tasks.note_for_reviewer_named',
+            namedArgs: args,
+          ),
+        ),
+        const SizedBox(height: 7),
+        TextField(
+          controller: noteController,
+          maxLines: 3,
+          decoration: InputDecoration(
+            filled: true,
+            fillColor: context.raised,
+            border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
+          ),
+        ),
+        const SizedBox(height: 20),
+        DesignButton(
+          context.tr('tasks.submit'),
+          onPressed: () => Navigator.pop(sheet, true),
+        ),
       ],
     ),
   );

@@ -5,11 +5,7 @@ class _LiveNotificationsScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    ref.listen(accountSessionProvider, (previous, next) {
-      if (previous != null && next == null && context.mounted) {
-        TmsRoute.signIn.reset(context);
-      }
-    });
+    listenForExpiredSession(context, ref);
     final directory = ref.watch(accountWorkspacesProvider);
     final workspace = ref.watch(activeLiveWorkspaceProvider);
     if (workspace == null && directory.isLoading) {
@@ -32,6 +28,12 @@ class _LiveNotificationsScreen extends ConsumerWidget {
     final busy = inbox.isLoading || (inbox.value?.busy ?? false);
     final controller = ref.read(provider.notifier);
     final unread = ref.watch(notificationUnreadProvider(workspace.id)).value;
+    final totals = {
+      for (final tab in NotificationFilter.values)
+        tab: tab.unreadOnly
+            ? unread
+            : ref.watch(notificationTotalProvider((workspace.id, tab))).value,
+    };
 
     Future<void> act(Future<void> Function() operation) async {
       try {
@@ -52,54 +54,17 @@ class _LiveNotificationsScreen extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 8, 20, 8),
-                  child: Row(
-                    spacing: 10,
-                    children: [
-                      DesignIcon(
-                        icon: TmsIcons.chevronBack,
-                        label: context.tr('common.back'),
-                        onPressed: () async {
-                          if (!await context.router.maybePop() &&
-                              context.mounted) {
-                            TmsRoute.home.reset(context);
-                          }
-                        },
-                      ),
-                      Expanded(
-                        child: Text(
-                          context.tr('common.notifications'),
-                          style: Theme.of(context).textTheme.titleLarge
-                              ?.copyWith(fontWeight: FontWeight.w700),
-                        ),
-                      ),
-                      Flexible(
-                        child: TextButton(
-                          onPressed: busy || !inbox.hasValue || unread == 0
-                              ? null
-                              : () => act(controller.markAllRead),
-                          child: Text(
-                            context.tr('notifications.mark_all_read'),
-                            textAlign: TextAlign.end,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
+                _NotificationHeader(
+                  onMarkAll: busy || !inbox.hasValue || unread == 0
+                      ? null
+                      : () => act(controller.markAllRead),
                 ),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
-                  child: _UnreadToggle(
-                    selected: controller.unreadOnly,
-                    onTap: busy
-                        ? null
-                        : () => act(
-                            () => controller.setUnreadOnly(
-                              !controller.unreadOnly,
-                            ),
-                          ),
-                  ),
+                _NotificationTabs(
+                  selected: controller.filter,
+                  count: (tab) => totals[tab],
+                  onSelect: busy
+                      ? null
+                      : (tab) => act(() => controller.selectFilter(tab)),
                 ),
                 if (busy && inbox.hasValue) const LinearProgressIndicator(),
                 Expanded(
@@ -128,9 +93,21 @@ class _LiveNotificationsScreen extends ConsumerWidget {
                         onLoadMore: busy
                             ? null
                             : () => act(controller.loadMore),
-                        onRead: busy
+                        onOpen: busy
                             ? null
-                            : (item) => act(() => controller.markRead(item)),
+                            : (item) => act(() async {
+                                final target = await controller.open(item);
+                                if (target == null || !context.mounted) return;
+                                if (target.readFailure case final error?) {
+                                  designToast(
+                                    context,
+                                    _notificationError(context, error),
+                                  );
+                                }
+                                if (target.path case final path?) {
+                                  context.router.pushPath(path);
+                                }
+                              }),
                       ),
                     ),
                   ),
@@ -153,12 +130,12 @@ class _LiveNotificationList extends StatelessWidget {
   const _LiveNotificationList({
     required this.page,
     required this.onLoadMore,
-    required this.onRead,
+    required this.onOpen,
   });
 
   final NotificationPage page;
   final VoidCallback? onLoadMore;
-  final ValueChanged<LiveNotification>? onRead;
+  final ValueChanged<LiveNotification>? onOpen;
 
   @override
   Widget build(BuildContext context) {
@@ -201,21 +178,14 @@ class _LiveNotificationList extends StatelessWidget {
           for (final item in group.value)
             _NotificationTile(
               key: ValueKey(item.id),
-              initials: item.actor
-                  .split(RegExp(r'\s+'))
-                  .where((name) => name.isNotEmpty)
-                  .take(2)
-                  .map((name) => name.characters.first.toUpperCase())
-                  .join(),
-              avatar: context.lavender,
-              icon: item.kind.contains('mention')
-                  ? TmsIcons.mention
-                  : TmsIcons.notifications,
-              badge: DesignColor.purple,
+              initials: _actorInitials(item.actor),
+              avatar: _actorColor(item.actorId ?? item.actor),
+              photo: item.actorPhoto,
+              appearance: _liveAppearance(item.kind),
               message: item.message,
               time: DateFormat.jm(locale).format(item.createdAt.toLocal()),
               unread: !item.isRead,
-              onTap: item.isRead || onRead == null ? null : () => onRead!(item),
+              onTap: onOpen == null ? null : () => onOpen!(item),
             ),
         ],
         if (page.hasMore)

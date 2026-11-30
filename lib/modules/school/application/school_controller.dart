@@ -7,8 +7,8 @@ import '../data/school_repository.dart';
 
 export '../data/school_repository.dart' show SchoolChild, SchoolDiary;
 
-/// The school diary screen's state. Loads once; each action replaces the
-/// changed item with the server's copy.
+/// The school diary and its active child filter. Actions replace the changed
+/// item with the server's copy.
 final schoolControllerProvider = ChangeNotifierProvider.autoDispose
     .family<SchoolController, String>(
       (ref, id) => SchoolController(
@@ -34,11 +34,13 @@ class SchoolController extends ChangeNotifier {
   late Future<void> ready;
 
   SchoolDiary? _diary;
+  Future<void>? _loading;
   Object? error;
   String child = '';
   bool busy = false, disposed = false;
 
   bool get loading => _diary == null && error == null;
+  bool get loadFailed => _diary == null && error != null;
   List<SchoolItem> get items => _diary?.items ?? const [];
   List<SchoolChild> get children => _diary?.children ?? const [];
   String get head => _diary?.head ?? '';
@@ -60,7 +62,12 @@ class SchoolController extends ChangeNotifier {
     if (!disposed) notifyListeners();
   }
 
-  Future<void> load() async {
+  Future<void> load() {
+    if (busy) return Future.value();
+    return _loading ??= _load().whenComplete(() => _loading = null);
+  }
+
+  Future<void> _load() async {
     error = null;
     _notify();
     try {
@@ -82,6 +89,8 @@ class SchoolController extends ChangeNotifier {
     busy = true;
     _notify();
     try {
+      await _loading;
+      if (disposed) return false;
       final saved = await _guard(action);
       _diary = (_diary ?? diary).withItem(saved);
       return true;

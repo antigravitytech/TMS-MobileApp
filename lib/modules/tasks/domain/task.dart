@@ -1,3 +1,5 @@
+import '../../files/domain/file_item.dart';
+
 /// Task workflow states, in order, with their API codes.
 enum TaskStatus {
   notStarted('not_started'),
@@ -53,8 +55,9 @@ class TaskPermissions {
     this.canSubmit = false,
     this.canComplete = false,
     this.canComment = true,
+    this.canUpload = true,
   });
-  final bool canStart, canSubmit, canComplete, canComment;
+  final bool canStart, canSubmit, canComplete, canComment, canUpload;
 }
 
 class TaskItem {
@@ -70,6 +73,7 @@ class TaskItem {
     this.confidential = false,
     this.assignee,
     this.assigner,
+    this.approver,
     this.due,
     this.originalDue,
     this.completedAt,
@@ -93,7 +97,7 @@ class TaskItem {
   /// The project or team the task belongs to; empty when standalone.
   final String project;
   final bool confidential;
-  final TaskPerson? assignee, assigner;
+  final TaskPerson? assignee, assigner, approver;
   final DateTime? due, originalDue, completedAt, createdAt, submittedAt;
 
   /// How many times it has been submitted, and how many files it has.
@@ -129,6 +133,7 @@ class TaskItem {
     confidential: confidential,
     assignee: assignee,
     assigner: assigner,
+    approver: approver,
     due: due,
     originalDue: originalDue,
     completedAt: status == TaskStatus.completed ? DateTime.now() : completedAt,
@@ -144,6 +149,7 @@ class TaskItem {
         TaskStatus.returned,
       }.contains(status ?? this.status),
       canComment: permissions.canComment,
+      canUpload: permissions.canUpload,
     ),
   );
 }
@@ -226,6 +232,7 @@ class TaskDraft {
     required this.confidential,
     this.projectId,
     this.teamId,
+    this.attachments = const [],
   });
   final String title, description;
   final TaskType type;
@@ -234,6 +241,7 @@ class TaskDraft {
   final TaskPriority priority;
   final bool confidential;
   final String? projectId, teamId;
+  final List<PickedFile> attachments;
 }
 
 /// Submitted work waiting for my review, with the review counters.

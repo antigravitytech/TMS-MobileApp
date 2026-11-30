@@ -222,7 +222,7 @@ class _CloseButton extends StatelessWidget {
         onTap: onTap,
         child: DecoratedBox(
           decoration: BoxDecoration(
-            color: Color.lerp(DesignColor.purple, const Color(0xfff3f5fe), p),
+            color: DesignColor.purple,
             borderRadius: BorderRadius.circular(20),
             boxShadow: [
               BoxShadow(

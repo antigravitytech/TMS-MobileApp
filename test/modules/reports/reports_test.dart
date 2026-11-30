@@ -1,7 +1,9 @@
 import 'package:dio/dio.dart';
+import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:intl/intl.dart';
+
 import 'package:sabi_pipu_tms/core/config/environment.dart';
 import 'package:sabi_pipu_tms/core/network/api_response.dart';
 import 'package:sabi_pipu_tms/core/network/network_calls_repository.dart';
@@ -11,6 +13,11 @@ import 'package:sabi_pipu_tms/modules/home/application/live_home.dart';
 import 'package:sabi_pipu_tms/modules/reports/application/reports_controller.dart';
 import 'package:sabi_pipu_tms/modules/reports/data/reports_repository.dart';
 import 'package:sabi_pipu_tms/modules/reports/domain/report.dart';
+import 'package:sabi_pipu_tms/modules/reports/presentation/reports_screen.dart';
+import 'package:sabi_pipu_tms/shared/design/design_widgets.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../../support/english_catalog.dart';
 
 void main() {
   test('report fields find their role from the label', () {
@@ -47,6 +54,45 @@ void main() {
   group('live reports', () {
     late _Transport transport;
     late ProviderContainer c;
+    late EnglishCatalog catalog;
+
+    setUpAll(() async {
+      TestWidgetsFlutterBinding.ensureInitialized();
+      SharedPreferences.setMockInitialValues({});
+      await EasyLocalization.ensureInitialized();
+      catalog = await EnglishCatalog.preload();
+    });
+
+    Future<void> openReport(
+      WidgetTester tester, {
+      bool use24Hour = false,
+    }) async {
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: c,
+          child: EasyLocalization(
+            supportedLocales: const [Locale('en')],
+            path: 'assets/translations',
+            assetLoader: catalog,
+            child: Builder(
+              builder: (context) => MaterialApp(
+                locale: context.locale,
+                localizationsDelegates: context.localizationDelegates,
+                supportedLocales: context.supportedLocales,
+                builder: (context, child) => MediaQuery(
+                  data: MediaQuery.of(
+                    context,
+                  ).copyWith(alwaysUse24HourFormat: use24Hour),
+                  child: child!,
+                ),
+                home: const ReportsScreen(),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
 
     setUp(() {
       transport = _Transport();
@@ -105,6 +151,55 @@ void main() {
       expect(c.read(dailyReportProvider).requireValue!.sent, isTrue);
     });
 
+    for (final (state, message) in [
+      ('notyet', 'The submission window hasn’t opened yet.'),
+      (
+        'closed',
+        'The deadline has passed and late submissions aren’t allowed.',
+      ),
+      ('missed', 'The late submission window has ended.'),
+      (null, 'There’s no scheduled report to submit right now.'),
+      ('unknown', 'This report isn’t accepting submissions right now.'),
+    ]) {
+      testWidgets('explains unavailable submission for $state', (tester) async {
+        transport
+          ..canLog = false
+          ..occurrenceState = state
+          ..dueTime = '17:00:00';
+        await openReport(tester);
+        expect(find.text('Due 5:00 PM (workspace time)'), findsOneWidget);
+        await tester.enterText(find.byType(TextField), 'Shipped it');
+        await tester.pump();
+        expect(find.text(message), findsOneWidget);
+        expect(
+          tester
+              .widget<DesignButton>(
+                find.widgetWithText(DesignButton, 'Send report'),
+              )
+              .onPressed,
+          isNull,
+        );
+      });
+    }
+
+    testWidgets(
+      'shows the deadline in 24-hour time and explains missing answers',
+      (tester) async {
+        await openReport(tester, use24Hour: true);
+        expect(find.text('Due 17:00 (workspace time)'), findsOneWidget);
+        final hint = find.text(
+          'Answer all required questions to send your report.',
+        );
+        final send = find.widgetWithText(DesignButton, 'Send report');
+        expect(hint, findsOneWidget);
+        expect(tester.widget<DesignButton>(send).onPressed, isNull);
+        await tester.enterText(find.byType(TextField), 'Shipped it');
+        await tester.pump();
+        expect(hint, findsNothing);
+        expect(tester.widget<DesignButton>(send).onPressed, isNotNull);
+      },
+    );
+
     test('the team joins status with summaries', () async {
       final team = (await c.read(reportsRepositoryProvider).team())!;
       expect(team.title, 'Daily Status Update');
@@ -136,6 +231,9 @@ class _Transport implements NetworkCallsRepository {
   final reads = <String>[];
   final queries = <String, Map<String, dynamic>?>{};
   (String, Object?)? write;
+  String dueTime = '17:00';
+  String? occurrenceState = 'open';
+  bool canLog = true;
 
   @override
   Future<ApiResponse<T>> get<T>(
@@ -156,13 +254,15 @@ class _Transport implements NetworkCallsRepository {
             'id': 'r1',
             'title': 'Daily Status Update',
             'kind': 'report',
-            'due_time': '17:00',
+            'due_time': dueTime,
           },
-          'current_occurrence': {
-            'date': '2026-11-27',
-            'can_log': true,
-            'log': null,
-          },
+          if (occurrenceState != null)
+            'current_occurrence': {
+              'date': '2026-11-27',
+              'state': occurrenceState,
+              'can_log': canLog,
+              'log': null,
+            },
         },
       ],
       '/routine/get-routine/r1/' => {

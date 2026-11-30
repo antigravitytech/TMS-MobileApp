@@ -13,7 +13,6 @@ import '../../../shared/design/design_tokens.dart';
 import '../../../shared/design/design_widgets.dart';
 import '../../../shared/design/tms_icons.dart';
 import '../../workspace/application/local_workspaces.dart';
-import '../../workspace/application/workspace_preview.dart';
 import '../../workspace/domain/local_workspace.dart';
 import '../../workspace/domain/workspace_kind.dart';
 import '../../workspace/domain/workspace_setup.dart';
@@ -41,13 +40,6 @@ class _WorkspaceSetupScreenState extends ConsumerState<WorkspaceSetupScreen> {
   WorkspaceKind? kind = WorkspaceKind.business;
   bool choosingKind = false;
   bool saving = false;
-  String name = '';
-
-  String get slug => name
-      .trim()
-      .toLowerCase()
-      .replaceAll(RegExp(r'[^a-z0-9]+'), '-')
-      .replaceAll(RegExp(r'^-+|-+$'), '');
 
   void back() {
     if (choosingKind) {
@@ -57,13 +49,10 @@ class _WorkspaceSetupScreenState extends ConsumerState<WorkspaceSetupScreen> {
     }
   }
 
-  void _setName(String value) => setState(() => name = value);
-
   void selectDoor(_WorkspaceDoor value) {
     setState(() {
       door = value;
       kind = value == _WorkspaceDoor.business ? WorkspaceKind.business : null;
-      name = '';
     });
   }
 
@@ -82,7 +71,8 @@ class _WorkspaceSetupScreenState extends ConsumerState<WorkspaceSetupScreen> {
     if (selected == null) return;
     setState(() => saving = true);
     WorkspaceSetup setup = const WorkspaceSetup();
-    var workspaceName = name.trim();
+    // Business is named on "About you"; other types on their details page.
+    var workspaceName = '';
     if (selected != WorkspaceKind.business) {
       final details = await context.router.push<PersonalizationResult>(
         NamedRoute(
@@ -115,9 +105,6 @@ class _WorkspaceSetupScreenState extends ConsumerState<WorkspaceSetupScreen> {
     if (!mounted) return;
     setState(() => saving = false);
     if (!saved) return;
-    if (selected == WorkspaceKind.business) {
-      ref.read(workspacePreviewProvider).setWorkspace(name.trim());
-    }
     if (selected != WorkspaceKind.business) {
       TmsRoute.building.reset(context);
       return;
@@ -138,12 +125,10 @@ class _WorkspaceSetupScreenState extends ConsumerState<WorkspaceSetupScreen> {
           TmsRoute.account.reset(context);
         }
       } else {
-        final registered = await showAccountAction(
-          context,
-          AccountAction.register,
-          signup: signup.fields,
-        );
-        if (mounted && registered == true) TmsRoute.profileSetup.reset(context);
+        // "About you" comes next and creates the account with this
+        // workspace, then the profile steps continue as before.
+        ref.read(pendingSignupProvider.notifier).hold(signup);
+        TmsRoute.profileSetup.open(context);
       }
     } on AccountFailure catch (error) {
       if (mounted) designToast(context, accountErrorMessage(context, error));
@@ -159,11 +144,7 @@ class _WorkspaceSetupScreenState extends ConsumerState<WorkspaceSetupScreen> {
     final tr = context.tr;
     final selected = kind;
     final personalKind = choosingKind && door == _WorkspaceDoor.personal;
-    final canContinue =
-        !saving &&
-        (choosingKind
-            ? selected != null
-            : name.trim().isNotEmpty && slug.isNotEmpty);
+    final canContinue = !saving && (!choosingKind || selected != null);
     return PopScope(
       canPop: !choosingKind,
       onPopInvokedWithResult: (didPop, _) {
@@ -263,7 +244,10 @@ class _WorkspaceSetupScreenState extends ConsumerState<WorkspaceSetupScreen> {
                     ),
                   ),
                   if (choosingKind)
-                    PersonalSetupFooter(onPressed: canContinue ? proceed : null)
+                    PersonalSetupFooter(
+                      busy: saving,
+                      onPressed: canContinue ? proceed : null,
+                    )
                   else
                     Container(
                       padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
@@ -279,6 +263,7 @@ class _WorkspaceSetupScreenState extends ConsumerState<WorkspaceSetupScreen> {
                         children: [
                           DesignButton(
                             tr('common.continue'),
+                            busy: saving,
                             onPressed: canContinue ? proceed : null,
                           ),
                           if (!choosingKind)

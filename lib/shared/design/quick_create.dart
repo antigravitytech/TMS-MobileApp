@@ -7,7 +7,9 @@ import 'quick_dial.dart';
 import 'tms_icons.dart';
 
 class QuickCreate extends StatelessWidget {
-  const QuickCreate({super.key});
+  const QuickCreate({super.key, this.firstName});
+
+  final String? firstName;
   static const actions = [
     (
       'common.new_task',
@@ -38,20 +40,28 @@ class QuickCreate extends StatelessWidget {
   ];
 
   @override
-  Widget build(BuildContext context) => QuickDialFab<TmsRoute>(
-    tooltip: context.tr('quick_create.quick_create'),
-    closeLabel: context.tr('quick_create.close_quick_create'),
-    eyebrow: context.tr('quick_create.quick_create'),
-    title: context.tr('quick_create.whats_the_move_chioma'),
-    items: (context) => [
-      for (final (key, icon, color, route) in actions)
-        QuickDialItem(
-          label: context.tr(key),
-          icon: icon,
-          color: color,
-          value: route,
-        ),
-    ],
-    onSelected: (route) => route.open(context),
-  );
+  Widget build(BuildContext context) {
+    final name = firstName?.trim() ?? '';
+    return QuickDialFab<TmsRoute>(
+      tooltip: context.tr('quick_create.quick_create'),
+      closeLabel: context.tr('quick_create.close_quick_create'),
+      eyebrow: context.tr('quick_create.quick_create'),
+      title: name.isEmpty
+          ? context.tr('quick_create.whats_the_move')
+          : context.tr(
+              'quick_create.whats_the_move_for_user',
+              namedArgs: {'name': name},
+            ),
+      items: (context) => [
+        for (final (key, icon, color, route) in actions)
+          QuickDialItem(
+            label: context.tr(key),
+            icon: icon,
+            color: color,
+            value: route,
+          ),
+      ],
+      onSelected: (route) => route.open(context),
+    );
+  }
 }

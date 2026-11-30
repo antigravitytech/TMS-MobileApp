@@ -35,3 +35,12 @@ final myPresenceProvider = FutureProvider.autoDispose<Presence>(
       guardSession(ref, () => ref.watch(profileRepositoryProvider).presence()),
   retry: (_, _) => null,
 );
+
+final profileStreakHistoryProvider =
+    FutureProvider.autoDispose<List<StreakDay>>(
+      (ref) => guardSession(
+        ref,
+        () => ref.watch(profileRepositoryProvider).streakHistory(),
+      ),
+      retry: (_, _) => null,
+    );

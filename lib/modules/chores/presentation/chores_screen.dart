@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:easy_localization/easy_localization.dart';
+import '../../../shared/widgets/tms_chip.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -159,10 +160,10 @@ class _ChoresScreenState extends ConsumerState<ChoresScreen> {
                   ),
                 ),
                 const SizedBox(height: 14),
-                KitTabs(
+                TmsChipRow(
                   children: [
                     for (final f in ChoreFilter.values)
-                      KitChip(
+                      TmsChip(
                         label: c.tr('chores.filters.${f.name}'),
                         count: chores.where(f.matches).length,
                         selected: state.filter == f,

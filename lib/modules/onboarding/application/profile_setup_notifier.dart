@@ -1,12 +1,18 @@
-import 'dart:typed_data';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/services/media_service.dart';
 import '../../../core/config/environment.dart';
+import '../../../core/network/api_response.dart';
 import '../../authentication/application/account_session.dart';
 import '../../authentication/domain/account.dart';
+import '../../authentication/application/account_actions.dart';
 import '../data/profile_setup_repository.dart';
+import '../../workspace/domain/workspace_kind.dart';
+import 'workspace_enrollment.dart';
+import '../../workspace/application/workspace_preview.dart';
+import 'profile_setup_state.dart';
+
+export 'profile_setup_state.dart';
 import '../data/onboarding_progress.dart';
 
 final profileSetupProvider =
@@ -14,99 +20,31 @@ final profileSetupProvider =
       ProfileSetupNotifier.new,
     );
 
-enum ProfileSetupStep { profile, birthday, notifications }
-
-enum ProfileSetupResult { stay, complete, photoFailed, saveFailed, expired }
-
-class ProfileSetupState {
-  const ProfileSetupState({
-    required this.birthday,
-    this.first = 'Chioma',
-    this.last = 'Okafor',
-    this.job = 'Tech Lead',
-    this.color = 0,
-    this.photo,
-    this.photoUrl,
-    this.step = ProfileSetupStep.profile,
-    this.birthdayVisible = true,
-    this.saving = false,
-    this.roles = const {
-      'common.member',
-      'common.line_manager',
-      'common.team_lead',
-    },
-    this.notices = const {
-      'reviews': true,
-      'chat': true,
-      'report': true,
-      'clock': false,
-      'birthdays': true,
-    },
-  });
-
-  final String first, last, job;
-  final int color;
-  final Uint8List? photo;
-  final String? photoUrl;
-  final ProfileSetupStep step;
-  final DateTime birthday;
-  final bool birthdayVisible, saving;
-  final Set<String> roles;
-  final Map<String, bool> notices;
-
-  bool get canContinue =>
-      !saving && (step != ProfileSetupStep.profile || first.trim().isNotEmpty);
-
-  int get daysInBirthdayMonth => _daysInMonth(birthday.year, birthday.month);
-
-  Iterable<int> get birthdayYears sync* {
-    for (var year = DateTime.now().year; year >= 1900; year--) {
-      yield year;
-    }
-  }
-
-  ProfileSetupState copyWith({
-    String? first,
-    String? last,
-    String? job,
-    int? color,
-    Uint8List? photo,
-    bool clearPhoto = false,
-    ProfileSetupStep? step,
-    DateTime? birthday,
-    bool? birthdayVisible,
-    bool? saving,
-    Set<String>? roles,
-    Map<String, bool>? notices,
-  }) => ProfileSetupState(
-    first: first ?? this.first,
-    last: last ?? this.last,
-    job: job ?? this.job,
-    color: color ?? this.color,
-    photo: clearPhoto ? null : photo ?? this.photo,
-    photoUrl: clearPhoto ? null : photoUrl,
-    step: step ?? this.step,
-    birthday: birthday ?? this.birthday,
-    birthdayVisible: birthdayVisible ?? this.birthdayVisible,
-    saving: saving ?? this.saving,
-    roles: roles ?? this.roles,
-    notices: notices ?? this.notices,
-  );
-}
-
 class ProfileSetupNotifier extends Notifier<ProfileSetupState> {
   bool _pickingPhoto = false;
-  String? _noticeWorkspaceId;
-  final _noticeEdits = <String, bool>{};
 
   @override
   ProfileSetupState build() {
     if (!ref.read(environmentProvider).isLive) {
-      return ProfileSetupState(birthday: DateTime(1997, 11, 23));
+      // The preview shows the account fields as the design does.
+      return ProfileSetupState(
+        birthday: DateTime(1997, 11, 23),
+        email: 'chioma@acmegroup.com',
+        showAccount: true,
+        askWorkspace: true,
+        workspace: 'Acme Group',
+      );
     }
     final account = ref.read(accountSessionProvider);
+    final pending = account == null ? ref.read(pendingSignupProvider) : null;
+    endsOnReady = pending?.kind == WorkspaceKind.business;
     final today = DateTime.now();
     return ProfileSetupState(
+      withAccount: pending != null,
+      showAccount: pending != null,
+      // A new Business is named here; other types name theirs in Setup.
+      askWorkspace: pending?.kind == WorkspaceKind.business,
+      workspace: pending?.name ?? '',
       first: account?.firstName ?? '',
       last: account?.lastName ?? '',
       job: account?.jobTitle ?? '',
@@ -115,13 +53,18 @@ class ProfileSetupNotifier extends Notifier<ProfileSetupState> {
           account?.birthday ?? DateTime(today.year, today.month, today.day),
       birthdayVisible: account?.birthdayVisible ?? true,
       roles: const {},
-      notices: const {},
+      verified: account?.verified ?? false,
     );
   }
 
   Future<ProfileSetupResult> loadProfile() async {
     final repository = ref.read(profileSetupRepositoryProvider);
     if (repository is! LiveProfileSetupRepository) {
+      return ProfileSetupResult.stay;
+    }
+    // A new user has no account yet: "About you" creates it, so there's no
+    // profile to load (the request would fail and look like a lost session).
+    if (state.withAccount || ref.read(accountSessionProvider) == null) {
       return ProfileSetupResult.stay;
     }
     final session = ref.read(accountSessionProvider.notifier);
@@ -131,17 +74,10 @@ class ProfileSetupNotifier extends Notifier<ProfileSetupState> {
       final account = await repository.getProfile();
       if (session.revision != revision) return ProfileSetupResult.stay;
       session.update(account);
-      final saved = await OnboardingProgress(account.id).load();
-      final step = switch (saved) {
-        'birthday' => ProfileSetupStep.birthday,
-        'notifications' => ProfileSetupStep.notifications,
-        _ => ProfileSetupStep.profile,
-      };
-      if (!ref.mounted) return ProfileSetupResult.stay;
-      final notices = step == ProfileSetupStep.notifications
-          ? await _loadNotices(repository)
-          : null;
-      if (ref.mounted) state = build().copyWith(step: step, notices: notices);
+      // An unfinished setup starts again from About you after a restart,
+      // prefilled with what was saved, so every later page has a way back.
+      await OnboardingProgress(account.id).save(ProfileSetupStep.profile.name);
+      if (ref.mounted) state = build();
       return ProfileSetupResult.stay;
     } on AccountFailure catch (error) {
       return await session.expire(error, revision: revision)
@@ -157,6 +93,16 @@ class ProfileSetupNotifier extends Notifier<ProfileSetupState> {
   void setFirstName(String value) => state = state.copyWith(first: value);
   void setLastName(String value) => state = state.copyWith(last: value);
   void setJobTitle(String value) => state = state.copyWith(job: value);
+  void setEmail(String value) => state = state.copyWith(email: value);
+  void setWorkspace(String value) => state = state.copyWith(workspace: value);
+  void setPhone(String value) => state = state.copyWith(phone: value);
+  void setPassword(String value) => state = state.copyWith(password: value);
+
+  /// A new Business sign-up ends on "You're all set" before the dashboard.
+  bool endsOnReady = false;
+
+  /// Why creating the account failed, for the screen's message.
+  AccountFailure? failure;
 
   void selectColor(int index) =>
       state = state.copyWith(color: index, clearPhoto: true);
@@ -183,31 +129,44 @@ class ProfileSetupNotifier extends Notifier<ProfileSetupState> {
   void setBirthdayVisibility(bool visible) =>
       state = state.copyWith(birthdayVisible: visible);
 
-  Future<Map<String, bool>> _loadNotices(
-    LiveProfileSetupRepository repository,
-  ) async {
-    final workspaces = await ref.read(accountWorkspacesProvider.future);
-    _noticeWorkspaceId = null;
-    for (final workspace in workspaces) {
-      if (workspace.approval == 'approved') {
-        _noticeWorkspaceId = workspace.id;
-        return {...await repository.getNotices(workspace.id), ..._noticeEdits};
-      }
+  void setCode(String value) =>
+      state = state.copyWith(code: value.replaceAll(RegExp(r'\D'), ''));
+
+  /// "Wrong email?": back to About you to correct it. Continuing there
+  /// changes the new account's email.
+  void wrongEmail() => state = state.copyWith(
+    step: ProfileSetupStep.profile,
+    changingEmail: true,
+    code: '',
+  );
+
+  /// Sends the verification code again. Returns false when it failed.
+  Future<bool> resendCode() async {
+    if (!ref.read(environmentProvider).isLive) return true;
+    try {
+      await ref.read(accountActionsProvider).submit(AccountAction.resend, {
+        'email': _verifyEmail,
+      });
+      return true;
+    } catch (_) {
+      return false;
     }
-    return const {};
   }
 
-  void setNotice(String key, bool enabled) {
-    _noticeEdits[key] = enabled;
-    state = state.copyWith(
-      notices: Map.unmodifiable({...state.notices, key: enabled}),
-    );
-  }
+  /// The address the code went to: the account's, or the one typed.
+  String get _verifyEmail =>
+      ref.read(accountSessionProvider)?.email ?? state.email.trim();
 
+  /// The address shown on "Verify your email".
+  String get verifyEmail => state.changingEmail
+      ? state.email.trim()
+      : ref.read(accountSessionProvider)?.email ?? state.email.trim();
+
+  /// Back goes to About you from either later page; there's no going back
+  /// to a code that's already been entered.
   void previousStep() {
-    final index = state.step.index;
-    if (state.saving || index == 0) return;
-    state = state.copyWith(step: ProfileSetupStep.values[index - 1]);
+    if (state.saving || state.step == ProfileSetupStep.profile) return;
+    state = state.copyWith(step: ProfileSetupStep.profile);
   }
 
   Future<ProfileSetupResult> choosePhoto() async {
@@ -226,6 +185,10 @@ class ProfileSetupNotifier extends Notifier<ProfileSetupState> {
 
   Future<ProfileSetupResult> advance({bool skip = false}) async {
     final draft = state;
+    // About you is required; only later pages can be skipped.
+    if (skip && draft.step == ProfileSetupStep.profile) {
+      return ProfileSetupResult.stay;
+    }
     if (draft.saving || (!skip && !draft.canContinue)) {
       return ProfileSetupResult.stay;
     }
@@ -240,15 +203,37 @@ class ProfileSetupNotifier extends Notifier<ProfileSetupState> {
     try {
       switch (draft.step) {
         case ProfileSetupStep.profile:
+          if (live && draft.withAccount) return await _createAccount(draft);
+          if (live && draft.changingEmail) return await _changeEmail(draft);
           if (!skip) {
             final account = await repository.saveProfile(
               draft.first,
               draft.last,
               draft.job,
               draft.photo,
+              phone: draft.phone,
             );
             if (session.revision != revision) return ProfileSetupResult.stay;
             if (account != null) session.update(account);
+          }
+          if (!live && draft.askWorkspace) {
+            ref
+                .read(workspacePreviewProvider)
+                .setWorkspace(draft.workspace.trim());
+          }
+        case ProfileSetupStep.verify:
+          if (live) {
+            failure = null;
+            try {
+              await ref.read(accountActionsProvider).submit(
+                AccountAction.verify,
+                {'email': _verifyEmail, 'code': draft.code.trim()},
+              );
+            } on AccountFailure catch (error) {
+              if (error.type == NetworkFailureType.unauthorized) rethrow;
+              failure = error;
+              return ProfileSetupResult.accountFailed;
+            }
           }
         case ProfileSetupStep.birthday:
           if (!skip || !live) {
@@ -257,23 +242,23 @@ class ProfileSetupNotifier extends Notifier<ProfileSetupState> {
               draft.birthdayVisible,
             );
           }
-        case ProfileSetupStep.notifications:
-          if (!skip) {
-            await repository.saveNotices(
-              live ? _noticeEdits : draft.notices,
-              workspaceId: _noticeWorkspaceId,
-            );
-          }
           await progress?.save('complete');
           return ProfileSetupResult.complete;
       }
-      final next = ProfileSetupStep.values[draft.step.index + 1];
+      // A confirmed email isn't verified again.
+      final verified = draft.verified || draft.step == ProfileSetupStep.verify;
+      final next = draft.step == ProfileSetupStep.profile && !verified
+          ? ProfileSetupStep.verify
+          : ProfileSetupStep.birthday;
       if (!ref.mounted) return ProfileSetupResult.stay;
-      final notices = live && next == ProfileSetupStep.notifications
-          ? await _loadNotices(repository)
-          : null;
       await progress?.save(next.name);
-      if (ref.mounted) state = state.copyWith(step: next, notices: notices);
+      if (ref.mounted) {
+        state = state.copyWith(
+          step: next,
+          changingEmail: false,
+          verified: verified,
+        );
+      }
       return ProfileSetupResult.stay;
     } on AccountFailure catch (error) {
       return await session.expire(error, revision: revision)
@@ -284,6 +269,87 @@ class ProfileSetupNotifier extends Notifier<ProfileSetupState> {
     } finally {
       if (ref.mounted) state = state.copyWith(saving: false);
     }
+  }
+
+  /// Creates the account with the workspace chosen in Setup, uploads the
+  /// chosen photo, then moves on to Birthday as before.
+  Future<ProfileSetupResult> _createAccount(ProfileSetupState draft) async {
+    final pending = ref.read(pendingSignupProvider);
+    if (pending == null) return ProfileSetupResult.saveFailed;
+    failure = null;
+    try {
+      await ref.read(accountActionsProvider).submit(
+        AccountAction.register,
+        {
+          'first_name': draft.first,
+          'last_name': draft.last,
+          'email': draft.email,
+          'password': draft.password,
+          'phone': draft.phone,
+        },
+        signup: draft.askWorkspace
+            ? WorkspaceSignup(
+                draft.workspace.trim(),
+                pending.kind,
+                pending.setup,
+              ).fields
+            : pending.fields,
+      );
+    } on AccountFailure catch (error) {
+      failure = error;
+      return ProfileSetupResult.accountFailed;
+    }
+    ref.read(pendingSignupProvider.notifier).clear();
+    if (draft.photo != null || draft.job.trim().isNotEmpty) {
+      final account = await ref
+          .read(profileSetupRepositoryProvider)
+          .saveProfile(
+            draft.first,
+            draft.last,
+            draft.job,
+            draft.photo,
+            phone: draft.phone,
+          );
+      if (account != null) {
+        ref.read(accountSessionProvider.notifier).update(account);
+      }
+    }
+    final accountId = ref.read(accountSessionProvider)?.id;
+    if (accountId != null) await OnboardingProgress(accountId).save('verify');
+    if (ref.mounted) {
+      state = state.copyWith(
+        step: ProfileSetupStep.verify,
+        withAccount: false,
+        askWorkspace: false,
+      );
+    }
+    return ProfileSetupResult.stay;
+  }
+
+  /// "Wrong email?" then Continue: asks to move the new account to the
+  /// corrected address (the server sends it a confirmation), then back to
+  /// "Verify your email".
+  Future<ProfileSetupResult> _changeEmail(ProfileSetupState draft) async {
+    final current = ref.read(accountSessionProvider)?.email;
+    if (current != null && current == draft.email.trim()) {
+      state = state.copyWith(
+        step: ProfileSetupStep.verify,
+        changingEmail: false,
+      );
+      return ProfileSetupResult.stay;
+    }
+    failure = null;
+    try {
+      await ref.read(accountActionsProvider).submit(
+        AccountAction.requestEmailChange,
+        {'email': draft.email.trim(), 'password': draft.password},
+      );
+    } on AccountFailure catch (error) {
+      failure = error;
+      return ProfileSetupResult.accountFailed;
+    }
+    if (ref.mounted) state = state.copyWith(step: ProfileSetupStep.verify);
+    return ProfileSetupResult.stay;
   }
 }
 

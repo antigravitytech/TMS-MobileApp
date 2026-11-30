@@ -1,13 +1,16 @@
 import 'package:easy_localization/easy_localization.dart';
+import '../../../shared/widgets/tms_chip.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../router/dashboard_tabs.dart';
 import '../../../router/tms_routes.dart';
 import '../../../shared/design/design_tokens.dart';
 import '../../../shared/design/design_widgets.dart';
 import '../../../shared/design/quick_create.dart';
 import '../../../shared/design/tms_icons.dart';
 import '../../../shared/kit/kit.dart';
+import '../../authentication/application/account_session.dart';
 import '../../authentication/domain/account.dart';
 import '../../authentication/presentation/widgets/account_action_form.dart';
 import '../application/tasks_controller.dart';
@@ -94,7 +97,12 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => DashboardTabRefresh(
+    onReturn: () => ref.read(tasksListProvider(scope).notifier).refresh(),
+    child: _buildPage(context),
+  );
+
+  Widget _buildPage(BuildContext context) {
     final list = ref.watch(tasksListProvider(scope));
     final loaded = list.value;
     final today = DateTime.now();
@@ -118,7 +126,13 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
       title: context.tr('common.tasks'),
       tab: TmsRoute.tasks,
       navigation: widget.navigation,
-      floatingActionButton: widget.createButton ?? const QuickCreate(),
+      floatingActionButton:
+          widget.createButton ??
+          QuickCreate(
+            firstName: ref.watch(
+              accountSessionProvider.select((account) => account?.firstName),
+            ),
+          ),
       actions: [
         DesignIcon(
           icon: TmsIcons.search,
@@ -150,8 +164,8 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
             spacing: 8,
             children: [
               for (final s in statuses)
-                _TaskFilterChip(
-                  s == null
+                TmsChip(
+                  label: s == null
                       ? context.tr('common.all')
                       : taskStatusText(context, s),
                   selected: status == s,
@@ -188,12 +202,17 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
           DesignEmpty(
             context.tr('common.nothing_here'),
             context.tr('tasks.no_tasks_match_this_filter'),
-            icon: TmsIcons.emptyList,
+            icon: TmsIcons.check,
           ),
           if (filtered || status != null)
-            DesignButton(context.tr('tasks.clear_filters'), onPressed: reset),
+            Center(
+              child: TextButton(
+                onPressed: reset,
+                child: Text(context.tr('tasks.clear_filters')),
+              ),
+            ),
         ] else
-          for (final bucket in ['overdue', 'today', 'week', 'done'])
+          for (final bucket in ['today', 'overdue', 'week', 'done'])
             if (items.any((t) => _bucket(t, today) == bucket)) ...[
               const SizedBox(height: 8),
               Text(

@@ -5,8 +5,7 @@
     "freelancer": "Mai aiki da kansa",
     "wedding": "Bikin aure",
     "new_here": "Sabon shiga Sabi Pipu?",
-    "create_account": "Ƙirƙiri asusu",
-    "ready_welcome": "Barka da dawowa,"
+    "create_account": "Ƙirƙiri asusu"
   },
   "business_ready": {
     "title": "Komai ya shirya, {name}",
@@ -729,7 +728,6 @@
     "open_my_day": "Buɗe ranata",
     "or_continue_with": "ko ci gaba da",
     "password": "Kalmar sirri",
-    "password_reset_is_available_when_this_app": "Ana iya sake saita kalmar sirri idan manhajar nan ta haɗu da wurin aikin ka.",
     "pick_all_that_apply": "Zaɓi duk waɗanda suka dace",
     "project_manager": "Manajan aikin aiki",
     "projects_requests_and_deadlines": "Ayyuka, buƙatu da wa'adi",
@@ -901,7 +899,8 @@
     "invite_guest": "Gayyaci baƙo",
     "log_report": "Rubuta rahoto",
     "quick_create": "Ƙirƙira da sauri",
-    "whats_the_move_chioma": "Me za mu yi\nyau, Chioma?"
+    "whats_the_move": "Me za mu yi\nyau?",
+    "whats_the_move_for_user": "Me za mu yi\nyau, {name}?"
   },
   "reports": {
     "compared_with_previous": "{period} · idan aka kwatanta da lokacin baya",
@@ -1035,6 +1034,7 @@
     "assignee": "Wanda aka ba aiki",
     "assigner": "Mai ba da aiki",
     "attach_files": "Haɗa fayiloli",
+    "remove_attachment": "Cire {name}",
     "clear_filters": "Share matattara",
     "comments": "Sharhi",
     "completed_date": "Jum, 13 Nuw",

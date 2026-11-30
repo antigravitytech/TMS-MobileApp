@@ -1,4 +1,5 @@
 import 'package:easy_localization/easy_localization.dart';
+import '../../../shared/widgets/tms_chip.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -159,10 +160,10 @@ class ClientsScreen extends ConsumerWidget {
               ),
             ),
             const SizedBox(height: 12),
-            KitTabs(
+            TmsChipRow(
               children: [
                 for (final f in ['all', ...stages])
-                  KitChip(
+                  TmsChip(
                     label: f == 'all'
                         ? c.tr('common.all')
                         : c.tr('individual.stages.$f'),

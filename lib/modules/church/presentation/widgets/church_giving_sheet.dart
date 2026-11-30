@@ -88,7 +88,7 @@ class _GivingFormState extends ConsumerState<_GivingForm> {
         runSpacing: 8,
         children: [
           for (final f in widget.view.funds)
-            KitChip(
+            TmsChip(
               label: f.title.split(' — ').first,
               selected: f.id == fund.id,
               onTap: () => setState(() => fund = f),

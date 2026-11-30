@@ -40,51 +40,69 @@ class _HomeOverview extends StatelessWidget {
             letterSpacing: -.7,
           ),
         ),
-        if (preview) const SizedBox(height: 16),
-        if (preview)
-          Material(
-            color: context.panel,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(16),
-              side: BorderSide(color: context.outline),
-            ),
-            clipBehavior: Clip.antiAlias,
-            child: InkWell(
-              onTap: () => TmsRoute.search.open(context),
-              child: Padding(
-                padding: const EdgeInsetsDirectional.fromSTEB(16, 5, 6, 5),
-                child: Row(
-                  spacing: 12,
-                  children: [
-                    Icon(TmsIcons.search, size: 19, color: context.muted),
-                    Expanded(
-                      child: Text(
-                        context.tr('common.search_tasks_people_or_actions'),
-                        style: TextStyle(
-                          fontSize: 15,
-                          color: context.muted,
-                          letterSpacing: 0,
-                        ),
+        const SizedBox(height: 16),
+        Material(
+          color: context.panel,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+            side: BorderSide(color: context.outline),
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: Row(
+            children: [
+              Expanded(
+                child: InkWell(
+                  onTap: () => TmsRoute.search.open(context),
+                  child: Padding(
+                    padding: const EdgeInsetsDirectional.only(
+                      start: 16,
+                      end: 6,
+                    ),
+                    child: SizedBox(
+                      height: 48,
+                      child: Row(
+                        spacing: 12,
+                        children: [
+                          Icon(TmsIcons.search, size: 19, color: context.muted),
+                          Expanded(
+                            child: Text(
+                              context.tr(
+                                'common.search_tasks_people_or_actions',
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: 15,
+                                color: context.muted,
+                                letterSpacing: 0,
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
-                    Container(
-                      width: 38,
-                      height: 38,
-                      decoration: BoxDecoration(
-                        color: DesignColor.purple.withValues(alpha: .18),
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Icon(
-                        TmsIcons.microphone,
-                        size: 17,
-                        color: context.lavender,
-                      ),
-                    ),
-                  ],
+                  ),
                 ),
               ),
-            ),
+              Padding(
+                padding: const EdgeInsetsDirectional.only(end: 5),
+                child: IconButton.filledTonal(
+                  onPressed: () => openVoiceSearch(context),
+                  tooltip: context.tr('search.voice_search'),
+                  icon: const Icon(TmsIcons.microphone, size: 18),
+                  style: IconButton.styleFrom(
+                    foregroundColor: context.lavender,
+                    backgroundColor: DesignColor.purple.withValues(alpha: .18),
+                    minimumSize: const Size.square(40),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ),
+        ),
         const SizedBox(height: 14),
         SingleChildScrollView(
           scrollDirection: Axis.horizontal,
@@ -155,31 +173,12 @@ class _Metric extends StatelessWidget {
   final Color color;
   final TmsRoute? route;
   @override
-  Widget build(BuildContext context) => Material(
-    color: context.panel,
-    shape: StadiumBorder(side: BorderSide(color: context.outline)),
-    clipBehavior: Clip.antiAlias,
-    child: InkWell(
-      onTap: route == null ? null : () => route!.open(context),
-      child: Container(
-        constraints: const BoxConstraints(minHeight: 32),
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-        child: Row(
-          spacing: 7,
-          children: [
-            _Dot(color),
-            Text(
-              label,
-              style: const TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.w500,
-                letterSpacing: 0,
-              ),
-            ),
-          ],
-        ),
-      ),
-    ),
+  Widget build(BuildContext context) => TmsChip(
+    label: label,
+    color: color,
+    dot: true,
+    compact: true,
+    onTap: route == null ? null : () => route!.open(context),
   );
 }
 

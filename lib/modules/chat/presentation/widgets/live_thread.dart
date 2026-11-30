@@ -10,15 +10,140 @@ class _LiveThread extends ConsumerStatefulWidget {
 }
 
 class _LiveThreadState extends ConsumerState<_LiveThread> {
+  static const maxFiles = 10;
   final input = TextEditingController();
+  final focus = FocusNode();
   final scroll = ScrollController();
-  var sending = false;
+
+  /// Files to send with the next message, and people picked from `@`.
+  final files = <PickedFile>[];
+  final mentioned = <String, String>{};
+
+  @override
+  void initState() {
+    super.initState();
+    input.addListener(_onInput);
+  }
 
   @override
   void dispose() {
     input.dispose();
+    focus.dispose();
     scroll.dispose();
     super.dispose();
+  }
+
+  ({String trigger, String query, int start})? trigger;
+
+  void _onInput() {
+    final next = _composerTrigger(input.value);
+    if (next != trigger) setState(() => trigger = next);
+  }
+
+  /// Replaces the `@`/`#` being typed with [token] and a space.
+  void _complete(String token) {
+    final at = trigger;
+    if (at == null) return;
+    final cursor = input.selection.baseOffset;
+    final text = input.text.replaceRange(at.start, cursor, '$token ');
+    input.value = TextEditingValue(
+      text: text,
+      selection: TextSelection.collapsed(offset: at.start + token.length + 1),
+    );
+    focus.requestFocus();
+  }
+
+  /// Types [text] at the cursor, with a space before it when needed.
+  void _insert(String text) {
+    final value = input.value;
+    final cursor = value.selection.baseOffset < 0
+        ? value.text.length
+        : value.selection.baseOffset;
+    final before = value.text.substring(0, cursor);
+    final insert = before.isEmpty || before.endsWith(' ') ? text : ' $text';
+    input.value = TextEditingValue(
+      text: value.text.replaceRange(cursor, cursor, insert),
+      selection: TextSelection.collapsed(offset: cursor + insert.length),
+    );
+    focus.requestFocus();
+  }
+
+  Future<void> _attach() async {
+    final title = context.tr('chat.attach_files');
+    final source = await chooseAttachmentSource(context, title: title);
+    if (source == null || !mounted) return;
+    try {
+      final picked = await MediaService.pickLocalAttachments(source);
+      if (!mounted) return;
+      final room = maxFiles - files.length;
+      setState(() => files.addAll(picked.take(room)));
+      if (picked.length > room) {
+        designToast(context, context.tr('chat.max_files'));
+      }
+    } catch (_) {
+      if (mounted) designToast(context, context.tr('chat.attach_failed'));
+    }
+  }
+
+  Future<void> _record() async {
+    focus.unfocus();
+    final result = await ref.read(voiceRecordingProvider.notifier).start();
+    if (!mounted) return;
+    switch (result) {
+      case VoiceStartResult.denied:
+        designToast(context, context.tr('chat.mic_denied'));
+      case VoiceStartResult.failed:
+        designToast(context, context.tr('chat.recording_failed'));
+      case VoiceStartResult.started:
+        break;
+    }
+  }
+
+  Future<void> _sendRecording() async {
+    final file = await ref.read(voiceRecordingProvider.notifier).finish();
+    if (!mounted) return;
+    if (file == null || file.size == 0) {
+      designToast(context, context.tr('chat.voice_note_empty'));
+      return;
+    }
+    scrollToLatest();
+    await act(
+      () => ref
+          .read(chatThreadProvider(widget.peer.id).notifier)
+          .send(ChatOutgoing('', attachments: [file])),
+    );
+  }
+
+  Future<void> _menu() async {
+    final provider = chatThreadProvider(widget.peer.id);
+    final action = await _showComposerMenu(context);
+    if (!mounted) return;
+    switch (action) {
+      case _ComposerAction.attach:
+        await _attach();
+      case _ComposerAction.task:
+        _insert('#');
+      case _ComposerAction.mention:
+        _insert('@');
+      case _ComposerAction.createTask:
+        final draft = await _showChatTaskSheet(context);
+        if (draft == null || !mounted) return;
+        final done = context.tr('chat.task_posted');
+        await act(() async {
+          await ref.read(provider.notifier).createTask(draft);
+          if (mounted) designToast(context, done);
+          scrollToLatest();
+        });
+      case _ComposerAction.poll:
+        final draft = await _showChatPollSheet(context);
+        if (draft == null || !mounted) return;
+        await act(() async {
+          await ref.read(provider.notifier).createPoll(draft);
+          scrollToLatest();
+        });
+      case null:
+        break;
+    }
   }
 
   void scrollToLatest() => WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -35,14 +160,24 @@ class _LiveThreadState extends ConsumerState<_LiveThread> {
 
   Future<void> send() async {
     final text = input.text.trim();
-    if (text.isEmpty || sending) return;
-    setState(() => sending = true);
-    await act(() async {
-      await ref.read(chatThreadProvider(widget.peer.id).notifier).send(text);
-      input.clear();
-      scrollToLatest();
+    if (text.isEmpty && files.isEmpty) return;
+    final message = ChatOutgoing(
+      text,
+      attachments: List.of(files),
+      mentions: [
+        for (final MapEntry(key: name, value: id) in mentioned.entries)
+          if (text.contains('@$name')) id,
+      ],
+    );
+    input.clear();
+    setState(() {
+      files.clear();
+      mentioned.clear();
     });
-    if (mounted) setState(() => sending = false);
+    scrollToLatest();
+    await act(
+      () => ref.read(chatThreadProvider(widget.peer.id).notifier).send(message),
+    );
   }
 
   @override
@@ -86,56 +221,15 @@ class _LiveThreadState extends ConsumerState<_LiveThread> {
                           child: Center(child: DesignLabel(m.body)),
                         )
                       else
-                        GestureDetector(
-                          onLongPress: () => act(
+                        _LiveMessage(
+                          message: m,
+                          onRetry: () =>
+                              act(() => ref.read(provider.notifier).retry(m)),
+                          onHeart: () => act(
                             () => ref.read(provider.notifier).toggleHeart(m),
                           ),
-                          child: _Bubble(
-                            mine: m.mine,
-                            child: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              spacing: 2,
-                              children: [
-                                if (!m.mine && m.sender.isNotEmpty)
-                                  Text(
-                                    m.sender,
-                                    style: TextStyle(
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.w700,
-                                      color: context.lavender,
-                                    ),
-                                  ),
-                                Text(m.body),
-                                Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  spacing: 4,
-                                  children: [
-                                    Text(
-                                      DateFormat.Hm(locale).format(m.at),
-                                      style: TextStyle(
-                                        fontSize: 11,
-                                        color: context.muted,
-                                      ),
-                                    ),
-                                    if (m.hearts > 0) ...[
-                                      Icon(
-                                        TmsIcons.heart,
-                                        size: 14,
-                                        color: m.hearted
-                                            ? DesignColor.red
-                                            : context.muted,
-                                      ),
-                                      if (m.hearts > 1)
-                                        Text(
-                                          '${m.hearts}',
-                                          style: const TextStyle(fontSize: 11),
-                                        ),
-                                    ],
-                                  ],
-                                ),
-                              ],
-                            ),
+                          onVote: (option) => act(
+                            () => ref.read(provider.notifier).vote(m, option),
                           ),
                         ),
                     ],
@@ -158,10 +252,33 @@ class _LiveThreadState extends ConsumerState<_LiveThread> {
                 _ => const Center(child: CircularProgressIndicator()),
               },
             ),
+            if (trigger case final t?)
+              _SuggestionPanel(
+                trigger: t.trigger,
+                query: t.query,
+                onPerson: (person) {
+                  mentioned[person.name] = person.id;
+                  _complete('@${person.name}');
+                },
+                onTask: (task) => _complete('#${task.reference}'),
+              ),
+            if (files.isNotEmpty)
+              _DraftAttachments(
+                files: files,
+                onRemove: (file) => setState(() => files.remove(file)),
+              ),
             _ConversationComposer(
               input: input,
+              focus: focus,
               firstName: widget.peer.name.split(' ').first,
               send: send,
+              ready: files.isNotEmpty,
+              onMenu: _menu,
+              recording: ref.watch(voiceRecordingProvider),
+              onRecord: _record,
+              onCancelRecording: () =>
+                  ref.read(voiceRecordingProvider.notifier).cancel(),
+              onSendRecording: _sendRecording,
             ),
           ],
         ),

@@ -48,3 +48,9 @@ final reviewNoteProvider = FutureProvider.autoDispose.family<String, TaskItem>(
   ),
   retry: (_, _) => null,
 );
+
+/// Submissions waiting for my review, for the Approvals tab badge. Zero
+/// while loading or when I can't review.
+final pendingApprovalsProvider = Provider<int>(
+  (ref) => ref.watch(approvalsProvider).value?.tasks.length ?? 0,
+);

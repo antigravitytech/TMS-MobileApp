@@ -8,7 +8,11 @@
     "wedding": "Wedding",
     "new_here": "New to Sabi Pipu?",
     "create_account": "Create an account",
-    "ready_welcome": "Welcome back,"
+    "loading_title": "Getting your day ready…",
+    "loading_greeting": "Welcome back, {name}",
+    "loading_account": "Checking your account",
+    "loading_workspaces": "Loading your workspaces",
+    "loading_home": "Making your home screen"
   },
   "business_ready": {
     "title": "You're all set, {name}",
@@ -220,7 +224,12 @@
       "other": "In {} weeks"
     },
     "wished_toast": "Marked {name} as wished",
-    "load_failed": "Couldn’t load birthdays"
+    "load_failed": "Couldn’t load birthdays",
+    "in_months": {
+      "one": "In 1 month",
+      "other": "In {} months"
+    },
+    "next_up": "Next up: {name} · {date}"
   },
   "chat": {
     "voice_call": "Voice call",
@@ -335,7 +344,66 @@
     "now": "now",
     "say_hello": "No messages yet. Say hello!",
     "request_note": "Accepting lets you message each other. It gives no access to your workspace.",
-    "request_accepted": "You and {name} can now message"
+    "request_accepted": "You and {name} can now message",
+    "sending": "Sending",
+    "not_sent": "Not sent",
+    "delivered": "Delivered",
+    "seen": "Seen",
+    "tap_to_retry": "Not sent · Tap to retry",
+    "attach_files": "Attach files",
+    "link_a_task": "Link a task",
+    "mention_someone": "Mention someone",
+    "voice_message": "Voice message",
+    "create_a_task": "Create a task",
+    "new_poll": "New poll",
+    "people": "People",
+    "tasks": "Tasks",
+    "remove_file": "Remove file",
+    "create_task_title": "Create a task from chat",
+    "create_task_hint": "It’s posted here as a task card, so everyone can open the instructions.",
+    "what_needs_doing": "What needs doing?",
+    "instructions": "Instructions",
+    "instructions_hint": "Context, links and what done looks like…",
+    "target_date": "Target date",
+    "priority": {
+      "medium": "Medium",
+      "high": "High",
+      "critical": "Critical",
+      "low": "Low"
+    },
+    "no_project": "No project",
+    "approver": "Approver: {name}",
+    "approver_none": "No approver",
+    "create_and_post": "Create & post",
+    "task_posted": "Task created and posted",
+    "poll_hint": "Members can vote right in the chat. Votes there and here are the same.",
+    "question": "Question",
+    "what_should_we_decide": "What should we decide?",
+    "option_number": "Option {number}",
+    "remove_option": "Remove option",
+    "add_option": "Add option",
+    "pick_more_than_one": "Let people pick more than one",
+    "closes_on": "Closes on",
+    "stays_open": "Stays open until you close it",
+    "clear_close_date": "Clear close date",
+    "no_close_date": "No close date",
+    "create_poll": "Create poll",
+    "poll_votes": {
+      "zero": "No votes yet",
+      "one": "{} vote",
+      "other": "{} votes"
+    },
+    "poll_pick_many": "Pick any",
+    "poll_closed": "Closed",
+    "max_files": "You can send up to 10 files at a time.",
+    "attach_failed": "Couldn’t open that file. Try again.",
+    "recording": "Recording voice note",
+    "cancel_recording": "Delete voice note",
+    "send_voice_note": "Send voice note",
+    "mic_denied": "Allow microphone access to record voice notes.",
+    "recording_failed": "Couldn’t record. Try again.",
+    "voice_note_empty": "That voice note was empty.",
+    "playback_failed": "Couldn’t play this voice note."
   },
   "common": {
     "all": "All",
@@ -406,7 +474,8 @@
     "tomorrow": "Tomorrow",
     "urgent": "Urgent",
     "visitors": "Visitors",
-    "wedding": "Wedding"
+    "wedding": "Wedding",
+    "cancel": "Cancel"
   },
   "files": {
     "add_a_file": "Add a file",
@@ -452,6 +521,10 @@
     "live_report_required": "Enter an answer",
     "live_report_number": "Enter a number",
     "live_due_by": "Due by {time}",
+    "report_frequency_daily": "Daily",
+    "report_frequency_weekdays": "Weekdays",
+    "report_frequency_weekly": "Weekly",
+    "report_frequency_monthly": "Monthly",
     "live_team_submitted": "{submitted} of {total} sent today’s summary",
     "live_invoice_payments": "Invoice payments",
     "live_hours_logged": "Hours logged",
@@ -519,6 +592,16 @@
     "greeting": "Good morning, {name}",
     "happy_birthday": "Happy birthday!",
     "log_todays_report": "Log today's report",
+    "log_report": "Log report",
+    "log_report_for_date": "Log report for {date}",
+    "report_day_logged": "Report submitted",
+    "report_day_missed": "Report missed",
+    "report_day_pending": "Report pending",
+    "report_day_unscheduled": "No report recorded",
+    "report_day_approvals": {
+      "one": "{count} approval received",
+      "other": "{count} approvals received"
+    },
     "my_profile": "My profile",
     "open_queue": "Open queue",
     "review_heading": "Awaiting my review  {count}",
@@ -531,7 +614,8 @@
     "view_all": "View all",
     "view_daily_report": "View daily report",
     "w": "W",
-    "wish_tunde": "Wish Tunde"
+    "wish_tunde": "Wish Tunde",
+    "pending_approval": "{workspace} is awaiting approval. Your tasks, reviews and reports will appear here once it’s approved."
   },
   "journal": {
     "new_notes_will_appear_in_your_journal": "New notes will appear in your journal.",
@@ -546,7 +630,20 @@
     "unpin": "Unpin",
     "untitled": "Untitled",
     "yours_alone_not_your_managers": "Yours alone. Not your manager’s.",
-    "thought_hint": "Write the half-formed thought…"
+    "thought_hint": "Write the half-formed thought…",
+    "voice_note": "Dictate note",
+    "voice_prompt": "Say what you want to note down.",
+    "voice_finishing": "Finishing your note…",
+    "voice_unavailable": "Voice notes are unavailable. Check microphone and speech permissions.",
+    "voice_failed": "Voice notes couldn’t hear you. Try again.",
+    "all_notes": "All notes",
+    "today_at": "Today, {time}",
+    "edited": "Edited {time}",
+    "edited_just_now": "Edited just now",
+    "minutes_ago": "{n}m ago",
+    "hours_ago": "{n}h ago",
+    "days_ago": "{n}d ago",
+    "clear_reminder": "Clear reminder"
   },
   "locales": {
     "en": "English"
@@ -669,6 +766,7 @@
     "daily_report_due_at_5_00_pm": "Daily report due at 5:00 pm",
     "its_tundes_birthday": "It’s Tunde’s birthday",
     "mark_all_read": "Mark all read",
+    "unread": "Unread",
     "load_more": "Load more",
     "unread_count": {
       "one": "{count} unread notification",
@@ -723,7 +821,9 @@
       "token": "Link token",
       "current_password": "Current password",
       "code": "6-digit code"
-    }
+    },
+    "sign_out_title": "Sign out?",
+    "sign_out_message": "You'll need your email and password to sign back in on this device."
   },
   "onboarding": {
     "1_due_today": "1 due today",
@@ -750,7 +850,6 @@
     "open_my_day": "Open my day",
     "or_continue_with": "or continue with",
     "password": "Password",
-    "password_reset_is_available_when_this_app": "Password reset is available when this app is connected to your workspace.",
     "pick_all_that_apply": "Pick all that apply",
     "project_manager": "Project manager",
     "projects_requests_and_deadlines": "Projects, requests and deadlines",
@@ -845,7 +944,20 @@
     "step_of_four": "{step} of 4",
     "choose_profile_photo": "Choose profile photo",
     "profile_preferences_save_failed": "Couldn’t save your preferences. Try again.",
-    "photo_pick_failed": "Couldn’t open photos. Try again."
+    "photo_pick_failed": "Couldn’t open photos. Try again.",
+    "work_email": "Work email",
+    "phone_optional": "Phone (optional)",
+    "password_hint": "At least 8 characters",
+    "verify": {
+      "title": "Verify your email",
+      "sent_before": "We sent a 6-digit code to ",
+      "sent_after": ". Enter it below or click the link in the email.",
+      "code": "Verification code",
+      "submit": "Verify and continue",
+      "resend": "Resend code",
+      "wrong_email": "Wrong email?",
+      "resent": "A new code is on its way."
+    }
   },
   "profile": {
     "appraisal_export": "Appraisal export (CSV)",
@@ -879,6 +991,12 @@
     "focusing": "Focusing",
     "in_a_meeting": "In a meeting",
     "last_15_weeks": "Last 15 weeks",
+    "last_90_days": "Last 90 days",
+    "streak_history_unavailable": "Streak history could not be loaded.",
+    "streak_day_approvals": {
+      "one": "{date} · {count} approval received",
+      "other": "{date} · {count} approvals received"
+    },
     "less": "Less",
     "out_of_office": "Out of office",
     "pm": "PM",
@@ -931,7 +1049,8 @@
     "invite_guest": "Invite guest",
     "log_report": "Log report",
     "quick_create": "Quick create",
-    "whats_the_move_chioma": "What's the\nmove, Chioma?"
+    "whats_the_move": "What's the\nmove?",
+    "whats_the_move_for_user": "What's the\nmove, {name}?"
   },
   "reports": {
     "compared_with_previous": "{period} · vs previous period",
@@ -978,14 +1097,28 @@
     "metric_punctuality": "Punctuality",
     "no_report_due": "No report is due today.",
     "no_team_reports": "Reports from the people you manage show here.",
+    "no_team_summaries_available": "There are no team summaries to show yet.",
     "report_saved": "Saved. Your manager can see it.",
     "reviewer_has_it": "{name} has it.",
     "plus_points": "+{n} points",
     "on_time_before_time": "On time, before {time}",
     "for_name": "For {name}",
     "due_at": "Due {time}",
+    "due_at_workspace_time": "Due {time} (workspace time)",
+    "submission_not_open": "The submission window hasn’t opened yet.",
+    "submission_closed": "The deadline has passed and late submissions aren’t allowed.",
+    "submission_missed": "The late submission window has ended.",
+    "submission_no_occurrence": "There’s no scheduled report to submit right now.",
+    "submission_unavailable": "This report isn’t accepting submissions right now.",
+    "submission_required_answers": "Answer all required questions to send your report.",
+    "submission_sending": "Sending your report…",
     "flags_it_to": "Flags it to {name} straight away",
     "today_named": "Today · {name}",
+    "team_summaries_on_date": "{date} · {name}",
+    "summaries_submitted": {
+      "one": "{} report submitted",
+      "other": "{} reports submitted"
+    },
     "sent_of": "{n} of {total} sent",
     "blocker_count": {
       "one": "{} blocker",
@@ -1004,6 +1137,15 @@
     "time_lost_against_original_targets": "Time lost against original targets"
   },
   "search": {
+    "voice_search": "Voice search",
+    "voice_starting": "Getting the microphone ready…",
+    "voice_listening": "Listening…",
+    "voice_finishing": "Finishing your search…",
+    "voice_prompt": "Say a task, person or action.",
+    "voice_empty": "I didn’t catch that. Try speaking again.",
+    "voice_unavailable": "Voice search is unavailable. Check microphone and speech permissions.",
+    "voice_failed": "Voice search couldn’t hear you. Try again.",
+    "voice_done": "Done speaking",
     "clear_search": "Clear search",
     "no_results_for_query": "No results for “{query}”",
     "people": "People",
@@ -1066,6 +1208,7 @@
     "assignee": "Assignee",
     "assigner": "Assigner",
     "attach_files": "Attach files",
+    "remove_attachment": "Remove {name}",
     "clear_filters": "Clear filters",
     "comments": "Comments",
     "completed_date": "Fri, 13 Nov",
@@ -1115,6 +1258,14 @@
     "more_actions": "More actions",
     "submit_explanation": "Ibrahim will be asked to approve or return it.",
     "note_for_assigner": "Note for Ibrahim",
+    "submit_explanation_named": "{name} will be asked to approve or return it.",
+    "submit_explanation_generic": "Your reviewer will be asked to approve or return it.",
+    "note_for_reviewer": "Note for your reviewer",
+    "note_for_reviewer_named": "Note for {name}",
+    "sent_for_review": "Sent for review",
+    "waiting_for_review": "Waiting for review",
+    "attaching_file": "Attaching file…",
+    "file_attached": "File attached",
     "sample_file": "q4-hiring-plan.pdf",
     "sent_to_assigner": "Sent to Ibrahim for review",
     "waiting_for_assigner": "Waiting for Ibrahim",
@@ -3744,5 +3895,32 @@
       "edo": "Edo",
       "ijaw": "Ijaw"
     }
+  },
+  "password_reset": {
+    "forgot_title": "Forgot your password?",
+    "forgot_subtitle": "Enter the email you sign in with and we'll send you a link to set a new password.",
+    "send_link": "Send reset link",
+    "sending": "Sending link",
+    "have_code": "Already have a reset code?",
+    "invalid_email": "Enter a valid email address.",
+    "sent_title": "Check your email",
+    "sent_subtitle": "If an account exists for {email}, a reset link is on its way.",
+    "sent_hint": "Open the link on this phone to set a new password, or copy the code from the email and enter it here. The link expires after a short while.",
+    "enter_code": "Enter reset code",
+    "resend": "Didn't get it? Send again",
+    "link_resent": "We sent another reset link.",
+    "back_to_sign_in": "Back to sign in",
+    "reset_title": "Set a new password",
+    "reset_subtitle": "Choose a new password for your account.",
+    "reset_subtitle_code": "Paste the code from your reset email, then choose a new password.",
+    "code": "Reset code",
+    "code_hint": "Paste the code from the email",
+    "code_required": "Enter the code from your reset email.",
+    "new_password": "New password",
+    "confirm_password": "Confirm new password",
+    "password_length": "Use 8 to 128 characters.",
+    "mismatch": "The passwords don't match.",
+    "save": "Reset password",
+    "saving": "Saving password"
   }
 }

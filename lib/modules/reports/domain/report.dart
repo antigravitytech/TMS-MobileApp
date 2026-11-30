@@ -30,6 +30,14 @@ class ReportField {
   }
 }
 
+enum ReportSubmissionRestriction {
+  notOpen,
+  closed,
+  missed,
+  noOccurrence,
+  unavailable,
+}
+
 /// Today's daily report for the signed-in person.
 class DailyReport {
   const DailyReport({
@@ -40,6 +48,7 @@ class DailyReport {
     this.dueTime = '',
     this.reviewer = '',
     this.canLog = true,
+    this.submissionRestriction,
     this.sent = false,
     this.draft = const {},
     this.projects = const [],
@@ -54,6 +63,7 @@ class DailyReport {
   final String date;
   final List<ReportField> fields;
   final bool canLog, sent;
+  final ReportSubmissionRestriction? submissionRestriction;
 
   /// Answers to start from, by field id.
   final Map<String, String> draft;
@@ -75,7 +85,7 @@ class DailyReport {
   );
 }
 
-/// One person's report today on the Team tab.
+/// One person's report on the Team tab.
 class TeamReport {
   const TeamReport({
     required this.name,
@@ -97,12 +107,18 @@ class TeamReports {
   const TeamReports({
     required this.title,
     required this.people,
+    this.date,
+    this.hasCompleteRoster = true,
     this.canNudge = false,
   });
 
-  /// The routine's title, such as "Daily Status Update".
+  /// The routine title when the displayed people all belong to one roster.
   final String title;
   final List<TeamReport> people;
+
+  /// A past date shown instead of today's roster, when available.
+  final DateTime? date;
+  final bool hasCompleteRoster;
 
   /// Whether reminders can be sent (no endpoint yet; prototype only).
   final bool canNudge;

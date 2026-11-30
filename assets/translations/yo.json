@@ -5,8 +5,7 @@
     "freelancer": "Oníṣẹ́ àdáni",
     "wedding": "Ìgbéyàwó",
     "new_here": "Ṣé o jẹ́ tuntun sí Sabi Pipu?",
-    "create_account": "Ṣẹ̀dá àkáǹtì",
-    "ready_welcome": "Ẹ káàbọ̀ padà,"
+    "create_account": "Ṣẹ̀dá àkáǹtì"
   },
   "business_ready": {
     "title": "Gbogbo nǹkan ti ṣetán, {name}",
@@ -729,7 +728,6 @@
     "open_my_day": "Ṣí ọjọ́ mi",
     "or_continue_with": "tàbí tẹ̀síwájú pẹ̀lú",
     "password": "Ọ̀rọ̀ aṣínà",
-    "password_reset_is_available_when_this_app": "Àtúnṣe ọ̀rọ̀ aṣínà wà nígbà tí áàpù yìí bá so mọ́ àyè iṣẹ́ rẹ.",
     "pick_all_that_apply": "Yan gbogbo èyí tó bá kàn ọ́",
     "project_manager": "Alákòóso iṣẹ́ àkànṣe",
     "projects_requests_and_deadlines": "Iṣẹ́ àkànṣe, ìbéèrè àti gbèdéke",
@@ -901,7 +899,8 @@
     "invite_guest": "Pe àlejò",
     "log_report": "Kọ ìjábọ̀",
     "quick_create": "Ìṣẹ̀dá kíákíá",
-    "whats_the_move_chioma": "Kí la ó ṣe\nlónìí, Chioma?"
+    "whats_the_move": "Kí la ó ṣe\nlónìí?",
+    "whats_the_move_for_user": "Kí la ó ṣe\nlónìí, {name}?"
   },
   "reports": {
     "compared_with_previous": "{period} · ní ìfiwéra pẹ̀lú àkókò tó kọjá",
@@ -1035,6 +1034,7 @@
     "assignee": "Ẹni tí a yàn",
     "assigner": "Olùyanṣẹ́",
     "attach_files": "So fáìlì mọ́ ọn",
+    "remove_attachment": "Yọ {name} kúrò",
     "clear_filters": "Pa àsẹ́ rẹ́",
     "comments": "Àwọn àsọyé",
     "completed_date": "Ẹtì, 13 Bélú",

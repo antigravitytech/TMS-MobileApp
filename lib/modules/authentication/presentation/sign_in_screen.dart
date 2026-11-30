@@ -1,8 +1,12 @@
 import 'package:easy_localization/easy_localization.dart';
+import 'package:auto_route/auto_route.dart';
+import '../../../shared/widgets/tms_button.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../home/application/live_home.dart';
+import '../../../shared/animation/slide_up_entrance.dart';
 import '../../../core/config/environment.dart';
 import '../../../router/tms_routes.dart';
 import '../domain/account.dart';
@@ -19,7 +23,8 @@ import '../../workspace/presentation/widgets/workspace_picker.dart';
 import '../../workspace/presentation/widgets/workspace_ui.dart';
 import '../application/sign_in_notifier.dart';
 import 'widgets/sign_in_widgets.dart';
-import 'widgets/sign_in_ready.dart';
+import '../../../shared/widgets/tms_text_field.dart';
+import 'widgets/sign_in_loading.dart';
 
 part 'widgets/sign_in_form.dart';
 part 'widgets/sign_in_demo_section.dart';
@@ -31,7 +36,7 @@ class SignInScreen extends ConsumerStatefulWidget {
 }
 
 class _SignInScreenState extends ConsumerState<SignInScreen> {
-  bool _shown = false, _remember = true;
+  bool _remember = true;
 
   bool get _busy => ref.watch(signInProvider) == SignInStatus.busy;
   late final _defaults = ref.read(authRepositoryProvider).initialCredentials;
@@ -84,30 +89,15 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
     }
   }
 
-  Future<void> _forgotPassword() async {
-    if (ref.read(environmentProvider).isLive) {
-      final reset = await showAccountAction(
-        context,
-        AccountAction.recover,
-        email: _email.text.trim(),
-      );
-      if (mounted && reset == true) {
-        _password.clear();
-        designToast(
-          context,
-          context.tr('authentication.password_reset_complete'),
-        );
-      }
-    } else {
-      designSheet<void>(
-        context,
-        title: context.tr('onboarding.forgot_password'),
-        builder: (_) => DesignLabel(
-          context.tr('onboarding.password_reset_is_available_when_this_app'),
-        ),
-      );
-    }
-  }
+  void _forgotPassword() => context.router.pushPath(
+    Uri(
+      path: TmsRoute.forgotPassword.path,
+      queryParameters: {
+        if (_email.text.trim() case final email when email.isNotEmpty)
+          'email': email,
+      },
+    ).toString(),
+  );
 
   Future<void> _social(bool microsoft) async {
     if (!ref.read(environmentProvider).isLive) {
@@ -125,7 +115,6 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
     }
   }
 
-  void _togglePassword() => setState(() => _shown = !_shown);
   void _toggleRemember() => setState(() => _remember = !_remember);
   void _showSignedIn() => ref.read(signInProvider.notifier).showSignedIn();
 
@@ -142,14 +131,42 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
       final resume = await ref
           .read(accountSessionProvider.notifier)
           .shouldResumeOnboarding(account);
-      if (mounted) {
-        (resume ? TmsRoute.profileSetup : TmsRoute.home).reset(context);
-      }
+      if (!mounted) return;
+      // Keep the loaded day alive while Home takes over, so it opens on the
+      // data already shown here instead of loading (or flashing) again.
+      final container = ProviderScope.containerOf(context, listen: false);
+      final workspace = ref.read(activeLiveWorkspaceProvider);
+      final held = [
+        container.listen(accountWorkspacesProvider, (_, _) {}),
+        if (workspace != null)
+          container.listen(liveHomeProvider(workspace), (_, _) {}),
+      ];
+      (resume ? TmsRoute.profileSetup : TmsRoute.home).reset(context);
+      WidgetsBinding.instance.addPostFrameCallback(
+        (_) => WidgetsBinding.instance.addPostFrameCallback((_) {
+          for (final sub in held) {
+            sub.close();
+          }
+        }),
+      );
     } catch (_) {
       if (mounted) {
         designToast(context, context.tr('authentication.restore_failed'));
       }
     }
+  }
+
+  /// How many sign-in loading steps are done: the account, its workspaces
+  /// and the approved workspace's dashboard, the same data Home shows, so
+  /// opening Home needs no second load. A failed load still counts as done;
+  /// Home then shows the error and a retry.
+  int _liveProgress() {
+    final workspaces = ref.watch(accountWorkspacesProvider);
+    if (workspaces.isLoading && !workspaces.hasValue) return 1;
+    final workspace = ref.watch(activeLiveWorkspaceProvider);
+    if (workspace == null) return 3;
+    final dashboard = ref.watch(liveHomeProvider(workspace));
+    return dashboard.isLoading && !dashboard.hasValue ? 2 : 3;
   }
 
   @override
@@ -161,22 +178,17 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
     if (ref.watch(signInProvider) == SignInStatus.signedIn) {
       final account = ref.watch(accountSessionProvider);
       if (account != null) {
-        return SignInReady(
+        return SignInLoading(
           name: account.firstName,
-          initials: [account.firstName, account.lastName]
-              .where((name) => name.isNotEmpty)
-              .map((name) => name.characters.first)
-              .join(),
-          onOpen: () => _openAccount(account),
+          done: live ? _liveProgress() : 3,
+          onDone: () => _openAccount(account),
         );
       }
       if (!live) {
-        final state = ref.watch(workspacePreviewProvider);
-        return SignInReady(
-          name: state.firstName,
-          initials:
-              '${state.firstName.isEmpty ? '' : state.firstName[0]}${state.lastName.isEmpty ? '' : state.lastName[0]}',
-          onOpen: () => TmsRoute.home.reset(context),
+        return SignInLoading(
+          name: ref.watch(workspacePreviewProvider).firstName,
+          done: 3,
+          onDone: () => TmsRoute.home.reset(context),
         );
       }
     }
@@ -225,31 +237,36 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                             const SizedBox(height: 28),
                             if (!live) _demoSection(context, muted),
                             const SizedBox(height: 15),
-                            Center(
-                              child: TextButton(
-                                style: actionStyle,
-                                onPressed: () => TmsRoute.setup.open(context),
-                                child: Text.rich(
-                                  TextSpan(
-                                    style: const TextStyle(
-                                      fontSize: 13.5,
-                                      letterSpacing: 0,
-                                    ),
-                                    children: [
-                                      TextSpan(
-                                        text: tr('sign_in.new_here'),
-                                        style: TextStyle(color: context.muted),
+                            SlideUpEntrance.ordered(
+                              order: 7,
+                              child: Center(
+                                child: TextButton(
+                                  style: actionStyle,
+                                  onPressed: () => TmsRoute.setup.open(context),
+                                  child: Text.rich(
+                                    TextSpan(
+                                      style: const TextStyle(
+                                        fontSize: 13.5,
+                                        letterSpacing: 0,
                                       ),
-                                      const TextSpan(text: ' '),
-                                      TextSpan(
-                                        text: tr('sign_in.create_account'),
-                                        style: const TextStyle(
-                                          fontWeight: FontWeight.w600,
+                                      children: [
+                                        TextSpan(
+                                          text: tr('sign_in.new_here'),
+                                          style: TextStyle(
+                                            color: context.muted,
+                                          ),
                                         ),
-                                      ),
-                                    ],
+                                        const TextSpan(text: ' '),
+                                        TextSpan(
+                                          text: tr('sign_in.create_account'),
+                                          style: const TextStyle(
+                                            fontWeight: FontWeight.w600,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                    textAlign: TextAlign.center,
                                   ),
-                                  textAlign: TextAlign.center,
                                 ),
                               ),
                             ),

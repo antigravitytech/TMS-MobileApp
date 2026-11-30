@@ -1,4 +1,5 @@
 import 'package:easy_localization/easy_localization.dart';
+import '../../../../shared/widgets/tms_chip.dart';
 import 'package:flutter/material.dart';
 import '../../../../shared/kit/kit.dart';
 import '../../../../shared/design/design_tokens.dart';
@@ -46,34 +47,11 @@ class SchoolChildChip extends StatelessWidget {
   final bool selected;
   final VoidCallback onTap;
   @override
-  Widget build(BuildContext c) => Material(
-    color: selected ? c.foreground : c.panel,
-    shape: RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(25),
-      side: BorderSide(color: c.outline),
-    ),
-    child: InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(25),
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(5, 5, 12, 5),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            DesignAvatar(initials, size: 30, color: color),
-            const SizedBox(width: 7),
-            Text(
-              name,
-              style: TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
-                color: selected ? c.background : c.foreground,
-              ),
-            ),
-          ],
-        ),
-      ),
-    ),
+  Widget build(BuildContext context) => TmsChip(
+    label: name,
+    selected: selected,
+    onTap: onTap,
+    leading: DesignAvatar(initials, size: 26, color: color),
   );
 }
 

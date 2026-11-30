@@ -23,4 +23,8 @@ abstract class JournalRepository {
   Future<List<JournalNote>> notes();
   Future<JournalNote> create(NoteDraft draft);
   Future<JournalNote> pin(JournalNote note, bool pinned);
+
+  /// Saves edits to [note], then schedules or clears its reminder when the
+  /// draft's reminder differs.
+  Future<JournalNote> update(JournalNote note, NoteDraft draft);
 }

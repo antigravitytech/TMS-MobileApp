@@ -1,4 +1,5 @@
 import 'package:easy_localization/easy_localization.dart';
+import '../../../../shared/widgets/tms_chip.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -114,7 +115,7 @@ class EventGuests extends ConsumerWidget {
                 Padding(
                   padding: const EdgeInsets.only(right: 8),
                   child: Center(
-                    child: KitChip(
+                    child: TmsChip(
                       label: s == null
                           ? c.tr('common.all')
                           : c.tr('event.rsvp.${s.name}'),

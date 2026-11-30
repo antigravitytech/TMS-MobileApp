@@ -4,6 +4,12 @@ import '../../authentication/application/account_session.dart';
 import '../data/journal_repository.dart';
 import '../domain/note.dart';
 
+/// Defaults to 9 am on the selected day, or one hour from now if it passed.
+DateTime journalReminderTime(DateTime day, DateTime now) {
+  final morning = DateTime(day.year, day.month, day.day, 9);
+  return morning.isAfter(now) ? morning : now.add(const Duration(hours: 1));
+}
+
 /// My notes. Writing and pinning update the list without reloading it.
 final journalProvider =
     AsyncNotifierProvider.autoDispose<JournalController, List<JournalNote>>(
@@ -23,11 +29,14 @@ class JournalController extends AsyncNotifier<List<JournalNote>> {
     if (ref.mounted) _set([note, ...?state.value]);
   }
 
-  Future<void> togglePin(JournalNote note) async {
-    final updated = await guardSession(
-      ref,
-      () => _repository.pin(note, !note.pinned),
-    );
+  Future<void> togglePin(JournalNote note) =>
+      _replace(() => _repository.pin(note, !note.pinned));
+
+  Future<void> edit(JournalNote note, NoteDraft draft) =>
+      _replace(() => _repository.update(note, draft));
+
+  Future<void> _replace(Future<JournalNote> Function() write) async {
+    final updated = await guardSession(ref, write);
     if (!ref.mounted) return;
     _set([
       for (final n in state.value ?? const <JournalNote>[])

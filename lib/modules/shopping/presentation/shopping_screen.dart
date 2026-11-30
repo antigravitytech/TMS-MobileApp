@@ -1,4 +1,5 @@
 import 'package:easy_localization/easy_localization.dart';
+import '../../../shared/widgets/tms_chip.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -182,7 +183,7 @@ class _ShoppingScreenState extends ConsumerState<ShoppingScreen> {
                 runSpacing: 6,
                 children: [
                   for (final store in shoppingStores)
-                    KitChip(
+                    TmsChip(
                       compact: true,
                       label: c.tr('shopping.stores.$store'),
                       selected: state.store == store,
@@ -192,10 +193,10 @@ class _ShoppingScreenState extends ConsumerState<ShoppingScreen> {
               ),
             ),
             const SizedBox(height: 14),
-            KitTabs(
+            TmsChipRow(
               children: [
                 for (final f in ShoppingFilter.values)
-                  KitChip(
+                  TmsChip(
                     label: c.tr('shopping.filters.${f.name}'),
                     count: items.where(f.matches).length,
                     selected: state.filter == f,

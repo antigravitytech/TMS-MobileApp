@@ -1,4 +1,5 @@
 import 'package:easy_localization/easy_localization.dart';
+import '../../../../shared/widgets/tms_chip.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -101,14 +102,14 @@ class _SpecialStageListState extends ConsumerState<SpecialStageList> {
           spacing: 8,
           runSpacing: 8,
           children: [
-            KitChip(
+            TmsChip(
               label: c.tr('common.all'),
               count: issues.length,
               selected: filter == null,
               onTap: () => setState(() => filter = null),
             ),
             for (final (i, s) in widget.stages.indexed)
-              KitChip(
+              TmsChip(
                 label: c.tr('${widget.copy}.stages.$s'),
                 count: issues.where((x) => x.stage == i).length,
                 selected: filter == i,

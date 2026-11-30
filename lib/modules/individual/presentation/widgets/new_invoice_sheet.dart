@@ -1,4 +1,5 @@
 import 'package:easy_localization/easy_localization.dart';
+import '../../../../shared/widgets/tms_chip.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -172,7 +173,7 @@ class _NewInvoiceFormState extends ConsumerState<_NewInvoiceForm> {
             runSpacing: 8,
             children: [
               for (final name in clients)
-                KitChip(
+                TmsChip(
                   label: name,
                   selected: name == client,
                   onTap: () => setState(() => _client = name),

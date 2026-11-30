@@ -127,7 +127,7 @@ class SchoolScreen extends ConsumerWidget {
                 ],
               ),
             ),
-            if (d.loading || (d.error != null && d.items.isEmpty))
+            if (d.loading || d.loadFailed)
               Expanded(
                 child: Center(
                   child: d.loading

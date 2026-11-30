@@ -28,7 +28,13 @@ class ProfilePerson {
   final String id, name;
 }
 
-/// Everything my profile page shows, loaded once.
+typedef StreakDay = ({DateTime date, int count});
+
+/// Today's calendar date, represented in UTC so day arithmetic ignores DST.
+DateTime profileCalendarDay(DateTime local) =>
+    DateTime.utc(local.year, local.month, local.day);
+
+/// The main profile details, excluding the activity report.
 class ProfileSummary {
   const ProfileSummary({
     required this.firstName,
@@ -49,7 +55,6 @@ class ProfileSummary {
     required this.streak,
     required this.earned,
     this.bestStreak,
-    this.streakHistory = false,
   });
 
   final String firstName, lastName, jobTitle, department;
@@ -70,9 +75,6 @@ class ProfileSummary {
   /// Not available from the server; null hides it.
   final int? bestStreak;
 
-  /// Whether a day-by-day streak history is available to draw.
-  final bool streakHistory;
-
   ProfileSummary withPresence(Presence value) => ProfileSummary(
     firstName: firstName,
     lastName: lastName,
@@ -92,7 +94,6 @@ class ProfileSummary {
     streak: streak,
     earned: earned,
     bestStreak: bestStreak,
-    streakHistory: streakHistory,
   );
 }
 

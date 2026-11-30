@@ -10,7 +10,30 @@ import 'package:sabi_pipu_tms/core/extensions/string_extensions.dart';
 
 import 'android_storage_service.dart';
 
+enum AttachmentSource { files, photos }
+
 class MediaService {
+  static Future<List<({String name, String path, int size})>>
+  pickLocalAttachments(AttachmentSource source) async {
+    final files = await FilePicker.pickFiles(
+      type: switch (source) {
+        AttachmentSource.files => FileType.any,
+        AttachmentSource.photos => FileType.image,
+      },
+    );
+    return Future.wait(
+      files.map((file) async {
+        final path = file.path;
+        if (path == null || path.isEmpty) {
+          throw const FileSystemException(
+            'The selected file has no local copy',
+          );
+        }
+        return (name: file.name, path: path, size: await file.length() ?? 0);
+      }),
+    );
+  }
+
   static Future<({String name, String path, int size})?>
   pickLocalImage() async {
     final picked = await FilePicker.pickFile(type: FileType.image);
@@ -18,6 +41,19 @@ class MediaService {
     return path == null
         ? null
         : (name: picked!.name, path: path, size: await File(path).length());
+  }
+
+  static Future<({String name, String path, int size})?>
+  pickLocalDocument() async {
+    final file = await FilePicker.pickFile();
+    if (file == null) return null;
+    final path = file.path;
+    if (path == null || path.isEmpty) {
+      throw const FileSystemException(
+        'The selected document has no local copy',
+      );
+    }
+    return (name: file.name, path: path, size: await File(path).length());
   }
 
   static Future<Uri?> saveDocument({

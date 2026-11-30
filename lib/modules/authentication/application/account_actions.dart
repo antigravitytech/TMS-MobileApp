@@ -76,6 +76,8 @@ class AccountActions {
           'last_name': fields['last_name']?.trim(),
           'email': email,
           'password': password,
+          if (fields['phone']?.trim() case final phone? when phone.isNotEmpty)
+            'phone': phone,
         });
         _session.update(account, newSession: true);
         await OnboardingProgress(account.id).save('profile');

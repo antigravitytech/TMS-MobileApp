@@ -1,12 +1,18 @@
+import 'dart:async';
+
 import 'package:easy_localization/easy_localization.dart';
 import 'package:auto_route/auto_route.dart';
+import '../widgets/tms_chip.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../router/navigation_badges.dart';
 import '../../router/tms_routes.dart';
 import 'design_tokens.dart';
 import 'tms_icons.dart';
 
 part 'design_components.dart';
+part 'design_rise.dart';
 part 'design_forms.dart';
 part 'design_tabs.dart';
 
@@ -21,6 +27,7 @@ class DesignPage extends StatelessWidget {
     this.navigation,
     this.subtitle,
     this.subtitleBelow = false,
+    this.subtitleIcon,
     this.actions = const [],
     this.tab,
     this.tabs = DesignTabs.companyTabs,
@@ -32,6 +39,9 @@ class DesignPage extends StatelessWidget {
   final String title;
   final String? subtitle;
   final bool subtitleBelow;
+
+  /// A small icon before a subtitle shown below the title.
+  final IconData? subtitleIcon;
   final List<Widget> children;
   final Widget? leading, navigation;
   final List<Widget> actions;
@@ -97,12 +107,25 @@ class DesignPage extends StatelessWidget {
                             ),
                           ),
                           if (subtitle != null && subtitleBelow)
-                            Text(
-                              subtitle!,
-                              style: TextStyle(
-                                fontSize: 12,
-                                color: context.muted,
-                              ),
+                            Row(
+                              spacing: 5,
+                              children: [
+                                if (subtitleIcon != null)
+                                  Icon(
+                                    subtitleIcon,
+                                    size: 12,
+                                    color: context.muted,
+                                  ),
+                                Flexible(
+                                  child: Text(
+                                    subtitle!,
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      color: context.muted,
+                                    ),
+                                  ),
+                                ),
+                              ],
                             ),
                         ],
                       ),

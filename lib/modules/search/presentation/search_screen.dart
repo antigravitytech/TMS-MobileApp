@@ -26,15 +26,18 @@ part 'widgets/search_results.dart';
 part 'widgets/search_open.dart';
 
 class SearchScreen extends ConsumerStatefulWidget {
-  const SearchScreen({super.key});
+  const SearchScreen({super.key, this.initialQuery = ''});
+
+  final String initialQuery;
 
   @override
   ConsumerState<SearchScreen> createState() => _SearchScreenState();
 }
 
 class _SearchScreenState extends ConsumerState<SearchScreen> {
-  final _input = TextEditingController();
-  String _query = '', _settled = '';
+  late final _input = TextEditingController(text: widget.initialQuery);
+  late String _query = widget.initialQuery;
+  late String _settled = widget.initialQuery;
   SearchResults? _shown;
   Timer? _debounce;
 
@@ -211,7 +214,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                               Expanded(
                                 child: TextField(
                                   controller: _input,
-                                  autofocus: true,
+                                  autofocus: widget.initialQuery.isEmpty,
                                   onChanged: _changed,
                                   style: TextStyle(
                                     color: context.foreground,

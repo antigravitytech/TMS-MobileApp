@@ -9,15 +9,20 @@ class DesignButton extends StatelessWidget {
     this.secondary = false,
     this.disabledColor,
     this.color,
+    this.busy = false,
   });
   final String label;
   final VoidCallback? onPressed;
   final IconData? icon;
   final bool secondary;
   final Color? color, disabledColor;
+
+  /// A request is running: the button stays lit, ignores taps and shows a
+  /// spinner in place of its label.
+  final bool busy;
   @override
   Widget build(BuildContext context) => FilledButton(
-    onPressed: onPressed,
+    onPressed: busy ? () {} : onPressed,
     style: FilledButton.styleFrom(
       disabledBackgroundColor: disabledColor,
       disabledForegroundColor: disabledColor == null ? null : DesignColor.ink,
@@ -28,21 +33,29 @@ class DesignButton extends StatelessWidget {
       minimumSize: const Size(0, 48),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
     ),
-    child: Row(
-      mainAxisSize: MainAxisSize.min,
-      mainAxisAlignment: MainAxisAlignment.center,
-      spacing: 7,
-      children: [
-        if (icon != null) Icon(icon, size: 18),
-        Flexible(
-          child: Text(
-            label,
-            textAlign: TextAlign.center,
-            style: const TextStyle(fontWeight: FontWeight.w700),
+    child: busy
+        ? SizedBox.square(
+            dimension: 20,
+            child: CircularProgressIndicator(
+              strokeWidth: 2.4,
+              color: secondary ? context.foreground : DesignColor.ink,
+            ),
+          )
+        : Row(
+            mainAxisSize: MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.center,
+            spacing: 7,
+            children: [
+              if (icon != null) Icon(icon, size: 18),
+              Flexible(
+                child: Text(
+                  label,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(fontWeight: FontWeight.w700),
+                ),
+              ),
+            ],
           ),
-        ),
-      ],
-    ),
   );
 }
 
@@ -156,20 +169,30 @@ class DesignEmpty extends StatelessWidget {
   final IconData icon;
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(vertical: 38, horizontal: 12),
+    padding: const EdgeInsets.symmetric(vertical: 48, horizontal: 12),
     child: Column(
-      spacing: 10,
+      spacing: 6,
       children: [
-        Icon(icon, color: context.lavender, size: 46),
+        Container(
+          width: 64,
+          height: 64,
+          margin: const EdgeInsets.only(bottom: 18),
+          decoration: BoxDecoration(
+            color: context.raised,
+            border: Border.all(color: context.outline),
+            borderRadius: BorderRadius.circular(20),
+          ),
+          child: Icon(icon, color: context.lavender, size: 26),
+        ),
         Text(
           title,
           textAlign: TextAlign.center,
-          style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700),
+          style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
         ),
         Text(
           subtitle,
           textAlign: TextAlign.center,
-          style: TextStyle(color: context.muted),
+          style: TextStyle(color: context.muted, fontSize: 13),
         ),
       ],
     ),

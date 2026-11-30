@@ -1,19 +1,23 @@
 import 'dart:ui' as ui;
 import 'package:auto_route/auto_route.dart';
 import 'package:easy_localization/easy_localization.dart';
+import '../../../shared/widgets/tms_chip.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../router/tms_routes.dart';
+import '../../../shared/design/attachment_source_sheet.dart';
 import '../../../shared/design/design_tokens.dart';
 import '../../../shared/design/design_widgets.dart';
 import '../../../shared/design/tms_icons.dart';
 import '../../../shared/kit/kit.dart';
+import '../application/task_draft_attachments.dart';
 import '../application/tasks_controller.dart';
 import '../domain/task.dart';
 import 'tasks_screen.dart' show taskErrorMessage;
 import 'widgets/task_labels.dart';
 
+part 'widgets/new_task_attachments.dart';
 part 'widgets/new_task_options.dart';
 part 'widgets/new_task_confirmation.dart';
 
@@ -31,8 +35,11 @@ class _NewTaskScreenState extends ConsumerState<NewTaskScreen> {
   TaskPerson? person;
   (String, String)? place;
   late DateTime due = _friday;
+  bool customDue = false;
   bool confidential = false, busy = false;
   TaskItem? created;
+  final _draftKey = Object();
+  late final attachmentDraft = taskDraftAttachmentsProvider(_draftKey);
 
   static DateTime get _today {
     final now = DateTime.now();
@@ -67,9 +74,13 @@ class _NewTaskScreenState extends ConsumerState<NewTaskScreen> {
           confidential: confidential,
           projectId: type == TaskType.project ? place?.$1 : null,
           teamId: type == TaskType.team ? place?.$1 : null,
+          attachments: ref.read(attachmentDraft).files,
         ),
       );
-      if (mounted) setState(() => created = task);
+      if (mounted) {
+        ref.read(attachmentDraft.notifier).clear();
+        setState(() => created = task);
+      }
     } catch (error) {
       if (mounted) designToast(context, taskErrorMessage(context, error));
     } finally {
@@ -140,6 +151,7 @@ class _NewTaskScreenState extends ConsumerState<NewTaskScreen> {
   }
 
   Widget _form(BuildContext context, TaskOptions options) {
+    final picking = ref.watch(attachmentDraft.select((draft) => draft.picking));
     final people = [options.me, ...options.people];
     // Like the design, a colleague is picked until someone else is chosen.
     final assignee = person ?? options.people.firstOrNull ?? options.me;
@@ -165,7 +177,8 @@ class _NewTaskScreenState extends ConsumerState<NewTaskScreen> {
                 'tasks.create_and_assign',
                 namedArgs: {'person': personLabel(assignee)},
               ),
-              onPressed: title.text.trim().isEmpty || busy || needsPlace
+              onPressed:
+                  title.text.trim().isEmpty || busy || picking || needsPlace
                   ? null
                   : () {
                       place = chosenPlace;
@@ -178,7 +191,7 @@ class _NewTaskScreenState extends ConsumerState<NewTaskScreen> {
           onChanged: (_) => setState(() {}),
           style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w700),
           decoration: InputDecoration(
-            border: InputBorder.none,
+            border: UnderlineInputBorder(),
             hintText: context.tr('tasks.what_needs_doing'),
             isDense: true,
           ),
@@ -286,35 +299,15 @@ class _NewTaskScreenState extends ConsumerState<NewTaskScreen> {
           ),
         ),
         DesignLabel(context.tr('tasks.due')),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            for (final day in [
-              _today,
-              _today.add(const Duration(days: 1)),
-              _friday,
-            ])
-              _TaskChip(
-                taskDueText(context, day),
-                selected: DateUtils.isSameDay(due, day),
-                onTap: () => setState(() => due = day),
-              ),
-            _TaskChip(
-              context.tr('tasks.pick_a_date'),
-              onTap: () async {
-                final chosen = await showDatePicker(
-                  switchToInputEntryModeIcon: const Icon(TmsIcons.keyboard),
-                  switchToCalendarEntryModeIcon: const Icon(TmsIcons.calendar),
-                  context: context,
-                  initialDate: due,
-                  firstDate: _today,
-                  lastDate: DateTime(_today.year + 5),
-                );
-                if (mounted && chosen != null) setState(() => due = chosen);
-              },
-            ),
-          ],
+        _TaskDueOptions(
+          due: due,
+          custom: customDue,
+          today: _today,
+          friday: _friday,
+          onChanged: (day, {required custom}) => setState(() {
+            due = day;
+            customDue = custom;
+          }),
         ),
         DesignLabel(
           context.tr('tasks.this_becomes_the_original_target_it_never'),
@@ -341,6 +334,7 @@ class _NewTaskScreenState extends ConsumerState<NewTaskScreen> {
         _TaskPrivacy(
           value: confidential,
           onChanged: (value) => setState(() => confidential = value),
+          attachments: _NewTaskAttachments(draftKey: _draftKey, enabled: !busy),
         ),
       ],
     );

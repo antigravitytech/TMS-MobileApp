@@ -1,6 +1,7 @@
 import 'dart:convert';
 
-import 'package:dio/dio.dart' show FormData;
+import 'package:dio/dio.dart' show FormData, MultipartFile;
+import 'package:intl/intl.dart' show DateFormat;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -16,12 +17,18 @@ import '../../workspace/domain/workspace_kind.dart';
 import '../domain/chat_models.dart';
 
 part 'live_chat_repository.dart';
+part 'live_chat_composer.dart';
 part 'mock_chat_repository.dart';
 
 final _chatFixtures = FutureProvider<Json>(
   (ref) async =>
       jsonDecode(
-            await rootBundle.loadString('assets/fixtures/workspace_chats.json'),
+            // The provider keeps the result; skipping the bundle's cache
+            // avoids sharing one pending load between app instances.
+            await rootBundle.loadString(
+              'assets/fixtures/workspace_chats.json',
+              cache: false,
+            ),
           )
           as Json,
 );
@@ -50,6 +57,9 @@ abstract class ChatRepository {
 
   Future<ChatDirectory> inbox();
 
+  /// Unread messages across my conversations, for the Chat tab badge.
+  Future<int> unreadCount();
+
   /// People who can be messaged, matching [query].
   Future<List<ChatContact>> searchPeople(ChatDirectory inbox, String query);
 
@@ -68,9 +78,32 @@ abstract class ChatRepository {
 
   Future<void> respond(ChatRequest request, {required bool accept});
 
+  Future<ChatRow> conversation(String id, {required String workspaceId});
+
   /// A server conversation's latest messages, oldest first.
   Future<List<ChatMessage>> messages(String conversationId);
-  Future<ChatMessage> send(String conversationId, String text);
+  Future<ChatMessage> send(String conversationId, ChatOutgoing message);
   Future<void> markRead(String conversationId, String messageId);
   Future<ChatMessage> toggleHeart(ChatMessage message);
+
+  /// Workspace members matching [query], for `@` mentions.
+  Future<List<ChatMember>> members(String query);
+
+  /// Tasks matching [query], for `#` references.
+  Future<List<ChatTaskBrief>> tasks(String query);
+
+  /// Assignees and projects for a task created from chat.
+  Future<ChatTaskOptions> taskOptions();
+
+  /// Who will review a task for [assigneeId], or null when nobody will.
+  Future<String?> approver(String assigneeId, {String? projectId});
+
+  /// Creates the task and returns its card message.
+  Future<ChatMessage> createTask(String conversationId, ChatTaskDraft draft);
+
+  /// Posts a poll; it arrives in the feed as a `poll` message.
+  Future<void> createPoll(String conversationId, ChatPollDraft draft);
+
+  /// Replaces my votes on [poll].
+  Future<ChatPoll> vote(ChatPoll poll, Set<String> optionIds);
 }

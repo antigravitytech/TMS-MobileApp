@@ -1,4 +1,5 @@
 import 'package:easy_localization/easy_localization.dart';
+import '../../../shared/widgets/tms_chip.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -99,11 +100,11 @@ class BillsScreen extends ConsumerWidget {
                       ),
                     ),
                     const SizedBox(height: 16),
-                    KitTabs(
+                    TmsChipRow(
                       padding: 0,
                       children: [
                         for (final f in BillFilter.values)
-                          KitChip(
+                          TmsChip(
                             label: c.tr('bills.filters.${f.name}'),
                             selected: state.filter == f,
                             onTap: () => actions.filter(f),

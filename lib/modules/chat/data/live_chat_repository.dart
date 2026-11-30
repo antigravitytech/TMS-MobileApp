@@ -2,9 +2,10 @@ part of 'chat_repository.dart';
 
 /// Chat over the `/chat` API for the signed-in workspace. There is no
 /// realtime channel yet, so screens poll as the integration guide suggests.
-class LiveChatRepository implements ChatRepository {
+class LiveChatRepository with _LiveChatComposer implements ChatRepository {
   const LiveChatRepository(this._network, {this.workspace, this.me});
 
+  @override
   final NetworkCallsRepository _network;
   final AccountWorkspace? workspace;
 
@@ -18,12 +19,21 @@ class LiveChatRepository implements ChatRepository {
   @override
   Duration? get threadPolling => const Duration(seconds: 5);
 
+  @override
   String get _workspaceId {
     final id = workspace?.id;
     if (id == null) {
       throw const AccountFailure(NetworkFailureType.forbidden);
     }
     return Uri.encodeComponent(id);
+  }
+
+  @override
+  Future<int> unreadCount() async {
+    final body = accountPayload(
+      await _network.get<Json>('/chat/get-unread-summary/$_workspaceId/'),
+    );
+    return _parse(() => body['total_unread'] as int? ?? 0);
   }
 
   @override
@@ -153,6 +163,21 @@ class LiveChatRepository implements ChatRepository {
   }
 
   @override
+  Future<ChatRow> conversation(String id, {required String workspaceId}) async {
+    final detail = accountPayload(
+      await _network.get<Json>(
+        '/chat/get-conversation/${Uri.encodeComponent(id)}/',
+      ),
+    );
+    return _parse(() {
+      if (detail['workspace_id'] != workspaceId || detail['id'] != id) {
+        throw const AccountFailure(NetworkFailureType.invalidResponse);
+      }
+      return _row(detail);
+    });
+  }
+
+  @override
   Future<List<ChatMessage>> messages(String conversationId) async {
     final body = accountPayload(
       await _network.get<Json>(
@@ -165,17 +190,6 @@ class LiveChatRepository implements ChatRepository {
         for (final m in _items(body)) _message(m),
       ].reversed.toList(growable: false),
     );
-  }
-
-  @override
-  Future<ChatMessage> send(String conversationId, String text) async {
-    final body = accountPayload(
-      await _network.post<Json>(
-        '/chat/send-message/${Uri.encodeComponent(conversationId)}/',
-        data: FormData.fromMap({'body': text.trim()}),
-      ),
-    );
-    return _parse(() => _message(body['message'] as Json));
   }
 
   @override
@@ -276,6 +290,7 @@ class LiveChatRepository implements ChatRepository {
     );
   }
 
+  @override
   ChatMessage _message(Json m) {
     final sender = m['sender'] as Json?;
     final type = m['type'] as String;
@@ -287,7 +302,7 @@ class LiveChatRepository implements ChatRepository {
     return ChatMessage(
       id: m['id'] as String,
       body: switch (type) {
-        'task' => body ?? (m['task'] as Json?)?['title'] as String? ?? '',
+        'task' || 'poll' => body ?? '',
         'birthday' => body?.isNotEmpty == true ? body! : '🎂',
         'system' =>
           body ?? (m['system_event'] as String? ?? '').replaceAll('_', ' '),
@@ -299,6 +314,13 @@ class LiveChatRepository implements ChatRepository {
       at: DateTime.parse(m['created_at'] as String).toLocal(),
       hearts: hearts?['count'] as int? ?? 0,
       hearted: hearts?['reacted_by_me'] as bool? ?? false,
+      attachments: _LiveChatComposer._attachments(m['attachments']),
+      task: type == 'task' ? _LiveChatComposer._taskBrief(m['task']) : null,
+      poll: type == 'poll' ? _LiveChatComposer._poll(m['poll']) : null,
+      seenBy: m['seen_by_count'] as int? ?? 0,
+      delivery: (m['seen_by_count'] as int? ?? 0) > 0
+          ? ChatDelivery.seen
+          : ChatDelivery.delivered,
     );
   }
 

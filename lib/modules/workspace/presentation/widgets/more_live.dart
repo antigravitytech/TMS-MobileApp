@@ -77,15 +77,6 @@ Future<void> _switchLiveWorkspace(BuildContext context, WidgetRef ref) async {
   TmsRoute.home.reset(context);
 }
 
-Future<void> _signOut(BuildContext context, WidgetRef ref) async {
-  try {
-    await ref.read(accountSessionProvider.notifier).signOut();
-  } catch (_) {
-    // Signing out locally still clears the session; carry on.
-  }
-  if (context.mounted) TmsRoute.welcome.reset(context);
-}
-
 /// Workspaces still waiting for approval, from the list already loaded.
 int pendingWorkspaces(WidgetRef ref) =>
     ref
@@ -102,3 +93,14 @@ FamilyHomeRole? _moreFamilyRole(WidgetRef ref, AccountWorkspace workspace) =>
         return data == null ? null : familyHomeRole(data);
       }),
     );
+
+void _refreshMore(WidgetRef ref) {
+  if (!ref.read(environmentProvider).isLive) return;
+  final workspace = ref.read(activeLiveWorkspaceProvider);
+  if (workspace == null) return;
+  final unread = notificationUnreadProvider(workspace.id);
+  if (!ref.read(unread).isLoading) ref.invalidate(unread);
+  if (!ref.read(myPresenceProvider).isLoading) {
+    ref.invalidate(myPresenceProvider);
+  }
+}

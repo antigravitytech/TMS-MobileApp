@@ -78,3 +78,18 @@ class WorkspaceSignup {
       'workspace_setup': setup,
   };
 }
+
+/// The workspace a new user chose during Setup, kept until "About you"
+/// creates their account with it. Business continues to the remaining
+/// profile steps; the other types go on to Building.
+final pendingSignupProvider = NotifierProvider<PendingSignup, WorkspaceSignup?>(
+  PendingSignup.new,
+);
+
+class PendingSignup extends Notifier<WorkspaceSignup?> {
+  @override
+  WorkspaceSignup? build() => null;
+
+  void hold(WorkspaceSignup signup) => state = signup;
+  void clear() => state = null;
+}

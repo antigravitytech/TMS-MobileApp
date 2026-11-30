@@ -1,4 +1,5 @@
 import 'package:easy_localization/easy_localization.dart';
+import '../../../../shared/widgets/tms_chip.dart';
 import 'package:flutter/material.dart';
 import '../../../../shared/design/design_tokens.dart';
 import '../../../../shared/design/design_widgets.dart';
@@ -141,8 +142,8 @@ class _Builder extends StatelessWidget {
                             spacing: 8,
                             children: [
                               for (var i = 0; i < 6; i++)
-                                _Idea(
-                                  c.tr(
+                                TmsChip(
+                                  label: c.tr(
                                     'family_plans.${familyPlanTemplates[i]}.title',
                                   ),
                                   selected: d.template == i,

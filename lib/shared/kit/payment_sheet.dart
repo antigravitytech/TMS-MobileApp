@@ -1,10 +1,10 @@
 import 'package:easy_localization/easy_localization.dart';
+import '../widgets/tms_chip.dart';
 import 'package:flutter/material.dart';
 
 import '../design/design_tokens.dart';
 import '../design/design_widgets.dart';
 import 'kit_controls.dart';
-import 'kit.dart';
 
 /// "Record a payment" sheet shared by Bills and the Specials dues and levies:
 /// pick a share of the balance and how it was paid, then confirm.
@@ -113,7 +113,7 @@ class _PaymentFormState extends State<_PaymentForm> {
         runSpacing: 8,
         children: [
           for (final (i, (label, _)) in widget.shares.indexed)
-            KitChip(
+            TmsChip(
               label: label,
               selected: share == i,
               onTap: () => setState(() => share = i),

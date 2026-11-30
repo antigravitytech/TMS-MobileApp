@@ -1,12 +1,17 @@
 import 'dart:async';
 import 'dart:math' as math;
+import 'dart:ui' as ui show TextDirection;
 
 import 'package:auto_route/auto_route.dart';
 import 'package:easy_localization/easy_localization.dart';
+import '../../../shared/widgets/tms_chip.dart';
+import '../../authentication/presentation/widgets/sign_out.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../onboarding/presentation/business_ready_screen.dart';
 import '../../../core/config/environment.dart';
+import '../../../router/dashboard_tabs.dart';
 import '../../../router/tms_routes.dart';
 import '../../../shared/design/design_tokens.dart';
 import '../../../shared/design/design_widgets.dart';
@@ -33,6 +38,11 @@ import '../../tasks/data/tasks_repository.dart' show taskItemFromJson;
 import '../application/live_home.dart';
 import '../data/live_home_repository.dart';
 import 'live_space_dashboard.dart';
+
+import '../../search/presentation/widgets/voice_search_sheet.dart';
+
+import '../../profile/application/profile_controller.dart';
+import '../application/report_week.dart';
 
 part 'live_home_screen.dart';
 part 'widgets/live_business_home.dart';
@@ -75,17 +85,9 @@ class HomeScreen extends ConsumerWidget {
       backgroundColor: context.background,
       bottomNavigationBar: DesignTabs(
         active: TmsRoute.home,
-        items: [
-          for (final (route, label, icon, badge) in DesignTabs.companyTabs)
-            (
-              route,
-              label,
-              icon,
-              route == TmsRoute.approvals ? reviews.length : badge,
-            ),
-        ],
+        items: DesignTabs.companyTabs,
       ),
-      floatingActionButton: const QuickCreate(),
+      floatingActionButton: QuickCreate(firstName: state.firstName),
       floatingActionButtonLocation: const _HomeFabLocation(),
       body: SafeArea(
         bottom: false,

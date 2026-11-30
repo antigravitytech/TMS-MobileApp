@@ -1,0 +1,140 @@
+import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/material.dart';
+
+import '../design/design_tokens.dart';
+import '../design/setup_controls.dart';
+import '../design/tms_icons.dart';
+
+/// The app's standard text field, as on the sign-in page: a label above a
+/// filled, rounded box that turns purple on focus.
+///
+/// Pass [password] for a hidden value with a show/hide eye. Give either a
+/// [controller] or an [initialValue] with [onChanged].
+class TmsTextField extends StatefulWidget {
+  const TmsTextField({
+    super.key,
+    required this.label,
+    this.hint,
+    this.controller,
+    this.initialValue,
+    this.onChanged,
+    this.onSubmitted,
+    this.keyboardType,
+    this.textInputAction,
+    this.autofillHints,
+    this.suffix,
+    this.errorText,
+    this.labelStyle,
+    this.password = false,
+    this.enabled = true,
+    this.autofocus = false,
+  });
+
+  final String label;
+  final String? hint, initialValue, errorText;
+  final TextEditingController? controller;
+  final ValueChanged<String>? onChanged, onSubmitted;
+  final TextInputType? keyboardType;
+
+  /// Defaults to done when [onSubmitted] is set, otherwise next.
+  final TextInputAction? textInputAction;
+  final Iterable<String>? autofillHints;
+
+  /// A trailing action; ignored for [password] fields, which show the eye.
+  final Widget? suffix;
+  final TextStyle? labelStyle;
+  final bool password, enabled, autofocus;
+
+  @override
+  State<TmsTextField> createState() => _TmsTextFieldState();
+}
+
+class _TmsTextFieldState extends State<TmsTextField> {
+  late bool _hidden = widget.password;
+
+  @override
+  Widget build(BuildContext context) {
+    final border = OutlineInputBorder(
+      borderRadius: BorderRadius.circular(15),
+      borderSide: BorderSide(color: context.outline),
+    );
+    final error = border.copyWith(
+      borderSide: BorderSide(color: Theme.of(context).colorScheme.error),
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 5,
+      children: [
+        ExcludeSemantics(
+          child: Text(
+            widget.label,
+            style: widget.labelStyle ?? setupLabel(context),
+          ),
+        ),
+        Semantics(
+          label: widget.label,
+          child: TextFormField(
+            controller: widget.controller,
+            initialValue: widget.controller == null
+                ? widget.initialValue
+                : null,
+            onChanged: widget.onChanged,
+            onFieldSubmitted: widget.onSubmitted,
+            enabled: widget.enabled,
+            autofocus: widget.autofocus,
+            obscureText: _hidden,
+            autocorrect: !widget.password,
+            enableSuggestions: !widget.password,
+            keyboardType: widget.keyboardType,
+            autofillHints: widget.autofillHints,
+            textInputAction:
+                widget.textInputAction ??
+                (widget.onSubmitted == null
+                    ? TextInputAction.next
+                    : TextInputAction.done),
+            style: TextStyle(
+              fontSize: 16,
+              letterSpacing: 0,
+              color: context.foreground,
+            ),
+            decoration: InputDecoration(
+              hintText: widget.hint,
+              hintStyle: TextStyle(color: context.muted),
+              errorText: widget.errorText,
+              isDense: true,
+              filled: true,
+              fillColor: context.panel,
+              constraints: const BoxConstraints(minHeight: 54),
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 16,
+                vertical: 16,
+              ),
+              enabledBorder: border,
+              disabledBorder: border,
+              focusedBorder: border.copyWith(
+                borderSide: const BorderSide(color: DesignColor.purple),
+              ),
+              errorBorder: error,
+              focusedErrorBorder: error,
+              suffixIcon: widget.password
+                  ? IconButton(
+                      tooltip: context.tr(
+                        _hidden
+                            ? 'onboarding.show_password'
+                            : 'onboarding.hide_password',
+                      ),
+                      icon: Icon(
+                        _hidden ? TmsIcons.visibility : TmsIcons.visibilityOff,
+                        size: 20,
+                        color: context.muted,
+                      ),
+                      onPressed: () => setState(() => _hidden = !_hidden),
+                    )
+                  : widget.suffix,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}

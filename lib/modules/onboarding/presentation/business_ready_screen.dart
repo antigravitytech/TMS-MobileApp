@@ -1,10 +1,15 @@
 import 'dart:math' as math;
 
 import 'package:easy_localization/easy_localization.dart';
+import '../../../shared/widgets/tms_button.dart';
+import '../../authentication/presentation/widgets/sign_out.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../authentication/application/account_session.dart';
+import '../../../core/config/environment.dart';
 import '../../../router/tms_routes.dart';
+import '../../../shared/design/design_widgets.dart';
 import '../../../shared/design/design_tokens.dart';
 import '../../../shared/design/tms_icons.dart';
 import '../../workspace/application/workspace_preview.dart';
@@ -12,6 +17,7 @@ import 'widgets/profile_avatar_picker.dart';
 import '../../../shared/design/brand_check_painter.dart';
 
 part 'widgets/business_ready_confetti.dart';
+part 'widgets/business_ready_cards.dart';
 
 class BusinessReadyScreen extends ConsumerStatefulWidget {
   const BusinessReadyScreen({super.key});
@@ -82,6 +88,22 @@ class _BusinessReadyScreenState extends ConsumerState<BusinessReadyScreen>
         )
         .length;
     final reviews = preview.reviewQueue.length;
+    // A new live account: its own name and workspace, and nothing waiting
+    // yet, so the summary of tasks, reviews and reports isn't shown.
+    final live = ref.watch(environmentProvider).isLive;
+    final account = live ? ref.watch(accountSessionProvider) : null;
+    final firstName = account?.firstName ?? preview.firstName;
+    final workspaceName = live
+        ? ref.watch(accountWorkspacesProvider).value?.firstOrNull?.name ?? ''
+        : preview.workspace;
+    final showSummary = !live && (due > 0 || reviews > 0);
+    // Until the workspace is approved the dashboard stays closed: this page
+    // says so and waits. The workspace list re-checks every 30 seconds.
+    final workspaces = live ? ref.watch(accountWorkspacesProvider).value : null;
+    final awaiting =
+        live &&
+        (workspaces == null ||
+            !workspaces.any((w) => w.approval == 'approved'));
     final locale = context.locale.toString();
     final number = NumberFormat.decimalPattern(locale);
     final formattedTime = DateFormat.jm(
@@ -119,6 +141,7 @@ class _BusinessReadyScreenState extends ConsumerState<BusinessReadyScreen>
                         Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
+                            const SizedBox(height: 20),
                             Center(
                               child: _pop(
                                 0,
@@ -158,7 +181,7 @@ class _BusinessReadyScreenState extends ConsumerState<BusinessReadyScreen>
                               Text(
                                 context.tr(
                                   'business_ready.title',
-                                  namedArgs: {'name': preview.firstName},
+                                  namedArgs: {'name': firstName},
                                 ),
                                 textAlign: TextAlign.center,
                                 style: const TextStyle(
@@ -175,7 +198,7 @@ class _BusinessReadyScreenState extends ConsumerState<BusinessReadyScreen>
                               Text(
                                 context.tr(
                                   'business_ready.description',
-                                  namedArgs: {'workspace': preview.workspace},
+                                  namedArgs: {'workspace': workspaceName},
                                 ),
                                 textAlign: TextAlign.center,
                                 style: TextStyle(
@@ -185,41 +208,50 @@ class _BusinessReadyScreenState extends ConsumerState<BusinessReadyScreen>
                                 ),
                               ),
                             ),
-                            const SizedBox(height: 26),
-                            _rise(
-                              240,
-                              _ReadyList(
-                                rows: [
-                                  (
-                                    TmsIcons.checkSquare,
-                                    DesignColor.blue,
-                                    context.plural(
-                                      'business_ready.due',
-                                      due,
-                                      name: 'count',
-                                    ),
-                                  ),
-                                  (
-                                    TmsIcons.checkCircle,
-                                    DesignColor.amber,
-                                    context.tr(
-                                      'business_ready.review',
-                                      namedArgs: {
-                                        'count': number.format(reviews),
-                                      },
-                                    ),
-                                  ),
-                                  (
-                                    TmsIcons.edit,
-                                    DesignColor.teal,
-                                    context.tr(
-                                      'business_ready.report',
-                                      namedArgs: {'time': time},
-                                    ),
-                                  ),
-                                ],
+                            if (awaiting) ...[
+                              const SizedBox(height: 26),
+                              _rise(
+                                240,
+                                _AwaitingApproval(workspace: workspaceName),
                               ),
-                            ),
+                            ],
+                            if (showSummary) ...[
+                              const SizedBox(height: 26),
+                              _rise(
+                                240,
+                                _ReadyList(
+                                  rows: [
+                                    (
+                                      TmsIcons.checkSquare,
+                                      DesignColor.blue,
+                                      context.plural(
+                                        'business_ready.due',
+                                        due,
+                                        name: 'count',
+                                      ),
+                                    ),
+                                    (
+                                      TmsIcons.checkCircle,
+                                      DesignColor.amber,
+                                      context.tr(
+                                        'business_ready.review',
+                                        namedArgs: {
+                                          'count': number.format(reviews),
+                                        },
+                                      ),
+                                    ),
+                                    (
+                                      TmsIcons.edit,
+                                      DesignColor.teal,
+                                      context.tr(
+                                        'business_ready.report',
+                                        namedArgs: {'time': time},
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
                           ],
                         ),
                       ],
@@ -230,34 +262,27 @@ class _BusinessReadyScreenState extends ConsumerState<BusinessReadyScreen>
                   padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
                   child: _pop(
                     300,
-                    FilledButton(
-                      style: FilledButton.styleFrom(
-                        minimumSize: const Size(0, 52),
-                        backgroundColor: DesignColor.purple,
-                        foregroundColor: DesignColor.ink,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(16),
-                        ),
-                        textStyle: Theme.of(context).textTheme.labelLarge
-                            ?.copyWith(
-                              fontSize: 15.5,
-                              fontWeight: FontWeight.w600,
-                            ),
-                      ),
-                      onPressed: () => TmsRoute.home.reset(context),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        spacing: 8,
-                        children: [
-                          Flexible(
-                            child: Text(context.tr('business_ready.open')),
-                          ),
-                          const Icon(TmsIcons.arrowForward, size: 18),
-                        ],
-                      ),
+                    TmsButton(
+                      label: context.tr('business_ready.open'),
+                      trailingIcon: TmsIcons.arrowForward,
+                      onPressed: awaiting
+                          ? null
+                          : () => TmsRoute.home.reset(context),
                     ),
                   ),
                 ),
+                if (live)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: TextButton(
+                      style: TextButton.styleFrom(
+                        foregroundColor: context.muted,
+                        minimumSize: const Size(0, 44),
+                      ),
+                      onPressed: () => confirmSignOut(context, ref),
+                      child: Text(context.tr('common.sign_out')),
+                    ),
+                  ),
               ],
             ),
           ),
@@ -265,54 +290,4 @@ class _BusinessReadyScreenState extends ConsumerState<BusinessReadyScreen>
       ),
     );
   }
-}
-
-class _ReadyList extends StatelessWidget {
-  const _ReadyList({required this.rows});
-
-  final List<(IconData, Color, String)> rows;
-
-  @override
-  Widget build(BuildContext context) => Container(
-    decoration: BoxDecoration(
-      color: context.panel,
-      border: Border.all(color: context.outline),
-      borderRadius: BorderRadius.circular(22),
-    ),
-    child: Column(
-      children: [
-        for (final (index, (icon, accent, title)) in rows.indexed) ...[
-          if (index > 0)
-            Divider(height: 1, color: context.outline.withValues(alpha: .08)),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 14),
-            child: Row(
-              spacing: 12,
-              children: [
-                Container(
-                  width: 44,
-                  height: 44,
-                  decoration: BoxDecoration(
-                    color: accent.withValues(alpha: .13),
-                    border: Border.all(color: accent.withValues(alpha: .28)),
-                    borderRadius: BorderRadius.circular(14),
-                  ),
-                  child: Icon(icon, size: 20, color: accent),
-                ),
-                Expanded(
-                  child: Text(
-                    title,
-                    style: const TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ],
-    ),
-  );
 }

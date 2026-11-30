@@ -248,7 +248,7 @@ class _VisitorsScreenState extends ConsumerState<VisitorsScreen> {
         ] else ...[
           _VisitorHeading(context.tr('visitors.waiting_for_you')),
           if (waiting.isEmpty)
-            DesignLabel(context.tr('visitors.nobody_waiting')),
+            DesignLabel(context.tr('visitors.nobody_waiting'), centered: true),
           for (final pass in waiting)
             AnimatedSwitcher(
               key: ValueKey(pass.id),
@@ -267,7 +267,7 @@ class _VisitorsScreenState extends ConsumerState<VisitorsScreen> {
             ),
           _VisitorHeading(context.tr('visitors.expected')),
           if (expected.isEmpty)
-            DesignLabel(context.tr('visitors.nobody_expected'))
+            DesignLabel(context.tr('visitors.nobody_expected'), centered: true)
           else
             DesignSection(
               children: [

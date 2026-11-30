@@ -21,15 +21,7 @@ extension on _SettingsScreenState {
     () => ref.read(settingsNoticesProvider.notifier).toggle(key, on),
   );
 
-  void _theme(BuildContext context, ThemeMode mode, bool live) {
-    ref.read(workspacePreviewProvider).setTheme(mode);
-    if (live) _save(context, () => _actions.saveTheme(mode));
-  }
-
-  Future<void> _signOut(BuildContext context) async {
-    await _save(context, _actions.signOut);
-    if (context.mounted) TmsRoute.welcome.reset(context);
-  }
+  Future<void> _signOut(BuildContext context) => confirmSignOut(context, ref);
 
   /// Email and password changes; they need the server, so the preview only
   /// explains that.

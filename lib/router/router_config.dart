@@ -12,6 +12,8 @@ import '../modules/attendance/presentation/attendance_screen.dart';
 import '../modules/authentication/presentation/account_screen.dart';
 import '../modules/authentication/presentation/sign_in_screen.dart';
 import '../modules/authentication/presentation/welcome_screen.dart';
+import '../modules/authentication/presentation/forgot_password_screen.dart';
+import '../modules/authentication/presentation/reset_password_screen.dart';
 import '../modules/birthdays/presentation/birthdays_screen.dart';
 import '../modules/chat/presentation/chat_screens.dart';
 import '../modules/files/presentation/files_screen.dart';
@@ -39,7 +41,9 @@ import '../modules/family/presentation/family_task_screen.dart';
 import '../modules/family/presentation/household_screen.dart';
 import '../modules/family/presentation/kid_home_screen.dart';
 import '../modules/workspace/presentation/workspace_plan_screen.dart';
+import '../modules/workspace/domain/workspace_kind.dart';
 import '../shared/design/design_tokens.dart';
+import 'dashboard_tabs.dart';
 import 'tms_routes.dart';
 
 final routerConfigProvider = Provider<AppRouter>((ref) {
@@ -64,6 +68,9 @@ class AppRouter extends RootStackRouter {
     TmsRoute.signIn,
     TmsRoute.setup,
     TmsRoute.personalize,
+    // "About you" creates a new account, so it opens before sign-in.
+    TmsRoute.profileSetup,
+    TmsRoute.forgotPassword,
     TmsRoute.resetPassword,
     TmsRoute.verifyEmail,
     TmsRoute.confirmEmailChange,
@@ -81,6 +88,7 @@ class AppRouter extends RootStackRouter {
             (destination == TmsRoute.account &&
                 {
                   TmsRoute.account.name,
+                  dashboardRouteName,
                   TmsRoute.home.name,
                   TmsRoute.kidHome.name,
                   TmsRoute.familyTask.name,
@@ -107,7 +115,14 @@ class AppRouter extends RootStackRouter {
                   TmsRoute.search.name,
                   TmsRoute.more.name,
                   TmsRoute.profileSetup.name,
+                  TmsRoute.businessReady.name,
                 }.contains(resolver.routeName)) ||
+            (destination == TmsRoute.account &&
+                _dashboardSections.any(
+                  (section) =>
+                      dashboardSectionRouteName(section.name) ==
+                      resolver.routeName,
+                )) ||
             (destination == TmsRoute.account &&
                 resolver.routeName == TmsRoute.workspacePlan.name &&
                 liveWorkspaceSections.values.any(
@@ -129,7 +144,8 @@ class AppRouter extends RootStackRouter {
     TmsRoute.personalize: WorkspacePersonalization(),
     TmsRoute.signIn: SignInScreen(),
     TmsRoute.account: AccountScreen(),
-    TmsRoute.resetPassword: AccountLinkScreen(AccountAction.reset),
+    TmsRoute.forgotPassword: ForgotPasswordScreen(),
+    TmsRoute.resetPassword: ResetPasswordScreen(),
     TmsRoute.verifyEmail: AccountLinkScreen(AccountAction.verify),
     TmsRoute.confirmEmailChange: AccountLinkScreen(
       AccountAction.confirmEmailChange,
@@ -184,12 +200,22 @@ class AppRouter extends RootStackRouter {
     },
   );
 
+  static const _dashboardSections = [
+    WorkspaceSection.gigs,
+    WorkspaceSection.time,
+    WorkspaceSection.invoices,
+    WorkspaceSection.chores,
+    WorkspaceSection.school,
+  ];
+
   @override
   List<AutoRoute> get routes => [
-    for (final route in TmsRoute.values)
+    for (final route in TmsRoute.values.where((route) => !route.isTab))
       AutoRoute.named(
         route.name,
-        (_, _) => screens[route]!,
+        (_, data) => route == TmsRoute.search && data.args is String
+            ? SearchScreen(initialQuery: data.args as String)
+            : screens[route]!,
         type: route == TmsRoute.welcome
             ? RouteType.custom(
                 duration: const Duration(milliseconds: 700),
@@ -200,5 +226,28 @@ class AppRouter extends RootStackRouter {
         initial: route == TmsRoute.splash,
         fullMatch: true,
       ),
+    AutoRoute.named(
+      dashboardRouteName,
+      (_, _) => const DashboardTabs(),
+      path: '/',
+      children: [
+        for (final route in TmsRoute.values.where((route) => route.isTab))
+          AutoRoute.named(
+            route.name,
+            (_, _) => DashboardTabPage(child: screens[route]!),
+            path: route.path.substring(1),
+            fullMatch: true,
+          ),
+        for (final section in _dashboardSections)
+          AutoRoute.named(
+            dashboardSectionRouteName(section.name),
+            (_, _) => DashboardTabPage(
+              child: WorkspacePlanScreen(dashboardSection: section),
+            ),
+            path: 'workspace/plan/${section.name}',
+            fullMatch: true,
+          ),
+      ],
+    ),
   ];
 }

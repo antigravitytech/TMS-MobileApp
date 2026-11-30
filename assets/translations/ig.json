@@ -5,8 +5,7 @@
     "freelancer": "Onye ọrụ onwe",
     "wedding": "Agbamakwụkwọ",
     "new_here": "Ị bụ onye ọhụrụ na Sabi Pipu?",
-    "create_account": "Mepụta akaụntụ",
-    "ready_welcome": "Nnọọ ọzọ,"
+    "create_account": "Mepụta akaụntụ"
   },
   "business_ready": {
     "title": "Ihe niile adịla njikere, {name}",
@@ -726,7 +725,6 @@
     "open_my_day": "Mepee ụbọchị m",
     "or_continue_with": "ma ọ bụ gaa n'ihu site na",
     "password": "Okwuntughe",
-    "password_reset_is_available_when_this_app": "Idozi okwuntughe dị mgbe ngwa a jikọrọ n'ohere ọrụ gị.",
     "pick_all_that_apply": "Họrọ ndị niile metụtara gị",
     "project_manager": "Onye njikwa ọrụ pụrụ iche",
     "projects_requests_and_deadlines": "Ọrụ, arịrịọ na oge njedebe",
@@ -898,7 +896,8 @@
     "invite_guest": "Kpọọ ọbịa",
     "log_report": "Dekọọ akụkọ",
     "quick_create": "Mmepụta ngwa ngwa",
-    "whats_the_move_chioma": "Gịnị ka anyị\nga-eme, Chioma?"
+    "whats_the_move": "Gịnị ka anyị\nga-eme?",
+    "whats_the_move_for_user": "Gịnị ka anyị\nga-eme, {name}?"
   },
   "reports": {
     "compared_with_previous": "{period} · ma e jiri ya tụnyere oge gara aga",
@@ -1032,6 +1031,7 @@
     "assignee": "Onye e nyere",
     "assigner": "Onye na-ekenye ọrụ",
     "attach_files": "Jikọta faịlụ",
+    "remove_attachment": "Wepụ {name}",
     "clear_filters": "Hichapụ nzacha",
     "comments": "Nkwupụta",
     "completed_date": "Fraị, 13 Nọv",

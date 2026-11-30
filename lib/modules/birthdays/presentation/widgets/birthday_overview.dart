@@ -9,6 +9,7 @@ class _BirthdayOverview extends StatelessWidget {
     required this.dateOf,
     required this.onSend,
     required this.onCelebrate,
+    required this.empty,
   });
   final BirthdayCalendar calendar;
   final String me;
@@ -16,18 +17,8 @@ class _BirthdayOverview extends StatelessWidget {
   final ValueChanged<BirthdayPerson> onSend;
   final ValueChanged<BirthdayEntry> onCelebrate;
 
-  Widget heading(BuildContext context, String text) => Padding(
-    padding: const EdgeInsets.only(top: 12, bottom: 14),
-    child: Text(
-      text.toUpperCase(),
-      style: TextStyle(
-        color: context.muted,
-        fontSize: 11,
-        fontWeight: FontWeight.w700,
-        letterSpacing: 1,
-      ),
-    ),
-  );
+  /// Shown when nobody celebrates today or in the next 30 days.
+  final Widget empty;
 
   /// "Family · turns 64 · loves ofada rice" for a calendar entry.
   static String entryDetails(BuildContext context, BirthdayEntry entry) => [
@@ -51,20 +42,12 @@ class _BirthdayOverview extends StatelessWidget {
         if (e.daysAway > 0 && e.daysAway <= 30)
           (e.name, e.daysAway, entryDetails(context, e)),
     ]..sort((a, b) => a.$2.compareTo(b.$2));
-    if (today == 0 && soon.isEmpty) {
-      return DesignEmpty(
-        context.tr('birthdays.nothing_to_celebrate_this_month'),
-        context.tr('birthdays.choose_another_month'),
-        icon: TmsIcons.birthday,
-      );
-    }
-    final locale = context.locale.toString();
+    if (today == 0 && soon.isEmpty) return empty;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (today > 0)
-          heading(
-            context,
+          _SectionHeading(
             context.tr('birthdays.today_count', namedArgs: {'n': '$today'}),
           ),
         for (final p in members) ...[
@@ -119,82 +102,8 @@ class _BirthdayOverview extends StatelessWidget {
           const SizedBox(height: 12),
         ],
         if (soon.isNotEmpty) ...[
-          heading(context, context.tr('birthdays.coming_up')),
-          DesignCard(
-            padding: EdgeInsets.zero,
-            child: Column(
-              children: [
-                for (final (i, (name, away, subtitle)) in soon.indexed) ...[
-                  if (i > 0) Divider(height: 1, color: context.outline),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 16,
-                    ),
-                    child: Row(
-                      children: [
-                        SizedBox(
-                          width: 40,
-                          child: Column(
-                            children: [
-                              Text(
-                                DateFormat.MMM(
-                                  locale,
-                                ).format(dateOf(away)).toUpperCase(),
-                                style: TextStyle(
-                                  color: context.lavender,
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                              Text(
-                                DateFormat.d(locale).format(dateOf(away)),
-                                style: const TextStyle(
-                                  fontSize: 18,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                name,
-                                style: const TextStyle(
-                                  fontSize: 15,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                              if (subtitle.isNotEmpty) ...[
-                                const SizedBox(height: 4),
-                                Text(
-                                  subtitle,
-                                  style: TextStyle(
-                                    color: context.muted,
-                                    fontSize: 12,
-                                  ),
-                                ),
-                              ],
-                            ],
-                          ),
-                        ),
-                        Text(
-                          away < 14
-                              ? context.plural('birthdays.in_days', away)
-                              : context.plural('birthdays.in_weeks', away ~/ 7),
-                          style: TextStyle(color: context.muted, fontSize: 12),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ],
-            ),
-          ),
+          _SectionHeading(context.tr('birthdays.coming_up')),
+          _UpcomingList(rows: soon, dateOf: dateOf),
         ],
       ],
     );

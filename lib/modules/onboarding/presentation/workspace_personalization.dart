@@ -26,6 +26,55 @@ class WorkspacePersonalization extends ConsumerWidget {
         family = kind == WorkspaceKind.family;
     final d = ref.watch(personalizationDraftProvider(input));
     final personal = work || family;
+    List<Widget> block(BuildContext context) => [
+      Text(
+        (work || family
+                ? kind.label(context)
+                : specialSetupTitle(context, kind))
+            .toUpperCase(),
+        style: TextStyle(
+          color: context.muted,
+          fontSize: 11.5,
+          letterSpacing: 1.1,
+          fontWeight: FontWeight.w700,
+        ),
+      ),
+      const SizedBox(height: 8),
+      Text(
+        context.tr(
+          work
+              ? 'setup_details.work'
+              : family
+              ? 'setup_details.family'
+              : kind == WorkspaceKind.alumni
+              ? 'setup_details.set'
+              : 'setup_details.community',
+        ),
+        style: const TextStyle(
+          fontSize: 28,
+          height: 1.12,
+          letterSpacing: -.7,
+          fontWeight: FontWeight.w700,
+        ),
+      ),
+      if (personal) ...[
+        const SizedBox(height: 8),
+        Text(
+          context.tr(
+            work ? 'setup_details.work_sub' : 'setup_details.family_sub',
+          ),
+          style: TextStyle(color: context.muted, fontSize: 15, height: 1.45),
+        ),
+      ],
+      const SizedBox(height: 22),
+      if (work)
+        WorkPersonalization(draft: d)
+      else if (family)
+        FamilyPersonalization(draft: d)
+      else
+        SpecialPersonalization(kind: kind, draft: d),
+    ];
+
     return Scaffold(
       backgroundColor: context.background,
       body: SafeArea(
@@ -63,58 +112,16 @@ class WorkspacePersonalization extends ConsumerWidget {
                   child: ListView(
                     padding: EdgeInsets.fromLTRB(20, family ? 24 : 28, 20, 20),
                     children: [
-                      Text(
-                        (work || family
-                                ? kind.label(context)
-                                : specialSetupTitle(context, kind))
-                            .toUpperCase(),
-                        style: TextStyle(
-                          color: context.muted,
-                          fontSize: 11.5,
-                          letterSpacing: 1.1,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      Text(
-                        context.tr(
-                          work
-                              ? 'setup_details.work'
-                              : family
-                              ? 'setup_details.family'
-                              : kind == WorkspaceKind.alumni
-                              ? 'setup_details.set'
-                              : 'setup_details.community',
-                        ),
-                        style: const TextStyle(
-                          fontSize: 28,
-                          height: 1.12,
-                          letterSpacing: -.7,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                      if (personal) ...[
-                        const SizedBox(height: 8),
-                        Text(
-                          context.tr(
-                            work
-                                ? 'setup_details.work_sub'
-                                : 'setup_details.family_sub',
-                          ),
-                          style: TextStyle(
-                            color: context.muted,
-                            fontSize: 15,
-                            height: 1.45,
-                          ),
-                        ),
-                      ],
-                      const SizedBox(height: 22),
-                      if (work)
-                        WorkPersonalization(draft: d)
-                      else if (family)
-                        FamilyPersonalization(draft: d)
+                      if (personal)
+                        ...personalSetupRise(block(context))
                       else
-                        SpecialPersonalization(kind: kind, draft: d),
+                        DesignRise(
+                          style: DesignRiseStyle.slideLeft,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: block(context),
+                          ),
+                        ),
                     ],
                   ),
                 ),
@@ -122,7 +129,10 @@ class WorkspacePersonalization extends ConsumerWidget {
                   labelKey: personal
                       ? 'common.continue'
                       : 'setup_details.build',
-                  onPressed: () => context.router.maybePop(d.finish(kind)),
+                  // The details page is where these workspaces are named.
+                  onPressed: d.name.trim().isEmpty
+                      ? null
+                      : () => context.router.maybePop(d.finish(kind)),
                 ),
               ],
             ),
@@ -131,4 +141,14 @@ class WorkspacePersonalization extends ConsumerWidget {
       ),
     );
   }
+}
+
+/// Staggers a personal setup step like the prototype: eyebrow, title, copy
+/// and options rise in 60ms apart. Spacers stay put.
+List<Widget> personalSetupRise(List<Widget> items) {
+  var order = 0;
+  return [
+    for (final item in items)
+      item is SizedBox ? item : DesignRise(order: order++, child: item),
+  ];
 }

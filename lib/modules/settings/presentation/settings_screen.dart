@@ -1,5 +1,6 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:easy_localization/easy_localization.dart';
+import '../../authentication/presentation/widgets/sign_out.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../router/tms_routes.dart';
@@ -28,7 +29,18 @@ class SettingsScreen extends ConsumerStatefulWidget {
 
 class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   bool face = true;
+  bool savingTheme = false;
   static const modes = [ThemeMode.dark, ThemeMode.light, ThemeMode.system];
+
+  Future<void> _theme(BuildContext context, ThemeMode mode) async {
+    if (savingTheme) return;
+    savingTheme = true;
+    try {
+      await _save(context, () => _actions.saveTheme(mode));
+    } finally {
+      savingTheme = false;
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -158,8 +170,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       const SizedBox(height: 22),
                       _SettingsHeading(context.tr('settings.appearance')),
                       _ThemeSegments(
-                        mode: state.theme,
-                        select: (mode) => _theme(context, mode, live),
+                        mode: ref.watch(appThemeModeProvider),
+                        select: (mode) => _theme(context, mode),
                       ),
                       const SizedBox(height: 10),
                       _SettingsGroup(

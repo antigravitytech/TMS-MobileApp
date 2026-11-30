@@ -1,4 +1,5 @@
 import 'package:easy_localization/easy_localization.dart';
+import '../../../shared/widgets/tms_chip.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -86,7 +87,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
           (team) => team == null
               ? DesignEmpty(
                   context.tr('common.nothing_here'),
-                  context.tr('reports.no_team_reports'),
+                  context.tr('reports.no_team_summaries_available'),
                 )
               : _TeamSummaries(team),
         ),

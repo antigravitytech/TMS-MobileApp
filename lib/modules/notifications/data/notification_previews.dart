@@ -9,11 +9,13 @@ typedef NotificationPreview = ({
   String initials,
   String message,
   int? ageMinutes,
+  String? taskId,
 });
 
 const notificationPreviews = <NotificationPreview>[
   (
     id: 0,
+    taskId: 'TK-142',
     kind: NotificationKind.review,
     day: NotificationDay.today,
     initials: 'TB',
@@ -22,6 +24,7 @@ const notificationPreviews = <NotificationPreview>[
   ),
   (
     id: 1,
+    taskId: 'TK-158',
     kind: NotificationKind.review,
     day: NotificationDay.today,
     initials: 'AE',
@@ -30,6 +33,7 @@ const notificationPreviews = <NotificationPreview>[
   ),
   (
     id: 2,
+    taskId: null,
     kind: NotificationKind.birthday,
     day: NotificationDay.today,
     initials: 'MB',
@@ -38,6 +42,7 @@ const notificationPreviews = <NotificationPreview>[
   ),
   (
     id: 3,
+    taskId: null,
     kind: NotificationKind.birthday,
     day: NotificationDay.today,
     initials: 'TB',
@@ -46,6 +51,7 @@ const notificationPreviews = <NotificationPreview>[
   ),
   (
     id: 4,
+    taskId: null,
     kind: NotificationKind.mention,
     day: NotificationDay.yesterday,
     initials: 'DM',
@@ -54,6 +60,7 @@ const notificationPreviews = <NotificationPreview>[
   ),
   (
     id: 5,
+    taskId: 'TK-133',
     kind: NotificationKind.review,
     day: NotificationDay.yesterday,
     initials: 'SJ',

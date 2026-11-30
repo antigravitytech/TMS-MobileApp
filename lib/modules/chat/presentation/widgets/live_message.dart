@@ -1,0 +1,121 @@
+part of '../conversation_screen.dart';
+
+/// One server message: sender, text, files, task card or poll, then time,
+/// hearts and, for mine, the delivery mark.
+class _LiveMessage extends StatelessWidget {
+  const _LiveMessage({
+    required this.message,
+    required this.onRetry,
+    required this.onHeart,
+    required this.onVote,
+  });
+  final ChatMessage message;
+  final VoidCallback onRetry, onHeart;
+  final ValueChanged<String> onVote;
+
+  @override
+  Widget build(BuildContext context) {
+    final m = message;
+    return GestureDetector(
+      onTap: m.delivery == ChatDelivery.failed ? onRetry : null,
+      onLongPress: m.local ? null : onHeart,
+      child: _Bubble(
+        mine: m.mine,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: 4,
+          children: [
+            if (!m.mine && m.sender.isNotEmpty)
+              Text(
+                m.sender,
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                  color: context.lavender,
+                ),
+              ),
+            if (m.task case final task?) _TaskCard(task),
+            if (m.poll case final poll?)
+              _PollCard(poll: poll, onVote: m.local ? null : onVote),
+            if (m.body.isNotEmpty) Text(m.body),
+            if (m.attachments.isNotEmpty) _MessageAttachments(m.attachments),
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              spacing: 4,
+              children: [
+                Text(
+                  DateFormat.Hm(context.locale.toString()).format(m.at),
+                  style: TextStyle(fontSize: 11, color: context.muted),
+                ),
+                if (m.mine) _DeliveryMark(m),
+                if (m.hearts > 0) ...[
+                  Icon(
+                    TmsIcons.heart,
+                    size: 14,
+                    color: m.hearted ? DesignColor.red : context.muted,
+                  ),
+                  if (m.hearts > 1)
+                    Text('${m.hearts}', style: const TextStyle(fontSize: 11)),
+                ],
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Clock while sending, a grey double tick once delivered, a blue one once
+/// seen, and a warning with a retry hint when sending failed.
+class _DeliveryMark extends StatelessWidget {
+  const _DeliveryMark(this.message);
+  final ChatMessage message;
+
+  @override
+  Widget build(BuildContext context) {
+    final (icon, color, label) = switch (message.delivery) {
+      ChatDelivery.sending => (TmsIcons.clock, context.muted, 'chat.sending'),
+      ChatDelivery.failed => (
+        TmsIcons.warning,
+        DesignColor.red,
+        'chat.not_sent',
+      ),
+      ChatDelivery.delivered => (
+        TmsIcons.checkDouble,
+        context.muted,
+        'chat.delivered',
+      ),
+      ChatDelivery.seen => (
+        TmsIcons.checkDouble,
+        DesignColor.blue,
+        'chat.seen',
+      ),
+    };
+    return Semantics(
+      label: context.tr(label),
+      excludeSemantics: true,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        spacing: 4,
+        children: [
+          AnimatedSwitcher(
+            duration: DesignMotion.duration(context, DesignMotion.fast),
+            child: Icon(
+              icon,
+              key: ValueKey(message.delivery),
+              size: 14,
+              color: color,
+            ),
+          ),
+          if (message.delivery == ChatDelivery.failed)
+            Text(
+              context.tr('chat.tap_to_retry'),
+              style: const TextStyle(fontSize: 11, color: DesignColor.red),
+            ),
+        ],
+      ),
+    );
+  }
+}

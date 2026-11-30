@@ -83,6 +83,30 @@ class LiveProfileRepository implements ProfileRepository {
   }
 
   @override
+  Future<List<StreakDay>> streakHistory() async {
+    final report = await _get<_Json>('/report/get-person/$_ws/$_me/');
+    return _parse(() {
+      final counts = <DateTime, int>{};
+      for (final row in (report['streak_heatmap'] as List).cast<_Json>()) {
+        final date = profileCalendarDay(DateTime.parse(row['date'] as String));
+        final count = row['count'] as int;
+        if (count < 0) {
+          throw const AccountFailure(NetworkFailureType.invalidResponse);
+        }
+        counts[date] = count;
+      }
+      final today = profileCalendarDay(DateTime.now());
+      return [
+        for (var offset = 89; offset >= 0; offset--)
+          (
+            date: today.subtract(Duration(days: offset)),
+            count: counts[today.subtract(Duration(days: offset))] ?? 0,
+          ),
+      ];
+    });
+  }
+
+  @override
   Future<Presence> presence() async {
     final mine = account?.id;
     if (mine == null) {

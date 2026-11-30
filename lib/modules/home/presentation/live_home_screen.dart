@@ -18,32 +18,29 @@ class _LiveHomeState extends ConsumerState<LiveHomeScreen>
     super.initState();
     _refreshTimer = Timer.periodic(const Duration(seconds: 60), (_) {
       final lifecycle = WidgetsBinding.instance.lifecycleState;
-      if (!mounted ||
-          ModalRoute.isCurrentOf(context) != true ||
-          (lifecycle != null && lifecycle != AppLifecycleState.resumed)) {
-        return;
+      if (lifecycle == null || lifecycle == AppLifecycleState.resumed) {
+        _refresh();
       }
-      final workspace = ref.read(activeLiveWorkspaceProvider);
-      if (workspace == null) return;
-      ref.invalidate(liveHomeProvider(workspace));
-      ref.invalidate(notificationUnreadProvider(workspace.id));
     });
   }
 
   @override
   void didPopNext() {
-    // Refresh after a feature page returns. Popup menus and dialogs do not
-    // trigger AutoRoute's page observer.
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted || ModalRoute.isCurrentOf(context) != true) return;
-      final workspace = ref.read(activeLiveWorkspaceProvider);
-      if (workspace == null ||
-          ref.read(liveHomeProvider(workspace)).isLoading) {
-        return;
-      }
-      ref.invalidate(liveHomeProvider(workspace));
-      ref.invalidate(notificationUnreadProvider(workspace.id));
-    });
+    WidgetsBinding.instance.addPostFrameCallback((_) => _refresh());
+  }
+
+  void _refresh() {
+    if (!mounted ||
+        !isActiveDashboardTab(context) ||
+        ModalRoute.isCurrentOf(context) != true) {
+      return;
+    }
+    final workspace = ref.read(activeLiveWorkspaceProvider);
+    if (workspace == null || ref.read(liveHomeProvider(workspace)).isLoading) {
+      return;
+    }
+    ref.invalidate(liveHomeProvider(workspace));
+    ref.invalidate(notificationUnreadProvider(workspace.id));
   }
 
   @override
@@ -56,23 +53,29 @@ class _LiveHomeState extends ConsumerState<LiveHomeScreen>
   Widget build(BuildContext context) {
     final account = ref.watch(accountSessionProvider);
     final directory = ref.watch(accountWorkspacesProvider);
-    if (account == null || directory.hasError) return const AccountScreen();
+    if (account == null || (directory.hasError && !directory.hasValue)) {
+      return const AccountScreen();
+    }
     if (directory.value == null) {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
     final workspace = ref.watch(activeLiveWorkspaceProvider);
-    if (workspace == null) return const AccountScreen();
+    if (workspace == null) {
+      // A new Business workspace awaiting approval waits on "You're all
+      // set"; the dashboard opens only once it's approved.
+      final pending = directory.value!.any(
+        (w) => w.approval == 'pending' && w.kind == 'business',
+      );
+      return pending ? const BusinessReadyScreen() : const AccountScreen();
+    }
 
-    ref.listen(accountSessionProvider, (previous, next) {
-      if (previous != null && next == null && context.mounted) {
-        TmsRoute.signIn.reset(context);
-      }
-    });
+    listenForExpiredSession(context, ref);
     if (widget.childOnly && workspace.kind != 'family') {
       return _kidUnavailable(context, 'kid_home.child_account_required');
     }
     final dashboard = ref.watch(liveHomeProvider(workspace));
-    return dashboard.when(
+    final page = dashboard.when(
+      skipError: true,
       loading: () =>
           const Scaffold(body: Center(child: CircularProgressIndicator())),
       error: (error, _) => Scaffold(
@@ -146,6 +149,7 @@ class _LiveHomeState extends ConsumerState<LiveHomeScreen>
               );
       },
     );
+    return DashboardTabRefresh(onReturn: _refresh, child: page);
   }
 
   Widget _kidUnavailable(

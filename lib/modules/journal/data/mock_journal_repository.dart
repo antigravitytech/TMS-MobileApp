@@ -70,6 +70,22 @@ class MockJournalRepository implements JournalRepository {
   }
 
   @override
+  Future<JournalNote> update(JournalNote note, NoteDraft draft) async {
+    final updated = JournalNote(
+      id: note.id,
+      title: draft.title,
+      body: draft.body,
+      color: draft.color,
+      pinned: note.pinned,
+      remindAt: draft.remindAt,
+      updatedAt: DateTime.now(),
+    );
+    final i = _notes.indexWhere((n) => n.id == note.id);
+    if (i >= 0) _notes[i] = updated;
+    return updated;
+  }
+
+  @override
   Future<JournalNote> pin(JournalNote note, bool pinned) async {
     final updated = note.pin(pinned);
     final i = _notes.indexWhere((n) => n.id == note.id);

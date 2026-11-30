@@ -1,9 +1,11 @@
 import 'dart:math' as math;
 
 import 'package:easy_localization/easy_localization.dart';
+import '../../../shared/widgets/tms_chip.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../router/dashboard_tabs.dart';
 import '../../../router/tms_routes.dart';
 import '../../../shared/design/design_tokens.dart';
 import '../../../shared/design/design_widgets.dart';
@@ -31,7 +33,16 @@ class _ApprovalsScreenState extends ConsumerState<ApprovalsScreen> {
   void _update(VoidCallback action) => setState(action);
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => DashboardTabRefresh(
+    onReturn: () {
+      if (!ref.read(approvalsProvider).isLoading) {
+        ref.invalidate(approvalsProvider);
+      }
+    },
+    child: _buildPage(context),
+  );
+
+  Widget _buildPage(BuildContext context) {
     final async = ref.watch(approvalsProvider);
     final review = async.value;
     if (review == null) {
@@ -80,43 +91,43 @@ class _ApprovalsScreenState extends ConsumerState<ApprovalsScreen> {
     return DesignPage(
       title: context.tr('approvals.review'),
       tab: TmsRoute.approvals,
-      actions: [
-        DesignIcon(
-          icon: TmsIcons.filter,
-          label: context.tr('common.sort_and_filter'),
-          onPressed: () {
-            designSheet<void>(
-              context,
-              title: context.tr('common.sort_and_filter'),
-              builder: (_) => StatefulBuilder(
-                builder: (context, update) => Column(
-                  spacing: 9,
-                  children: [
-                    DesignChoices(
-                      items: people,
-                      selected: person,
-                      onChanged: (i) {
-                        setState(() => person = i);
-                        update(() {});
-                      },
-                      scroll: false,
-                    ),
-                    DesignChoices(
-                      items: projects,
-                      selected: project,
-                      onChanged: (i) {
-                        setState(() => project = i);
-                        update(() {});
-                      },
-                      scroll: false,
-                    ),
-                  ],
-                ),
-              ),
-            );
-          },
-        ),
-      ],
+      // actions: [
+      //   DesignIcon(
+      //     icon: TmsIcons.filter,
+      //     label: context.tr('common.sort_and_filter'),
+      //     onPressed: () {
+      //       designSheet<void>(
+      //         context,
+      //         title: context.tr('common.sort_and_filter'),
+      //         builder: (_) => StatefulBuilder(
+      //           builder: (context, update) => Column(
+      //             spacing: 9,
+      //             children: [
+      //               DesignChoices(
+      //                 items: people,
+      //                 selected: person,
+      //                 onChanged: (i) {
+      //                   setState(() => person = i);
+      //                   update(() {});
+      //                 },
+      //                 scroll: false,
+      //               ),
+      //               DesignChoices(
+      //                 items: projects,
+      //                 selected: project,
+      //                 onChanged: (i) {
+      //                   setState(() => project = i);
+      //                   update(() {});
+      //                 },
+      //                 scroll: false,
+      //               ),
+      //             ],
+      //           ),
+      //         ),
+      //       );
+      //     },
+      //   ),
+      // ],
       children: [
         DesignCard(
           padding: const EdgeInsets.all(11),
@@ -219,10 +230,10 @@ class _ApprovalsScreenState extends ConsumerState<ApprovalsScreen> {
                   )
                 : context.tr('approvals.no_reviews_match_this_filter'),
           ),
-          DesignButton(
-            context.tr('approvals.back_to_home'),
-            onPressed: () => TmsRoute.home.open(context),
-          ),
+          // DesignButton(
+          //   context.tr('approvals.back_to_home'),
+          //   onPressed: () => TmsRoute.home.open(context),
+          // ),
         ] else ...[
           Center(
             child: DesignLabel(

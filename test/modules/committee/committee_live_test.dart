@@ -238,7 +238,7 @@ void main() {
       expect(transport.writes.last['action'], 'remove');
       await tester.tap(find.byTooltip('Back'));
       await tester.pumpAndSettle();
-      expect(router.current.path, TmsRoute.home.path);
+      expect(router.currentPath, TmsRoute.home.path);
       expect(find.text('Open action items'), findsOneWidget);
     },
   );

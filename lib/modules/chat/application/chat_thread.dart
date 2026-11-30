@@ -6,6 +6,66 @@ import '../../authentication/application/account_session.dart';
 import '../data/chat_directory.dart';
 import '../data/chat_repository.dart';
 
+/// `image`, `video`, `audio`, `pdf` or `document`, from a file name, for
+/// files shown before the server has stored them.
+String chatAttachmentKind(String name) {
+  final ext = name.split('.').last.toLowerCase();
+  return switch (ext) {
+    'png' || 'jpg' || 'jpeg' || 'gif' || 'webp' || 'heic' => 'image',
+    'mp4' || 'mov' || 'webm' || 'm4v' => 'video',
+    'mp3' || 'm4a' || 'aac' || 'wav' || 'ogg' || 'opus' => 'audio',
+    'pdf' => 'pdf',
+    _ => 'document',
+  };
+}
+
+/// `@` people and `#` task suggestions for what's typed after the trigger.
+final chatMentionSuggestionsProvider = FutureProvider.autoDispose
+    .family<List<ChatMember>, String>(
+      (ref, query) => guardSession(
+        ref,
+        () => ref.watch(chatRepositoryProvider).members(query),
+      ),
+      retry: (_, _) => null,
+    );
+
+final chatTaskSuggestionsProvider = FutureProvider.autoDispose
+    .family<List<ChatTaskBrief>, String>(
+      (ref, query) => guardSession(
+        ref,
+        () => ref.watch(chatRepositoryProvider).tasks(query),
+      ),
+      retry: (_, _) => null,
+    );
+
+/// Assignees and projects for "Create a task from chat".
+final chatTaskOptionsProvider = FutureProvider.autoDispose<ChatTaskOptions>(
+  (ref) =>
+      guardSession(ref, () => ref.watch(chatRepositoryProvider).taskOptions()),
+  retry: (_, _) => null,
+);
+
+/// Who reviews a task for an assignee and optional project.
+final chatTaskApproverProvider = FutureProvider.autoDispose
+    .family<String?, ({String assigneeId, String? projectId})>(
+      (ref, target) => guardSession(
+        ref,
+        () => ref
+            .watch(chatRepositoryProvider)
+            .approver(target.assigneeId, projectId: target.projectId),
+      ),
+      retry: (_, _) => null,
+    );
+
+final conversationDetailProvider = FutureProvider.autoDispose
+    .family<ChatRow, ({String id, String workspaceId})>((ref, target) {
+      final repo = ref.watch(chatRepositoryProvider);
+      return guardSession(
+        ref,
+        () => repo.conversation(target.id, workspaceId: target.workspaceId),
+      );
+    }, retry: (_, _) => null);
+
 /// A server conversation's messages, oldest first. It marks the newest
 /// message read and polls for new ones while open.
 final chatThreadProvider = AsyncNotifierProvider.autoDispose
@@ -57,7 +117,7 @@ class ChatThread extends AsyncNotifier<List<ChatMessage>> {
   }
 
   Future<void> _markRead(List<ChatMessage> messages) async {
-    final newest = messages.lastOrNull?.id;
+    final newest = messages.where((m) => !m.local).lastOrNull?.id;
     if (newest == null || newest == _readUpTo) return;
     _readUpTo = newest;
     try {
@@ -68,14 +128,64 @@ class ChatThread extends AsyncNotifier<List<ChatMessage>> {
     }
   }
 
-  Future<void> send(String text) async {
-    if (text.trim().isEmpty) return;
-    final sent = await _session(() => _repository.send(conversationId, text));
+  var _drafts = 0;
+
+  /// Shows [message] at once as sending, then swaps in the server's copy,
+  /// or marks it failed so it can be retried.
+  Future<void> send(ChatOutgoing message) async {
+    if (message.text.trim().isEmpty && message.attachments.isEmpty) return;
+    final draft = ChatMessage(
+      id: 'local-${_drafts++}',
+      body: message.text.trim(),
+      sender: '',
+      mine: true,
+      at: DateTime.now(),
+      delivery: ChatDelivery.sending,
+      outgoing: message,
+      attachments: [
+        for (final f in message.attachments)
+          ChatAttachment(name: f.name, kind: chatAttachmentKind(f.name)),
+      ],
+    );
+    state = AsyncData(_merge(state.value ?? const [], [draft]));
+    await _deliver(draft);
+  }
+
+  Future<void> retry(ChatMessage draft) async {
+    if (draft.delivery != ChatDelivery.failed) return;
+    _swap(draft.id, draft.withDelivery(ChatDelivery.sending));
+    await _deliver(draft);
+  }
+
+  Future<void> _deliver(ChatMessage draft) async {
+    try {
+      final sent = await _session(
+        () => _repository.send(
+          conversationId,
+          draft.outgoing ?? ChatOutgoing(draft.body),
+        ),
+      );
+      if (!ref.mounted) return;
+      _swap(draft.id, sent);
+      _readUpTo = sent.id;
+      ref.invalidate(chatDirectoryProvider);
+    } catch (_) {
+      if (ref.mounted) _swap(draft.id, draft.withDelivery(ChatDelivery.failed));
+      rethrow;
+    }
+  }
+
+  void _swap(String id, ChatMessage message) {
     final current = state.value ?? const [];
-    if (!ref.mounted) return;
-    state = AsyncData(_merge(current, [sent]));
-    _readUpTo = sent.id;
-    ref.invalidate(chatDirectoryProvider);
+    state = AsyncData(
+      _merge(
+        [
+          for (final m in current)
+            if (m.id != id) m,
+        ],
+        [message],
+      ),
+    );
   }
 
   Future<void> toggleHeart(ChatMessage message) async {
@@ -85,6 +195,34 @@ class ChatThread extends AsyncNotifier<List<ChatMessage>> {
     state = AsyncData([
       for (final m in current) m.id == updated.id ? updated : m,
     ]);
+  }
+
+  /// Creates a task from the chat and adds its card to the feed.
+  Future<void> createTask(ChatTaskDraft draft) async {
+    final card = await _session(
+      () => _repository.createTask(conversationId, draft),
+    );
+    if (!ref.mounted) return;
+    state = AsyncData(_merge(state.value ?? const [], [card]));
+    ref.invalidate(chatDirectoryProvider);
+  }
+
+  /// Posts a poll, then reloads so its message appears.
+  Future<void> createPoll(ChatPollDraft draft) async {
+    await _session(() => _repository.createPoll(conversationId, draft));
+    await _poll();
+    if (ref.mounted) ref.invalidate(chatDirectoryProvider);
+  }
+
+  /// Toggles [optionId] on the poll in [message] and saves my votes.
+  Future<void> vote(ChatMessage message, String optionId) async {
+    final poll = message.poll;
+    if (poll == null || poll.closed) return;
+    final votes = poll.multiple ? {...poll.myVotes} : <String>{};
+    if (!votes.remove(optionId)) votes.add(optionId);
+    final updated = await _session(() => _repository.vote(poll, votes));
+    if (!ref.mounted) return;
+    _swap(message.id, message.withPoll(updated));
   }
 
   Future<T> _session<T>(Future<T> Function() operation) =>

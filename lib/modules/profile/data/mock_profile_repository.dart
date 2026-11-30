@@ -38,8 +38,35 @@ class MockProfileRepository implements ProfileRepository {
     streak: 4,
     bestStreak: 11,
     earned: const {Badge.firstTime, Badge.weekStreak, Badge.early},
-    streakHistory: true,
   );
+
+  @override
+  Future<List<StreakDay>> streakHistory() async {
+    final start = profileCalendarDay(
+      DateTime.now(),
+    ).subtract(const Duration(days: 104));
+    final counts = List<int>.filled(105, 0);
+    var seed = 11;
+    for (var i = 0; i < counts.length; i++) {
+      seed = (seed * 9301 + 49297) % 233280;
+      final sample = seed / 233280;
+      counts[(i % 15) * 7 + i ~/ 15] = i >= 101
+          ? 0
+          : i % 15 > 11
+          ? (sample > .3 ? 3 : 2)
+          : sample > .75
+          ? 3
+          : sample > .45
+          ? 2
+          : sample > .2
+          ? 1
+          : 0;
+    }
+    return [
+      for (final (index, count) in counts.indexed)
+        (date: start.add(Duration(days: index)), count: count),
+    ];
+  }
 
   @override
   Future<Presence> presence() async =>

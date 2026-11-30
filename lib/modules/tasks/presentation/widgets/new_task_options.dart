@@ -1,5 +1,52 @@
 part of '../task_forms.dart';
 
+class _TaskDueOptions extends StatelessWidget {
+  const _TaskDueOptions({
+    required this.due,
+    required this.custom,
+    required this.today,
+    required this.friday,
+    required this.onChanged,
+  });
+
+  final DateTime due, today, friday;
+  final bool custom;
+  final void Function(DateTime day, {required bool custom}) onChanged;
+
+  Future<void> _pickDate(BuildContext context) async {
+    final chosen = await showDatePicker(
+      context: context,
+      initialDate: due,
+      firstDate: today,
+      lastDate: DateTime(today.year + 5),
+      switchToInputEntryModeIcon: const Icon(TmsIcons.keyboard),
+      switchToCalendarEntryModeIcon: const Icon(TmsIcons.calendar),
+    );
+    if (context.mounted && chosen != null) onChanged(chosen, custom: true);
+  }
+
+  @override
+  Widget build(BuildContext context) => Wrap(
+    spacing: 8,
+    runSpacing: 8,
+    children: [
+      for (final day in [today, today.add(const Duration(days: 1)), friday])
+        _TaskChip(
+          taskDueText(context, day),
+          selected: !custom && DateUtils.isSameDay(due, day),
+          onTap: () => onChanged(day, custom: false),
+        ),
+      _TaskChip(
+        custom
+            ? MaterialLocalizations.of(context).formatShortDate(due)
+            : context.tr('tasks.pick_a_date'),
+        selected: custom,
+        onTap: () => _pickDate(context),
+      ),
+    ],
+  );
+}
+
 class _TaskChip extends StatelessWidget {
   const _TaskChip(
     this.label, {
@@ -12,47 +59,24 @@ class _TaskChip extends StatelessWidget {
   final Color? color;
   final VoidCallback onTap;
   @override
-  Widget build(BuildContext context) => Material(
-    color: selected ? context.foreground : Colors.transparent,
-    shape: RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(24),
-      side: BorderSide(color: selected ? context.foreground : context.outline),
-    ),
-    child: InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(24),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (color != null) ...[
-              Container(
-                width: 8,
-                height: 8,
-                decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-              ),
-              const SizedBox(width: 6),
-            ],
-            Text(
-              label,
-              style: TextStyle(
-                fontSize: 13,
-                fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
-                color: selected ? context.background : context.muted,
-              ),
-            ),
-          ],
-        ),
-      ),
-    ),
+  Widget build(BuildContext context) => TmsChip(
+    label: label,
+    selected: selected,
+    onTap: onTap,
+    color: color,
+    dot: color != null,
   );
 }
 
 class _TaskPrivacy extends StatelessWidget {
-  const _TaskPrivacy({required this.value, required this.onChanged});
+  const _TaskPrivacy({
+    required this.value,
+    required this.onChanged,
+    required this.attachments,
+  });
   final bool value;
   final ValueChanged<bool> onChanged;
+  final Widget attachments;
   Widget tile(BuildContext context, IconData icon) => Container(
     width: 44,
     height: 44,
@@ -144,28 +168,7 @@ class _TaskPrivacy extends StatelessWidget {
           ),
         ),
         Divider(height: 1, color: context.outline),
-        InkWell(
-          onTap: () => TmsRoute.files.open(context),
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Row(
-              children: [
-                tile(context, TmsIcons.attachment),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Text(
-                    context.tr('tasks.attach_files'),
-                    style: const TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ),
-                Icon(TmsIcons.chevronNext, size: 16, color: context.muted),
-              ],
-            ),
-          ),
-        ),
+        attachments,
       ],
     ),
   );

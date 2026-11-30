@@ -1,7 +1,10 @@
 import 'package:easy_localization/easy_localization.dart';
+import '../../../shared/widgets/tms_chip.dart';
+import '../../authentication/presentation/widgets/sign_out.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../router/dashboard_tabs.dart';
 import '../../../router/tms_routes.dart';
 import '../../../shared/design/design_tokens.dart';
 import '../../../shared/design/design_widgets.dart';
@@ -30,7 +33,12 @@ part 'widgets/more_live.dart';
 class MoreScreen extends ConsumerWidget {
   const MoreScreen({super.key});
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context, WidgetRef ref) => DashboardTabRefresh(
+    onReturn: () => _refreshMore(ref),
+    child: _buildPage(context, ref),
+  );
+
+  Widget _buildPage(BuildContext context, WidgetRef ref) {
     final state = ref.watch(workspacePreviewProvider);
     final live = ref.watch(environmentProvider).isLive;
     final active = live ? ref.watch(activeLiveWorkspaceProvider) : null;
@@ -243,14 +251,14 @@ class MoreScreen extends ConsumerWidget {
             DesignTile(
               title: context.tr('common.notifications'),
               icon: TmsIcons.notifications,
-              trailing: me.unread > 0 ? DesignPill('${me.unread}') : null,
+              trailing: me.unread > 0 ? TmsChip(label: '${me.unread}') : null,
               onTap: () => TmsRoute.notifications.open(context),
             ),
             DesignTile(
               title: context.tr('common.sign_out'),
               icon: TmsIcons.logout,
               color: DesignColor.rose,
-              onTap: () => _signOut(context, ref),
+              onTap: () => confirmSignOut(context, ref),
             ),
           ],
         ),

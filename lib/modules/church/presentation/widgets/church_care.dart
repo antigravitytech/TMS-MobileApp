@@ -1,4 +1,5 @@
 import 'package:easy_localization/easy_localization.dart';
+import '../../../../shared/widgets/tms_chip.dart';
 import 'package:flutter/material.dart';
 import '../../../specials/presentation/widgets/special_widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -47,13 +48,13 @@ class ChurchPrayer extends ConsumerWidget {
             return ok;
           },
           options: [
-            KitChip(
+            TmsChip(
               compact: true,
               label: c.tr('church.pastors_only'),
               selected: state.pastorsOnly,
               onTap: actions.togglePastorsOnly,
             ),
-            KitChip(
+            TmsChip(
               compact: true,
               label: c.tr('church.hide_name'),
               selected: state.hideName,
@@ -66,13 +67,13 @@ class ChurchPrayer extends ConsumerWidget {
           spacing: 8,
           runSpacing: 8,
           children: [
-            KitChip(
+            TmsChip(
               label: c.tr('church.praying'),
               count: view.openPrayers,
               selected: !state.showAnswered,
               onTap: () => actions.showAnsweredPrayers(false),
             ),
-            KitChip(
+            TmsChip(
               label: c.tr('church.answered'),
               count: view.answeredPrayers,
               selected: state.showAnswered,

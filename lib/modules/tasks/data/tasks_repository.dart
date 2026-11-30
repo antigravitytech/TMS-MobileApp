@@ -1,3 +1,6 @@
+import 'dart:convert';
+
+import 'package:dio/dio.dart' show FormData, MultipartFile;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
@@ -7,11 +10,13 @@ import '../../../core/network/network_calls_repository.dart';
 import '../../authentication/application/account_session.dart';
 import '../../authentication/domain/account.dart';
 import '../../home/application/live_home.dart';
+import '../../files/domain/file_item.dart';
 import '../../workspace/application/workspace_preview.dart';
 import '../domain/task.dart';
 
 part 'live_tasks_repository.dart';
 part 'mock_tasks_repository.dart';
+part 'task_creation_payload.dart';
 
 enum TaskOption { people, projects, teams }
 
@@ -42,6 +47,7 @@ abstract class TasksRepository {
   Future<List<TaskActivity>> activity(TaskItem task);
   Future<List<TaskComment>> comments(TaskItem task);
   Future<List<TaskFile>> files(TaskItem task);
+  Future<void> uploadAttachment(TaskItem task, PickedFile file);
 
   Future<TaskItem> start(TaskItem task);
   Future<TaskItem> submit(TaskItem task, String note);

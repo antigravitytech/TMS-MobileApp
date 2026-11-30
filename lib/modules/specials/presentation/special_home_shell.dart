@@ -1,4 +1,5 @@
 import 'package:easy_localization/easy_localization.dart';
+import '../../../shared/widgets/tms_chip.dart';
 import 'package:flutter/material.dart';
 
 import '../../../router/tms_routes.dart';
@@ -134,10 +135,10 @@ class SpecialHomeShell<T> extends StatelessWidget {
                 ],
               ),
             ),
-            KitTabs(
+            TmsChipRow(
               children: [
                 for (final t in tabs)
-                  KitChip(
+                  TmsChip(
                     label: label(t),
                     selected: selected == t,
                     onTap: () => onTab(t),

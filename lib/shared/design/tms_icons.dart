@@ -48,6 +48,7 @@ abstract final class TmsIcons {
   static const circle = Iconsax.record_copy;
   static const city = Iconsax.buildings_2_copy;
   static const clock = Iconsax.clock_copy;
+  static const alarm = Iconsax.alarm_copy;
   static const copy = Iconsax.copy_copy;
   static const dashboard = Iconsax.category_copy;
   static const edit = Iconsax.edit_2_copy;
@@ -82,6 +83,10 @@ abstract final class TmsIcons {
   static const login = Iconsax.login_copy;
   static const logout = Iconsax.logout_copy;
   static const mention = LucideIcons.atSign;
+  static const hashtag = Iconsax.hashtag_copy;
+  static const taskAdd = Iconsax.note_add_copy;
+  static const poll = Iconsax.chart_2_copy;
+  static const shieldTick = Iconsax.shield_tick_copy;
   static const microphone = Iconsax.microphone_2_copy;
   static const more = Iconsax.more_copy;
   static const note = Iconsax.stickynote_copy;
@@ -123,6 +128,8 @@ abstract final class TmsIcons {
   static const announcement = LucideIcons.megaphone;
   static const celebration = LucideIcons.partyPopper;
   static const check = LucideIcons.check;
+  // Iconsax has no double tick for delivered and seen messages.
+  static const checkDouble = LucideIcons.checkCheck;
   static const church = LucideIcons.church;
   static const close = LucideIcons.x;
   static const dot = LucideIcons.dot;
@@ -130,6 +137,8 @@ abstract final class TmsIcons {
   static const flame = LucideIcons.flame;
   static const laptop = LucideIcons.laptop;
   static const pin = LucideIcons.pin;
+  // Neither Iconsax nor Lucide has a filled pin for the pinned state.
+  static const pinned = Icons.push_pin_rounded;
   static const qrCode = LucideIcons.qrCode;
   static const searchEmpty = LucideIcons.searchX;
   static const seat = LucideIcons.armchair;

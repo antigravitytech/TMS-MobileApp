@@ -7,7 +7,7 @@ import 'package:integration_test/integration_test.dart';
 import 'package:sabi_pipu_tms/app/tms_app.dart';
 import 'package:sabi_pipu_tms/core/config/environment.dart';
 import 'package:sabi_pipu_tms/modules/authentication/presentation/sign_in_screen.dart';
-import 'package:sabi_pipu_tms/modules/authentication/presentation/widgets/sign_in_ready.dart';
+import 'package:sabi_pipu_tms/modules/authentication/presentation/widgets/sign_in_loading.dart';
 import 'package:sabi_pipu_tms/modules/authentication/presentation/welcome_screen.dart';
 import 'package:sabi_pipu_tms/router/router_config.dart';
 import 'package:sabi_pipu_tms/router/tms_routes.dart';
@@ -47,12 +47,9 @@ void main() {
     await tester.ensureVisible(signIn);
     await tester.tap(signIn);
     await tester.pump(const Duration(milliseconds: 1300));
-    await tester.pumpAndSettle(
-      const Duration(milliseconds: 100),
-      EnginePhase.sendSemanticsUpdate,
-      const Duration(seconds: 15),
-    );
-    expect(find.byType(SignInReady), findsOneWidget);
+    // The loading page animates until it opens the app on its own.
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(find.byType(SignInLoading), findsOneWidget);
 
     await container.read(routerConfigProvider).replaceAll([
       NamedRoute(TmsRoute.profileSetup.name),

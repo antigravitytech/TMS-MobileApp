@@ -1,4 +1,7 @@
+import '../../../shared/animation/slide_up_entrance.dart';
 import 'package:easy_localization/easy_localization.dart';
+import 'widgets/sign_out.dart';
+import '../../../shared/design/design_tokens.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -14,21 +17,12 @@ class AccountScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    ref.listen(accountSessionProvider, (previous, next) {
-      if (previous != null && next == null && context.mounted) {
-        TmsRoute.signIn.reset(context);
-      }
-    });
+    listenForExpiredSession(context, ref);
     final account = ref.watch(accountSessionProvider);
     if (account == null) {
-      return Scaffold(
-        body: Center(
-          child: FilledButton(
-            onPressed: () => TmsRoute.signIn.reset(context),
-            child: Text(context.tr('common.sign_in')),
-          ),
-        ),
-      );
+      // Signed out: the listener above (or the sign-out) is already
+      // navigating away, so show nothing in between.
+      return Scaffold(backgroundColor: context.background);
     }
     final workspaces = ref.watch(accountWorkspacesProvider);
     return Scaffold(
@@ -36,7 +30,7 @@ class AccountScreen extends ConsumerWidget {
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.all(20),
-          children: [
+          children: SlideUpEntrance.staggered([
             Text(
               '${account.firstName} ${account.lastName}'.trim(),
               style: Theme.of(context).textTheme.headlineSmall,
@@ -123,21 +117,10 @@ class AccountScreen extends ConsumerWidget {
               child: Text(context.tr('authentication.refresh_workspaces')),
             ),
             TextButton(
-              onPressed: () async {
-                try {
-                  await ref.read(accountSessionProvider.notifier).signOut();
-                } catch (_) {
-                  if (context.mounted) {
-                    designToast(
-                      context,
-                      context.tr('network.errors.tokenStorage'),
-                    );
-                  }
-                }
-              },
+              onPressed: () => confirmSignOut(context, ref),
               child: Text(context.tr('authentication.sign_out')),
             ),
-          ],
+          ]),
         ),
       ),
     );

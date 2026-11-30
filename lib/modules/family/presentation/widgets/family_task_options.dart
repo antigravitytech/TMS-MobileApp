@@ -12,8 +12,8 @@ class _FamilyOptions extends StatelessWidget {
       runSpacing: 6,
       children: [
         for (var i = 0; i < keys.length; i++)
-          _FamilyChip(
-            context.tr('family.${keys[i]}'),
+          TmsChip(
+            label: context.tr('family.${keys[i]}'),
             selected: index == i,
             onTap: () => d.change(() => set(i)),
           ),
@@ -182,8 +182,8 @@ class _FamilyOptions extends StatelessWidget {
               spacing: 6,
               children: [
                 for (final cash in [0, 5000, 10000, 20000, 50000])
-                  DesignPill(
-                    cash == 0
+                  TmsChip(
+                    label: cash == 0
                         ? context.tr('family.none')
                         : NumberFormat.currency(
                             locale: context.locale.toString(),
@@ -213,8 +213,8 @@ class _FamilyOptions extends StatelessWidget {
               runSpacing: 6,
               children: [
                 for (var i = 0; i < 4; i++)
-                  _FamilyChip(
-                    [
+                  TmsChip(
+                    label: [
                       const TimeOfDay(hour: 7, minute: 0),
                       const TimeOfDay(hour: 12, minute: 0),
                       const TimeOfDay(hour: 17, minute: 0),
@@ -298,35 +298,6 @@ class _TypeTile extends StatelessWidget {
       ),
     );
   }
-}
-
-class _FamilyChip extends StatelessWidget {
-  const _FamilyChip(this.label, {required this.selected, required this.onTap});
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-  @override
-  Widget build(BuildContext c) => Material(
-    color: selected ? c.foreground : Colors.transparent,
-    shape: RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(24),
-      side: BorderSide(color: c.outline),
-    ),
-    child: InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(24),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
-        child: Text(
-          label,
-          style: TextStyle(
-            fontSize: 13,
-            color: selected ? c.background : c.muted,
-          ),
-        ),
-      ),
-    ),
-  );
 }
 
 class _PointStep extends StatelessWidget {

@@ -1,3 +1,36 @@
 flutter run \
   --dart-define=DATA_SOURCE=live \
   --dart-define=API_BASE_URL=https://api.example.com
+
+I made an Excel workbook of every string still missing in each language: missing_translations.xlsx.
+
+All its parts parse as valid XML, but LibreOffice isn't installed here, so I couldn't open it in a spreadsheet app to confirm. Please open it once in Excel or Google Sheets before sending it out.
+
+There is one sheet per language. Each has three columns: Key, English, and an empty column for the translator. The header row is frozen, filters are on, and text wraps. Already-translated strings and text that stays the same in every language (brand names, "PDF", "POS", placeholder-only strings) are left out.
+
+The Pidgin sheet also lists the strings I left in English on purpose because they read the same in Pidgin. Translators can leave those blank.
+
+To get a fresh copy after en.json changes, run python3 tool/export_translations_xlsx.py. It needs no extra packages.
+
+Nothing reads completed sheets back into the app yet. When translators return the files, I can write an import step that loads them into tool/translations/<code>/ and rebuilds the catalogs with the same placeholder checks.
+
+
+The import step is written: import_translations_xlsx.py reads completed translator workbooks back into the app. A test with a workbook saved the way Excel saves files worked. Analysis is clean and all 332 tests pass.
+
+Usage:
+
+
+python3 tool/import_translations_xlsx.py returned.xlsx [more.xlsx ...]   # import and rebuild catalogs
+python3 tool/import_translations_xlsx.py returned.xlsx --dry-run         # just report what would happen
+It reads the language from each sheet name, such as "Tiv (tiv)", so translators can send back the whole workbook or a single sheet. Files edited in Excel, Google Sheets or LibreOffice all work. It needs no extra packages.
+
+Checks on each row:
+
+Rows with an empty translation are ignored.
+Rows are rejected, with the row number reported, if the key no longer exists or the placeholders don't match the English (e.g. {name} missing).
+Rows whose English has changed since the export are skipped as out of date.
+Accepted rows go into tool/translations/<code>/imported.json. That file merges across imports, so translators can return work in batches. After an import, the language files are rebuilt automatically.
+
+Test: I built a test workbook laid out the way Excel saves files. One valid row was accepted, the bad-placeholder row and the unknown-key row were reported, and the blank row was ignored. A real run updated tiv.json, and I then removed the test data, so the Tiv file is back to what it was.
+
+Change to the generator: a translator's work now always wins. The order is translator imports, then the web drafts, then my drafts. This keeps the web drafts ahead of my drafts for the roughly 230 strings both cover, as before. The catalog counts are unchanged.

@@ -1,3 +1,4 @@
+import '../../../shared/animation/slide_up_entrance.dart';
 import 'package:auto_route/auto_route.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
@@ -51,13 +52,13 @@ class _OAuthCallbackScreenState extends ConsumerState<OAuthCallbackScreen> {
             ? const CircularProgressIndicator()
             : Column(
                 mainAxisSize: MainAxisSize.min,
-                children: [
+                children: SlideUpEntrance.staggered([
                   Text(_error!),
                   TextButton(
                     onPressed: () => TmsRoute.signIn.reset(context),
                     child: Text(context.tr('common.sign_in')),
                   ),
-                ],
+                ]),
               ),
       ),
     ),

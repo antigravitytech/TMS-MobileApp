@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/legacy.dart';
 
 final workspacePreviewProvider = ChangeNotifierProvider<WorkspacePreview>(
@@ -34,7 +34,6 @@ class PreviewTask {
 }
 
 class WorkspacePreview extends ChangeNotifier {
-  ThemeMode theme = ThemeMode.dark;
   String workspace = 'Acme Group';
   String firstName = 'Chioma';
   String lastName = 'Okafor';
@@ -51,6 +50,7 @@ class WorkspacePreview extends ChangeNotifier {
   final birthdayCards = <String>{};
   final messages = <String>[];
   final comments = <String, List<String>>{};
+  final taskAttachments = <String, List<(String, int)>>{};
   int _nextTaskNumber = 193;
   final tasks = <PreviewTask>[
     const PreviewTask(
@@ -164,11 +164,6 @@ class WorkspacePreview extends ChangeNotifier {
     orElse: () => tasks.first,
   );
 
-  void setTheme(ThemeMode value) {
-    theme = value;
-    notifyListeners();
-  }
-
   void setWorkspace(String value) {
     workspace = value;
     notifyListeners();
@@ -240,6 +235,11 @@ class WorkspacePreview extends ChangeNotifier {
   void setAttendance({required bool inOffice}) {
     clockedIn = inOffice;
     clockedOut = !inOffice;
+    notifyListeners();
+  }
+
+  void addTaskAttachment(String taskId, String name, int size) {
+    taskAttachments.putIfAbsent(taskId, () => []).add((name, size));
     notifyListeners();
   }
 

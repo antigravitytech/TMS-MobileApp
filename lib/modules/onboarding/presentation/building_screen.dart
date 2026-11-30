@@ -1,4 +1,4 @@
-import 'dart:math' as math;
+import '../../../shared/kit/build_progress.dart';
 import '../../../shared/kit/qr_painter.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
@@ -82,39 +82,9 @@ class _BuildingScreenState extends ConsumerState<BuildingScreen>
                         opacity: phase(0, 300),
                         child: Transform.scale(
                           scale: scale,
-                          child: CustomPaint(
-                            painter: _BuildRing(
-                              step / 3,
-                              animation.value * 3.6 / 14,
-                              context.raised,
-                              context.outline,
-                            ),
-                            child: SizedBox.square(
-                              dimension: 150,
-                              child: Center(
-                                child: Container(
-                                  width: 72,
-                                  height: 72,
-                                  decoration: BoxDecoration(
-                                    color: DesignColor.purple,
-                                    borderRadius: BorderRadius.circular(24),
-                                    boxShadow: const [
-                                      BoxShadow(
-                                        color: Color(0x779184d9),
-                                        blurRadius: 40,
-                                        offset: Offset(0, 20),
-                                        spreadRadius: -16,
-                                      ),
-                                    ],
-                                  ),
-                                  child: const Icon(
-                                    TmsIcons.check,
-                                    color: DesignColor.ink,
-                                    size: 36,
-                                  ),
-                                ),
-                              ),
-                            ),
+                          child: BuildRing(
+                            progress: step / 3,
+                            turn: animation.value * 3.6 / 14,
                           ),
                         ),
                       ),
@@ -147,51 +117,9 @@ class _BuildingScreenState extends ConsumerState<BuildingScreen>
                       'templates',
                       'home',
                     ].indexed)
-                      AnimatedOpacity(
-                        duration: const Duration(milliseconds: 400),
-                        opacity: step < index ? 0.45 : 1,
-                        child: Container(
-                          height: 52,
-                          margin: const EdgeInsets.only(bottom: 10),
-                          padding: const EdgeInsets.symmetric(horizontal: 14),
-                          decoration: BoxDecoration(
-                            color: context.panel,
-                            borderRadius: BorderRadius.circular(16),
-                            border: Border.all(color: context.outline),
-                          ),
-                          child: Row(
-                            spacing: 12,
-                            children: [
-                              SizedBox.square(
-                                dimension: 26,
-                                child: step == index
-                                    ? const Padding(
-                                        padding: EdgeInsets.all(2),
-                                        child: CircularProgressIndicator(
-                                          strokeWidth: 2.5,
-                                          color: DesignColor.purple,
-                                        ),
-                                      )
-                                    : Icon(
-                                        step > index
-                                            ? TmsIcons.checkCircleFilled
-                                            : TmsIcons.circle,
-                                        color: step > index
-                                            ? DesignColor.purple
-                                            : context.muted,
-                                      ),
-                              ),
-                              Flexible(
-                                child: Text(
-                                  context.tr('building.$key'),
-                                  style: const TextStyle(
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
+                      BuildStep(
+                        label: context.tr('building.$key'),
+                        state: step.compareTo(index),
                       ),
                   ],
                 );
@@ -202,45 +130,4 @@ class _BuildingScreenState extends ConsumerState<BuildingScreen>
       ),
     );
   }
-}
-
-class _BuildRing extends CustomPainter {
-  const _BuildRing(this.progress, this.turn, this.track, this.dash);
-  final double progress, turn;
-  final Color track, dash;
-  @override
-  void paint(Canvas canvas, Size size) {
-    final center = size.center(Offset.zero);
-    final pen = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 14
-      ..color = track;
-    canvas.drawCircle(center, 68, pen);
-    canvas.drawArc(
-      Rect.fromCircle(center: center, radius: 68),
-      -math.pi / 2,
-      2 * math.pi * progress,
-      false,
-      pen..color = DesignColor.purple,
-    );
-    pen
-      ..color = dash
-      ..strokeWidth = 2;
-    for (var i = 0; i < 74; i++) {
-      canvas.drawArc(
-        Rect.fromCircle(center: center, radius: 88),
-        2 * math.pi * (i / 74 + turn),
-        math.pi / 74,
-        false,
-        pen,
-      );
-    }
-  }
-
-  @override
-  bool shouldRepaint(_BuildRing old) =>
-      old.progress != progress ||
-      old.turn != turn ||
-      old.track != track ||
-      old.dash != dash;
 }

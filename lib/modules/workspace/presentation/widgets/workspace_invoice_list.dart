@@ -1,4 +1,5 @@
 import 'package:easy_localization/easy_localization.dart';
+import '../../../../shared/widgets/tms_chip.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -78,7 +79,7 @@ class _WorkspaceInvoiceListState extends State<WorkspaceInvoiceList> {
       ],
       children: [
         WorkspacePaymentSummary(items: widget.records, invoice: true),
-        KitTabs(
+        TmsChipRow(
           padding: 0,
           children: [
             for (final (f, key) in [
@@ -87,7 +88,7 @@ class _WorkspaceInvoiceListState extends State<WorkspaceInvoiceList> {
               (_InvoiceFilter.overdue, 'workspaces.overdue'),
               (_InvoiceFilter.paid, 'invoices.paid'),
             ])
-              KitChip(
+              TmsChip(
                 label: context.tr(key),
                 selected: filter == f,
                 onTap: () => setState(() => filter = f),

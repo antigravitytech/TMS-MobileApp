@@ -9,21 +9,7 @@ class _LiveHomeNavigation extends StatelessWidget {
   @override
   Widget build(BuildContext context) => DesignTabs(
     active: TmsRoute.home,
-    items: [
-      for (final (route, label, icon, _) in DesignTabs.companyTabs)
-        (
-          route,
-          label,
-          icon,
-          switch (route) {
-            TmsRoute.chat => data.count('chat', 'total_unread') ?? 0,
-            TmsRoute.approvals => dashboardInteger(
-              dashboardObject(data.object('summary')['review'])['waiting'],
-            ),
-            _ => 0,
-          },
-        ),
-    ],
+    items: DesignTabs.companyTabs,
     onSelect: (tab) {
       switch (tab.$1) {
         case TmsRoute.home:

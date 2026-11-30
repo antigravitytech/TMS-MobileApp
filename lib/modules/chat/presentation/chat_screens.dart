@@ -1,14 +1,16 @@
 import 'package:easy_localization/easy_localization.dart';
+import '../../../shared/widgets/tms_chip.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../router/dashboard_tabs.dart';
 import '../../../router/tms_routes.dart';
 import '../../../shared/design/design_tokens.dart';
 import '../../../shared/design/design_widgets.dart';
 import '../../../shared/design/tms_icons.dart';
 import '../../workspace/presentation/widgets/workspace_ui.dart';
 import '../application/chat_session.dart';
-import '../data/chat_directory.dart';
+import '../application/chat_directory.dart';
 import '../data/chat_repository.dart';
 import 'widgets/chat_widgets.dart';
 import 'widgets/compose_chat.dart';
@@ -20,22 +22,31 @@ part 'widgets/chat_inbox_request.dart';
 class ChatScreen extends ConsumerWidget {
   const ChatScreen({super.key});
   @override
-  Widget build(BuildContext context, WidgetRef ref) => ref
-      .watch(chatDirectoryProvider)
-      .when(
-        data: (directory) =>
-            _Inbox(key: ValueKey(directory.workspace), directory: directory),
-        loading: () =>
-            const Scaffold(body: Center(child: CircularProgressIndicator())),
-        error: (_, _) => Scaffold(
-          body: Center(
-            child: DesignButton(
+  Widget build(BuildContext context, WidgetRef ref) => DashboardTabRefresh(
+    onReturn: () => ref.read(chatDirectoryProvider.notifier).refresh(),
+    child: ref
+        .watch(chatDirectoryProvider)
+        .when(
+          data: (directory) =>
+              _Inbox(key: ValueKey(directory.workspace), directory: directory),
+          loading: () => _status(context, const CircularProgressIndicator()),
+          error: (_, _) => _status(
+            context,
+            DesignButton(
               context.tr('workspaces.try_again'),
               onPressed: () => ref.invalidate(chatDirectoryProvider),
             ),
           ),
         ),
-      );
+  );
+
+  Widget _status(BuildContext context, Widget child) => Scaffold(
+    bottomNavigationBar: const DesignTabs(
+      active: TmsRoute.chat,
+      items: DesignTabs.companyTabs,
+    ),
+    body: Center(child: child),
+  );
 }
 
 class _Inbox extends ConsumerStatefulWidget {
@@ -237,8 +248,8 @@ class _InboxState extends ConsumerState<_Inbox> {
                             spacing: 8,
                             children: [
                               for (var i = 0; i < book.filters.length; i++)
-                                _ChatFilter(
-                                  context.tr(book.filters[i]),
+                                TmsChip(
+                                  label: context.tr(book.filters[i]),
                                   selected: filter == i,
                                   onTap: () => setState(() => filter = i),
                                 ),

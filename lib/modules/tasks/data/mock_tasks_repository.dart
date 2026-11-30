@@ -102,6 +102,7 @@ class MockTasksRepository implements TasksRepository {
           ? _me
           : TaskPerson('mock-${t.person}', t.person),
       assigner: mine ? _assigner : _me,
+      approver: mine ? _assigner : _me,
       due: _due(t.due),
       originalDue: _due(t.due),
       createdAt: _today.subtract(const Duration(days: 2)),
@@ -187,9 +188,17 @@ class MockTasksRepository implements TasksRepository {
   ];
 
   @override
-  Future<List<TaskFile>> files(TaskItem task) async => const [
-    TaskFile('q4-hiring-plan.pdf', 310 * 1024),
+  Future<List<TaskFile>> files(TaskItem task) async => [
+    const TaskFile('q4-hiring-plan.pdf', 310 * 1024),
+    for (final (name, size)
+        in _preview.taskAttachments[task.id] ?? const <(String, int)>[])
+      TaskFile(name, size),
   ];
+
+  @override
+  Future<void> uploadAttachment(TaskItem task, PickedFile file) async {
+    _preview.addTaskAttachment(task.id, file.name, file.size);
+  }
 
   TaskItem _set(TaskItem task, TaskStatus status, String label) {
     if (_find(task) case final found?) _preview.updateTask(found, label);
@@ -273,6 +282,10 @@ class MockTasksRepository implements TasksRepository {
       _priority.entries.firstWhere((e) => e.value == draft.priority).key,
       project,
     );
-    return _item(_preview.activeTask);
+    final task = _item(_preview.activeTask);
+    for (final file in draft.attachments) {
+      _preview.addTaskAttachment(task.id, file.name, file.size);
+    }
+    return task;
   }
 }

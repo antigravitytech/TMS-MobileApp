@@ -13,40 +13,12 @@ class _FileChip extends StatelessWidget {
   final bool selected, dropdown;
   final IconData? icon;
   @override
-  Widget build(BuildContext context) => Material(
-    color: selected ? context.foreground : Colors.transparent,
-    shape: RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(24),
-      side: BorderSide(color: context.outline),
-    ),
-    child: InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(24),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 11),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (icon != null) ...[
-              Icon(icon, size: 15, color: context.muted),
-              const SizedBox(width: 8),
-            ],
-            Text(
-              label,
-              style: TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
-                color: selected ? context.background : context.muted,
-              ),
-            ),
-            if (dropdown) ...[
-              const SizedBox(width: 10),
-              Icon(TmsIcons.chevronDown, size: 14, color: context.muted),
-            ],
-          ],
-        ),
-      ),
-    ),
+  Widget build(BuildContext context) => TmsChip(
+    label: label,
+    selected: selected,
+    onTap: onTap,
+    icon: icon,
+    trailingIcon: dropdown ? TmsIcons.chevronDown : null,
   );
 }
 

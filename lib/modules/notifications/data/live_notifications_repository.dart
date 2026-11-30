@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/network/api_response.dart';
 import '../../../core/network/network_calls_repository.dart';
 import '../../authentication/domain/account.dart';
+import '../domain/notification_filter.dart';
 
 final liveNotificationsRepositoryProvider =
     Provider<LiveNotificationsRepository>(
@@ -19,6 +20,11 @@ class LiveNotification {
     required this.actor,
     required this.createdAt,
     required this.isRead,
+    this.actorId,
+    this.actorPhoto,
+    this.taskId,
+    this.conversationId,
+    this.conversationWorkspaceId,
   });
 
   factory LiveNotification.fromJson(Map<String, dynamic> json) {
@@ -31,12 +37,22 @@ class LiveNotification {
         actor?['first_name'],
         actor?['last_name'],
       ].whereType<String>().join(' ').trim(),
+      actorId: actor?['id'] as String?,
+      actorPhoto: actor?['photo'] as String?,
+      taskId: json['task_id'] as String?,
+      conversationId: json['conversation_id'] as String?,
+      conversationWorkspaceId: json['conversation_workspace_id'] as String?,
       createdAt: DateTime.parse(json['created_at'] as String),
       isRead: json['is_read'] as bool,
     );
   }
 
   final String id, message, kind, actor;
+  final String? actorId,
+      actorPhoto,
+      taskId,
+      conversationId,
+      conversationWorkspaceId;
   final DateTime createdAt;
   final bool isRead;
 
@@ -47,6 +63,11 @@ class LiveNotification {
           message: message,
           kind: kind,
           actor: actor,
+          actorId: actorId,
+          actorPhoto: actorPhoto,
+          taskId: taskId,
+          conversationId: conversationId,
+          conversationWorkspaceId: conversationWorkspaceId,
           createdAt: createdAt,
           isRead: true,
         );
@@ -65,20 +86,10 @@ class LiveNotificationsRepository {
 
   Future<NotificationPage> list(
     String workspaceId, {
-    required bool unreadOnly,
+    required NotificationFilter filter,
     int page = 1,
   }) async {
-    final id = Uri.encodeComponent(workspaceId);
-    final data = accountPayload(
-      await _network.get<Map<String, dynamic>>(
-        '/notification/list-notifications/$id/',
-        queryParameters: {
-          'unread_only': unreadOnly,
-          'page': page,
-          'page_size': 20,
-        },
-      ),
-    );
+    final data = await _list(workspaceId, filter, page: page, pageSize: 20);
     try {
       return (
         items: (data['items'] as List)
@@ -94,6 +105,32 @@ class LiveNotificationsRepository {
       throw const AccountFailure(NetworkFailureType.invalidResponse);
     }
   }
+
+  Future<int> total(String workspaceId, NotificationFilter filter) async {
+    final body = await _list(workspaceId, filter, page: 1, pageSize: 1);
+    final count = body['total'];
+    if (count is! int || count < 0) {
+      throw const AccountFailure(NetworkFailureType.invalidResponse);
+    }
+    return count;
+  }
+
+  Future<Map<String, dynamic>> _list(
+    String workspaceId,
+    NotificationFilter filter, {
+    required int page,
+    required int pageSize,
+  }) async => accountPayload(
+    await _network.get<Map<String, dynamic>>(
+      '/notification/list-notifications/${Uri.encodeComponent(workspaceId)}/',
+      queryParameters: {
+        'unread_only': filter.unreadOnly,
+        'category': ?filter.category,
+        'page': page,
+        'page_size': pageSize,
+      },
+    ),
+  );
 
   Future<int> unreadCount(String workspaceId) async {
     final id = Uri.encodeComponent(workspaceId);

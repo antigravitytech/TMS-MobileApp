@@ -13,6 +13,39 @@ class SlideUpEntrance extends StatefulWidget {
     this.distance = 22,
   }) : assert(start >= 0 && start < end && end <= 1);
 
+  /// The [order]th widget on a screen: each starts about 60ms after the
+  /// one before, and all take the same time to settle.
+  factory SlideUpEntrance.ordered({
+    Key? key,
+    required int order,
+    required Widget child,
+  }) {
+    final start = (order.clamp(0, 9) * _step).toDouble();
+    return SlideUpEntrance(
+      key: key,
+      start: start,
+      end: (start + _span).clamp(0, 1).toDouble(),
+      child: child,
+    );
+  }
+
+  /// Gives every widget in a screen's column the entrance, in order from
+  /// [from]. Spacers are left as they are.
+  static List<Widget> staggered(List<Widget> children, {int from = 0}) {
+    var order = from;
+    return [
+      for (final child in children)
+        child is SizedBox && child.child == null
+            ? child
+            : SlideUpEntrance.ordered(order: order++, child: child),
+    ];
+  }
+
+  /// About 60ms of the default 1350ms run between widgets, and each takes
+  /// about 740ms to settle.
+  static const _step = .045;
+  static const _span = .55;
+
   final Widget child;
   final Duration duration;
   final double start;

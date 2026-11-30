@@ -108,6 +108,16 @@ class LiveTasksRepository implements TasksRepository {
   }
 
   @override
+  Future<void> uploadAttachment(TaskItem task, PickedFile file) async {
+    await _post<_Json>(
+      '/task/upload-attachment/${_task(task)}/',
+      FormData.fromMap({
+        'file': await MultipartFile.fromFile(file.path, filename: file.name),
+      }),
+    );
+  }
+
+  @override
   Future<TaskItem> start(TaskItem task) =>
       _workflow(task, '/task/start-task/${_task(task)}/');
 
@@ -216,24 +226,13 @@ class LiveTasksRepository implements TasksRepository {
 
   @override
   Future<TaskItem> create(TaskDraft draft) async {
-    final due = DateFormat('yyyy-MM-dd').format(draft.due);
-    final created = await _post<List<dynamic>>('/task/create-task/$_ws/', {
-      'title': draft.title.trim(),
-      if (draft.description.trim().isNotEmpty)
-        'description': draft.description.trim(),
-      'type': draft.type.code,
-      'assignee_ids': [draft.assignee.id],
-      'priority': draft.priority.code,
-      'visibility': draft.confidential ? 'confidential' : 'public',
-      'due_date': due,
-      if (draft.type == TaskType.project) 'project_id': draft.projectId,
-      if (draft.type == TaskType.team) 'team_id': draft.teamId,
-      // The prototype's recurring option is "every weekday by 5:00 pm".
-      if (draft.type == TaskType.recurring) ...{
-        'repeat_frequency': 'weekdays',
-        'due_time': '17:00',
-      },
-    });
+    final payload = _taskCreationPayload(draft);
+    final created = draft.attachments.isEmpty
+        ? await _post<List<dynamic>>('/task/create-task/$_ws/', payload)
+        : await _post<List<dynamic>>(
+            '/task/create-task-with-files/$_ws/',
+            await _taskCreationForm(payload, draft.attachments),
+          );
     return _parse(
       () => _item(
         created.cast<_Json>().firstOrNull ?? (throw const FormatException()),
@@ -312,6 +311,7 @@ TaskItem taskItemFromJson(
     confidential: t['visibility'] == 'confidential',
     assignee: LiveTasksRepository._person(t['assignee']),
     assigner: LiveTasksRepository._person(t['assigner']),
+    approver: LiveTasksRepository._person(t['approver']),
     due: LiveTasksRepository._date(t['due_date']),
     originalDue: LiveTasksRepository._date(t['original_due_date']),
     completedAt: LiveTasksRepository._date(t['completed_at'])?.toLocal(),
@@ -325,6 +325,7 @@ TaskItem taskItemFromJson(
       canSubmit: permissions['can_submit'] == true,
       canComplete: permissions['can_complete'] == true,
       canComment: permissions['can_comment'] != false,
+      canUpload: permissions['can_upload'] != false,
     ),
   );
 }

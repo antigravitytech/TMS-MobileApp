@@ -1,7 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../authentication/application/account_session.dart';
+import '../../authentication/domain/account.dart';
+import '../../home/application/live_home.dart';
+import 'open_notification.dart';
 import '../data/live_notifications_repository.dart';
+import '../domain/notification_filter.dart';
 
 final notificationUnreadProvider = FutureProvider.autoDispose
     .family<int, String>((ref, workspace) {
@@ -14,6 +18,16 @@ final notificationUnreadProvider = FutureProvider.autoDispose
           .unreadCount(workspace);
     });
 
+final notificationTotalProvider = FutureProvider.autoDispose
+    .family<int, (String, NotificationFilter)>((ref, key) {
+      final accountId = ref.watch(
+        accountSessionProvider.select((account) => account?.id),
+      );
+      if (accountId == null) return 0;
+      final repository = ref.watch(liveNotificationsRepositoryProvider);
+      return guardSession(ref, () => repository.total(key.$1, key.$2));
+    }, retry: (_, _) => null);
+
 typedef NotificationInbox = ({NotificationPage page, bool busy});
 
 final liveNotificationsProvider = AsyncNotifierProvider.autoDispose
@@ -25,8 +39,9 @@ class LiveNotifications extends AsyncNotifier<NotificationInbox> {
   LiveNotifications(this.workspaceId);
 
   final String workspaceId;
-  bool _unreadOnly = false;
-  bool get unreadOnly => _unreadOnly;
+  bool _opening = false;
+  NotificationFilter _filter = NotificationFilter.all;
+  NotificationFilter get filter => _filter;
   bool get _busy => state.isLoading || (state.value?.busy ?? false);
 
   LiveNotificationsRepository get _repository =>
@@ -44,12 +59,14 @@ class LiveNotifications extends AsyncNotifier<NotificationInbox> {
   }
 
   Future<NotificationPage> _read(int page) => _withSession(
-    () => _repository.list(workspaceId, unreadOnly: _unreadOnly, page: page),
+    () => _repository.list(workspaceId, filter: _filter, page: page),
   );
 
-  Future<void> refresh() async {
+  Future<void> refresh() => _refresh(updateCounts: true);
+
+  Future<void> _refresh({required bool updateCounts}) async {
     if (_busy) return;
-    final previous = state.value?.page;
+    final previous = updateCounts ? state.value?.page : null;
     state = previous == null
         ? const AsyncLoading()
         : AsyncData((page: previous, busy: true));
@@ -57,7 +74,14 @@ class LiveNotifications extends AsyncNotifier<NotificationInbox> {
       () async => (page: await _read(1), busy: false),
     );
     if (ref.mounted) {
-      ref.invalidate(notificationUnreadProvider(workspaceId));
+      if (updateCounts) {
+        ref.invalidate(notificationUnreadProvider(workspaceId));
+        for (final filter in NotificationFilter.values) {
+          if (!filter.unreadOnly) {
+            ref.invalidate(notificationTotalProvider((workspaceId, filter)));
+          }
+        }
+      }
       state = result;
     }
   }
@@ -79,10 +103,36 @@ class LiveNotifications extends AsyncNotifier<NotificationInbox> {
     });
   }
 
-  Future<void> setUnreadOnly(bool value) async {
-    if (_busy || _unreadOnly == value) return;
-    _unreadOnly = value;
-    await refresh();
+  Future<void> selectFilter(NotificationFilter filter) async {
+    if (_busy || _filter == filter) return;
+    _filter = filter;
+    await _refresh(updateCounts: false);
+  }
+
+  Future<({String? path, AccountFailure? readFailure})?> open(
+    LiveNotification item,
+  ) async {
+    if (_busy || _opening) return null;
+    _opening = true;
+    final session = ref.read(accountSessionProvider.notifier);
+    final revision = session.revision;
+    AccountFailure? readFailure;
+    try {
+      try {
+        await markRead(item);
+      } on AccountFailure catch (error) {
+        readFailure = error;
+      }
+      if (!ref.mounted ||
+          session.revision != revision ||
+          ref.read(activeLiveWorkspaceProvider)?.id != workspaceId) {
+        return null;
+      }
+      final path = await resolveLiveNotification(ref, workspaceId, item);
+      return (path: path, readFailure: readFailure);
+    } finally {
+      _opening = false;
+    }
   }
 
   Future<void> markRead(LiveNotification item) => _mark(item);
@@ -110,7 +160,7 @@ class LiveNotifications extends AsyncNotifier<NotificationInbox> {
         hasMore: current.hasMore,
       );
       // Removing an unread item shifts the server's page boundaries.
-      if (!_unreadOnly) return updated;
+      if (!_filter.unreadOnly) return updated;
       if (item == null) {
         return (items: const <LiveNotification>[], page: 1, hasMore: false);
       }

@@ -165,12 +165,12 @@ class _WeeklyBars extends StatelessWidget {
           Wrap(
             spacing: 8,
             children: [
-              DesignPill(
-                context.tr('common.completed'),
+              TmsChip(
+                label: context.tr('common.completed'),
                 color: DesignColor.green,
               ),
-              DesignPill(
-                context.tr('common.returned'),
+              TmsChip(
+                label: context.tr('common.returned'),
                 color: DesignColor.rose,
               ),
             ],

@@ -29,7 +29,7 @@ abstract class ReportsRepository {
   /// Sends today's report; [answers] are by field id.
   Future<void> send(DailyReport report, Map<String, Object> answers);
 
-  /// Who reported today among the people I manage.
+  /// Today's roster and summaries, or the latest visible submissions.
   Future<TeamReports?> team();
 
   Future<Performance> performance({

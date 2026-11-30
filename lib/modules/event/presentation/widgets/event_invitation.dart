@@ -1,4 +1,5 @@
 import 'package:easy_localization/easy_localization.dart';
+import '../../../../shared/widgets/tms_chip.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -96,8 +97,8 @@ class EventInvitation extends ConsumerWidget {
                   WorkspaceStatus.maybe,
                   WorkspaceStatus.declined,
                 ])
-                  DesignPill(
-                    WorkspaceSection.guests.statusLabel(context, status),
+                  TmsChip(
+                    label: WorkspaceSection.guests.statusLabel(context, status),
                     selected: record.status == status,
                     onTap: () => saveWorkspaceChange(
                       context,

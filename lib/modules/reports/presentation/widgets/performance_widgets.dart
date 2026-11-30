@@ -71,35 +71,6 @@ class _PerformanceSegments extends StatelessWidget {
   );
 }
 
-class _PeriodChip extends StatelessWidget {
-  const _PeriodChip(this.label, {required this.selected, required this.onTap});
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-  @override
-  Widget build(BuildContext context) => Material(
-    color: selected ? context.foreground : Colors.transparent,
-    shape: RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(24),
-      side: BorderSide(color: context.outline),
-    ),
-    child: InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(24),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 11),
-        child: Text(
-          label,
-          style: TextStyle(
-            fontSize: 13,
-            color: selected ? context.background : context.muted,
-          ),
-        ),
-      ),
-    ),
-  );
-}
-
 /// The design's label for an overview metric.
 const _metricLabels = {
   'completed': 'tasks_completed',

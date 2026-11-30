@@ -14,6 +14,7 @@ import 'package:sabi_pipu_tms/core/network/token_utils.dart';
 import 'package:sabi_pipu_tms/modules/authentication/presentation/account_screen.dart';
 import 'package:sabi_pipu_tms/modules/home/application/live_home.dart';
 import 'package:sabi_pipu_tms/modules/home/presentation/home_screen.dart';
+import 'package:sabi_pipu_tms/modules/profile/presentation/profile_screen.dart';
 import 'package:sabi_pipu_tms/router/router_config.dart';
 import 'package:sabi_pipu_tms/router/tms_routes.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -63,27 +64,75 @@ void main() {
     final signIn = find.widgetWithText(FilledButton, 'Sign in');
     await tester.ensureVisible(signIn);
     await tester.tap(signIn);
-    await tester.pumpAndSettle();
+    // The loading page ticks off each step, then opens Home by itself.
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(find.text('Getting your day ready…'), findsOneWidget);
     expect(calls.loginPayload, {
       'email': 'member@example.test',
       'password': 'fixture-password',
       'remember_me': true,
     });
     expect(await TokenUtils().getAccessToken(), 'fixture-access-token');
-    final open = find.byType(FilledButton).last;
-    await tester.ensureVisible(open);
-    await tester.tap(open);
-    await tester.pumpAndSettle();
     await _waitForDashboard(tester, 'Fixture task');
     expect(find.byType(LiveHomeScreen), findsOneWidget);
     expect(find.text('Fixture Company'), findsOneWidget);
+    await tester.tap(find.byTooltip('Quick create'));
+    await tester.pumpAndSettle();
+    expect(find.text('Ari?'), findsOneWidget);
+    await tester.tap(find.byTooltip('Close quick create'));
+    await tester.pumpAndSettle();
     final company = container.read(activeLiveWorkspaceProvider)!;
     final companyState = container.read(liveHomeProvider(company));
     expect(companyState.hasValue, isTrue, reason: companyState.toString());
     expect(find.text('1 due today'), findsOneWidget);
     expect(find.text('Fixture task'), findsOneWidget);
 
-    await tester.tap(find.byTooltip('Your account'));
+    expect(find.text('Fixture Daily Status Update'), findsOneWidget);
+    expect(find.text('Weekdays'), findsOneWidget);
+    expect(find.textContaining('Due by'), findsOneWidget);
+    final today = find.text('Today');
+    final yesterday = find.text('Fri');
+    expect(
+      tester.getCenter(today).dx,
+      greaterThan(tester.getCenter(yesterday).dx),
+    );
+    final logReport = find.text("Log today's report");
+    await tester.ensureVisible(logReport);
+    await tester.tap(logReport);
+    await tester.pumpAndSettle();
+    expect(find.text('Fixture report question'), findsOneWidget);
+    await router.maybePop();
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Search tasks, people or actions'));
+    await tester.tap(find.text('Search tasks, people or actions'));
+    await tester.pumpAndSettle();
+    expect(router.current.path, TmsRoute.search.path);
+    expect(find.byType(TextField), findsOneWidget);
+    await router.maybePop();
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('My profile'));
+    await tester.pumpAndSettle();
+    expect(router.current.path, TmsRoute.profile.path);
+    expect(find.byType(ProfileScreen), findsOneWidget);
+    expect(find.text('Ari Lee'), findsOneWidget);
+    expect(find.byTooltip('Edit profile'), findsOneWidget);
+    expect(find.text('0 direct reports'), findsOneWidget);
+    expect(find.text('Streak history'), findsOneWidget);
+    expect(find.text('Last 90 days'), findsOneWidget);
+    await tester.tap(find.byTooltip('Back'));
+    await tester.pumpAndSettle();
+    expect(router.topRoute.name, TmsRoute.home.name);
+
+    await tester.tap(find.text('More'));
+    await tester.pumpAndSettle();
+    final accountLink = find.text('Account & workspaces');
+    await tester.scrollUntilVisible(
+      accountLink,
+      240,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(accountLink);
     await tester.pumpAndSettle();
     expect(find.byType(AccountScreen), findsOneWidget);
     expect(find.text('Fixture Event'), findsOneWidget);
@@ -118,9 +167,25 @@ void main() {
     final signOut = find.widgetWithText(TextButton, 'Sign out');
     await tester.ensureVisible(signOut);
     await tester.pumpAndSettle();
+    // Sign out asks first; Cancel keeps the session.
     await tester.tap(signOut);
     await tester.pumpAndSettle();
-    expect(router.current.path, '/sign-in');
+    expect(find.text('Sign out?'), findsOneWidget);
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    expect(router.current.path, TmsRoute.account.path);
+    expect(await TokenUtils().getAccessToken(), 'fixture-access-token');
+
+    await tester.tap(signOut);
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Sign out'));
+    // Welcome's artwork keeps animating, so pump frames instead of settling.
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+      // Straight to Welcome: no signed-out Account page in between.
+      expect(find.widgetWithText(FilledButton, 'Sign in'), findsNothing);
+    }
+    expect(router.current.path, TmsRoute.welcome.path);
     expect(await TokenUtils().getAccessToken(), isNull);
   });
 }
@@ -128,7 +193,7 @@ void main() {
 Future<void> _waitForDashboard(WidgetTester tester, String title) async {
   for (
     var attempt = 0;
-    attempt < 30 && find.text(title).evaluate().isEmpty;
+    attempt < 60 && find.text(title).evaluate().isEmpty;
     attempt++
   ) {
     await tester.pump(const Duration(milliseconds: 100));
@@ -192,6 +257,45 @@ class _AccountCalls implements NetworkCallsRepository {
           {'title': 'Fixture task'},
         ],
       },
+      '/routine/list-my-routines/one/' => {
+        'items': [
+          {
+            'routine': {
+              'id': 'fixture-routine',
+              'kind': 'report',
+              'title': 'Fixture Daily Status Update',
+              'frequency': 'weekdays',
+              'due_time': '17:00',
+            },
+            'current_occurrence': {'date': '2026-11-28', 'state': 'open'},
+            'occurrences': [
+              {'date': '2026-11-27', 'state': 'done'},
+              {'date': '2026-11-25', 'state': 'missed'},
+            ],
+          },
+        ],
+      },
+      '/routine/get-routine/fixture-routine/' => {
+        'fields': [
+          {
+            'id': 'fixture-question',
+            'label': 'Fixture report question',
+            'field_type': 'short',
+          },
+        ],
+      },
+      '/people/get-person/one/live-widget-fixture/' => {
+        'first_name': 'Ari',
+        'last_name': 'Lee',
+        'job_title': 'Engineer',
+      },
+      '/gamification/get-profile/one/live-widget-fixture/' => {
+        'points': 640,
+        'streak': 4,
+        'level': 2,
+      },
+      '/report/get-person/one/live-widget-fixture/' => {'streak_heatmap': []},
+      '/people/list-statuses/one/' => <dynamic>[],
       '/event/get-event/two/' => {'name': 'Fixture Event'},
       '/event/list-guests/two/' => {
         'items': [

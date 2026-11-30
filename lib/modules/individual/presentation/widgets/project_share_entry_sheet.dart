@@ -212,24 +212,18 @@ class _PermissionChoices extends StatelessWidget {
         spacing: 8,
         children: [
           for (final permission in ClientPermission.values)
-            FilterChip(
-              label: Text(
-                context.tr(
-                  'individual.sees.${permission == ClientPermission.comment ? 'comments' : permission.name}',
-                ),
+            TmsChip(
+              label: context.tr(
+                'individual.sees.${permission == ClientPermission.comment ? 'comments' : permission.name}',
               ),
               selected: permissions.contains(permission),
-              onSelected: onChanged == null
+              onTap: onChanged == null
                   ? null
-                  : (selected) {
-                      final updated = {...permissions};
-                      if (selected) {
-                        updated.add(permission);
-                      } else {
-                        updated.remove(permission);
-                      }
-                      onChanged!(updated);
-                    },
+                  : () => onChanged!(
+                      permissions.contains(permission)
+                          ? ({...permissions}..remove(permission))
+                          : {...permissions, permission},
+                    ),
             ),
         ],
       ),

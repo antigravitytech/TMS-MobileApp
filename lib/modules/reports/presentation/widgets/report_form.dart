@@ -25,6 +25,33 @@ class _ReportFormState extends ConsumerState<_ReportForm> {
         (answers[f.id]?.trim().isNotEmpty ?? false),
   );
 
+  String? get _submissionMessage {
+    if (sending) return 'reports.submission_sending';
+    if (!report.canLog) {
+      return switch (report.submissionRestriction) {
+        ReportSubmissionRestriction.notOpen => 'reports.submission_not_open',
+        ReportSubmissionRestriction.closed => 'reports.submission_closed',
+        ReportSubmissionRestriction.missed => 'reports.submission_missed',
+        ReportSubmissionRestriction.noOccurrence =>
+          'reports.submission_no_occurrence',
+        ReportSubmissionRestriction.unavailable ||
+        null => 'reports.submission_unavailable',
+      };
+    }
+    return _ready ? null : 'reports.submission_required_answers';
+  }
+
+  String? _formattedDueTime(BuildContext context) {
+    final match = RegExp(
+      r'^([01]\d|2[0-3]):([0-5]\d)(?::[0-5]\d(?:\.\d+)?)?$',
+    ).firstMatch(report.dueTime.trim());
+    if (match == null) return null;
+    return TimeOfDay(
+      hour: int.parse(match[1]!),
+      minute: int.parse(match[2]!),
+    ).format(context);
+  }
+
   Future<void> _send() async {
     setState(() => sending = true);
     final values = <String, Object>{
@@ -53,8 +80,8 @@ class _ReportFormState extends ConsumerState<_ReportForm> {
       children: [
         for (final option
             in f.type == 'rating' ? const ['1', '2', '3', '4', '5'] : f.options)
-          _ReportChip(
-            option,
+          TmsChip(
+            label: option,
             selected: answers[f.id] == option,
             onTap: () => setState(() => answers[f.id] = option),
           ),
@@ -72,6 +99,8 @@ class _ReportFormState extends ConsumerState<_ReportForm> {
   Widget build(BuildContext context) {
     final blockers = _blockers;
     final reviewer = report.reviewer;
+    final dueTime = _formattedDueTime(context);
+    final submissionMessage = _submissionMessage;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 12,
@@ -119,19 +148,27 @@ class _ReportFormState extends ConsumerState<_ReportForm> {
                 ],
               ),
             ),
-            if (report.dueTime.isNotEmpty)
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
-                decoration: BoxDecoration(
-                  color: DesignColor.amber.withValues(alpha: .15),
-                  borderRadius: BorderRadius.circular(7),
-                ),
-                child: Text(
-                  '•  ${context.tr('reports.due_at', namedArgs: {'time': report.dueTime})}',
-                  style: const TextStyle(
-                    fontSize: 11,
-                    color: DesignColor.amber,
-                    fontWeight: FontWeight.w600,
+            if (dueTime != null)
+              Flexible(
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 5,
+                  ),
+                  decoration: BoxDecoration(
+                    color: DesignColor.amber.withValues(alpha: .15),
+                    borderRadius: BorderRadius.circular(7),
+                  ),
+                  child: Text(
+                    context.tr(
+                      'reports.due_at_workspace_time',
+                      namedArgs: {'time': dueTime},
+                    ),
+                    style: const TextStyle(
+                      fontSize: 11,
+                      color: DesignColor.amber,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
               ),
@@ -157,8 +194,8 @@ class _ReportFormState extends ConsumerState<_ReportForm> {
                 context.tr('common.standalone'),
                 ...report.projects,
               ].indexed)
-                _ReportChip(
-                  name,
+                TmsChip(
+                  label: name,
                   selected: project == i,
                   onTap: () => setState(() => project = i),
                 ),
@@ -242,9 +279,14 @@ class _ReportFormState extends ConsumerState<_ReportForm> {
           ),
           if (blocked) ...[DesignLabel(blockers.label), _field(blockers)],
         ],
+        if (submissionMessage != null)
+          Semantics(
+            liveRegion: true,
+            child: DesignLabel(context.tr(submissionMessage)),
+          ),
         DesignButton(
           context.tr('reports.send_report'),
-          onPressed: !_ready || sending || !report.canLog ? null : _send,
+          onPressed: submissionMessage == null ? _send : null,
         ),
       ],
     );

@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../authentication/application/account_session.dart';
+import '../../authentication/domain/account.dart';
+import '../../files/application/files_controller.dart';
 import '../data/tasks_repository.dart';
 import '../domain/task.dart';
 
@@ -17,7 +19,7 @@ final tasksListProvider = AsyncNotifierProvider.autoDispose
 class TasksList extends AsyncNotifier<TaskList> {
   TasksList(this.scope);
   final TaskScope scope;
-  bool _loading = false;
+  bool _loading = false, _refreshing = false;
 
   /// Whether the next page is on its way.
   bool get loadingMore => _loading;
@@ -29,6 +31,34 @@ class TasksList extends AsyncNotifier<TaskList> {
       ref,
       () => ref.watch(tasksRepositoryProvider).list(scope),
     );
+  }
+
+  /// Revalidates every loaded page before replacing the visible list.
+  Future<void> refresh() async {
+    if (state.isLoading || _loading || _refreshing) return;
+    final current = state.value;
+    if (current == null) {
+      ref.invalidateSelf();
+      return;
+    }
+    _refreshing = true;
+    try {
+      final repository = ref.read(tasksRepositoryProvider);
+      final updated = await guardSession(ref, () async {
+        var list = await repository.list(scope);
+        for (var page = 2; page <= current.page && list.hasMore; page++) {
+          list = list.append(await repository.list(scope, page: page));
+        }
+        return list;
+      });
+      if (ref.mounted && !_loading && identical(state.value, current)) {
+        state = AsyncData(updated);
+      }
+    } on AccountFailure {
+      // Keep the displayed pages when background refresh fails.
+    } finally {
+      _refreshing = false;
+    }
   }
 
   /// Loads the next page, if there is one. Returns false when it failed;
@@ -145,6 +175,7 @@ final createTaskProvider = Provider<Future<TaskItem> Function(TaskDraft)>(
     );
     ref.read(openedTaskProvider.notifier).open(created);
     ref.invalidate(tasksListProvider);
+    if (draft.attachments.isNotEmpty) ref.invalidate(filesProvider);
     return created;
   },
 );

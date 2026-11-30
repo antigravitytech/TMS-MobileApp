@@ -10,67 +10,20 @@ class _DailyReport extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 16,
       children: [
-        Row(
-          spacing: 12,
-          children: [
-            Container(
-              width: 44,
-              height: 44,
-              decoration: BoxDecoration(
-                color: DesignColor.teal.withValues(alpha: .12),
-                border: Border.all(
-                  color: DesignColor.teal.withValues(alpha: .22),
-                ),
-                borderRadius: BorderRadius.circular(14),
-              ),
-              child: const Icon(
-                TmsIcons.edit,
-                color: DesignColor.teal,
-                size: 20,
-              ),
-            ),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    context.tr('common.daily_status_update'),
-                    style: const TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  _HomeCaption(context.tr('home.for_ibrahim_musa_weekdays')),
-                ],
-              ),
-            ),
-          ],
+        _ReportHeader(
+          title: context.tr('common.daily_status_update'),
+          subtitle: context.tr('home.for_ibrahim_musa_weekdays'),
         ),
-        Row(
-          children: [
-            for (final (index, key) in const [
-              'home.t',
-              'home.w',
-              'home.t',
-              'home.f',
-              'home.f',
-              'common.today',
-            ].indexed)
-              Expanded(
-                child: Column(
-                  spacing: 6,
-                  children: [
-                    _ReportDay(
-                      missed: index == 0 || index == 3,
-                      pending: index == 5 && !sent,
-                    ),
-                    Text(
-                      context.tr(key),
-                      textAlign: TextAlign.center,
-                      style: TextStyle(fontSize: 11, color: context.muted),
-                    ),
-                  ],
-                ),
+        _ReportWeekStrip(
+          days: [
+            for (final (index, date) in reportWeekDates(DateTime.now()).indexed)
+              (
+                date: date,
+                status: switch (index) {
+                  6 when !sent => ReportDayStatus.pending,
+                  0 || 3 => ReportDayStatus.missed,
+                  _ => ReportDayStatus.logged,
+                },
               ),
           ],
         ),
@@ -88,25 +41,189 @@ class _DailyReport extends StatelessWidget {
   );
 }
 
-class _ReportDay extends StatelessWidget {
-  const _ReportDay({required this.missed, required this.pending});
-  final bool missed, pending;
+class _ReportHeader extends StatelessWidget {
+  const _ReportHeader({required this.title, this.subtitle});
+
+  final String title;
+  final String? subtitle;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    spacing: 12,
+    children: [
+      Container(
+        width: 44,
+        height: 44,
+        decoration: BoxDecoration(
+          color: DesignColor.teal.withValues(alpha: .12),
+          border: Border.all(color: DesignColor.teal.withValues(alpha: .22)),
+          borderRadius: BorderRadius.circular(14),
+        ),
+        child: const Icon(TmsIcons.edit, color: DesignColor.teal, size: 20),
+      ),
+      Expanded(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              title,
+              style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+            ),
+            if (subtitle case final label?) _HomeCaption(label),
+          ],
+        ),
+      ),
+    ],
+  );
+}
+
+class _LiveReportStatus extends StatelessWidget {
+  const _LiveReportStatus(this.report, {required this.sent});
+
+  final DashboardJson report;
+  final bool sent;
+
   @override
   Widget build(BuildContext context) {
-    if (pending) {
-      return const CustomPaint(size: Size.square(26), painter: _DashedDay());
+    if (sent) {
+      return _StatusBadge(context.tr('home.sent_today'), DesignColor.green);
     }
-    return Container(
-      width: 26,
-      height: 26,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        color: missed ? null : DesignColor.green,
-        border: missed ? Border.all(color: DesignColor.red, width: 1.6) : null,
+    final routine = dashboardObject(report['routine']);
+    final due = dashboardText(routine['due_time']).split(':');
+    final hour = int.tryParse(due.first);
+    final minute = due.length < 2 ? null : int.tryParse(due[1]);
+    if (hour == null ||
+        minute == null ||
+        hour < 0 ||
+        hour > 23 ||
+        minute < 0 ||
+        minute > 59) {
+      return const SizedBox.shrink();
+    }
+    return _StatusBadge(
+      context.tr(
+        'home.live_due_by',
+        namedArgs: {
+          'time': TimeOfDay(hour: hour, minute: minute).format(context),
+        },
       ),
-      child: missed
-          ? null
-          : const Icon(TmsIcons.check, size: 14, color: DesignColor.ink),
+      DesignColor.amber,
+    );
+  }
+}
+
+class _ReportWeekStrip extends StatelessWidget {
+  const _ReportWeekStrip({required this.days, this.approvals = const {}});
+
+  final List<ReportDay> days;
+  final Map<DateTime, int> approvals;
+
+  @override
+  Widget build(BuildContext context) {
+    final locale = context.locale.toString();
+    final weekday = DateFormat.E(locale);
+    final fullDate = DateFormat.yMMMMEEEEd(locale);
+    final numbers = NumberFormat.decimalPattern(locale);
+    return Row(
+      textDirection: ui.TextDirection.ltr,
+      children: [
+        for (final (index, day) in days.indexed)
+          Expanded(
+            child: Tooltip(
+              message: [
+                '${fullDate.format(day.date)} · ${context.tr('home.report_day_${day.status.name}')}',
+                if (approvals[day.date] case final count? when count > 0)
+                  context.plural(
+                    'home.report_day_approvals',
+                    count,
+                    namedArgs: {'count': numbers.format(count)},
+                  ),
+              ].join(' · '),
+              child: Column(
+                spacing: 6,
+                children: [
+                  _ReportDayMarker(
+                    status: day.status,
+                    today: index == days.length - 1,
+                    hasApprovals: (approvals[day.date] ?? 0) > 0,
+                  ),
+                  Text(
+                    index == days.length - 1
+                        ? context.tr('common.today')
+                        : weekday.format(day.date),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontSize: 11, color: context.muted),
+                  ),
+                ],
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+class _ReportDayMarker extends StatelessWidget {
+  const _ReportDayMarker({
+    required this.status,
+    required this.today,
+    required this.hasApprovals,
+  });
+
+  final ReportDayStatus status;
+  final bool today, hasApprovals;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = switch (status) {
+      ReportDayStatus.logged => DesignColor.green,
+      ReportDayStatus.missed => DesignColor.red,
+      ReportDayStatus.pending => DesignColor.amber,
+      ReportDayStatus.unscheduled => context.outline,
+    };
+    final logged = status == ReportDayStatus.logged;
+    return SizedBox.square(
+      dimension: 26,
+      child: Stack(
+        clipBehavior: Clip.none,
+        alignment: Alignment.center,
+        children: [
+          if (today)
+            const CustomPaint(size: Size.square(26), painter: _DashedDay()),
+          if (!today || logged)
+            Container(
+              width: today ? 19 : 26,
+              height: today ? 19 : 26,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: logged ? color : null,
+                border: logged ? null : Border.all(color: color, width: 1.6),
+              ),
+              child: logged
+                  ? Icon(
+                      TmsIcons.check,
+                      size: today ? 11 : 14,
+                      color: DesignColor.ink,
+                    )
+                  : null,
+            ),
+          if (hasApprovals)
+            Positioned(
+              right: -2,
+              bottom: -1,
+              child: Container(
+                width: 9,
+                height: 9,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: DesignColor.purple,
+                  border: Border.all(color: context.panel, width: 1.5),
+                ),
+              ),
+            ),
+        ],
+      ),
     );
   }
 }
@@ -129,92 +246,85 @@ class _DashedDay extends CustomPainter {
   bool shouldRepaint(_DashedDay oldDelegate) => false;
 }
 
-class _LiveDailyReport extends StatelessWidget {
+class _LiveDailyReport extends ConsumerWidget {
   const _LiveDailyReport({
     required this.report,
+    required this.week,
     required this.actions,
     required this.busy,
   });
 
   final DashboardJson report;
+  final ReportWeek week;
   final LiveHomeActions actions;
   final bool busy;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final routine = dashboardObject(report['routine']);
-    final occurrence = dashboardObject(report['current_occurrence']);
-    final dateFormat = DateFormat.E(context.locale.toString());
-    final history = dashboardRows(report['occurrences']);
-    final due = dashboardText(routine['due_time']);
-    final sent = occurrence['log'] != null;
+    final history = ref.watch(profileStreakHistoryProvider).value;
+    final cadence = switch (routine['frequency']) {
+      'daily' => 'home.report_frequency_daily',
+      'weekdays' => 'home.report_frequency_weekdays',
+      'weekly' => 'home.report_frequency_weekly',
+      'monthly' => 'home.report_frequency_monthly',
+      _ => null,
+    };
     final routineId = routine['id'];
-    final occurrenceDate = occurrence['date'];
+    final logDate = week.logDate;
+    final logDay = week.logDay;
     final canLog =
-        occurrence['can_log'] == true &&
         routineId is String &&
-        occurrenceDate is String &&
-        occurrence['log'] == null;
+        routineId.isNotEmpty &&
+        logDate != null &&
+        logDay != null;
+    final logToday = logDay == week.today;
     return DesignCard(
       padding: const EdgeInsets.all(16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 12,
         children: [
-          Row(
-            spacing: 12,
-            children: [
-              const Icon(TmsIcons.edit, color: DesignColor.teal),
-              Expanded(
-                child: Text(
-                  dashboardText(routine['title']),
-                  style: Theme.of(context).textTheme.titleMedium,
-                ),
-              ),
-            ],
+          _ReportHeader(
+            title: dashboardText(routine['title']),
+            subtitle: cadence == null ? null : context.tr(cadence),
           ),
-          if (sent || due.isNotEmpty)
-            _HomeCaption(
-              sent
-                  ? context.tr('home.sent_today')
-                  : context.tr('home.live_due_by', namedArgs: {'time': due}),
+          _ReportWeekStrip(
+            days: week.days,
+            approvals: {
+              for (final day in history ?? const []) day.date: day.count,
+            },
+          ),
+          _CardButton(
+            context.tr(
+              canLog
+                  ? (logToday ? 'home.log_todays_report' : 'home.log_report')
+                  : 'home.view_daily_report',
             ),
-          if (history.isNotEmpty)
-            Row(
-              children: [
-                for (final entry in history.take(7))
-                  if (dashboardDate(entry['date']) case final day?)
-                    Expanded(
-                      child: Column(
-                        spacing: 6,
-                        children: [
-                          _ReportDay(
-                            missed: entry['state'] == 'missed',
-                            pending:
-                                entry['log'] == null &&
-                                entry['state'] != 'missed',
+            color: context.foreground,
+            background: context.raised,
+            border: context.outline,
+            onPressed: busy
+                ? null
+                : canLog
+                ? () => _openReportForm(
+                    context,
+                    actions,
+                    routineId,
+                    logDate,
+                    title: logToday
+                        ? context.tr('home.log_todays_report')
+                        : context.tr(
+                            'home.log_report_for_date',
+                            namedArgs: {
+                              'date': DateFormat.yMMMd(
+                                context.locale.toString(),
+                              ).format(logDay),
+                            },
                           ),
-                          _HomeCaption(dateFormat.format(day)),
-                        ],
-                      ),
-                    ),
-              ],
-            ),
-          if (canLog)
-            _CardButton(
-              context.tr('home.log_todays_report'),
-              color: context.foreground,
-              background: context.raised,
-              border: context.outline,
-              onPressed: busy
-                  ? null
-                  : () => _openReportForm(
-                      context,
-                      actions,
-                      routineId,
-                      occurrenceDate,
-                    ),
-            ),
+                  )
+                : () => TmsRoute.reports.open(context),
+          ),
         ],
       ),
     );

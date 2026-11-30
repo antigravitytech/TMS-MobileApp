@@ -1,5 +1,6 @@
 import '../../domain/event_seating.dart';
 import 'package:easy_localization/easy_localization.dart';
+import '../../../../shared/widgets/tms_chip.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../shared/design/design_widgets.dart';
@@ -340,8 +341,8 @@ class _RecordFormState extends State<_RecordForm> {
             runSpacing: 6,
             children: [
               for (final contact in contacts)
-                DesignPill(
-                  contact,
+                TmsChip(
+                  label: contact,
                   selected:
                       assignees.contains(contact) || person.text == contact,
                   onTap: () {

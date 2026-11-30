@@ -32,6 +32,7 @@ class LiveReportsRepository implements ReportsRepository {
     if (mine == null) return null;
     final routine = mine['routine'] as _Json;
     final occurrence = mine['current_occurrence'] as _Json? ?? const {};
+    final canLog = occurrence['can_log'] == true;
     // The list doesn't carry the questions, so fetch this one routine.
     final detail = await _get<_Json>(
       '/routine/get-routine/${Uri.encodeComponent(routine['id'] as String)}/',
@@ -42,7 +43,17 @@ class LiveReportsRepository implements ReportsRepository {
         title: routine['title'] as String? ?? '',
         dueTime: routine['due_time'] as String? ?? '',
         date: occurrence['date'] as String? ?? _today,
-        canLog: occurrence['can_log'] == true,
+        canLog: canLog,
+        submissionRestriction: canLog
+            ? null
+            : switch (occurrence['state']) {
+                'notyet' || 'upcoming' => ReportSubmissionRestriction.notOpen,
+                'closed' => ReportSubmissionRestriction.closed,
+                'missed' => ReportSubmissionRestriction.missed,
+                _ when occurrence.isEmpty =>
+                  ReportSubmissionRestriction.noOccurrence,
+                _ => ReportSubmissionRestriction.unavailable,
+              },
         sent: occurrence['log'] != null,
         fields: [
           for (final f in (detail['fields'] as List).cast<_Json>())
@@ -73,47 +84,101 @@ class LiveReportsRepository implements ReportsRepository {
   @override
   Future<TeamReports?> team() async {
     final ws = _ws;
+    final today = _today;
     final [statusResponse, summariesResponse] = await Future.wait([
-      _network.get<List<dynamic>>(
+      _network.get<Object>(
         '/routine/team-status/$ws/',
-        queryParameters: {'occurrence_date': _today},
+        queryParameters: {'occurrence_date': today},
       ),
-      _network.get<List<dynamic>>(
+      _network.get<Object>(
         '/routine/list-summaries/$ws/',
-        queryParameters: {'days': 1},
+        queryParameters: {'days': 7},
       ),
     ]);
     requireAuthorizedResponses([statusResponse, summariesResponse]);
-    final status = accountPayload(statusResponse);
-    final summaries = accountPayload(summariesResponse);
-    return _parse(() {
-      final routine = status.cast<_Json>().firstOrNull;
-      if (routine == null) return null;
+    // The roster endpoint is manager-only; the summaries endpoint applies its
+    // own visibility rules and can return logs even when no routine is due.
+    final status = statusResponse.statusCode == 403
+        ? const <_Json>[]
+        : _parse(() => _rows(accountPayload(statusResponse)));
+    final summaries = _parse(() => _rows(accountPayload(summariesResponse)));
+    final (rosters, members, byUser, date) = _parse(() {
+      final rosters = status.where((r) => (r['members'] as List).isNotEmpty);
+      final members = <String, _Json>{};
+      for (final routine in rosters) {
+        for (final member in (routine['members'] as List).cast<_Json>()) {
+          final id = (member['user'] as _Json)['id'] as String;
+          if (!members.containsKey(id) || member['logged'] == true) {
+            members[id] = member;
+          }
+        }
+      }
+      final submitted = summaries.where((row) => row['submitted'] == true);
+      final dates = submitted.map((row) => row['date'] as String).toList()
+        ..sort();
+      final date = members.isNotEmpty ? today : dates.lastOrNull;
       final byUser = {
-        for (final s in summaries.cast<_Json>())
-          if (s['date'] == _today) s['user_id'] as String: s,
+        for (final row in submitted)
+          if (row['date'] == date) row['user_id'] as String: row,
       };
-      return TeamReports(
-        title: (routine['routine'] as _Json)['title'] as String? ?? '',
-        people: [
-          for (final m in (routine['members'] as List).cast<_Json>())
-            () {
-              final user = m['user'] as _Json;
-              final summary = byUser[user['id']];
-              return TeamReport(
-                name: [
-                  user['first_name'],
-                  user['last_name'],
-                ].whereType<String>().join(' ').trim(),
-                sent: m['logged'] == true,
-                late: m['late'] == true,
-                done: summary?['done'] as String? ?? '',
-                blockers: summary?['blockers'] as String? ?? '',
-              );
-            }(),
-        ],
-      );
+      return (rosters.toList(), members, byUser, date);
     });
+    if (members.isEmpty && byUser.isEmpty) return null;
+
+    final missing = byUser.keys.where((id) => !members.containsKey(id)).toSet();
+    final names = missing.isEmpty
+        ? const <String, String>{}
+        : await _names(ws, missing);
+    return _parse(
+      () => TeamReports(
+        title: rosters.length == 1 && missing.isEmpty
+            ? (rosters.single['routine'] as _Json)['title'] as String? ?? ''
+            : '',
+        date: date == null || date == today ? null : DateTime.parse(date),
+        hasCompleteRoster: members.isNotEmpty && missing.isEmpty,
+        people: [
+          for (final id in {...members.keys, ...byUser.keys})
+            TeamReport(
+              name: members.containsKey(id)
+                  ? _name(members[id]!['user'] as _Json)
+                  : names[id] ?? '',
+              sent: byUser.containsKey(id) || members[id]?['logged'] == true,
+              late: (byUser[id]?['late'] ?? members[id]?['late']) == true,
+              done: byUser[id]?['done'] as String? ?? '',
+              blockers: byUser[id]?['blockers'] as String? ?? '',
+            ),
+        ],
+      ),
+    );
+  }
+
+  static String _name(_Json user) => [
+    user['first_name'],
+    user['last_name'],
+  ].whereType<String>().join(' ').trim();
+
+  Future<Map<String, String>> _names(String ws, Set<String> ids) async {
+    final names = <String, String>{};
+    var page = 1;
+    while (true) {
+      final response = await _network.get<_Json>(
+        '/people/list-people/$ws/',
+        queryParameters: {'page': page, 'page_size': 100},
+      );
+      if (response.statusCode == 403) return names;
+      final data = accountPayload(response);
+      _parse(() {
+        for (final user in _rows(data)) {
+          final id = user['id'];
+          if (id is String && ids.contains(id)) names[id] = _name(user);
+        }
+      });
+      final total = data['total_pages'];
+      if (names.length == ids.length || total is! int || page >= total) {
+        return names;
+      }
+      page++;
+    }
   }
 
   @override

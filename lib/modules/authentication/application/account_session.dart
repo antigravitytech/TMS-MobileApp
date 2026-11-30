@@ -51,12 +51,19 @@ class AccountSession extends Notifier<Account?> {
     return progress != null && progress != 'complete';
   }
 
+  /// The last sign-out was the user's choice rather than an expired
+  /// session, so screens shouldn't send them to Sign in.
+  bool get signedOutByUser => _byUser;
+  bool _byUser = false;
+
   void update(Account account, {bool newSession = false}) {
     if (newSession || state?.id != account.id) _revision++;
+    _byUser = false;
     state = account;
   }
 
-  Future<void> signOut() async {
+  Future<void> signOut({bool byUser = false}) async {
+    _byUser = byUser;
     final revision = ++_revision;
     try {
       await ref.read(authRepositoryProvider).signOut();

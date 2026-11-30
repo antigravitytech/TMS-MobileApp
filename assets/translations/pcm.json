@@ -405,7 +405,6 @@
     "let_your_team_know_who_you_are": "Make your team\nknow who you be",
     "new_to_sabi_pipu_create_an_account": "You new for Sabi Pipu? Create account",
     "one_sign_in_for_everyone_well_open": "One sign-in for everybody. We go open di correct page for your role.",
-    "password_reset_is_available_when_this_app": "You fit reset password when this app don connect to your workspace.",
     "pick_all_that_apply": "Pick all wey concern you",
     "signing_you_in": "We dey sign you in…",
     "skip_for_now": "Skip am for now",
@@ -505,7 +504,8 @@
     "promised_forecast": "Dem promise {due} · e fit land {forecast}"
   },
   "quick_create": {
-    "whats_the_move_chioma": "Wetin be the\nmove, Chioma?"
+    "whats_the_move": "Wetin be the\nmove?",
+    "whats_the_move_for_user": "Wetin be the\nmove, {name}?"
   },
   "reports": {
     "compared_with_previous": "{period} · compare am with last time",

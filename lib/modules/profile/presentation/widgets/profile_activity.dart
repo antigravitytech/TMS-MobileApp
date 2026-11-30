@@ -57,7 +57,7 @@ class _ProfileRelation extends StatelessWidget {
                     heading,
                   ] else ...[
                     heading,
-                    caption,
+                    if (detail.isNotEmpty) caption,
                   ],
                 ],
               ),
@@ -80,36 +80,96 @@ class _ReportAvatars extends StatelessWidget {
     DesignColor.amber,
   ];
   @override
-  Widget build(BuildContext context) => SizedBox(
-    width: 86,
-    height: 28,
-    child: Stack(
-      children: [
-        for (final (index, person) in people.take(4).indexed)
-          PositionedDirectional(
-            start: 19.0 * index,
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: context.panel,
-              ),
-              child: Padding(
-                padding: const EdgeInsets.all(1.5),
-                child: DesignAvatar(
-                  _initials(person.name),
-                  size: 25,
-                  color: _colors[index],
+  Widget build(BuildContext context) {
+    if (people.isEmpty) {
+      return CircleAvatar(
+        radius: 18,
+        backgroundColor: context.raised,
+        foregroundColor: context.muted,
+        child: const Icon(TmsIcons.people, size: 18),
+      );
+    }
+    return SizedBox(
+      width: 86,
+      height: 28,
+      child: Stack(
+        children: [
+          for (final (index, person) in people.take(4).indexed)
+            PositionedDirectional(
+              start: 19.0 * index,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: context.panel,
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.all(1.5),
+                  child: DesignAvatar(
+                    _initials(person.name),
+                    size: 25,
+                    color: _colors[index],
+                  ),
                 ),
               ),
             ),
-          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _StreakHistory extends ConsumerWidget {
+  const _StreakHistory();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final history = ref.watch(profileStreakHistoryProvider);
+    final days = history.value;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 12,
+      children: [
+        Row(
+          spacing: 8,
+          children: [
+            Expanded(child: DesignTitle(context.tr('profile.streak_history'))),
+            if (days != null)
+              _ProfileCaption(
+                context.tr(
+                  days.length == 105
+                      ? 'profile.last_15_weeks'
+                      : 'profile.last_90_days',
+                ),
+              ),
+          ],
+        ),
+        if (days != null)
+          _StreakGrid(days)
+        else if (history.hasError)
+          DesignCard(
+            child: Column(
+              spacing: 8,
+              children: [
+                DesignLabel(context.tr('profile.streak_history_unavailable')),
+                TextButton(
+                  onPressed: () => ref.invalidate(profileStreakHistoryProvider),
+                  child: Text(context.tr('workspaces.try_again')),
+                ),
+              ],
+            ),
+          )
+        else
+          const Center(child: CircularProgressIndicator()),
       ],
-    ),
-  );
+    );
+  }
 }
 
 class _StreakGrid extends StatelessWidget {
-  const _StreakGrid();
+  const _StreakGrid(this.days);
+
+  final List<StreakDay> days;
+
   @override
   Widget build(BuildContext context) {
     final colors = [
@@ -118,28 +178,33 @@ class _StreakGrid extends StatelessWidget {
       const Color(0xff9184d9).withValues(alpha: .65),
       DesignColor.purple,
     ];
-    var seed = 11;
-    Widget cell(int i) {
-      seed = (seed * 9301 + 49297) % 233280;
-      final sample = seed / 233280;
-      final level = i >= 101
-          ? 0
-          : i % 15 > 11
-          ? (sample > .3 ? 3 : 2)
-          : sample > .75
-          ? 3
-          : sample > .45
-          ? 2
-          : sample > .2
-          ? 1
-          : 0;
+    final columns = (days.length + 6) ~/ 7;
+    final padding = columns * 7 - days.length;
+    final date = DateFormat.yMMMd(context.locale.toString());
+    final number = NumberFormat.decimalPattern(context.locale.toString());
+
+    Widget cell(int index) {
+      if (index < 0) {
+        return const Expanded(child: AspectRatio(aspectRatio: 1));
+      }
+      final day = days[index];
       return Expanded(
-        child: AspectRatio(
-          aspectRatio: 1,
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              color: colors[level],
-              borderRadius: BorderRadius.circular(4),
+        child: Tooltip(
+          message: context.plural(
+            'profile.streak_day_approvals',
+            day.count,
+            namedArgs: {
+              'date': date.format(day.date),
+              'count': number.format(day.count),
+            },
+          ),
+          child: AspectRatio(
+            aspectRatio: 1,
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: colors[day.count.clamp(0, 3)],
+                borderRadius: BorderRadius.circular(4),
+              ),
             ),
           ),
         ),
@@ -160,7 +225,8 @@ class _StreakGrid extends StatelessWidget {
                   Row(
                     spacing: 4,
                     children: [
-                      for (var col = 0; col < 15; col++) cell(row * 15 + col),
+                      for (var col = 0; col < columns; col++)
+                        cell(col * 7 + row - padding),
                     ],
                   ),
               ],

@@ -4,10 +4,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'app/tms_app.dart';
 import 'core/config/environment.dart';
+import 'core/services/shared_pref_service.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await EasyLocalization.ensureInitialized();
+  await SharedPreferencesService.init();
   final environment = AppEnvironment.fromDefines();
   runApp(
     ProviderScope(

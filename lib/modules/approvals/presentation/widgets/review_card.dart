@@ -161,46 +161,57 @@ class _ReviewChip extends StatelessWidget {
   final IconData? icon;
   final VoidCallback? onTap;
   @override
-  Widget build(BuildContext context) => Material(
-    color: selected
-        ? context.foreground
-        : color?.withValues(alpha: .14) ?? Colors.transparent,
-    shape: RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(onTap == null ? 7 : 24),
-      side: onTap == null
-          ? BorderSide.none
-          : BorderSide(color: context.outline),
-    ),
-    child: InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(24),
-      child: Padding(
-        padding: EdgeInsets.symmetric(
-          horizontal: onTap == null ? 8 : 14,
-          vertical: onTap == null ? 5 : 10,
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (icon != null || color != null) ...[
-              Icon(
-                icon ?? TmsIcons.dot,
-                size: 13,
-                color: color ?? context.muted,
+  Widget build(BuildContext context) => onTap != null
+      ? TmsChip(
+          label: label,
+          selected: selected,
+          onTap: onTap,
+          color: color,
+          icon: icon,
+          dot: icon == null && color != null,
+        )
+      : Material(
+          color: selected
+              ? context.foreground
+              : color?.withValues(alpha: .14) ?? Colors.transparent,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(onTap == null ? 7 : 24),
+            side: onTap == null
+                ? BorderSide.none
+                : BorderSide(color: context.outline),
+          ),
+          child: InkWell(
+            onTap: onTap,
+            borderRadius: BorderRadius.circular(24),
+            child: Padding(
+              padding: EdgeInsets.symmetric(
+                horizontal: onTap == null ? 8 : 14,
+                vertical: onTap == null ? 5 : 10,
               ),
-              const SizedBox(width: 5),
-            ],
-            Text(
-              label,
-              style: TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
-                color: selected ? context.background : color ?? context.muted,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (icon != null || color != null) ...[
+                    Icon(
+                      icon ?? TmsIcons.dot,
+                      size: 13,
+                      color: color ?? context.muted,
+                    ),
+                    const SizedBox(width: 5),
+                  ],
+                  Text(
+                    label,
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: selected
+                          ? context.background
+                          : color ?? context.muted,
+                    ),
+                  ),
+                ],
               ),
             ),
-          ],
-        ),
-      ),
-    ),
-  );
+          ),
+        );
 }

@@ -1,6 +1,8 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/widgets.dart';
 
+import 'dashboard_tabs.dart';
+
 enum TmsRoute {
   splash('/'),
   welcome('/welcome'),
@@ -9,6 +11,7 @@ enum TmsRoute {
   building('/setup/building'),
   signIn('/sign-in'),
   account('/account'),
+  forgotPassword('/forgot-password'),
   resetPassword('/reset-password'),
   verifyEmail('/verify-email'),
   confirmEmailChange('/confirm-email-change'),
@@ -46,21 +49,19 @@ enum TmsRoute {
   const TmsRoute(this.path);
   final String path;
 
-  bool get isTab =>
-      const {home, tasks, chat, approvals, more, workspacePlan}.contains(this);
+  bool get isTab => const {home, tasks, chat, approvals, more}.contains(this);
 
   void open(BuildContext context) {
-    if (name == context.router.current.name) return;
-    if (isTab &&
-        TmsRoute.values.any(
-          (route) => route.name == context.router.current.name && route.isTab,
-        )) {
-      context.router.replacePath(path);
-    } else {
-      context.router.pushPath(path);
+    final router = context.router;
+    if (name == router.topRoute.name) return;
+    if (isTab) {
+      selectDashboardTab(context, name);
+      return;
     }
+    router.pushPath(path);
   }
 
-  void reset(BuildContext context) =>
-      context.router.replaceAll([NamedRoute(name)]);
+  void reset(BuildContext context) => context.router.root.replaceAll([
+    NamedRoute(name),
+  ], updateExistingRoutes: !isTab);
 }

@@ -1,4 +1,7 @@
 import '../../workspace/domain/workspace_kind.dart';
+import 'chat_content.dart';
+
+export 'chat_content.dart';
 
 typedef Json = Map<String, dynamic>;
 
@@ -85,6 +88,10 @@ class ChatRequest {
   final String note, accepted;
 }
 
+/// Where one of my messages is. The API has no per-device delivery receipt,
+/// so a message the server stored counts as delivered.
+enum ChatDelivery { sending, failed, delivered, seen }
+
 /// A message in a server conversation.
 class ChatMessage {
   const ChatMessage({
@@ -96,6 +103,12 @@ class ChatMessage {
     this.system = false,
     this.hearts = 0,
     this.hearted = false,
+    this.delivery = ChatDelivery.delivered,
+    this.seenBy = 0,
+    this.attachments = const [],
+    this.task,
+    this.poll,
+    this.outgoing,
   });
   final String id, body, sender;
   final bool mine, system, hearted;
@@ -103,10 +116,66 @@ class ChatMessage {
 
   /// How many ❤️ reactions, and whether one is mine.
   final int hearts;
+
+  /// For my messages: sending, failed, delivered or seen, and by how many.
+  final ChatDelivery delivery;
+  final int seenBy;
+
+  final List<ChatAttachment> attachments;
+
+  /// The task card on a `task` message, and the poll on a `poll` message.
+  final ChatTaskBrief? task;
+  final ChatPoll? poll;
+
+  /// What a local draft still has to send; null once on the server.
+  final ChatOutgoing? outgoing;
+
+  /// Not yet stored on the server.
+  bool get local =>
+      delivery == ChatDelivery.sending || delivery == ChatDelivery.failed;
+
+  ChatMessage withDelivery(ChatDelivery value) => ChatMessage(
+    id: id,
+    body: body,
+    sender: sender,
+    mine: mine,
+    at: at,
+    system: system,
+    hearts: hearts,
+    hearted: hearted,
+    delivery: value,
+    seenBy: seenBy,
+    attachments: attachments,
+    task: task,
+    poll: poll,
+    outgoing: outgoing,
+  );
+
+  ChatMessage withPoll(ChatPoll value) => ChatMessage(
+    id: id,
+    body: body,
+    sender: sender,
+    mine: mine,
+    at: at,
+    system: system,
+    hearts: hearts,
+    hearted: hearted,
+    delivery: delivery,
+    seenBy: seenBy,
+    attachments: attachments,
+    task: task,
+    poll: value,
+  );
 }
 
 /// Everything the Chat inbox shows.
 class ChatDirectory {
+  /// Unread messages across the rows; a mention without a count is one.
+  int get unread => [?pinned, ...tasks, ...recent, ...groups].fold(
+    0,
+    (sum, row) => sum + (row.badge == '@' ? 1 : int.tryParse(row.badge) ?? 0),
+  );
+
   ChatDirectory(this.workspace, this.kind, Json? data)
     : name = data?['name'] ?? '',
       filters = List<String>.from(data?['filters'] ?? const []),

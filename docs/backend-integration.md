@@ -544,8 +544,8 @@ Sending uses `WorkspacePreview.sendReport`, so Home sees it. It makes no network
 |---|---|---|
 | Models | `domain/note.dart` | `JournalNote`, `NoteDraft` and `noteColors`, which lists the design's six colours by API name. |
 | Repository | `data/journal_repository.dart` with `mock_journal_repository.dart` and `live_journal_repository.dart` | `JournalRepository` and `journalRepositoryProvider`. |
-| Controller | `application/journal_controller.dart` | `journalProvider` loads the notes; `create` and `togglePin` change them. The list stays pinned first, then most recently changed, as the server orders it. |
-| Screen | `presentation/journal_screen.dart` | Filter chips, note cards, pinning and the compose sheet. |
+| Controller | `application/journal_controller.dart` | `journalProvider` loads the notes; `create`, `edit` and `togglePin` change them. The list stays pinned first, then most recently changed, as the server orders it. |
+| Screen | `presentation/journal_screen.dart` | Counted filter chips, masonry note cards, pinning, and the compose sheet, which also edits a tapped note (`journal_note_card.dart`, `journal_composer.dart`). |
 
 **Minimal loading:**
 
@@ -564,6 +564,7 @@ Sending uses `WorkspacePreview.sendReport`, so Home sees it. It makes no network
 | Notes | `GET /note/list-notes/{workspace_id}/?state=active&page_size=100` |
 | Save note | `POST /note/create-note/{workspace_id}/` `{ "title", "body", "color", "remind_at"? }` |
 | Pin / unpin | `POST /note/pin-note/{note_id}/` `{ "pinned" }` |
+| Edit note | `PATCH /note/update-note/{note_id}/` `{ "title", "body", "color" }`, then `PUT /note/set-reminder/{note_id}/` `{ "remind_at" }` or `DELETE /note/clear-reminder/{note_id}/` when the reminder changed |
 
 - **Colours:** the six design colours map to `violet`, `lime`, `rose`, `sky`, `amber` and `slate`. The API's `teal` shows as `slate`.
 - **Reminders:**
@@ -579,14 +580,14 @@ Sending uses `WorkspacePreview.sendReport`, so Home sees it. It makes no network
 - **Live list:** the list query and the colour and reminder mapping.
 - **Live create:** the payload, with `remind_at` in UTC.
 - **Live pin:** replaces the note in the list.
+- **Edit:** the mock keeps the pin; live sends the PATCH and clears a removed reminder.
 
 ### Not yet integrated
 
 - **Not in the mobile design:**
-  - editing, archiving, trashing, restoring and deleting notes;
+  - archiving, trashing, restoring and deleting notes;
   - the summary counts;
   - the reminder alarm (`list-due-reminders` polling, dismiss and snooze) and the alarm sound (`ring`/`voice`);
-  - changing or clearing a reminder.
 - **Search:** the journal's search icon opens global Search instead of searching notes (`list-notes?search=`).
 - **Paging:** the list loads up to 100 notes.
 
@@ -1385,6 +1386,84 @@ cover list, detail, actions and creation.
 - **Filters and search on task lists:** they work on the pages loaded so far. Server-side `status` or `search` filtering isn't wired into the tabs.
 - **Files picker:** the task picker in Files uses the first page of My tasks (20 tasks).
 - **Start timer from Home:** it bills the first active client until a different client is picked on Time, the same default as the Time screen.
+
+## Sign-in · Welcome back
+
+After signing in, the "Welcome back" screen (`SignInReady`) loads the day before Home opens.
+
+- **Loading:** it watches `accountWorkspacesProvider` and, for the approved workspace, `liveHomeProvider`. That's the same data Home shows, so nothing extra is fetched.
+- **While loading:** softly pulsing placeholders take the chips' place, and "Open my day" shows a spinner.
+- **Chips:** for a Business workspace they show the real counts from `get-summary`: `my_tasks.due_today` ("N due today", or "Nothing due today") and `review.waiting` ("N to review"). "It's your birthday" shows when the account's birthday is today.
+- **Open my day:** keeps the loaded data held while Home takes over, then closes it two frames later. Home opens directly on the loaded dashboard, with no reload and no Account page in between.
+- **Load failure or no approved workspace:** the chips show only the birthday, if it's today. Home then shows its own error and retry, or the account or approval page.
+- **Mock mode:** keeps the reference chips.
+
+**Tests:** [Live sign-in fixtures](../test/modules/authentication/live_sign_in_test.dart) wait for the day to load, check the "1 due today" chip, then open Home.
+
+**Not yet integrated:**
+- **Counts for other types:** Individual, Family and Specials workspaces don't show due or review counts here, because their dashboards have no task summary.
+
+## Onboarding · New account on "About you"
+
+In live mode, a new user goes from Setup straight to "About you", with no bottom sheet. Business goes there after choosing Business and naming the company. The other types go there after their Setup steps.
+
+The profile pages are then: **About you (2 of 4) → Verify your email (3 of 4) → Birthday (4 of 4, Finish setup)**.
+- **Stay in the loop is no longer part of sign-up,** because notification preferences need an approved workspace. They're set in Settings.
+
+**About you:**
+- **Kept:** the photo and colour picker, and the "What do you do here?" chips.
+- **Text fields:** First name, Last name, Work email, Phone (optional), and Password with a show/hide toggle.
+- **Creating the account:** Continue sends `POST /auth/signup/` with these fields and the workspace Setup held in `pendingSignupProvider`. A chosen photo is then uploaded.
+- **Validation:** the email must be valid and the password 8–128 characters.
+- **No skipping:** Skip is hidden while creating an account.
+- **New users load nothing:** opening "About you" makes no request.
+
+**Verify your email** (`widgets/verify_email_step.dart`), built from the web design:
+- **Layout:** the envelope tile, title, and "We sent a 6-digit code to …".
+- **Code field:** six digits; the code autofills from the email where the phone supports it.
+- **Verify and continue:** an outlined button that sends `POST /auth/verify-email/` with `{email, code}`, then refreshes the session.
+- **Resend code:** `POST /auth/resend-verification/`.
+- **Wrong email?:** returns to "About you" with the email editable. Continue then sends `POST /auth/request-email-change/` with the new address and the password, and comes back here showing the new address.
+- **Errors:** a wrong code stays on the page with the server's message.
+- **No Skip, and no Back to it:** Back from Birthday goes to "About you", and an email already confirmed isn't asked for again.
+- **Already verified:** someone resuming setup whose email is already verified goes from "About you" straight to Birthday.
+
+**After Finish setup:**
+- **Business:** a new Business account goes to "You're all set", with the account's first name and the workspace's name.
+  - **Summary hidden:** in live mode, the summary (tasks due, reviews, daily report) isn't shown, because a new account has nothing waiting yet.
+  - **While the workspace awaits approval:**
+    - the page shows the notice "<workspace> is awaiting approval. Your tasks, reviews and reports will appear here once it's approved."
+    - "Go to my day" is disabled;
+    - Sign out is offered.
+  - **Approval:** the workspace list re-checks every 30 seconds. Once approved, the notice goes and "Go to my day" opens the dashboard.
+- **Other types,** and anyone resuming setup, go straight to Home.
+
+**Home while the workspace awaits approval:** the dashboard opens only for an approved workspace. With a pending Business workspace, Home shows "You're all set" in its waiting state, for example after reopening the app. Otherwise it shows the Account page.
+
+**Tests:** [Ready screen fixtures](../test/modules/onboarding/business_ready_test.dart) cover the waiting state (notice, disabled button, sign out, no summary) and the button enabling once approved.
+
+**Loading indicators:** while a request runs, sign-up buttons stay lit and show a spinner in place of their label: Setup's Continue (`DesignButton(busy:)`), the personal setup footer, About you's Continue, Finish setup and Verify and continue. They used to only grey out.
+
+**Mock mode:**
+- The same fields show with reference values. No account is created and the password isn't required.
+- Any six digits verify.
+
+**Routing:** `profileSetup` opens before sign-in.
+
+**Tests:**
+- [Sign-up fixtures](../test/modules/onboarding/about_you_signup_test.dart) cover:
+  - no request on opening;
+  - the sign-up payload;
+  - verifying with the code, then Birthday;
+  - a wrong code;
+  - resend;
+  - wrong email changing the address;
+  - invalid input sending nothing.
+- [Profile setup widget fixtures](../test/modules/onboarding/profile_setup_test.dart) cover the full mock flow and the verify page.
+
+**Not yet integrated**
+
+- **Code after an email change:** after "Wrong email?", the server confirms the new address with a link (`confirm-email-change`). Whether a 6-digit code also works for the new address needs confirming with the backend.
 
 ## Family · Hub (errands, gate visitors, household, rewards)
 

@@ -56,6 +56,28 @@ class LiveJournalRepository implements JournalRepository {
     return _parse(() => _note(body));
   }
 
+  @override
+  Future<JournalNote> update(JournalNote note, NoteDraft draft) async {
+    final id = Uri.encodeComponent(note.id);
+    var body = accountPayload(
+      await _network.patch<_Json>(
+        '/note/update-note/$id/',
+        data: {'title': draft.title, 'body': draft.body, 'color': draft.color},
+      ),
+    );
+    if (draft.remindAt != note.remindAt) {
+      body = accountPayload(
+        draft.remindAt == null
+            ? await _network.delete<_Json>('/note/clear-reminder/$id/')
+            : await _network.put<_Json>(
+                '/note/set-reminder/$id/',
+                data: {'remind_at': draft.remindAt!.toUtc().toIso8601String()},
+              ),
+      );
+    }
+    return _parse(() => _note(body));
+  }
+
   static JournalNote _note(_Json n) {
     final color = n['color'] as String? ?? 'amber';
     return JournalNote(

@@ -116,10 +116,21 @@ void main() {
       final actions = c.read(settingsActionsProvider);
       await actions.saveTheme(ThemeMode.system);
       expect(transport.write, isNull);
+      expect(c.read(appThemeModeProvider), ThemeMode.system);
       await actions.saveTheme(ThemeMode.light);
       expect(transport.write?.$1, '/auth/update-profile-json/');
       expect(transport.write?.$2, {'theme': 'light'});
       expect(c.read(accountSessionProvider)?.theme, 'light');
+      expect(c.read(appThemeModeProvider), ThemeMode.light);
+    });
+    test('a failed sync leaves the device theme save successful', () async {
+      transport.failWrites = true;
+      final saving = c.read(settingsActionsProvider).saveTheme(ThemeMode.light);
+      expect(c.read(appThemeModeProvider), ThemeMode.light);
+      await saving;
+
+      final restarted = ProviderContainer.test();
+      expect(restarted.read(appThemeModeProvider), ThemeMode.light);
     });
   });
 }
@@ -181,6 +192,12 @@ class _Transport implements NetworkCallsRepository {
     CancelToken? cancelToken,
     bool logResponse = false,
   }) async {
+    if (failWrites) {
+      return ApiResponse<T>.error(
+        'Fixture server error',
+        failureType: NetworkFailureType.server,
+      );
+    }
     write = (path, data);
     return ApiResponse<T>.success(
       <String, dynamic>{
