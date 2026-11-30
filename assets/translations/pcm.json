@@ -111,7 +111,9 @@
     },
     "settings": {
       "schedule": "Work hours",
-      "days": "Work days"
+      "days": "Work days",
+      "location_address": "Address (if you like)",
+      "done": "Don finish"
     }
   },
   "birthdays": {
@@ -217,10 +219,20 @@
     "poll_closed": "E don close",
     "actions": {
       "copied": "E don copy",
-      "deleted": "Message don delete"
+      "deleted": "Message don delete",
+      "reply_thread": "Reply for thread"
     },
     "details": {
-      "notify_muted": "E don mute"
+      "notify_muted": "E don mute",
+      "tasks": "Work wey connect"
+    },
+    "thread": {
+      "reply_hint": "Reply for thread…"
+    },
+    "groups": {
+      "saved": "E don save",
+      "about": "Description (if you like)",
+      "search_people": "Find people"
     }
   },
   "common": {
@@ -2376,7 +2388,8 @@
       "badges_body": "Streak, correct first time, and milestones",
       "board_body": "Show top 5 for dashboard",
       "saved": "Workspace settings don save",
-      "need_day": "Pick at least one work day"
+      "need_day": "Pick at least one work day",
+      "logo_saved": "Logo don change"
     },
     "org": {
       "find": "Find person"

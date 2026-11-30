@@ -21,6 +21,8 @@ import '../../home/application/live_home.dart';
 import '../../workspace/domain/workspace_kind.dart';
 import '../../../shared/kit/kit_visuals.dart';
 import '../../workspace/presentation/widgets/workspace_ui.dart';
+import '../application/chat_groups.dart';
+import '../application/chat_replies.dart';
 import '../application/chat_session.dart';
 import '../application/chat_thread.dart';
 import '../data/chat_repository.dart';
@@ -40,6 +42,7 @@ part 'widgets/chat_message_content.dart';
 part 'widgets/chat_task_sheet.dart';
 part 'widgets/chat_poll_sheet.dart';
 part 'widgets/message_actions.dart';
+part 'widgets/thread_sheet.dart';
 
 class ConversationScreen extends ConsumerWidget {
   const ConversationScreen({super.key});

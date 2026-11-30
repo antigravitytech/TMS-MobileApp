@@ -9,8 +9,12 @@ class _LiveMessage extends StatelessWidget {
     required this.onHeart,
     required this.onVote,
     required this.onReact,
+    this.onThread,
   });
   final ChatMessage message;
+
+  /// Opens the thread; null inside the thread sheet.
+  final VoidCallback? onThread;
 
   /// [onHeart] opens the message actions; [onReact] toggles one emoji.
   final VoidCallback onRetry, onHeart;
@@ -39,6 +43,7 @@ class _LiveMessage extends StatelessWidget {
                   color: context.lavender,
                 ),
               ),
+            if (m.quote case final quote?) _QuoteBlock(quote),
             if (m.task case final task?) _TaskCard(task),
             if (m.poll case final poll?)
               _PollCard(poll: poll, onVote: m.local ? null : onVote),
@@ -71,6 +76,29 @@ class _LiveMessage extends StatelessWidget {
                       ),
                     ),
                 ],
+              ),
+            if (m.thread case final t? when onThread != null)
+              InkWell(
+                onTap: onThread,
+                borderRadius: BorderRadius.circular(8),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 2),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    spacing: 6,
+                    children: [
+                      Icon(TmsIcons.thread, size: 14, color: context.lavender),
+                      Text(
+                        context.plural('chat.thread.replies', t.replies),
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                          color: context.lavender,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               ),
             Row(
               mainAxisSize: MainAxisSize.min,

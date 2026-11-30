@@ -19,6 +19,9 @@ class _LiveThreadState extends ConsumerState<_LiveThread> {
   final files = <PickedFile>[];
   final mentioned = <String, String>{};
 
+  /// The message the next send quotes.
+  ChatQuote? replying;
+
   @override
   void initState() {
     super.initState();
@@ -168,11 +171,13 @@ class _LiveThreadState extends ConsumerState<_LiveThread> {
         for (final MapEntry(key: name, value: id) in mentioned.entries)
           if (text.contains('@$name')) id,
       ],
+      replyTo: replying,
     );
     input.clear();
     setState(() {
       files.clear();
       mentioned.clear();
+      replying = null;
     });
     scrollToLatest();
     await act(
@@ -197,7 +202,7 @@ class _LiveThreadState extends ConsumerState<_LiveThread> {
             _ConversationHeader(
               peer: widget.peer,
               call: false,
-              onDetails: () => _showChatDetails(context, widget.peer.id),
+              onDetails: () => _showChatDetails(context, widget.peer),
             ),
             Expanded(
               child: switch (thread) {
@@ -234,7 +239,15 @@ class _LiveThreadState extends ConsumerState<_LiveThread> {
                             ref,
                             widget.peer.id,
                             m,
+                            onReply: () {
+                              setState(() => replying = m.asQuote);
+                              focus.requestFocus();
+                            },
+                            onThread: () =>
+                                _showThreadSheet(context, widget.peer, m),
                           ),
+                          onThread: () =>
+                              _showThreadSheet(context, widget.peer, m),
                           onReact: (emoji) => act(
                             () => ref.read(provider.notifier).react(m, emoji),
                           ),
@@ -271,6 +284,11 @@ class _LiveThreadState extends ConsumerState<_LiveThread> {
                   _complete('@${person.name}');
                 },
                 onTask: (task) => _complete('#${task.reference}'),
+              ),
+            if (replying case final quote?)
+              _ReplyBanner(
+                quote: quote,
+                onCancel: () => setState(() => replying = null),
               ),
             if (files.isNotEmpty)
               _DraftAttachments(

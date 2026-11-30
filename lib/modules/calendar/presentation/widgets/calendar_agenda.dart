@@ -194,7 +194,11 @@ class _AgendaRow extends StatelessWidget {
         context.tr('workspaces.sections.${section.name}.title')
       else
         item.kind.single(context),
-      if (item.detail.isNotEmpty) item.detail,
+      // A routine's detail is a state code, translated here.
+      if (item.kind == CalendarKind.routine && item.detail == 'overdue')
+        context.tr('calendar.routine_overdue')
+      else if (item.detail.isNotEmpty)
+        item.detail,
     ].join(' · ');
     return DesignCard(
       onTap: onTap,

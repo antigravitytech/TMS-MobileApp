@@ -16,6 +16,7 @@ import '../../application/attendance_settings_controller.dart';
 import '../../domain/attendance.dart';
 import '../../domain/attendance_settings.dart';
 import 'attendance_settings_lists.dart';
+import 'attendance_settings_people.dart';
 
 /// The admins' clock-in rules: when the day starts, what counts as late,
 /// where people can clock in from, and the holidays.
@@ -289,6 +290,7 @@ class _AttendanceSettingsTabState extends ConsumerState<AttendanceSettingsTab> {
         ],
         AttendancePlaces(settings: s, onChanged: can ? _set : null),
         AttendanceHolidays(settings: s, onChanged: can ? _set : null),
+        AttendancePeople(settings: s, onChanged: can ? _set : null),
         if (_error != null)
           Text(_error!, style: const TextStyle(color: DesignColor.red)),
         if (can && _edit != null)

@@ -93,6 +93,9 @@ class ChatThread extends AsyncNotifier<List<ChatMessage>> {
     return messages;
   }
 
+  /// Reloads now, for example after a thread reply changed a root's count.
+  Future<void> refresh() => _poll();
+
   Future<void> _poll() async {
     final current = state.value;
     if (current == null || state.isLoading) return;
@@ -142,6 +145,7 @@ class ChatThread extends AsyncNotifier<List<ChatMessage>> {
       at: DateTime.now(),
       delivery: ChatDelivery.sending,
       outgoing: message,
+      quote: message.replyTo,
       attachments: [
         for (final f in message.attachments)
           ChatAttachment(name: f.name, kind: chatAttachmentKind(f.name)),

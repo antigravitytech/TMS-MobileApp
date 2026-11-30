@@ -166,7 +166,9 @@
       "days": "Ọjọ́ iṣẹ́",
       "holiday_date": "Ọjọ́",
       "add": "Fi kún un",
-      "remove": "Yọ kúrò"
+      "remove": "Yọ kúrò",
+      "location_address": "Àdírẹ́sì (kò pọn dandan)",
+      "done": "Ó ti parí"
     }
   },
   "birthdays": {
@@ -369,7 +371,9 @@
       "unpin": "Yọ lẹ̀mọ́",
       "pinned": "A ti lẹ̀ ẹ́",
       "save": "Fi pamọ́",
-      "deleted": "A ti pa ìfiránṣẹ́ rẹ́"
+      "deleted": "A ti pa ìfiránṣẹ́ rẹ́",
+      "reply": "Fèsì",
+      "reply_thread": "Fèsì nínú okùn"
     },
     "details": {
       "title": "Àlàyé",
@@ -377,7 +381,32 @@
       "notify": "Ìfitónilétí",
       "notify_all": "Gbogbo ìfiránṣẹ́",
       "notify_muted": "A ti pa ohùn rẹ̀",
-      "files": "Àwọn fáìlì"
+      "files": "Àwọn fáìlì",
+      "tasks": "Iṣẹ́ tí a so pọ̀"
+    },
+    "thread": {
+      "title": "Okùn ìjíròrò",
+      "reply_hint": "Fèsì nínú okùn…",
+      "send": "Fi èsì ránṣẹ́",
+      "cancel_reply": "Fagi lé èsì",
+      "message": "Ìfiránṣẹ́"
+    },
+    "groups": {
+      "title": "Àwọn ẹgbẹ́",
+      "view": "Ìwò",
+      "save": "Fi pamọ́",
+      "saved": "A ti fi pamọ́",
+      "create": "Ṣẹ̀dá",
+      "name": "Orúkọ ẹgbẹ́",
+      "about": "Àpèjúwe (kò pọn dandan)",
+      "add_people": "Fi ènìyàn kún un",
+      "search_people": "Wá ènìyàn",
+      "private_tag": "Àṣírí",
+      "public_tag": "Gbangba",
+      "join": "Darapọ̀ mọ́ ẹgbẹ́",
+      "channel_name": "Orúkọ ìkànnì",
+      "people_title": "Àwọn ènìyàn",
+      "owner": "Olùní"
     }
   },
   "common": {
@@ -3651,7 +3680,8 @@
       "reminder": "Àwọn ìrántí",
       "task": "iṣẹ́",
       "birthday": "Ọjọ́ ìbí",
-      "milestone": "Àwọn ìpele"
+      "milestone": "Àwọn ìpele",
+      "routine": "Iṣẹ́ ojoojúmọ́"
     },
     "kind": {
       "reminder": "Ìrántí",
@@ -3834,7 +3864,8 @@
       "board_body": "Fi márùn-ún àkọ́kọ́ hàn lórí pátákó",
       "save": "Fi àwọn àyípadà pamọ́",
       "saved": "A ti fi ètò ibi iṣẹ́ pamọ́",
-      "need_day": "Yan ọjọ́ iṣẹ́ kan ó kéré tán"
+      "need_day": "Yan ọjọ́ iṣẹ́ kan ó kéré tán",
+      "logo_saved": "A ti yí àmì padà"
     },
     "try_again": "Gbìyànjú lẹ́ẹ̀kan sí i",
     "org": {

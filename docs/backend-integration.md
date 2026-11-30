@@ -431,7 +431,7 @@ The figures live in `domain/controls_rules.dart` and `domain/rescue_rules.dart`,
 | Settings tab | `GET /attendance/get-settings/{workspace_id}/` |
 | Save settings | `PUT /attendance/update-settings/{workspace_id}/` with the whole document. `exempt` is sent as `exempt_ids`, and `can_edit` is left out. Saving refreshes today and the month. |
 
-**Settings:** the tab covers tracking on or off, the location and Wi-Fi checks (and requiring both), fixed or flexible hours with their windows, grace period, earliest clock-in, the absence cut-off, working days, lateness alerts (limit, period, tell the line manager), removing office locations, adding and removing office networks, and observing public holidays or adding workspace days off. When `can_edit` is false, the tab is read-only. A 403 or 422 on save shows the server's `detail`.
+**Settings:** the tab covers tracking on or off, the location and Wi-Fi checks (and requiring both), fixed or flexible hours with their windows, grace period, earliest clock-in, the absence cut-off, working days, lateness alerts (limit, period, tell the line manager), office locations (add one at the device's position with a radius, edit its name, address or radius, move it to where you stand, or remove it), office networks (IPv4, IPv6 or CIDR ranges), exempt people, and who else hears about lateness (`notify_ids`). It also covers and observing public holidays or adding workspace days off. When `can_edit` is false, the tab is read-only. A 403 or 422 on save shows the server's `detail`.
 
 **Refusals:** a 403 or 409 on clock-in or clock-out throws `AttendanceRefused` with the server's `detail`. The toast shows it word for word, as the integration guide says (for example "You're 1.2 km from Head office…"). Other failures show the translated network error.
 
@@ -453,12 +453,16 @@ The figures live in `domain/controls_rules.dart` and `domain/rescue_rules.dart`,
 - **Save body:** the PUT body uses `exempt_ids`.
 - **Validation:** the checks match the server's.
 - **Mock save:** the mock saves for the session.
+- **Settings edits:** adding and editing offices, exemptions and lateness contacts.
+- **Network entries:** IPv4, IPv6 and CIDR entries are accepted.
 - **Live routes:** load and save use the documented routes.
 - **Refusals:** a 422 surfaces the server's sentence.
 
 ### Not yet integrated
 
-- **Settings:** adding or redrawing office locations, which needs a map, editing exempt people, the people to notify about lateness (`notify_ids` is kept as is), the country and the time zone.
+- **Settings:**
+  - Drawing or redrawing polygon areas, which needs a map. Areas drawn on the web keep their shape, and their name and address can still be edited.
+  - The country and the time zone.
 - **Not in the mobile design:** the clock-in note, history filters and CSV export, and picking another person or date on the board.
 - **Time zone:** times are shown in the device's time zone. The guide says to use the workspace time zone when it differs.
 - **Board polling:** the board doesn't poll (the guide suggests every 30 s); it refreshes when the tab is reopened or after clocking.
@@ -666,7 +670,7 @@ Sending uses `WorkspacePreview.sendReport`, so Home sees it. It makes no network
 |---|---|---|
 | Models | `domain/calendar_item.dart` | `CalendarItem` (one dated row from any feature), `CalendarKind`, `Meeting` with each person's `MeetingResponse`, a suggested time (`MeetingProposal`) and `MeetingDraft`. |
 | Repository | `data/meetings_repository.dart` with `mock_meetings_repository.dart` and `live_meetings_repository.dart` | `MeetingsRepository` and `meetingsRepositoryProvider`. Only meetings belong to the calendar; every other row comes from its own feature. |
-| Controllers | `application/calendar_controller.dart`, `application/calendar_people.dart` | `meetingsProvider` books, answers, suggests a time, takes or keeps a suggestion and cancels. `calendarItemsProvider` merges meetings, journal reminders, my tasks, reviews, birthdays, project milestones (Business), my clock-ins, holidays and, in mock mode, dated workspace records. Holidays come from the attendance month's holiday days, plus Nigeria's fixed-date public holidays for this year and next. `freeSlots` finds open times. `calendarPeopleProvider` gives me and the people I can book. |
+| Controllers | `application/calendar_controller.dart`, `application/calendar_people.dart` | `meetingsProvider` books, answers, suggests a time, takes or keeps a suggestion and cancels. `calendarItemsProvider` merges meetings, journal reminders, my tasks, reviews, my routine due dates, birthdays, project milestones (Business), my clock-ins, holidays and, in mock mode, dated workspace records. Holidays come from the attendance month's holiday days, plus Nigeria's fixed-date public holidays for this year and next. `freeSlots` finds open times. `calendarPeopleProvider` gives me and the people I can book. |
 | Screen | `presentation/calendar_screen.dart` and its widgets | Month and week views with kind dots, kind filter chips, the day agenda, meeting requests, the meeting and reminder sheets, Book a meeting and Add a reminder. |
 
 ### Mock mode
@@ -677,6 +681,12 @@ Sending uses `WorkspacePreview.sendReport`, so Home sees it. It makes no network
 
 - **Reminders:** a reminder is a journal note with `remind_at`, so it uses the Journal endpoints. Mark as done and Remove clear the reminder.
 - **Tasks, reviews and birthdays:** loaded by their own controllers (`tasksListProvider(TaskScope.mine)`, `approvalsProvider`, `birthdaysProvider`).
+- **Routines:** `GET /routine/list-my-routines/{workspace_id}/` (`myRoutineDatesProvider`) gives:
+  - today's occurrence unless it's logged,
+  - catch-up dates, marked overdue,
+  - the next occurrence.
+
+  Each is placed at the routine's due time. A report routine opens Reports, and a task routine opens Tasks. Mock mode works the dates out from the seeded routines' frequency.
 - **Milestones, clock-ins and holidays:** `projectsProvider` deliverable dates, `attendanceHistoryProvider` records and `attendanceMonthProvider` holiday days. A milestone opens the project, and a clock-in opens Attendance.
 - **People:** `options(include: {people})` from the tasks repository.
 - **Routing:** `calendar` is on the live router allowlist.
@@ -688,7 +698,7 @@ Sending uses `WorkspacePreview.sendReport`, so Home sees it. It makes no network
 ### Not yet integrated
 
 - **Meetings:** the backend has no meetings API. `LiveMeetingsRepository.supported` is false, so live mode hides Book a meeting and meeting requests.
-- **Not on the mobile calendar yet:** routine due dates. Moveable holidays only show for months the attendance calendar has loaded.
+- **Moveable holidays:** they only show for months the attendance calendar has loaded.
 
 ## Workspace admin
 
@@ -701,6 +711,14 @@ Sending uses `WorkspacePreview.sendReport`, so Home sees it. It makes no network
 | Onboarding | `data/live_onboarding.dart`, `data/mock_onboarding.dart`, `application/onboarding_controller.dart` | `joinRequestsProvider` (approve or reject), `signupLinkProvider` (on or off, regenerate) and `bulkInvitesProvider` (several emails, a CSV upload and the CSV template). |
 | Controllers | `application/admin_controller.dart` | `workspaceRoleProvider`, `canManageWorkspaceProvider`, `membersProvider`, `routinesProvider`, `routineLogsProvider`, `routineTargetsProvider` and `workspaceSettingsProvider`, plus `inviteError` and `routineError` validation. |
 | Screens | `presentation/members_screen.dart`, `routines_screen.dart`, `workspace_settings_screen.dart`, `approval_types_screen.dart` | Members & roles (titled Users, Planners & roles, Workers & roles or Exco & roles by workspace), the invite and member sheets, routines with the editor and Who logged grid, workspace settings, and the built-in approval rules and role permissions. |
+
+**Workspace settings** also works as a hub, like the web's settings tabs. It links to:
+
+- the members page, and the Joining sheet (signup link, plus the requests waiting);
+- Attendance, which opens on its Settings tab;
+- Visitor setup and Self check-in;
+- Routines;
+- the organogram and Approval types (both Business only).
 
 More shows a **Workspace** group to owners and admins: Members & roles (not in Individual), Manage routines, Approval types (Business only) and Workspace settings.
 
@@ -726,6 +744,8 @@ More shows a **Workspace** group to owners and admins: Members & roles (not in I
 | Who logged | `GET /routine/logs-grid/{routine_id}/` |
 | Routine teams and people | `GET /team/list-teams/{workspace_id}/`, `GET /workspace/list-members/{workspace_id}/?status=active` |
 | Settings | `GET /workspace/get-workspace/{workspace_id}/`, `PUT /workspace/update-settings/{workspace_id}/` |
+| Rename | `PUT /workspace/update-workspace/{workspace_id}/` `{ "name" }`, then the account's workspace list reloads (mock mode renames the local workspace) |
+| Logo | `POST /workspace/set-logo/{workspace_id}/` as multipart `file`. PNG, JPEG, GIF, WEBP, BMP or TIFF are checked before upload; SVG is refused. |
 | Organogram (Business) | `GET /people/get-organogram/{workspace_id}/` |
 | Join requests (Members › Requests, managers only) | `GET /people/list-people/{workspace_id}/?status=pending`, keeping `is_signup_request` rows |
 | Approve / reject a join request | `POST /workspace/approve-signup/{workspace_id}/{membership_id}/` or `…/reject-signup/…` |
@@ -741,12 +761,16 @@ More shows a **Workspace** group to owners and admins: Members & roles (not in I
 
 [`test/modules/admin/admin_test.dart`](../test/modules/admin/admin_test.dart) covers invite and routine validation, the mock's per-workspace edits, routine logs, the live member list with invites, the member action endpoints and bodies, the routine payload, and the settings payload.
 
+[`test/modules/admin/workspace_identity_test.dart`](../test/modules/admin/workspace_identity_test.dart) covers renaming and the logo upload, live and mock, and the name and image-type checks.
+
+[`test/modules/admin/routine_dates_test.dart`](../test/modules/admin/routine_dates_test.dart) covers routine dates by frequency, the mock's dates and the live `list-my-routines` mapping.
+
 [`test/modules/admin/onboarding_test.dart`](../test/modules/admin/onboarding_test.dart) covers bulk invites skipping bad and duplicate rows, CSV column checks and row numbers, join requests and the signup link in mock mode, and the live onboarding routes.
 
 ### Not yet integrated
 
-- **People:** the signup link's allowed email domains and auto-approve settings, editing reporting lines (the organogram is read-only), team and manager on invite, and handing over work on deactivation.
-- **Workspace:** logo upload, renaming, the Joining, Attendance, Visitor desks and Guest check-in settings tabs, and the away-after-minutes default.
+- **People:** editing reporting lines (the organogram is read-only), team and manager on invite, and handing over work on deactivation.
+- **Workspace:** the away-after-minutes default.
 - **Routines:** logging opens and the CSV export.
 - **Paging:** members, invites and routines load up to 100 each.
 
@@ -1374,6 +1398,17 @@ exercises reopening the creation sheet and retrying.
 | Details sheet (header ⋯): pinned messages | `GET /chat/list-pinned-messages/{conversation_id}/?page_size=50` |
 | Details sheet: shared files | `GET /chat/list-conversation-files/{conversation_id}/?page_size=50` |
 | Details sheet: notifications (all, mentions only, muted) | `PUT /chat/update-conversation-state/{conversation_id}/` `{ "is_muted", "mentions_only" }` |
+| Details sheet: pin the conversation to the top of the inbox | `PUT /chat/update-conversation-state/{conversation_id}/` `{ "is_pinned" }`, then the inbox reloads |
+| Reply (quote) from the long-press sheet | `POST /chat/send-message/{conversation_id}/` with `reply_to_id`. The quote shows above the composer until sent or cancelled, and `reply_to` shows as a quote block in the bubble. |
+| Reply in thread, or tap "N replies" | `GET /chat/list-thread-replies/{message_id}/?page=1&page_size=50`, and sending posts with `thread_root_id`. In a channel, "Also send to the channel" adds `also_send_to_channel=true`. The conversation reloads after a reply so the root's count updates. |
+| Details sheet: linked tasks (tap one to open it) | `GET /chat/list-linked-tasks/{conversation_id}/?page_size=50`, then `GET /task/get-task/{task_id}/` to open it |
+| Groups tab: chat groups | `GET /chat/list-groups/{workspace_id}/?page_size=100`, shown above the channels. Workspace managers see **New group**. |
+| Group sheet | `GET /chat/get-group/{group_id}/` for channels and people |
+| New group (name, description, private, members can add channels, people) | `POST /chat/create-group/{workspace_id}/` with a colour and glyph from the name and `members: [{ user_id, role: "member" }]` |
+| Edit / delete group (owners and workspace managers) | `PUT /chat/update-group/{group_id}/`, `DELETE /chat/delete-group/{group_id}/` |
+| Join / leave | `POST /chat/join-group/{group_id}/`, `POST /chat/leave-group/{group_id}/` |
+| Add people, make owner or member, remove | `POST /chat/add-group-member/{group_id}/` `{ user_ids, role }`, `PATCH /chat/set-group-member-role/{group_id}/{membership_id}/`, `DELETE /chat/remove-group-member/{group_id}/{membership_id}/` |
+| New channel (opens it) | `POST /chat/create-channel/{group_id}/` `{ name, description, is_private, member_ids? }` |
 
 **Inbox sections**, following `chat_integration.md`:
 
@@ -1404,11 +1439,29 @@ exercises reopening the creation sheet and retrying.
 - **Live actions:** search, start a direct message, create a group and accept a request each send the right request body.
 - **Live thread:** messages come back oldest first, the newest is marked read, sending uses multipart and the ❤️ reaction toggles.
 
-[`test/modules/chat/chat_actions_test.dart`](../test/modules/chat/chat_actions_test.dart) covers reaction parsing (every emoji, pinned and edited flags), the pin, edit and delete verbs and bodies, the pinned and files lists, and the notification bodies.
+[`test/modules/chat/chat_actions_test.dart`](../test/modules/chat/chat_actions_test.dart) covers:
+
+- **Message parsing:** reactions (every emoji), the pinned and edited flags, quotes and thread summaries.
+- **Message actions:** the pin, edit and delete verbs and bodies.
+- **Replies:** the `reply_to_id` and `thread_root_id` form fields, and loading thread replies.
+- **Details sheet:** the pinned and files lists, the notification bodies and the conversation pin.
+
+[`test/modules/chat/chat_groups_test.dart`](../test/modules/chat/chat_groups_test.dart) covers:
+
+- **Group parsing:** groups and group detail.
+- **Request bodies:** creating a group or channel, joining, and managing people.
+- **Linked tasks:** the conversation's linked tasks.
+- **Channel replies:** the `also_send_to_channel` field.
+- **Form checks:** the group and channel form validation.
 
 ### Not yet integrated
 
-- Threads (replies), the conversation's own pin state, the Tasks tab and chat groups. Message actions and the details sheet are live-only; mock threads keep the prototype's local hearts.
+- **Groups:**
+  - Linking a group to a project and setting its colour by hand aren't offered.
+  - People search in the pickers shows the first 20 matches.
+  - Mock mode has no groups, so its Groups tab keeps the prototype's channel rows.
+- **Thread paging:** a thread loads its first 50 replies.
+- **Live-only features:** message actions, threads and the details sheet only work against the backend. Mock threads keep the prototype's local hearts.
 - **External chat:** Individual Clients can open a direct conversation for a
   linked client outside the workspace. The separate external conversation list
   and unread count (`list-external-conversations` and

@@ -10,10 +10,11 @@ import '../../../../shared/widgets/tms_picker_box.dart';
 import '../../../../shared/widgets/tms_text_field.dart';
 import '../../application/attendance_settings_controller.dart';
 import '../../domain/attendance_settings.dart';
+import 'attendance_location_sheet.dart';
 
 /// The office locations and Wi-Fi networks people can clock in from.
-/// Locations are drawn on a map on the web, so here they can be removed
-/// but not added.
+/// An office is added at the device's position with a radius; areas drawn
+/// on the web keep their shape.
 class AttendancePlaces extends StatelessWidget {
   const AttendancePlaces({
     super.key,
@@ -91,7 +92,14 @@ class AttendancePlaces extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 10,
       children: [
-        DesignTitle(t('locations')),
+        DesignTitle(
+          t('locations'),
+          action: onChanged == null ? null : t('add_location'),
+          onTap: () async {
+            final item = await showLocationSheet(context);
+            if (item != null) onChanged!(s.upsert('locations', item));
+          },
+        ),
         if (s.locations.isEmpty) DesignLabel(t('no_locations')),
         if (s.locations.isNotEmpty)
           DesignSection(
@@ -109,10 +117,20 @@ class AttendancePlaces extends StatelessWidget {
                   trailing: onChanged == null
                       ? null
                       : remove('locations', l.id),
+                  onTap: onChanged == null
+                      ? null
+                      : () async {
+                          final item = await showLocationSheet(
+                            context,
+                            location: l,
+                          );
+                          if (item != null) {
+                            onChanged!(s.upsert('locations', item));
+                          }
+                        },
                 ),
             ],
           ),
-        DesignLabel(t('locations_web')),
         DesignTitle(
           t('networks'),
           action: onChanged == null ? null : t('add_network'),

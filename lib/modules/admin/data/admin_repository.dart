@@ -52,6 +52,9 @@ abstract class AdminRepository {
 
   Future<List<Routine>> routines();
 
+  /// When my routines fall due, for the calendar.
+  Future<List<RoutineDue>> myRoutineDates();
+
   /// Creates [routine] when it has no id, otherwise saves it.
   Future<Routine> saveRoutine(Routine routine);
   Future<Routine> setRoutineActive(Routine routine, bool active);
@@ -88,4 +91,10 @@ abstract class AdminRepository {
 
   Future<WorkspaceSettings> settings();
   Future<WorkspaceSettings> saveSettings(WorkspaceSettings settings);
+
+  /// Renames the workspace and returns the fresh settings.
+  Future<WorkspaceSettings> rename(String name);
+
+  /// Uploads [path] as the logo and returns the fresh settings.
+  Future<WorkspaceSettings> setLogo(String path, String fileName);
 }

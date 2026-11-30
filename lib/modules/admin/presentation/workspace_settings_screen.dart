@@ -2,7 +2,6 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../router/tms_routes.dart';
 import '../../../shared/design/design_tokens.dart';
 import '../../../shared/design/design_widgets.dart';
 import '../../../shared/design/tms_icons.dart';
@@ -16,6 +15,8 @@ import '../../workspace/domain/workspace_kind.dart';
 import '../application/admin_controller.dart';
 import '../domain/admin.dart';
 import 'widgets/admin_ui.dart';
+import 'widgets/settings_hub.dart';
+import 'widgets/workspace_identity.dart';
 
 const _days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const _industries = [
@@ -151,42 +152,8 @@ class _WorkspaceSettingsScreenState
             onRetry: () => ref.invalidate(workspaceSettingsProvider),
           )
         else ...[
-          DesignSection(
-            children: [
-              if (kind != WorkspaceKind.individual)
-                DesignTile(
-                  icon: TmsIcons.groups,
-                  title: context.tr('admin.titles.${kind.name}'),
-                  onTap: () => TmsRoute.members.open(context),
-                ),
-              DesignTile(
-                icon: TmsIcons.badge,
-                color: DesignColor.rose,
-                title: context.tr('visitors.setup.title'),
-                onTap: () => TmsRoute.visitorSetup.open(context),
-              ),
-              DesignTile(
-                icon: TmsIcons.report,
-                color: DesignColor.green,
-                title: context.tr('admin.routines.title'),
-                onTap: () => TmsRoute.routines.open(context),
-              ),
-              if (kind == WorkspaceKind.business)
-                DesignTile(
-                  icon: TmsIcons.board,
-                  color: DesignColor.teal,
-                  title: context.tr('admin.org.title'),
-                  onTap: () => TmsRoute.organogram.open(context),
-                ),
-              if (kind == WorkspaceKind.business)
-                DesignTile(
-                  icon: TmsIcons.shieldTick,
-                  color: DesignColor.amber,
-                  title: context.tr('admin.approvals.title'),
-                  onTap: () => TmsRoute.approvalTypes.open(context),
-                ),
-            ],
-          ),
+          WorkspaceIdentity(settings: s, manage: manage),
+          const SettingsHub(),
           if (!manage) DesignLabel(context.tr('admin.settings.read_only')),
           IgnorePointer(
             ignoring: !manage,
@@ -194,15 +161,6 @@ class _WorkspaceSettingsScreenState
               crossAxisAlignment: CrossAxisAlignment.stretch,
               spacing: DesignSpace.section,
               children: [
-                DesignSection(
-                  children: [
-                    DesignTile(
-                      icon: TmsIcons.building,
-                      title: s.name,
-                      subtitle: context.tr('admin.settings.name'),
-                    ),
-                  ],
-                ),
                 if (kind == WorkspaceKind.business)
                   TmsFormSection(
                     label: context.tr('admin.settings.industry'),

@@ -2,15 +2,18 @@ part of '../conversation_screen.dart';
 
 const _quickEmoji = ['👍', '❤️', '😂', '🎉', '🙏', '👀'];
 
-enum _MessageAction { copy, pin, edit, delete }
+enum _MessageAction { reply, thread, copy, pin, edit, delete }
 
-/// Long-press menu on a server message: react, copy, pin, edit, delete.
+/// Long-press menu on a server message: react, reply, reply in a thread,
+/// copy, pin, edit and delete.
 Future<void> _showMessageActions(
   BuildContext context,
   WidgetRef ref,
   String conversationId,
-  ChatMessage m,
-) async {
+  ChatMessage m, {
+  required VoidCallback onReply,
+  required VoidCallback onThread,
+}) async {
   final thread = ref.read(chatThreadProvider(conversationId).notifier);
   Future<void> run(Future<void> Function() action, [String? toast]) async {
     try {
@@ -60,6 +63,16 @@ Future<void> _showMessageActions(
         ),
         DesignSection(
           children: [
+            DesignTile(
+              icon: TmsIcons.reply,
+              title: sheet.tr('chat.actions.reply'),
+              onTap: () => Navigator.pop(sheet, _MessageAction.reply),
+            ),
+            DesignTile(
+              icon: TmsIcons.thread,
+              title: sheet.tr('chat.actions.reply_thread'),
+              onTap: () => Navigator.pop(sheet, _MessageAction.thread),
+            ),
             if (m.body.isNotEmpty)
               DesignTile(
                 icon: TmsIcons.copy,
@@ -95,6 +108,10 @@ Future<void> _showMessageActions(
   switch (choice) {
     case final String emoji:
       await run(() => thread.react(m, emoji));
+    case _MessageAction.reply:
+      onReply();
+    case _MessageAction.thread:
+      onThread();
     case _MessageAction.copy:
       await Clipboard.setData(ClipboardData(text: m.body));
       if (context.mounted) {
@@ -140,29 +157,66 @@ Future<void> _showMessageActions(
   }
 }
 
-/// Notifications, pinned messages and shared files for a conversation.
-Future<void> _showChatDetails(BuildContext context, String conversationId) =>
+/// My pin and notifications, pinned messages and shared files for a
+/// conversation.
+Future<void> _showChatDetails(BuildContext context, ChatRow conversation) =>
     designSheet<void>(
       context,
       title: context.tr('chat.details.title'),
-      builder: (_) => _ChatDetails(conversationId),
+      builder: (_) => _ChatDetails(conversation),
     );
 
 class _ChatDetails extends ConsumerStatefulWidget {
-  const _ChatDetails(this.id);
-  final String id;
+  const _ChatDetails(this.row);
+  final ChatRow row;
   @override
   ConsumerState<_ChatDetails> createState() => _ChatDetailsState();
 }
 
 class _ChatDetailsState extends ConsumerState<_ChatDetails> {
-  ChatNotify? _notify;
+  late ChatNotify _notify = widget.row.notify;
+  late bool _pinned = widget.row.pinned;
+
+  String get _id => widget.row.id;
+
+  Future<void> _pin(bool pinned) async {
+    setState(() => _pinned = pinned);
+    try {
+      await ref
+          .read(chatRepositoryProvider)
+          .pinConversation(_id, pinned: pinned);
+      ref.invalidate(chatDirectoryProvider);
+      if (mounted) {
+        designToast(
+          context,
+          context.tr(
+            pinned ? 'chat.details.pinned_on' : 'chat.details.pinned_off',
+          ),
+        );
+      }
+    } catch (error) {
+      if (!mounted) return;
+      setState(() => _pinned = !pinned);
+      designToast(context, chatErrorMessage(context, error));
+    }
+  }
+
+  Future<void> _openTask(ChatTaskBrief task) async {
+    try {
+      await ref.read(openChatTaskProvider)(task.id);
+      if (!mounted) return;
+      Navigator.pop(context);
+      TmsRoute.task.open(context);
+    } catch (error) {
+      if (mounted) designToast(context, chatErrorMessage(context, error));
+    }
+  }
 
   Future<void> _set(ChatNotify n) async {
     final previous = _notify;
     setState(() => _notify = n);
     try {
-      await ref.read(chatRepositoryProvider).setNotify(widget.id, n);
+      await ref.read(chatRepositoryProvider).setNotify(_id, n);
       if (mounted) {
         designToast(context, context.tr('chat.details.notify_saved'));
       }
@@ -175,13 +229,27 @@ class _ChatDetailsState extends ConsumerState<_ChatDetails> {
 
   @override
   Widget build(BuildContext context) {
-    final pinned = ref.watch(chatPinnedProvider(widget.id));
-    final files = ref.watch(chatFilesProvider(widget.id));
+    final pinned = ref.watch(chatPinnedProvider(_id));
+    final files = ref.watch(chatFilesProvider(_id));
+    final tasks = ref.watch(chatLinkedTasksProvider(_id));
     final day = DateFormat.MMMd(context.locale.toString());
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 12,
       children: [
+        DesignSection(
+          children: [
+            SwitchListTile.adaptive(
+              contentPadding: const EdgeInsets.symmetric(horizontal: 16),
+              value: _pinned,
+              onChanged: _pin,
+              activeThumbColor: DesignColor.purple,
+              secondary: const Icon(TmsIcons.pin),
+              title: Text(context.tr('chat.details.pin_conversation')),
+              subtitle: DesignLabel(context.tr('chat.details.pin_body')),
+            ),
+          ],
+        ),
         DesignLabel(context.tr('chat.details.notify')),
         DesignChoices(
           scroll: false,
@@ -189,7 +257,7 @@ class _ChatDetailsState extends ConsumerState<_ChatDetails> {
             for (final n in ChatNotify.values)
               context.tr('chat.details.notify_${n.name}'),
           ],
-          selected: (_notify ?? ChatNotify.all).index,
+          selected: _notify.index,
           onChanged: (i) => _set(ChatNotify.values[i]),
         ),
         DesignTitle(context.tr('chat.details.pinned')),
@@ -204,6 +272,28 @@ class _ChatDetailsState extends ConsumerState<_ChatDetails> {
                   icon: TmsIcons.pin,
                   title: m.body.isEmpty ? '…' : m.body,
                   subtitle: '${m.sender} · ${day.format(m.at)}',
+                ),
+            ],
+          ),
+          AsyncValue(:final error?) => DesignLabel(
+            chatErrorMessage(context, error),
+          ),
+          _ => const LinearProgressIndicator(),
+        },
+        DesignTitle(context.tr('chat.details.tasks')),
+        switch (tasks) {
+          AsyncValue(value: final list?) when list.isEmpty => DesignLabel(
+            context.tr('chat.details.no_tasks'),
+          ),
+          AsyncValue(value: final list?) => DesignSection(
+            children: [
+              for (final t in list)
+                DesignTile(
+                  icon: TmsIcons.checkSquare,
+                  color: _TaskReference.statusColor(t.status),
+                  title: t.title,
+                  subtitle: t.reference,
+                  onTap: () => _openTask(t),
                 ),
             ],
           ),

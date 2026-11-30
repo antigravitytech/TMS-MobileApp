@@ -63,13 +63,29 @@ class ChatOutgoing {
     this.text, {
     this.attachments = const [],
     this.mentions = const [],
+    this.replyTo,
+    this.threadRootId,
+    this.alsoToChannel = false,
   });
   final String text;
   final List<PickedFile> attachments;
 
   /// User ids.
   final List<String> mentions;
+
+  /// The message being quoted, and the thread this reply belongs to.
+  final ChatQuote? replyTo;
+  final String? threadRootId;
+
+  /// With [threadRootId] in a channel: also post a copy in the channel.
+  final bool alsoToChannel;
 }
+
+/// A quoted message: its id, who wrote it and a short preview.
+typedef ChatQuote = ({String id, String sender, String preview});
+
+/// A thread root's replies: how many, and the latest one.
+typedef ChatThreadSummary = ({int replies, DateTime? lastAt, String last});
 
 /// The "Create a task from chat" form.
 typedef ChatTaskDraft = ({

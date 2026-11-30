@@ -21,6 +21,11 @@
     "details": {
       "notify": "Ikɛ ba",
       "files": "Fayil"
+    },
+    "groups": {
+      "save": "Kuro",
+      "people_title": "Kimi",
+      "owner": "Ama-owei"
     }
   },
   "common": {
@@ -318,7 +323,8 @@
   "attendance": {
     "settings": {
       "tab": "Saitin",
-      "add": "Pa"
+      "add": "Pa",
+      "done": "Ya baa"
     }
   }
 }

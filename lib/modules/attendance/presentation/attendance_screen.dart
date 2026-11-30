@@ -12,6 +12,7 @@ import '../../admin/application/admin_controller.dart'
 import '../../tasks/presentation/tasks_screen.dart' show taskErrorMessage;
 import '../../workspace/application/workspace_preview.dart';
 import '../application/attendance_controller.dart';
+import '../application/attendance_settings_controller.dart';
 import '../domain/attendance.dart';
 import 'widgets/attendance_settings_tab.dart';
 
@@ -52,7 +53,19 @@ class AttendanceScreen extends ConsumerStatefulWidget {
 }
 
 class _AttendanceScreenState extends ConsumerState<AttendanceScreen> {
-  int tab = 0;
+  late int tab;
+
+  @override
+  void initState() {
+    super.initState();
+    tab = ref.read(attendanceStartTabProvider);
+    // Providers can't change while the tree builds, so reset afterwards.
+    if (tab != 0) {
+      Future.microtask(
+        () => ref.read(attendanceStartTabProvider.notifier).reset(),
+      );
+    }
+  }
 
   Widget _states<T>(
     AsyncValue<T> value,

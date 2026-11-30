@@ -1,3 +1,4 @@
+import '../../admin/domain/admin.dart' show RoutineKind;
 import '../../journal/domain/note.dart';
 import '../../tasks/domain/task.dart';
 import '../../workspace/domain/workspace_kind.dart';
@@ -8,6 +9,7 @@ enum CalendarKind {
   reminder,
   task,
   review,
+  routine,
   birthday,
   plan,
   milestone,
@@ -122,6 +124,7 @@ class CalendarItem {
     this.section,
     this.recordId,
     this.person,
+    this.routine,
   });
 
   final String id, title;
@@ -141,6 +144,9 @@ class CalendarItem {
 
   /// Whose birthday it is.
   final String? person;
+
+  /// A routine's kind: a report opens Reports, a task opens Tasks.
+  final RoutineKind? routine;
 
   bool on(DateTime day) =>
       start.year == day.year &&

@@ -3,7 +3,7 @@ part of 'chat_repository.dart';
 /// Chat over the `/chat` API for the signed-in workspace. There is no
 /// realtime channel yet, so screens poll as the integration guide suggests.
 class LiveChatRepository
-    with _LiveChatComposer, _LiveChatActions
+    with _LiveChatComposer, _LiveChatActions, _LiveChatGroups
     implements ChatRepository {
   const LiveChatRepository(this._network, {this.workspace, this.me});
 
@@ -165,21 +165,6 @@ class LiveChatRepository
   }
 
   @override
-  Future<ChatRow> conversation(String id, {required String workspaceId}) async {
-    final detail = accountPayload(
-      await _network.get<Json>(
-        '/chat/get-conversation/${Uri.encodeComponent(id)}/',
-      ),
-    );
-    return _parse(() {
-      if (detail['workspace_id'] != workspaceId || detail['id'] != id) {
-        throw const AccountFailure(NetworkFailureType.invalidResponse);
-      }
-      return _row(detail);
-    });
-  }
-
-  @override
   Future<List<ChatMessage>> messages(String conversationId) async {
     final body = accountPayload(
       await _network.get<Json>(
@@ -236,6 +221,7 @@ class LiveChatRepository
   static String _color(String id) =>
       'a${id.codeUnits.fold(0, (a, b) => a + b) % 8 + 1}';
 
+  @override
   ChatRow _row(Json item) {
     final kind = item['kind'] as String;
     final peer = item['peer'] as Json?;
@@ -260,6 +246,7 @@ class LiveChatRepository
     final unread = item['unread_count'] as int? ?? 0;
     return ChatRow(
       id: item['id'] as String,
+      kind: kind,
       initials: kind == 'channel'
           ? (group?['glyph'] as String? ?? _initials(name))
           : _initials(name),
@@ -272,6 +259,12 @@ class LiveChatRepository
       at: DateTime.tryParse(
         last?['created_at'] as String? ?? item['updated_at'] as String? ?? '',
       )?.toLocal(),
+      pinned: item['is_pinned'] == true,
+      notify: item['is_muted'] == true
+          ? ChatNotify.muted
+          : item['mentions_only'] == true
+          ? ChatNotify.mentions
+          : ChatNotify.all,
     );
   }
 
@@ -326,6 +319,8 @@ class LiveChatRepository
       ],
       pinned: m['is_pinned'] == true,
       edited: m['edited_at'] != null,
+      quote: _LiveChatComposer._quote(m['reply_to']),
+      thread: _LiveChatComposer._thread(m['thread']),
       attachments: _LiveChatComposer._attachments(m['attachments']),
       task: type == 'task' ? _LiveChatComposer._taskBrief(m['task']) : null,
       poll: type == 'poll' ? _LiveChatComposer._poll(m['poll']) : null,

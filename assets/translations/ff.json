@@ -24,6 +24,11 @@
     "details": {
       "notify": "Kabaruuji",
       "files": "Fiilde"
+    },
+    "groups": {
+      "save": "Danndu",
+      "people_title": "Yimɓe",
+      "owner": "Jom"
     }
   },
   "common": {
@@ -334,7 +339,8 @@
   "attendance": {
     "settings": {
       "tab": "Teelte",
-      "add": "Ɓeydu"
+      "add": "Ɓeydu",
+      "done": "Gasii"
     }
   }
 }

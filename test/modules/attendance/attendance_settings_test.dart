@@ -71,8 +71,45 @@ void main() {
       'attendance.settings.need_network',
     );
     expect(validIp('102.89.4.17'), isTrue);
+    expect(validIp('10.0.0.0/8'), isTrue);
+    expect(validIp('2001:db8::1'), isTrue);
+    expect(validIp('2001:db8::/32'), isTrue);
+    expect(validIp('10.0.0.0/33'), isFalse);
     expect(validIp('300.1.1.1'), isFalse);
     expect(validIp('office'), isFalse);
+  });
+
+  test('offices, exemptions and lateness contacts edit the document', () async {
+    final s = await MockAttendanceSettingsRepository().load();
+    final added = s.upsert('locations', {
+      'id': 'new-1',
+      'name': 'Annex',
+      'address': null,
+      'radius_m': 300,
+      'kind': 'point',
+      'points': <Object>[],
+      'center': {'lat': 6.44, 'lng': 3.47},
+    });
+    expect(added.locations.map((l) => (l.name, l.radius)), [
+      ('Head office', 150),
+      ('Annex', 300),
+    ]);
+    // Editing keeps the fields the sheet didn't send, such as the centre.
+    final moved = added.upsert('locations', {
+      'id': 'loc-1',
+      'name': 'HQ',
+      'radius_m': 100,
+    });
+    final hq = (moved.doc['locations'] as List).first as Map;
+    expect(hq['center'], {'lat': 6.4281, 'lng': 3.4219});
+    expect(moved.locations.first.name, 'HQ');
+
+    final exempt = s.setExempt([(id: 'u1', name: 'Ada Obi')]);
+    expect(exempt.exempt, [(id: 'u1', name: 'Ada Obi')]);
+    expect(exempt.toRequest()['exempt_ids'], ['u1']);
+    final told = s.setLateness('notify_ids', ['u2']);
+    expect(told.notifyIds, ['u2']);
+    expect((told.toRequest()['lateness'] as Map)['notify_ids'], ['u2']);
   });
 
   test('mock settings save for the session without the network', () async {

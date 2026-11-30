@@ -94,6 +94,7 @@ abstract final class TmsIcons {
   static const pause = Iconsax.pause_circle;
   static const people = Iconsax.profile_2user_copy;
   static const person = Iconsax.user_copy;
+  static const personAdd = Iconsax.user_add_copy;
   static const play = Iconsax.play_circle;
   static const receipt = Iconsax.receipt_text_copy;
   static const removeCircle = Iconsax.minus_cirlce_copy;
@@ -101,6 +102,7 @@ abstract final class TmsIcons {
   static const report = Iconsax.note_2_copy;
   static const school = Iconsax.teacher_copy;
   static const search = Iconsax.search_normal_1_copy;
+  static const repeat = Iconsax.repeat_copy;
   static const send = Iconsax.send_2_copy;
   static const star = Iconsax.star_copy;
   static const like = Iconsax.like_1_copy;
@@ -117,6 +119,7 @@ abstract final class TmsIcons {
   static const timer = Iconsax.timer_1_copy;
   static const undo = Iconsax.undo_copy;
   static const trophy = Iconsax.cup_copy;
+  static const thread = Iconsax.messages_2_copy;
   static const upload = Iconsax.document_upload_copy;
   static const verified = Iconsax.verify_copy;
   static const visibility = Iconsax.eye_copy;
@@ -141,6 +144,8 @@ abstract final class TmsIcons {
   // Neither Iconsax nor Lucide has a filled pin for the pinned state.
   static const pinned = Icons.push_pin_rounded;
   static const qrCode = LucideIcons.qrCode;
+  // Iconsax has no reply arrow.
+  static const reply = LucideIcons.reply;
   static const searchEmpty = LucideIcons.searchX;
   static const seat = LucideIcons.armchair;
 }

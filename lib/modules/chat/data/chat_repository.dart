@@ -19,6 +19,7 @@ import '../domain/chat_models.dart';
 part 'live_chat_repository.dart';
 part 'live_chat_actions.dart';
 part 'live_chat_composer.dart';
+part 'live_chat_groups.dart';
 part 'mock_chat_repository.dart';
 
 final _chatFixtures = FutureProvider<Json>(
@@ -97,6 +98,37 @@ abstract class ChatRepository {
   Future<List<ChatMessage>> pinnedMessages(String conversationId);
   Future<List<(ChatAttachment, String)>> files(String conversationId);
   Future<void> setNotify(String conversationId, ChatNotify notify);
+
+  /// Pins the conversation to the top of my inbox, or unpins it.
+  Future<void> pinConversation(String conversationId, {required bool pinned});
+
+  /// Tasks the conversation's task cards or `#TK-…` text point at.
+  Future<List<ChatTaskBrief>> linkedTasks(String conversationId);
+
+  /// Chat groups, which hold channels. Mock mode has none; its Groups tab
+  /// keeps the prototype's channel rows.
+  bool get groupsSupported;
+  Future<List<ChatGroup>> groups();
+
+  /// One group with its channels and members.
+  Future<ChatGroup> group(String id);
+  Future<ChatGroup> createGroup(ChatGroupDraft draft);
+  Future<ChatGroup> updateGroup(String id, ChatGroupDraft draft);
+  Future<void> deleteGroup(String id);
+  Future<ChatGroup> joinGroup(String id);
+  Future<void> leaveGroup(String id);
+  Future<ChatGroup> addGroupMembers(String id, List<String> userIds);
+  Future<void> setGroupMemberRole(
+    String id,
+    String membershipId,
+    ChatGroupRole role,
+  );
+  Future<void> removeGroupMember(String id, String membershipId);
+  Future<ChatRow> createChannel(String groupId, ChatChannelDraft draft);
+
+  /// A thread's replies, oldest first. Send one with
+  /// [ChatOutgoing.threadRootId].
+  Future<List<ChatMessage>> threadReplies(String rootId);
 
   /// Workspace members matching [query], for `@` mentions.
   Future<List<ChatMember>> members(String query);

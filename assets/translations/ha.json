@@ -166,7 +166,9 @@
       "days": "Ranakun aiki",
       "holiday_date": "Kwanan wata",
       "add": "Ƙara",
-      "remove": "Cire"
+      "remove": "Cire",
+      "location_address": "Adireshi (ba dole ba)",
+      "done": "An gama"
     }
   },
   "birthdays": {
@@ -369,7 +371,9 @@
       "unpin": "Cire manne",
       "pinned": "An manne",
       "save": "Ajiye",
-      "deleted": "An goge saƙo"
+      "deleted": "An goge saƙo",
+      "reply": "Amsa",
+      "reply_thread": "Amsa a zaren hira"
     },
     "details": {
       "title": "Cikakkun bayanai",
@@ -377,7 +381,32 @@
       "notify": "Sanarwa",
       "notify_all": "Duk saƙonni",
       "notify_muted": "An kashe sauti",
-      "files": "Fayiloli"
+      "files": "Fayiloli",
+      "tasks": "Ayyukan da aka haɗa"
+    },
+    "thread": {
+      "title": "Zaren hira",
+      "reply_hint": "Amsa a zaren hira…",
+      "send": "Aika amsa",
+      "cancel_reply": "Soke amsa",
+      "message": "Saƙo"
+    },
+    "groups": {
+      "title": "Rukunoni",
+      "view": "Kallo",
+      "save": "Ajiye",
+      "saved": "An ajiye",
+      "create": "Ƙirƙira",
+      "name": "Sunan rukuni",
+      "about": "Bayani (ba dole ba)",
+      "add_people": "Ƙara mutane",
+      "search_people": "Nemo mutane",
+      "private_tag": "Sirri",
+      "public_tag": "Na kowa",
+      "join": "Shiga rukuni",
+      "channel_name": "Sunan tasha",
+      "people_title": "Mutane",
+      "owner": "Mai shi"
     }
   },
   "common": {
@@ -3647,7 +3676,8 @@
       "reminder": "Tunatarwa",
       "task": "ayyuka",
       "birthday": "Ranakun haihuwa",
-      "milestone": "Matakai"
+      "milestone": "Matakai",
+      "routine": "Ayyukan yau da kullum"
     },
     "kind": {
       "reminder": "Tunatarwa",
@@ -3830,7 +3860,8 @@
       "board_body": "Nuna manyan 5 a allon bayanai",
       "save": "Ajiye canje-canje",
       "saved": "An ajiye saitunan wurin aiki",
-      "need_day": "Zaɓi aƙalla ranar aiki ɗaya"
+      "need_day": "Zaɓi aƙalla ranar aiki ɗaya",
+      "logo_saved": "An sabunta tambari"
     },
     "try_again": "Sake gwadawa",
     "org": {

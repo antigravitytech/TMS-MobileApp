@@ -17,6 +17,15 @@ mixin _LiveChatComposer {
     for (final id in message.mentions) {
       form.fields.add(MapEntry('mentioned_user_ids', id));
     }
+    if (message.replyTo case final quote?) {
+      form.fields.add(MapEntry('reply_to_id', quote.id));
+    }
+    if (message.threadRootId case final root?) {
+      form.fields.add(MapEntry('thread_root_id', root));
+      if (message.alsoToChannel) {
+        form.fields.add(const MapEntry('also_send_to_channel', 'true'));
+      }
+    }
     for (final file in message.attachments) {
       form.files.add(
         MapEntry(
@@ -158,6 +167,28 @@ mixin _LiveChatComposer {
     LiveChatRepository._name(user),
     membership['job_title'] as String? ?? user['job_title'] as String? ?? '',
   );
+
+  /// `reply_to`: `{ id, sender, preview }`, or null.
+  static ChatQuote? _quote(Object? json) => switch (json) {
+    {'id': final String id} => (
+      id: id,
+      sender: LiveChatRepository._name((json as Json)['sender'] as Json?),
+      preview: json['preview'] as String? ?? '',
+    ),
+    _ => null,
+  };
+
+  /// `thread` on a root message; null until it has a reply.
+  static ChatThreadSummary? _thread(Object? json) => switch (json) {
+    {'reply_count': final int count} when count > 0 => (
+      replies: count,
+      lastAt: DateTime.tryParse(
+        (json as Json)['last_reply_at'] as String? ?? '',
+      )?.toLocal(),
+      last: json['last_reply_preview'] as String? ?? '',
+    ),
+    _ => null,
+  };
 
   static List<ChatAttachment> _attachments(Object? list) => [
     for (final a in (list as List? ?? const []).cast<Json>())

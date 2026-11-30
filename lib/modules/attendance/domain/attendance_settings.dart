@@ -28,6 +28,9 @@ typedef AttendanceLocation = ({
 
 typedef AttendanceNetwork = ({String id, String name, List<String> ips});
 
+/// A person picked in settings: their user id and name.
+typedef AttendancePerson = ({String id, String name});
+
 /// The workspace's clock-in rules. The server replaces the whole document
 /// on save, so edits are made to a copy of what it sent and every field
 /// this app doesn't show is kept.
@@ -87,6 +90,35 @@ class AttendanceSettings {
       ),
   ];
 
+  /// People who can clock in from anywhere, or skip it.
+  List<AttendancePerson> get exempt => [
+    for (final e in doc['exempt'] as List? ?? const [])
+      if (e is Map)
+        (
+          id: '${e['id']}',
+          name: [
+            e['first_name'],
+            e['last_name'],
+          ].whereType<String>().where((s) => s.isNotEmpty).join(' '),
+        )
+      else
+        (id: '$e', name: ''),
+  ];
+
+  /// Who else hears about lateness, by user id.
+  List<String> get notifyIds => [
+    for (final id in _lateness['notify_ids'] as List? ?? const []) '$id',
+  ];
+
+  AttendanceSettings setExempt(List<AttendancePerson> people) => set('exempt', [
+    for (final p in people)
+      {
+        'id': p.id,
+        'first_name': p.name.split(' ').first,
+        'last_name': p.name.split(' ').skip(1).join(' '),
+      },
+  ]);
+
   List<AttendanceHoliday> get holidays => [
     for (final h
         in (doc['holidays'] as List? ?? const []).cast<Map<String, dynamic>>())
@@ -136,6 +168,19 @@ class AttendanceSettings {
     ],
   );
 
+  /// Replaces the item with [item]'s id, or adds it.
+  AttendanceSettings upsert(String list, Map<String, dynamic> item) => change((
+    d,
+  ) {
+    final rows = (d[list] as List? ?? const []).cast<Map<String, dynamic>>();
+    final at = rows.indexWhere((x) => '${x['id']}' == '${item['id']}');
+    d[list] = at < 0
+        ? [...rows, item]
+        : [
+            for (final (i, x) in rows.indexed) i == at ? {...x, ...item} : x,
+          ];
+  });
+
   AttendanceSettings addTo(String list, Map<String, dynamic> item) =>
       change((d) => d[list] = [...(d[list] as List? ?? const []), item]);
 
@@ -158,7 +203,7 @@ class AttendanceSettings {
     final body = jsonDecode(jsonEncode(doc)) as Map<String, dynamic>;
     final exempt = body.remove('exempt') as List? ?? const [];
     body.remove('can_edit');
-    body['exempt_ids'] ??= [
+    body['exempt_ids'] = [
       for (final e in exempt)
         if (e is Map) '${e['id'] ?? (e['user'] as Map?)?['id']}' else '$e',
     ];

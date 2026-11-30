@@ -214,16 +214,15 @@
       "per_month": "Per month",
       "locations": "Office locations",
       "no_locations": "No office locations yet.",
-      "locations_web": "Add or redraw office locations on the web app, where you can place them on a map.",
       "radius": "Within {m} m of {place}",
       "networks": "Office networks",
       "no_networks": "No office networks yet.",
       "add_network": "Add network",
       "network_name": "Network name",
       "network_ips": "Public IP addresses",
-      "network_ips_hint": "Separate several addresses with commas.",
+      "network_ips_hint": "Separate several with commas. IPv4, IPv6 and CIDR ranges work.",
       "need_name": "Give it a name.",
-      "bad_ip": "Enter valid IPv4 addresses, such as 102.89.4.17.",
+      "bad_ip": "Enter IP addresses or ranges, such as 102.89.4.17 or 10.0.0.0/8.",
       "holidays": "Upcoming holidays",
       "no_holidays": "No upcoming holidays.",
       "add_holiday": "Add holiday",
@@ -241,7 +240,31 @@
       "absent_order": "The absence cut-off must be after the start time.",
       "bad_grace": "Grace period must be between 0 and 120 minutes.",
       "need_location": "Add an office location or turn off the location check.",
-      "need_network": "Add an office network or turn off the Wi-Fi check."
+      "need_network": "Add an office network or turn off the Wi-Fi check.",
+      "add_location": "Add office",
+      "edit_location": "Edit office",
+      "location_name": "Office name",
+      "location_name_hint": "Head office",
+      "location_address": "Address (optional)",
+      "radius_label": "Clock-in radius",
+      "metres": "{m} m",
+      "use_here": "Use my current location",
+      "move_here": "Move it to where I am",
+      "use_here_body": "Stand inside the office, then tap to save its position.",
+      "here_saved": "Position saved",
+      "accuracy": "Accurate to about {m} m",
+      "locate_failed": "Couldn't get your location. Check that location is on and allowed.",
+      "need_position": "Save the office's position first.",
+      "area_note": "This area was drawn on the web. Redraw its shape there.",
+      "done": "Done",
+      "exempt": "Exempt people",
+      "exempt_body": "They can clock in from anywhere, and missing a day doesn't mark them absent.",
+      "no_exempt": "Nobody is exempt.",
+      "choose": "Choose",
+      "notify_people": "Also tell",
+      "no_notify": "Only their line manager hears about lateness.",
+      "unknown_person": "Former member",
+      "no_members": "No active members to choose from."
     }
   },
   "birthdays": {
@@ -491,7 +514,9 @@
       "delete_title": "Delete this message?",
       "delete_body": "It's removed for everyone. Replies in its thread go too.",
       "deleted": "Message deleted",
-      "edited": "edited"
+      "edited": "edited",
+      "reply": "Reply",
+      "reply_thread": "Reply in thread"
     },
     "details": {
       "title": "Details",
@@ -505,7 +530,91 @@
       "no_pinned": "Nothing pinned yet. Long-press a message to pin it.",
       "files": "Files",
       "no_files": "No files shared yet.",
-      "shared_by": "Shared by {name}"
+      "shared_by": "Shared by {name}",
+      "pin_conversation": "Pin conversation",
+      "pin_body": "Keep it at the top of your inbox.",
+      "pinned_on": "Conversation pinned",
+      "pinned_off": "Conversation unpinned",
+      "tasks": "Linked tasks",
+      "no_tasks": "No tasks linked to this chat yet."
+    },
+    "thread": {
+      "title": "Thread",
+      "replies": {
+        "one": "{} reply",
+        "other": "{} replies"
+      },
+      "no_replies": "No replies yet. Start the thread.",
+      "reply_hint": "Reply in thread…",
+      "send": "Send reply",
+      "replying_to": "Replying to {name}",
+      "cancel_reply": "Cancel reply",
+      "message": "Message",
+      "also_channel": "Also send to the channel"
+    },
+    "groups": {
+      "title": "Groups",
+      "new_group": "New group",
+      "none": "You're not in any groups yet.",
+      "none_manager": "No groups yet. Create one to give a team its own channels.",
+      "view": "View",
+      "created": "Group created",
+      "edit": "Edit group",
+      "save": "Save",
+      "saved": "Saved",
+      "create": "Create",
+      "name": "Group name",
+      "name_hint": "Tech team",
+      "about": "Description (optional)",
+      "private": "Private group",
+      "private_body": "Only people added can see it.",
+      "member_channels": "Members can add channels",
+      "member_channels_body": "Otherwise only owners can.",
+      "add_people": "Add people",
+      "search_people": "Search people",
+      "people": {
+        "one": "{} person",
+        "other": "{} people"
+      },
+      "channel_count": {
+        "zero": "No channels",
+        "one": "{} channel",
+        "other": "{} channels"
+      },
+      "add_count": {
+        "zero": "Done",
+        "one": "Add {} person",
+        "other": "Add {} people"
+      },
+      "need_name": "Give it a name.",
+      "need_member": "Add at least one person.",
+      "private_tag": "Private",
+      "public_tag": "Public",
+      "join": "Join group",
+      "joined": "You joined the group",
+      "leave": "Leave",
+      "leave_title": "Leave this group?",
+      "leave_body": "You'll stop seeing its channels. You can join again if it's public.",
+      "left": "You left the group",
+      "delete": "Delete group",
+      "delete_title": "Delete this group?",
+      "delete_body": "Its channels and messages will be deleted for everyone.",
+      "deleted": "Group deleted",
+      "channels": "Channels",
+      "new_channel": "New channel",
+      "no_channels": "No channels yet.",
+      "channel_name": "Channel name",
+      "channel_hint": "design-review",
+      "private_channel": "Private channel",
+      "private_channel_body": "Only the people you pick can see it.",
+      "people_title": "People",
+      "added": "People added",
+      "owner": "Owner",
+      "manage_person": "Manage",
+      "make_owner": "Make owner",
+      "make_member": "Make member",
+      "remove": "Remove from group",
+      "removed": "Removed"
     }
   },
   "common": {
@@ -4352,6 +4461,7 @@
       "reminder": "Reminders",
       "task": "Tasks",
       "review": "To review",
+      "routine": "Routines",
       "birthday": "Birthdays",
       "plan": "Plans & events",
       "milestone": "Milestones",
@@ -4363,6 +4473,7 @@
       "reminder": "Reminder",
       "task": "Task due",
       "review": "Waiting for your review",
+      "routine": "Routine due",
       "birthday": "Birthday",
       "plan": "Plan",
       "milestone": "Milestone",
@@ -4490,7 +4601,8 @@
       "independence": "Independence Day",
       "christmas": "Christmas Day",
       "boxing": "Boxing Day"
-    }
+    },
+    "routine_overdue": "Overdue · catch up"
   },
   "admin": {
     "group": "Workspace",
@@ -4745,7 +4857,15 @@
       "saved": "Workspace settings saved",
       "need_day": "Pick at least one working day",
       "manage": "Manage",
-      "read_only": "Only owners and admins can change these settings."
+      "read_only": "Only owners and admins can change these settings.",
+      "rename": "Rename",
+      "renamed": "Workspace renamed",
+      "add_logo": "Add logo",
+      "change_logo": "Change logo",
+      "logo_saved": "Logo updated",
+      "logo_type": "Choose a PNG, JPEG, GIF, WEBP, BMP or TIFF image.",
+      "need_name": "Give the workspace a name.",
+      "long_name": "Keep the name under 100 characters."
     },
     "load_failed": "Couldn't load this page",
     "try_again": "Try again",
@@ -4810,6 +4930,19 @@
       "rejected": "Request rejected.",
       "reject_title": "Reject this signup request?",
       "reject_body": "They can ask again with the link."
+    },
+    "hub": {
+      "joining": "Joining",
+      "joining_body": "The signup link and requests to join.",
+      "attendance_body": "Hours, lateness, offices, Wi-Fi and holidays.",
+      "desks_body": "Desks, the guest QR code and who can manage visitors.",
+      "guests_body": "Guests signing themselves in, and who's in the building.",
+      "requests": "Requests to join",
+      "no_requests": "No requests waiting.",
+      "waiting": {
+        "one": "{} request waiting",
+        "other": "{} requests waiting"
+      }
     }
   },
   "project": {

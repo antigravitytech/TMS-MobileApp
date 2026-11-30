@@ -16,9 +16,19 @@ class WorkspaceMember {
     this.lastActive,
     this.creator = false,
     this.me = false,
+    this.userId = '',
   });
 
-  final String id, name, email, jobTitle, team, reportsTo;
+  /// The membership id (or invite id).
+  final String id;
+  final String name, email, jobTitle, team, reportsTo;
+
+  /// The person's user id, empty in mock data and for invites.
+  final String userId;
+
+  /// The id that settings such as attendance exemptions use: the user id,
+  /// or the membership id in mock data.
+  String get personId => userId.isEmpty ? id : userId;
   final MemberRole role;
   final MemberStatus status;
   final DateTime? lastActive;
@@ -43,6 +53,7 @@ class WorkspaceMember {
         lastActive: lastActive,
         creator: creator,
         me: me,
+        userId: userId,
       );
 }
 
@@ -59,6 +70,47 @@ enum RoutineKind { report, task }
 enum RoutineFrequency { daily, weekdays, weekly, monthly }
 
 enum RoutineScope { all, team, person }
+
+/// One date a routine of mine is due: today's (unless logged), a missed
+/// one I can still catch up on, or the next one.
+typedef RoutineDue = ({
+  String routineId,
+  String title,
+  RoutineKind kind,
+  DateTime at,
+  bool overdue,
+});
+
+/// The next [count] dates [r] falls due on or after [from], at its due
+/// time. Weekdays means Monday to Friday; a monthly routine falls on the
+/// first of its weekday in each month.
+List<DateTime> routineDates(Routine r, DateTime from, {int count = 3}) {
+  final p = r.dueTime.split(':');
+  final hour = int.tryParse(p.first) ?? 17;
+  final minute = int.tryParse(p.elementAtOrNull(1) ?? '') ?? 0;
+  const names = [
+    'Monday',
+    'Tuesday',
+    'Wednesday',
+    'Thursday',
+    'Friday',
+    'Saturday',
+    'Sunday',
+  ];
+  final weekday = names.indexOf(r.weekday ?? 'Monday') + 1;
+  bool due(DateTime d) => switch (r.frequency) {
+    RoutineFrequency.daily => true,
+    RoutineFrequency.weekdays => d.weekday <= DateTime.friday,
+    RoutineFrequency.weekly => d.weekday == weekday,
+    RoutineFrequency.monthly => d.weekday == weekday && d.day <= 7,
+  };
+  final out = <DateTime>[];
+  for (var i = 0; out.length < count && i < 400; i++) {
+    final d = DateTime(from.year, from.month, from.day + i);
+    if (due(d)) out.add(DateTime(d.year, d.month, d.day, hour, minute));
+  }
+  return out;
+}
 
 enum RoutineFieldType { long, short, number, choice, rating }
 
@@ -215,15 +267,21 @@ class WorkspaceSettings {
     this.points = true,
     this.badges = true,
     this.board = true,
+    this.logo,
   });
 
   final String name, industry, timezone, start, end;
+
+  /// The logo's address: a signed URL live, a local file path in mock mode.
+  final String? logo;
 
   /// Short day names, `Mon` to `Sun`.
   final Set<String> days;
   final bool confidentialByDefault, points, badges, board;
 
   WorkspaceSettings copyWith({
+    String? name,
+    String? Function()? logo,
     String? industry,
     String? timezone,
     String? start,
@@ -234,7 +292,8 @@ class WorkspaceSettings {
     bool? badges,
     bool? board,
   }) => WorkspaceSettings(
-    name: name,
+    name: name ?? this.name,
+    logo: logo == null ? this.logo : logo(),
     industry: industry ?? this.industry,
     timezone: timezone ?? this.timezone,
     start: start ?? this.start,

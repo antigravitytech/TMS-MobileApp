@@ -44,6 +44,31 @@ void main() {
     expect(m.hearts, 2);
     expect(m.pinned, isTrue);
     expect(m.edited, isTrue);
+    expect(m.quote, (id: 'm0', sender: 'Tunde Bakare', preview: 'Are we on?'));
+    expect(m.thread?.replies, 2);
+    expect(m.thread?.last, 'Yes');
+  });
+
+  test('replies quote a message, and threads load and post', () async {
+    await chat.send(
+      'c1',
+      ChatOutgoing('Yes', replyTo: message.asQuote, threadRootId: 'm 1'),
+    );
+    expect(transport.calls.single, 'post /chat/send-message/c1/');
+    final form = transport.bodies.single! as FormData;
+    expect(
+      {for (final f in form.fields) f.key: f.value},
+      {'body': 'Yes', 'reply_to_id': 'm 1', 'thread_root_id': 'm 1'},
+    );
+    final replies = await chat.threadReplies('m 1');
+    expect(replies.single.body, 'Morning');
+    expect(transport.calls.last, 'get /chat/list-thread-replies/m%201/');
+  });
+
+  test('the conversation pin is saved on its own', () async {
+    await chat.pinConversation('c1', pinned: true);
+    expect(transport.calls.single, 'put /chat/update-conversation-state/c1/');
+    expect(transport.bodies.single, {'is_pinned': true});
   });
 
   test('pin, edit and delete use their own verbs', () async {
@@ -96,6 +121,13 @@ Map<String, dynamic> get _messageJson => {
   'created_at': '2026-11-30T08:00:00Z',
   'is_pinned': true,
   'edited_at': '2026-11-30T08:05:00Z',
+  'reply_to': {'id': 'm0', 'sender': _tunde, 'preview': 'Are we on?'},
+  'thread': {
+    'reply_count': 2,
+    'last_reply_at': '2026-11-30T09:00:00Z',
+    'participants': <Object>[],
+    'last_reply_preview': 'Yes',
+  },
   'reactions': [
     {'emoji': '❤️', 'count': 2, 'reacted_by_me': false},
     {'emoji': '🔥', 'count': 1, 'reacted_by_me': true},
@@ -125,8 +157,11 @@ class _Transport implements NetworkCallsRepository {
     void Function(int, int)? onReceiveProgress,
     ResponseType? responseType,
   }) async {
-    expect(queryParameters, {'page_size': 50});
+    expect(queryParameters?['page_size'], 50);
     return _ok('get', path, data, switch (path) {
+      '/chat/list-thread-replies/m%201/' => {
+        'items': [_messageJson],
+      },
       '/chat/list-pinned-messages/c1/' => {
         'items': [_messageJson],
       },
@@ -156,7 +191,14 @@ class _Transport implements NetworkCallsRepository {
     void Function(int, int)? onSendProgress,
     void Function(int, int)? onReceiveProgress,
     ResponseType? responseType,
-  }) async => _ok('post', path, data, _messageJson);
+  }) async => _ok(
+    'post',
+    path,
+    data,
+    path.startsWith('/chat/send-message/')
+        ? {'message': _messageJson, 'channel_message': null}
+        : _messageJson,
+  );
 
   @override
   Future<ApiResponse<T>> patch<T>(

@@ -111,6 +111,56 @@ class MockChatRepository implements ChatRepository {
   Future<void> setNotify(String conversationId, ChatNotify notify) async {}
 
   @override
+  Future<void> pinConversation(
+    String conversationId, {
+    required bool pinned,
+  }) async {}
+
+  @override
+  Future<List<ChatMessage>> threadReplies(String rootId) async => const [];
+
+  @override
+  Future<List<ChatTaskBrief>> linkedTasks(String conversationId) async =>
+      const [];
+
+  @override
+  bool get groupsSupported => false;
+
+  @override
+  Future<List<ChatGroup>> groups() async => const [];
+
+  Never _noGroups() => throw UnsupportedError('Chat groups need the backend.');
+
+  @override
+  Future<ChatGroup> group(String id) async => _noGroups();
+  @override
+  Future<ChatGroup> createGroup(ChatGroupDraft draft) async => _noGroups();
+  @override
+  Future<ChatGroup> updateGroup(String id, ChatGroupDraft draft) async =>
+      _noGroups();
+  @override
+  Future<void> deleteGroup(String id) async => _noGroups();
+  @override
+  Future<ChatGroup> joinGroup(String id) async => _noGroups();
+  @override
+  Future<void> leaveGroup(String id) async => _noGroups();
+  @override
+  Future<ChatGroup> addGroupMembers(String id, List<String> userIds) async =>
+      _noGroups();
+  @override
+  Future<void> setGroupMemberRole(
+    String id,
+    String membershipId,
+    ChatGroupRole role,
+  ) async => _noGroups();
+  @override
+  Future<void> removeGroupMember(String id, String membershipId) async =>
+      _noGroups();
+  @override
+  Future<ChatRow> createChannel(String groupId, ChatChannelDraft draft) async =>
+      _noGroups();
+
+  @override
   Future<List<ChatMember>> members(String query) async => const [];
 
   @override

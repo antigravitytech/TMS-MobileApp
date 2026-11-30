@@ -2,6 +2,7 @@ import '../../workspace/domain/workspace_kind.dart';
 import 'chat_content.dart';
 
 export 'chat_content.dart';
+export 'chat_groups.dart';
 
 typedef Json = Map<String, dynamic>;
 
@@ -20,6 +21,9 @@ class ChatRow {
     this.online = false,
     this.id = '',
     this.at,
+    this.pinned = false,
+    this.notify = ChatNotify.all,
+    this.kind = '',
   });
   factory ChatRow.fromJson(Json row) => ChatRow(
     initials: row['initials'],
@@ -39,6 +43,13 @@ class ChatRow {
   /// The server conversation id; empty for the prototype's local threads.
   final String id;
   final DateTime? at;
+
+  /// My pin and notification choice for a server conversation.
+  final bool pinned;
+  final ChatNotify notify;
+
+  /// `dm`, `group`, `channel` or `task`; empty for prototype rows.
+  final String kind;
 }
 
 /// Someone who can be messaged.
@@ -118,8 +129,14 @@ class ChatMessage {
     this.reactions = const [],
     this.pinned = false,
     this.edited = false,
+    this.quote,
+    this.thread,
   });
   final String id, body, sender;
+
+  /// The message this one quotes, and, on a thread root, its replies.
+  final ChatQuote? quote;
+  final ChatThreadSummary? thread;
 
   /// Every emoji reaction, including hearts.
   final List<ChatReaction> reactions;
@@ -147,7 +164,19 @@ class ChatMessage {
   bool get local =>
       delivery == ChatDelivery.sending || delivery == ChatDelivery.failed;
 
-  ChatMessage withDelivery(ChatDelivery value) => ChatMessage(
+  ChatMessage withDelivery(ChatDelivery value) => _copy(delivery: value);
+  ChatMessage withPoll(ChatPoll value) => _copy(poll: value);
+
+  /// A short preview of this message for a quote.
+  ChatQuote get asQuote => (
+    id: id,
+    sender: sender,
+    preview: body.isNotEmpty
+        ? body
+        : attachments.firstOrNull?.name ?? task?.title ?? poll?.question ?? '',
+  );
+
+  ChatMessage _copy({ChatDelivery? delivery, ChatPoll? poll}) => ChatMessage(
     id: id,
     body: body,
     sender: sender,
@@ -156,31 +185,17 @@ class ChatMessage {
     system: system,
     hearts: hearts,
     hearted: hearted,
-    delivery: value,
+    delivery: delivery ?? this.delivery,
     seenBy: seenBy,
     attachments: attachments,
     task: task,
-    poll: poll,
+    poll: poll ?? this.poll,
     outgoing: outgoing,
     reactions: reactions,
     pinned: pinned,
     edited: edited,
-  );
-
-  ChatMessage withPoll(ChatPoll value) => ChatMessage(
-    id: id,
-    body: body,
-    sender: sender,
-    mine: mine,
-    at: at,
-    system: system,
-    hearts: hearts,
-    hearted: hearted,
-    delivery: delivery,
-    seenBy: seenBy,
-    attachments: attachments,
-    task: task,
-    poll: value,
+    quote: quote,
+    thread: thread,
   );
 }
 

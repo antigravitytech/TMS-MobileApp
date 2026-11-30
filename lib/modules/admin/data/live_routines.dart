@@ -82,6 +82,46 @@ mixin _LiveRoutines {
 
   String _rid(Routine r) => Uri.encodeComponent(r.id);
 
+  /// Today's occurrence unless it's logged, missed ones I can still catch
+  /// up on, and the next one, each at the routine's due time.
+  Future<List<RoutineDue>> myRoutineDates() async {
+    final body = await _get<Object>('/routine/list-my-routines/$_ws/');
+    return _parse(() {
+      final out = <RoutineDue>[];
+      for (final item in _rows(body)) {
+        final r = item['routine'] as _Json;
+        final p = (r['due_time'] as String? ?? '17:00').split(':');
+        RoutineDue? at(Object? date, {bool overdue = false}) {
+          final d = DateTime.tryParse(date as String? ?? '');
+          if (d == null) return null;
+          return (
+            routineId: r['id'] as String,
+            title: r['title'] as String? ?? '',
+            kind: r['kind'] == 'task' ? RoutineKind.task : RoutineKind.report,
+            at: DateTime(
+              d.year,
+              d.month,
+              d.day,
+              int.tryParse(p.first) ?? 17,
+              int.tryParse(p.elementAtOrNull(1) ?? '') ?? 0,
+            ),
+            overdue: overdue,
+          );
+        }
+
+        final current = item['current_occurrence'] as _Json?;
+        out.addAll([
+          if (current != null && current['log'] == null)
+            ?at(current['date'], overdue: current['state'] == 'overdue'),
+          for (final d in item['catch_up_dates'] as List? ?? const [])
+            ?at(d, overdue: true),
+          ?at(item['next_occurrence']),
+        ]);
+      }
+      return out;
+    });
+  }
+
   Future<List<Routine>> routines() async {
     // Managers see paused routines only when they ask for them.
     final active = await _get<Object>('/routine/list-routines/$_ws/', {

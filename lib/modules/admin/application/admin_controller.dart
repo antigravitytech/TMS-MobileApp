@@ -206,6 +206,34 @@ class WorkspaceSettingsController extends AsyncNotifier<WorkspaceSettings> {
     );
     if (ref.mounted) state = AsyncData(saved);
   }
+
+  /// Renames the workspace everywhere it shows: the account's workspace list
+  /// live, or the local workspace in mock mode.
+  Future<void> rename(String name) async {
+    final saved = await guardSession(
+      ref,
+      () => ref.read(adminRepositoryProvider).rename(name),
+    );
+    if (!ref.mounted) return;
+    state = AsyncData(saved);
+    if (ref.read(environmentProvider).isLive) {
+      ref.invalidate(accountWorkspacesProvider);
+    } else if (ref.read(localWorkspacesProvider).value?.active case final w?) {
+      await ref.read(localWorkspacesProvider.notifier).rename(w.id, name);
+    }
+  }
+
+  Future<void> setLogo(String path, String fileName) async {
+    final saved = await guardSession(
+      ref,
+      () => ref.read(adminRepositoryProvider).setLogo(path, fileName),
+    );
+    if (!ref.mounted) return;
+    state = AsyncData(saved);
+    if (ref.read(environmentProvider).isLive) {
+      ref.invalidate(accountWorkspacesProvider);
+    }
+  }
 }
 
 final organogramProvider = FutureProvider.autoDispose<List<OrgNode>>(
@@ -213,3 +241,19 @@ final organogramProvider = FutureProvider.autoDispose<List<OrgNode>>(
       guardSession(ref, () => ref.watch(adminRepositoryProvider).organogram()),
   retry: (_, _) => null,
 );
+
+const _logoTypes = {'png', 'jpg', 'jpeg', 'gif', 'webp', 'bmp', 'tif', 'tiff'};
+
+/// The catalog key of why [fileName] can't be a logo, or null. The server
+/// takes PNG, JPEG, GIF, WEBP, BMP and TIFF, and refuses SVG.
+String? logoError(String fileName) =>
+    _logoTypes.contains(fileName.split('.').last.toLowerCase())
+    ? null
+    : 'admin.settings.logo_type';
+
+/// The catalog key of what's wrong with a new workspace name, or null.
+String? workspaceNameError(String name) => switch (name.trim().length) {
+  0 => 'admin.settings.need_name',
+  > 100 => 'admin.settings.long_name',
+  _ => null,
+};

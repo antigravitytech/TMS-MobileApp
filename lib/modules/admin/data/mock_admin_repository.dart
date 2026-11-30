@@ -129,6 +129,23 @@ class MockAdminRepository with _MockOnboarding implements AdminRepository {
   Future<List<Routine>> routines() async => List.of(_data.routines);
 
   @override
+  Future<List<RoutineDue>> myRoutineDates() async {
+    final now = DateTime.now();
+    return [
+      for (final r in _data.routines)
+        if (r.active)
+          for (final at in routineDates(r, now))
+            (
+              routineId: r.id,
+              title: r.title,
+              kind: r.kind,
+              at: at,
+              overdue: false,
+            ),
+    ];
+  }
+
+  @override
   Future<Routine> saveRoutine(Routine routine) async {
     final list = _data.routines;
     final people = switch (routine.scope) {
@@ -234,4 +251,12 @@ class MockAdminRepository with _MockOnboarding implements AdminRepository {
   @override
   Future<WorkspaceSettings> saveSettings(WorkspaceSettings settings) async =>
       _data.settings = settings;
+
+  @override
+  Future<WorkspaceSettings> rename(String name) async =>
+      _data.settings = _data.settings.copyWith(name: name);
+
+  @override
+  Future<WorkspaceSettings> setLogo(String path, String fileName) async =>
+      _data.settings = _data.settings.copyWith(logo: () => path);
 }

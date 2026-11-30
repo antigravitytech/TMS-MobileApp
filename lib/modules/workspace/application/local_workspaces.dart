@@ -262,6 +262,9 @@ class LocalWorkspaces extends AsyncNotifier<WorkspaceDirectory>
         ),
       );
 
+  Future<void> rename(String id, String name) =>
+      _updateWorkspace(id, (workspace) => workspace.copyWith(name: name));
+
   Future<void> _updateWorkspace(
     String id,
     LocalWorkspace Function(LocalWorkspace) change,

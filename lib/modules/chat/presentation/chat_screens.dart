@@ -12,6 +12,7 @@ import '../../workspace/presentation/widgets/workspace_ui.dart';
 import '../application/chat_session.dart';
 import '../application/chat_directory.dart';
 import '../data/chat_repository.dart';
+import 'widgets/chat_groups_section.dart';
 import 'widgets/chat_widgets.dart';
 import 'widgets/compose_chat.dart';
 
@@ -307,6 +308,7 @@ class _InboxState extends ConsumerState<_Inbox> {
                           ChatListRow(row, onTap: () => open(row)),
                       ] else ...[
                         const SizedBox(height: 14),
+                        ChatGroupsSection(onOpen: open),
                         for (final row in groups)
                           ChatListRow(row, group: true, onTap: () => open(row)),
                         if (groups.isEmpty)

@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/config/environment.dart';
+import '../../admin/application/routine_dates.dart';
+import '../../admin/domain/admin.dart';
 import '../../approvals/application/approvals_controller.dart';
 import '../../attendance/application/attendance_controller.dart';
 import '../../attendance/domain/attendance.dart';
@@ -164,6 +166,7 @@ final calendarItemsProvider =
           : null;
       final reviews = business ? ref.watch(approvalsProvider) : null;
       final projects = business ? ref.watch(projectsProvider).value : null;
+      final routines = ref.watch(myRoutineDatesProvider).value;
       final clocks = ref.watch(attendanceHistoryProvider).value;
       final month = ref.watch(attendanceMonthProvider).value;
       final now = DateTime.now();
@@ -209,6 +212,15 @@ final calendarItemsProvider =
               detail: t.assignee?.name ?? '',
               task: t,
             ),
+        for (final r in routines ?? const <RoutineDue>[])
+          CalendarItem(
+            id: 'rt-${r.routineId}-${r.at.toIso8601String()}',
+            kind: CalendarKind.routine,
+            title: r.title,
+            start: r.at,
+            detail: r.overdue ? 'overdue' : '',
+            routine: r.kind,
+          ),
         if (birthdays.value case final calendar?) ...[
           for (final p in calendar.members)
             _birthday('bd-${p.id}', p.name, p.daysAway),

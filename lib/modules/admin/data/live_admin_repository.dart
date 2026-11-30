@@ -56,6 +56,7 @@ class LiveAdminRepository
     final name = _name(user);
     return WorkspaceMember(
       id: m['id'] as String,
+      userId: user['id'] as String? ?? '',
       name: name.isEmpty ? user['email'] as String : name,
       email: user['email'] as String? ?? '',
       role: MemberRole.values.byName(m['role'] as String),
@@ -227,6 +228,7 @@ class LiveAdminRepository
       final game = w['gamification'] as _Json? ?? const {};
       return WorkspaceSettings(
         name: w['name'] as String? ?? '',
+        logo: w['logo'] as String?,
         industry: w['industry'] as String? ?? '',
         timezone: w['timezone'] as String? ?? 'Africa/Lagos',
         start: w['working_hours_start'] as String? ?? '09:00',
@@ -240,6 +242,30 @@ class LiveAdminRepository
         board: game['board'] != false,
       );
     });
+  }
+
+  @override
+  Future<WorkspaceSettings> rename(String name) async {
+    accountPayload(
+      await _network.put<Object>(
+        '/workspace/update-workspace/$_ws/',
+        data: {'name': name},
+      ),
+    );
+    return settings();
+  }
+
+  @override
+  Future<WorkspaceSettings> setLogo(String path, String fileName) async {
+    accountPayload(
+      await _network.post<Object>(
+        '/workspace/set-logo/$_ws/',
+        data: FormData.fromMap({
+          'file': await MultipartFile.fromFile(path, filename: fileName),
+        }),
+      ),
+    );
+    return settings();
   }
 
   @override

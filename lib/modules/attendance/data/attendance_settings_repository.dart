@@ -131,8 +131,8 @@ class MockAttendanceSettingsRepository implements AttendanceSettingsRepository {
   @override
   Future<AttendanceSettings> save(AttendanceSettings settings) async =>
       _saved = AttendanceSettings({
-        ...settings.toRequest(),
-        'exempt': <Object>[],
+        ...settings.toRequest()..remove('exempt_ids'),
+        'exempt': settings.doc['exempt'] ?? <Object>[],
         'can_edit': true,
       });
 }

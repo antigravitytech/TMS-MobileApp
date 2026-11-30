@@ -165,7 +165,9 @@
       "days": "Ụbọchị ọrụ",
       "holiday_date": "Ụbọchị",
       "add": "Tinye",
-      "remove": "Wepụ"
+      "remove": "Wepụ",
+      "location_address": "Adreesị (ọ bụghị iwu)",
+      "done": "Emechara"
     }
   },
   "birthdays": {
@@ -368,7 +370,9 @@
       "unpin": "Wepụ nrapado",
       "pinned": "Arapado",
       "save": "Chekwaa",
-      "deleted": "Ehichapụla ozi"
+      "deleted": "Ehichapụla ozi",
+      "reply": "Zaa",
+      "reply_thread": "Zaa n'eriri"
     },
     "details": {
       "title": "Nkọwa",
@@ -376,7 +380,32 @@
       "notify": "Ọkwa",
       "notify_all": "Ozi niile",
       "notify_muted": "Emechiri ụda",
-      "files": "Faịlụ"
+      "files": "Faịlụ",
+      "tasks": "Ọrụ ejikọtara"
+    },
+    "thread": {
+      "title": "Eriri mkparịta ụka",
+      "reply_hint": "Zaa n'eriri…",
+      "send": "Zipu azịza",
+      "cancel_reply": "Kagbuo azịza",
+      "message": "Ozi"
+    },
+    "groups": {
+      "title": "Otu",
+      "view": "Nlele",
+      "save": "Chekwaa",
+      "saved": "Echekwala",
+      "create": "Mepụta",
+      "name": "Aha otu",
+      "about": "Nkọwa (ọ bụghị iwu)",
+      "add_people": "Tinye ndị mmadụ",
+      "search_people": "Chọọ ndị mmadụ",
+      "private_tag": "Nzuzo",
+      "public_tag": "Ọha",
+      "join": "Sonye n'otu",
+      "channel_name": "Aha ọwa",
+      "people_title": "Ndị mmadụ",
+      "owner": "Onye nwe ya"
     }
   },
   "common": {
@@ -3641,7 +3670,8 @@
       "reminder": "Ncheta",
       "task": "ọrụ",
       "birthday": "Ụbọchị ọmụmụ",
-      "milestone": "Nkeji"
+      "milestone": "Nkeji",
+      "routine": "Ọrụ oge niile"
     },
     "kind": {
       "reminder": "Ncheta",
@@ -3824,7 +3854,8 @@
       "board_body": "Gosi ndị 5 kacha elu na dashbọọdụ",
       "save": "Chekwaa mgbanwe",
       "saved": "Echekwala ntọala ebe ọrụ",
-      "need_day": "Họrọ opekempe otu ụbọchị ọrụ"
+      "need_day": "Họrọ opekempe otu ụbọchị ọrụ",
+      "logo_saved": "Emelitela akara"
     },
     "try_again": "Nwaa ọzọ",
     "org": {

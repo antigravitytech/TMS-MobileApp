@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/services/browser_service.dart';
 import '../../../../router/tms_routes.dart';
+import '../../../admin/domain/admin.dart' show RoutineKind;
 import '../../../../shared/design/design_tokens.dart';
 import '../../../../shared/design/design_widgets.dart';
 import '../../../../shared/design/tms_icons.dart';
@@ -57,6 +58,9 @@ Future<void> showCalendarDetails(
       TmsRoute.task.open(context);
     case CalendarKind.review:
       TmsRoute.approvals.open(context);
+    case CalendarKind.routine:
+      (item.routine == RoutineKind.task ? TmsRoute.tasks : TmsRoute.reports)
+          .open(context);
     case CalendarKind.birthday:
       TmsRoute.birthdays.open(context);
     case CalendarKind.plan:
