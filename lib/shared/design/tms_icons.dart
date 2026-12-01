@@ -11,7 +11,8 @@ abstract final class TmsIcons {
   static const christmas = LucideIcons.treePine;
   static const minus = LucideIcons.minus;
   static const download = LucideIcons.download;
-  static const faceScan = Iconsax.scan_copy;
+  static const biometric = Iconsax.scan_copy;
+  static const fingerprint = Iconsax.finger_scan_copy;
   static const flag = Iconsax.flag_copy;
   static const monitor = Iconsax.monitor_copy;
   static const wedding = Iconsax.lovely_copy;
@@ -55,6 +56,8 @@ abstract final class TmsIcons {
   static const card = Iconsax.card_copy;
   static const book = Iconsax.book_copy;
   static const chat = Iconsax.message_copy;
+  static const chatAdd = Iconsax.message_add_copy;
+  static const comment = Iconsax.message_text_copy;
   static const checkCircle = Iconsax.tick_circle_copy;
   static const checkCircleFilled = Iconsax.tick_circle;
   static const checkSquare = Iconsax.tick_square_copy;

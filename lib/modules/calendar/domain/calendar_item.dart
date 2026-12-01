@@ -12,6 +12,7 @@ enum CalendarKind {
   routine,
   birthday,
   plan,
+  project,
   milestone,
   clock,
   holiday,
@@ -53,6 +54,13 @@ class Meeting {
     this.link = '',
     this.note = '',
     this.cancelled = false,
+    this.conversationId,
+    this.serverStatus,
+    this.canRespond,
+    this.canResolve,
+    this.canCancel,
+    this.isOrganizer,
+    this.myResponse,
     this.proposal,
   });
 
@@ -62,9 +70,14 @@ class Meeting {
   /// Everyone invited, including me, by name, with their answer.
   final Map<String, MeetingResponse> people;
   final bool cancelled;
+  final String? conversationId;
+  final MeetingStatus? serverStatus;
+  final bool? canRespond, canResolve, canCancel, isOrganizer;
+  final MeetingResponse? myResponse;
   final MeetingProposal? proposal;
 
   MeetingStatus get status {
+    if (serverStatus != null) return serverStatus!;
     if (cancelled) return MeetingStatus.cancelled;
     final answers = people.values;
     if (answers.isNotEmpty &&
@@ -116,6 +129,9 @@ class CalendarItem {
     required this.title,
     required this.start,
     this.end,
+    this.day,
+    this.status,
+    this.done = false,
     this.allDay = false,
     this.detail = '',
     this.meeting,
@@ -131,6 +147,9 @@ class CalendarItem {
   final CalendarKind kind;
   final DateTime start;
   final DateTime? end;
+  final DateTime? day;
+  final String? status;
+  final bool done;
   final bool allDay;
 
   /// A short line under the title, such as a project or a place.
@@ -148,8 +167,10 @@ class CalendarItem {
   /// A routine's kind: a report opens Reports, a task opens Tasks.
   final RoutineKind? routine;
 
-  bool on(DateTime day) =>
-      start.year == day.year &&
-      start.month == day.month &&
-      start.day == day.day;
+  bool on(DateTime date) {
+    final bucket = day ?? start;
+    return bucket.year == date.year &&
+        bucket.month == date.month &&
+        bucket.day == date.day;
+  }
 }

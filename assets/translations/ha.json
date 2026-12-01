@@ -1121,7 +1121,7 @@
     "reviews_mentions": "Dubawa & ambato",
     "sounds_vibration": "Sauti & girgiza",
     "system": "Tsari",
-    "unlock_with_face_id": "Buɗe da Face ID",
+    "biometrics": {"title": "Buɗe da sawun yatsa ko fuska"},
     "birthday_detail": "{date} · abokan aiki suna ganin rana da wata",
     "birthday_private": "{date} · kai kaɗai kake gani",
     "birthday_not_set": "Ba a saita ba",

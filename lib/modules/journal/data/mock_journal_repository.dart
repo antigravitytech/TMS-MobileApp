@@ -53,6 +53,19 @@ class MockJournalRepository implements JournalRepository {
   }();
 
   @override
+  Future<JournalNote> byId(String id) async =>
+      _notes.firstWhere((n) => n.id == id);
+  @override
+  Future<JournalNote> clearReminder(
+    JournalNote note, {
+    required bool dismiss,
+  }) => update(note, (
+    title: note.title,
+    body: note.body,
+    color: note.color,
+    remindAt: null,
+  ));
+  @override
   Future<List<JournalNote>> notes() async => List.of(_notes);
 
   @override

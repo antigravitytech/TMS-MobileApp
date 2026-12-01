@@ -8,33 +8,35 @@ List<Widget> _overview(BuildContext context, ProjectDetail p, HealthCheck h) {
   final attention = needsAttention(p, today);
   return [
     _Outcome(project: p),
-    Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: 10,
-      children: [
-        Expanded(
-          child: _Stat(
-            label: context.tr('project.accepted_delivery'),
-            value: '${total == 0 ? 0 : (accepted * 100 / total).round()}%',
-            note: context.tr(
-              'project.delivery_note',
-              namedArgs: {
-                'n': '$accepted',
-                'of': '$total',
-                'tasks': '${tasksDonePercent(p)}',
-              },
+    IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 10,
+        children: [
+          Expanded(
+            child: _Stat(
+              label: context.tr('project.accepted_delivery'),
+              value: '${total == 0 ? 0 : (accepted * 100 / total).round()}%',
+              note: context.tr(
+                'project.delivery_note',
+                namedArgs: {
+                  'n': '$accepted',
+                  'of': '$total',
+                  'tasks': '${tasksDonePercent(p)}',
+                },
+              ),
             ),
           ),
-        ),
-        Expanded(
-          child: _Stat(
-            label: context.tr('project.needs_attention'),
-            value: '$attention',
-            color: attention > 0 ? DesignColor.amber : null,
-            note: context.tr('project.needs_attention_hint'),
+          Expanded(
+            child: _Stat(
+              label: context.tr('project.needs_attention'),
+              value: '$attention',
+              color: attention > 0 ? DesignColor.amber : null,
+              note: context.tr('project.needs_attention_hint'),
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     ),
     _Stat(
       label: context.tr('project.next_milestone'),
@@ -194,6 +196,7 @@ class _Stat extends StatelessWidget {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       spacing: 4,
+      mainAxisAlignment: .center,
       children: [
         DesignLabel(label),
         Text(

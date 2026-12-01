@@ -21,13 +21,19 @@ final calendarPeopleProvider = FutureProvider.autoDispose<CalendarPeople>((
     final options = await ref
         .watch(tasksRepositoryProvider)
         .options(include: const {TaskOption.people});
+    final ids = <String, String>{
+      for (final p in options.people)
+        if (p.id != account?.id)
+          (options.people.where((other) => other.name == p.name).length > 1
+                  ? '${p.name} (${p.id})'
+                  : p.name):
+              p.id,
+    };
     return (
+      ids: ids,
       scope: workspace?.id ?? '',
       me: me,
-      people: [
-        for (final p in options.people)
-          if (p.name != me) p.name,
-      ],
+      people: ids.keys.toList(),
     );
   }
   final preview = ref.watch(workspacePreviewProvider);
@@ -40,6 +46,7 @@ final calendarPeopleProvider = FutureProvider.autoDispose<CalendarPeople>((
         .watch(tasksRepositoryProvider)
         .options(include: const {TaskOption.people});
     return (
+      ids: const <String, String>{},
       scope: space?.id ?? 'business',
       me: previewName,
       people: [for (final p in options.people) p.name],
@@ -47,7 +54,12 @@ final calendarPeopleProvider = FutureProvider.autoDispose<CalendarPeople>((
   }
   final me = _localMe(space) ?? previewName;
   final people = _localPeople(space).where((p) => p != me).toList();
-  return (scope: space.id, me: me, people: people);
+  return (
+    ids: const <String, String>{},
+    scope: space.id,
+    me: me,
+    people: people,
+  );
 });
 
 /// The head of the house is the family preview's signed-in person.

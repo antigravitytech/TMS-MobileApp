@@ -39,6 +39,9 @@ class _LiveThreadState extends ConsumerState<_LiveThread> {
   ({String trigger, String query, int start})? trigger;
 
   void _onInput() {
+    ref
+        .read(realtimeProvider)
+        ?.typing(widget.peer.id, input.text.trim().isNotEmpty);
     final next = _composerTrigger(input.value);
     if (next != trigger) setState(() => trigger = next);
   }
@@ -122,6 +125,12 @@ class _LiveThreadState extends ConsumerState<_LiveThread> {
     final action = await _showComposerMenu(context);
     if (!mounted) return;
     switch (action) {
+      case _ComposerAction.meeting:
+        await showBookMeetingSheet(
+          context,
+          day: DateTime.now(),
+          conversationId: widget.peer.id,
+        );
       case _ComposerAction.attach:
         await _attach();
       case _ComposerAction.task:
@@ -201,6 +210,9 @@ class _LiveThreadState extends ConsumerState<_LiveThread> {
           children: [
             _ConversationHeader(
               peer: widget.peer,
+              status: ref.watch(conversationTypingProvider(widget.peer.id))
+                  ? context.tr('chat.typing')
+                  : null,
               call: false,
               onDetails: () => _showChatDetails(context, widget.peer),
             ),

@@ -59,17 +59,10 @@ Widget _tabState<T>(
   WidgetRef ref,
   AsyncValue<List<T>> value,
   ProviderOrFamily provider,
-  Widget Function(List<T>) data,
-) => switch (value) {
-  AsyncValue(value: final rows?) =>
-    rows.isEmpty
-        ? Padding(
-            padding: const EdgeInsets.symmetric(vertical: 20),
-            child: Center(
-              child: DesignLabel(context.tr('common.nothing_here')),
-            ),
-          )
-        : data(rows),
+  Widget Function(List<T>) data, {
+  required Widget empty,
+}) => switch (value) {
+  AsyncValue(value: final rows?) => rows.isEmpty ? empty : data(rows),
   AsyncValue(:final error?) => Column(
     spacing: 10,
     children: [
@@ -115,6 +108,11 @@ class _ActivityPanel extends ConsumerWidget {
     ref,
     ref.watch(taskActivityProvider(task)),
     taskActivityProvider(task),
+    empty: DesignEmpty(
+      context.tr('tasks.empty.activity_title'),
+      context.tr('tasks.empty.activity_body'),
+      icon: TmsIcons.history,
+    ),
     (rows) => Column(
       children: [
         for (final (index, a) in rows.indexed)

@@ -21,6 +21,8 @@ final journalRepositoryProvider = Provider<JournalRepository>((ref) {
 abstract class JournalRepository {
   /// My active notes, pinned first then most recently changed.
   Future<List<JournalNote>> notes();
+  Future<JournalNote> byId(String id);
+  Future<JournalNote> clearReminder(JournalNote note, {required bool dismiss});
   Future<JournalNote> create(NoteDraft draft);
   Future<JournalNote> pin(JournalNote note, bool pinned);
 

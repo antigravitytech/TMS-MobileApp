@@ -118,8 +118,14 @@ class MockGuestVisitsRepository implements GuestVisitsRepository {
   }
 
   @override
-  Future<VisitCapabilities> capabilities() async =>
-      (checkout: true, flag: true, voidVisit: true, delete: true, export: true);
+  Future<VisitCapabilities> capabilities() async => (
+    view: true,
+    checkout: true,
+    flag: true,
+    voidVisit: true,
+    delete: true,
+    export: true,
+  );
 
   bool _matches(GuestVisit v, VisitFilter f) {
     final day = DateTime(v.checkInAt.year, v.checkInAt.month, v.checkInAt.day);

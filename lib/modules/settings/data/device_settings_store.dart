@@ -24,6 +24,13 @@ Future<void> writeDeviceJson(String key, Object value) =>
 abstract final class DeviceSettingsStore {
   static const _alerts = 'settings.alerts';
   static const _blocked = 'settings.blocked_people';
+  static const _biometricUnlock = 'settings.biometric_unlock';
+
+  static bool biometricUnlock() =>
+      SharedPreferencesService.getBool(key: _biometricUnlock);
+
+  static Future<void> saveBiometricUnlock(bool value) =>
+      SharedPreferencesService.setBool(key: _biometricUnlock, value: value);
 
   /// The old Settings switch that the sounds page replaced.
   static const _legacySound = 'settings.notice.sounds_vibration';

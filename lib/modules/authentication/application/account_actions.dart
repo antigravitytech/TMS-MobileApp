@@ -70,15 +70,21 @@ class AccountActions {
 
     switch (action) {
       case AccountAction.register:
-        final account = await _repository.signup({
-          ...signup,
-          'first_name': first,
-          'last_name': fields['last_name']?.trim(),
-          'email': email,
-          'password': password,
-          if (fields['phone']?.trim() case final phone? when phone.isNotEmpty)
-            'phone': phone,
-        });
+        Account account;
+        try {
+          account = await _repository.signup({
+            ...signup,
+            'first_name': first,
+            'last_name': fields['last_name']?.trim(),
+            'email': email,
+            'password': password,
+            if (fields['phone']?.trim() case final phone? when phone.isNotEmpty)
+              'phone': phone,
+          });
+        } on AccountFailure catch (error) {
+          if (error.type != NetworkFailureType.conflict) rethrow;
+          account = await _resumeSignup(email, password);
+        }
         _session.update(account, newSession: true);
         await OnboardingProgress(account.id).save('profile');
       case AccountAction.recover:
@@ -111,6 +117,21 @@ class AccountActions {
         await _session.signOut();
       case AccountAction.unsubscribe:
         await _repository.unsubscribe(email);
+    }
+  }
+
+  /// The server already has an account for [email]: usually this person's
+  /// own unfinished sign-up after going back or restarting the app. The same
+  /// password resumes it; anything else means the email belongs to someone.
+  Future<Account> _resumeSignup(String email, String password) async {
+    try {
+      return await _repository.signIn(email, password, true, Duration.zero);
+    } on AccountFailure catch (error) {
+      if (error.type != NetworkFailureType.unauthorized) rethrow;
+      throw const AccountFailure(
+        NetworkFailureType.conflict,
+        code: AccountFailure.emailRegistered,
+      );
     }
   }
 

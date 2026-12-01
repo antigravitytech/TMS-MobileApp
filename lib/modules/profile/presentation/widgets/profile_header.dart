@@ -58,7 +58,7 @@ class _ProfileHeader extends ConsumerWidget {
                   }
                 }),
                 action(
-                  TmsIcons.edit,
+                  TmsIcons.settings,
                   'common.edit_profile',
                   () => TmsRoute.settings.open(context),
                 ),

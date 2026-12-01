@@ -1,6 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sabi_pipu_tms/modules/calendar/application/calendar_controller.dart';
-import 'package:sabi_pipu_tms/modules/calendar/data/live_meetings_repository.dart';
 import 'package:sabi_pipu_tms/modules/calendar/data/mock_meetings_repository.dart';
 import 'package:sabi_pipu_tms/modules/calendar/domain/calendar_item.dart';
 
@@ -8,6 +7,7 @@ void main() {
   // A Monday, so the seeded meetings land on working days.
   final monday = DateTime(2026, 11, 30, 8);
   const people = (
+    ids: <String, String>{},
     scope: 'family',
     me: 'Ibrahim Musa',
     people: ['Funmi Ibrahim', 'Tobi Ibrahim', 'Kwame Mensah', 'Bisi Ola'],
@@ -140,15 +140,14 @@ void main() {
     });
 
     test('keep each workspace separate', () async {
-      final other = (scope: 'church', me: 'Pastor Ade', people: ['Grace']);
+      final other = (
+        ids: <String, String>{},
+        scope: 'church',
+        me: 'Pastor Ade',
+        people: ['Grace'],
+      );
       await repository.cancel(people, (await repository.list(people)).first);
       expect((await repository.list(other)).any((m) => m.cancelled), isFalse);
     });
-  });
-
-  test('live meetings are hidden until the backend has them', () async {
-    const live = LiveMeetingsRepository();
-    expect(live.supported, isFalse);
-    expect(await live.list(people), isEmpty);
   });
 }

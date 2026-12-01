@@ -22,6 +22,7 @@ class LiveNotification {
     required this.isRead,
     this.actorId,
     this.actorPhoto,
+    this.meetingId,
     this.taskId,
     this.conversationId,
     this.conversationWorkspaceId,
@@ -39,6 +40,7 @@ class LiveNotification {
       ].whereType<String>().join(' ').trim(),
       actorId: actor?['id'] as String?,
       actorPhoto: actor?['photo'] as String?,
+      meetingId: json['meeting_id'] as String?,
       taskId: json['task_id'] as String?,
       conversationId: json['conversation_id'] as String?,
       conversationWorkspaceId: json['conversation_workspace_id'] as String?,
@@ -50,6 +52,7 @@ class LiveNotification {
   final String id, message, kind, actor;
   final String? actorId,
       actorPhoto,
+      meetingId,
       taskId,
       conversationId,
       conversationWorkspaceId;
@@ -65,6 +68,7 @@ class LiveNotification {
           actor: actor,
           actorId: actorId,
           actorPhoto: actorPhoto,
+          meetingId: meetingId,
           taskId: taskId,
           conversationId: conversationId,
           conversationWorkspaceId: conversationWorkspaceId,

@@ -77,24 +77,25 @@ class _Requests extends StatelessWidget {
                   ],
                 ),
               ),
-              Row(
-                spacing: 8,
-                children: [
-                  Expanded(
-                    child: KitMiniButton(
-                      context.tr('calendar.meeting.accept'),
-                      primary: true,
-                      onPressed: () => onAnswer(m, MeetingResponse.accepted),
+              if (m.canResolve != true)
+                Row(
+                  spacing: 8,
+                  children: [
+                    Expanded(
+                      child: KitMiniButton(
+                        context.tr('calendar.meeting.accept'),
+                        primary: true,
+                        onPressed: () => onAnswer(m, MeetingResponse.accepted),
+                      ),
                     ),
-                  ),
-                  Expanded(
-                    child: KitMiniButton(
-                      context.tr('calendar.meeting.decline'),
-                      onPressed: () => onAnswer(m, MeetingResponse.declined),
+                    Expanded(
+                      child: KitMiniButton(
+                        context.tr('calendar.meeting.decline'),
+                        onPressed: () => onAnswer(m, MeetingResponse.declined),
+                      ),
                     ),
-                  ),
-                ],
-              ),
+                  ],
+                ),
             ],
           ),
       ],
@@ -230,7 +231,7 @@ class _AgendaRow extends StatelessWidget {
                                 'calendar.birthday_line',
                                 namedArgs: {'name': item.title},
                               ),
-                              CalendarKind.holiday =>
+                              CalendarKind.holiday when item.recordId == null =>
                                 item.title.isEmpty
                                     ? context.tr('calendar.holiday')
                                     : context.tr(
@@ -246,7 +247,7 @@ class _AgendaRow extends StatelessWidget {
                             style: TextStyle(
                               fontSize: 14.5,
                               fontWeight: FontWeight.w600,
-                              decoration: cancelled
+                              decoration: cancelled || item.done
                                   ? TextDecoration.lineThrough
                                   : null,
                             ),

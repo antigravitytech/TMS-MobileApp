@@ -26,9 +26,29 @@ class _Auth implements LiveAuthRepository {
     verified: verified,
   );
 
+  /// The email was registered by an earlier, unfinished sign-up.
+  String? registeredPassword;
+
   @override
   Future<Account> signup(Map<String, Object?> fields) async {
     signedUp = fields;
+    if (registeredPassword != null) {
+      throw const AccountFailure(NetworkFailureType.conflict);
+    }
+    return _account;
+  }
+
+  @override
+  Future<Account> signIn(
+    String email,
+    String password,
+    bool remember,
+    Duration delay,
+  ) async {
+    calls.add('sign in $email');
+    if (password != registeredPassword) {
+      throw const AccountFailure(NetworkFailureType.unauthorized);
+    }
     return _account;
   }
 
@@ -157,6 +177,37 @@ void main() {
     expect(c.read(profileSetupProvider).askWorkspace, isTrue);
     start(WorkspaceKind.family);
     expect(c.read(profileSetupProvider).askWorkspace, isFalse);
+  });
+
+  test(
+    'an unfinished sign-up for the email resumes with its password',
+    () async {
+      start(WorkspaceKind.family);
+      auth.registeredPassword = 'longenough';
+      expect(await fill().advance(), ProfileSetupResult.stay);
+      expect(auth.calls, ['sign in ada@acme.test']);
+      expect(step(), ProfileSetupStep.verify);
+      expect(c.read(pendingSignupProvider), isNull);
+    },
+  );
+
+  test('a resumed sign-up that is already verified skips the code', () async {
+    start(WorkspaceKind.family);
+    auth
+      ..registeredPassword = 'longenough'
+      ..verified = true;
+    await fill().advance();
+    expect(step(), ProfileSetupStep.birthday);
+  });
+
+  test('an email someone else registered says so and stays', () async {
+    start(WorkspaceKind.business);
+    auth.registeredPassword = 'someone-elses';
+    final about = fill();
+    expect(await about.advance(), ProfileSetupResult.accountFailed);
+    expect(about.failure?.code, AccountFailure.emailRegistered);
+    expect(step(), ProfileSetupStep.profile);
+    expect(c.read(pendingSignupProvider), isNotNull);
   });
 
   test('a short password or bad email sends nothing', () async {

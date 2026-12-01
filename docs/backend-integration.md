@@ -129,10 +129,12 @@ Every integrated feature follows the same layers: screen → Riverpod controller
 | Coming up | `GET /task/list-tasks/{id}/?scope=mine&due=week&sort_by=due` |
 | Awaiting your review | `GET /task/list-approvals/{id}/?sort=oldest&page_size=10` |
 | Birthday banner | `GET /birthday/get-feed/{id}/` |
-| Daily report | `GET /routine/list-my-routines/{id}/`, `GET /routine/get-routine/{routine_id}/`, `POST /routine/submit-log/{routine_id}/` |
+| Daily report | `GET /routine/list-my-routines/{id}/`, `GET /routine/get-routine/{routine_id}/`, `POST /routine/submit-log/{routine_id}/` `{ occurrence_date, answers, files?, file_ids? }`, `POST /routine/upload-attachment/{routine_id}/` (multipart `file`, only when `allow_attachments`), `POST /file/upload/{id}/` (an image placed in an answer as `![name](url)`) |
 | Team today | `GET /routine/list-summaries/{id}/?days=1` |
 | Chat tab badge | `GET /chat/get-unread-summary/{id}/` |
 | Bell badge | `GET /notification/get-unread-count/{id}/` |
+
+**Log report sheet** (`presentation/widgets/report_log_sheet.dart`, `report_log_fields.dart`, state in `application/report_log.dart`) follows the web `RoutineLogDialog`: the routine title with “Today · due 5:00 PM”, a catch-up banner for an earlier day (the button becomes Log late), questions in `position` order with a red asterisk on required ones, long and short answers with an Image action, numbers, choice chips and a 1–5 rating, and Attach files (optional) with removable rows. Blank answers are left out; number and rating answers are sent as numbers. **Gap:** the routines doc doesn't list `file_ids` on `submit-log`. The app sends it as the web does, so the backend should confirm that it binds inline images; otherwise they stay orphaned uploads. Pasting a screenshot from the clipboard isn't supported; the image is picked from the gallery.
 
 Home refreshes every 60 s while it's on screen and the app is in the foreground. Pull to refresh also reloads it.
 
@@ -695,7 +697,7 @@ Sending uses `WorkspacePreview.sendReport`, so Home sees it. It makes no network
 | Layer | File | Role |
 |---|---|---|
 | Models | `domain/calendar_item.dart` | `CalendarItem` (one dated row from any feature), `CalendarKind`, `Meeting` with each person's `MeetingResponse`, a suggested time (`MeetingProposal`) and `MeetingDraft`. |
-| Repository | `data/meetings_repository.dart` with `mock_meetings_repository.dart` and `live_meetings_repository.dart` | `MeetingsRepository` and `meetingsRepositoryProvider`. Only meetings belong to the calendar; every other row comes from its own feature. |
+| Repository | `data/meetings_repository.dart` with `mock_meetings_repository.dart` and `live_meetings_repository.dart` | `MeetingsRepository` and `meetingsRepositoryProvider`. The live calendar reads its aggregate through `data/calendar_reads.dart`. Mock mode aggregates feature records locally. |
 | Controllers | `application/calendar_controller.dart`, `application/calendar_people.dart` | `meetingsProvider` books, answers, suggests a time, takes or keeps a suggestion and cancels. `calendarItemsProvider` merges meetings, journal reminders, my tasks, reviews, my routine due dates, birthdays, project milestones (Business), my clock-ins, holidays and, in mock mode, dated workspace records. Holidays come from the attendance month's holiday days, plus Nigeria's fixed-date public holidays for this year and next. `freeSlots` finds open times. `calendarPeopleProvider` gives me and the people I can book. |
 | Screen | `presentation/calendar_screen.dart` and its widgets | Month and week views with kind dots, kind filter chips, the day agenda, meeting requests, the meeting and reminder sheets, Book a meeting and Add a reminder. |
 
@@ -705,26 +707,19 @@ Sending uses `WorkspacePreview.sendReport`, so Home sees it. It makes no network
 
 ### Live mode
 
-- **Reminders:** a reminder is a journal note with `remind_at`, so it uses the Journal endpoints. Mark as done and Remove clear the reminder.
-- **Tasks, reviews and birthdays:** loaded by their own controllers (`tasksListProvider(TaskScope.mine)`, `approvalsProvider`, `birthdaysProvider`).
-- **Routines:** `GET /routine/list-my-routines/{workspace_id}/` (`myRoutineDatesProvider`) gives:
-  - today's occurrence unless it's logged,
-  - catch-up dates, marked overdue,
-  - the next occurrence.
+The month and week grids read the personal workspace feed from `GET /calendar/get-feed/{workspace_id}/`. The request covers the six-week grid. Rows are grouped by the server’s workspace-local date. Completed records, project deadlines and observed holidays come from the feed. Local aggregation and seeded holidays apply to mock mode.
 
-  Each is placed at the routine's due time. A report routine opens Reports, and a task routine opens Tasks. Mock mode works the dates out from the seeded routines' frequency.
-- **Milestones, clock-ins and holidays:** `projectsProvider` deliverable dates, `attendanceHistoryProvider` records and `attendanceMonthProvider` holiday days. A milestone opens the project, and a clock-in opens Attendance.
-- **People:** `options(include: {people})` from the tasks repository.
-- **Routing:** `calendar` is on the live router allowlist.
+The request banner uses `list-meetings`. Meeting details use `get-meeting` and the caller-specific response, proposal and cancellation permissions. Booking uses member IDs, the first invitee’s attendance availability and UTC timestamps. Booking from a conversation includes its ID. Meeting actions use `create-meeting`, `respond-meeting`, `resolve-proposal` and `cancel-meeting`. The feed refreshes after writes and on a 30-second timer. A calendar notification opens the referenced meeting.
 
-### Tests
+Reminder creation, editing, clearing and dismissal use the Journal API. The calendar fetches an individual note by ID before opening its reminder sheet.
 
-[`test/modules/calendar/calendar_test.dart`](../test/modules/calendar/calendar_test.dart) covers free slots (clashes, cancelled meetings, weekends, the past), the seeded request, answering, suggesting, moving and cancelling, booking, per-workspace mock state and the hidden live meetings.
+### Verification and remaining work
 
-### Not yet integrated
+Calendar tests cover mock workspace isolation, live meeting payloads, availability, workspace date bucketing, routine kinds and milestone project references. The business route smoke test opens the booking and visitor invitation sheets.
 
-- **Meetings:** the backend has no meetings API. `LiveMeetingsRepository.supported` is false, so live mode hides Book a meeting and meeting requests.
-- **Moveable holidays:** they only show for months the attendance calendar has loaded.
+A project or milestone row opens its project from `ref_id` (a milestone's `ref_id` is its project, and its subtitle is the project name). A routine row reads its kind from `status` (`report` opens Reports and `task` opens Tasks).
+
+Still open: routine occurrences, birthdays and attendance records open their feature landing screens, not the specific occurrence, wish card or attendance record. The availability picker also renders busy intervals, using the label only when the server supplies it.
 
 ## Workspace admin
 
@@ -896,11 +891,10 @@ The desk and settings forms check what the server checks (a 2–60 character nam
 
 ### Not yet integrated
 
-- **Not on mobile yet:**
-  - choosing a desk or host, party size, guest phone;
-  - cancelling a pass;
-  - hold times other than 10 minutes.
-- **Share link:** the public pass page link (`/pass/{code}`) and sharing it.
+The host invite supports desk, guest phone and party size. Walk-ins can select a host. Host answers support a note and a hold of 1–240 minutes. The Today section opens additional status actions. The desk accepts a code or a scanned pass URL, sorts the queue by status, and plays the configured notification tone on arrival decisions.
+
+Guests open `/pass/:code` without signing in. Public reads and actions explicitly omit the bearer token. The page polls every eight seconds and refetches after arrival or departure. Set `PUBLIC_WEB_URL` to the deployed HTTPS **frontend** origin to enable shareable QR links and WhatsApp sharing. Without a configured origin the QR contains the pass path. The desk can scan with the camera on supported platforms. Deployment association for universal/app links and real-camera verification remain outstanding.
+
 - **Self check-in:** live updates over `stream-visits` (the roll call refreshes every 15 seconds instead), the reason and host filters, a location's own visits, visit detail (`get-visit`), and pages past 100 visits.
 
 ## Profile & Settings
@@ -1448,9 +1442,9 @@ exercises reopening the creation sheet and retrying.
 - **Badge:** `@` when `mention_count > 0`, otherwise the unread count.
 - **Time:** the last message's time, shown as relative time.
 
-**Polling:** there is no realtime channel yet. Live mode refreshes the inbox every 15 s and an open conversation every 5 s, the same intervals as the web sample's `CHAT_POLL`. Polled messages are merged by id. After sending or reading, the inbox is refreshed so badges update.
+**Realtime.** Native live sessions connect to `/ws/` with the access token in the handshake header. The service deduplicates event IDs, sends heartbeats and reconnects after transient disconnects. Chat and notification events refresh the corresponding HTTP state. Presence events refresh member and profile providers. Typing frames expire per conversation. HTTP polling remains available when the socket is offline.
 
-**Realtime-only features:** the API has no typing, presence or calls yet, so live threads hide the typing indicator, online dots and call button.
+**Remaining verification.** Exercise two signed-in devices against a deployed backend for presence transitions, token expiry, reconnect resync, missed-message recovery and badge counts. Exhaustive presence rendering across directory, team and project rows and retaining unsent drafts during event-driven thread refresh need verification. Audio/video calling has no documented backend contract.
 
 **Errors:** failures show a toast or a "Try again" state with the translated network error. Live data never falls back to mock data. Provider-level retry is off because the network layer already retries.
 
@@ -1711,7 +1705,7 @@ The profile pages are then: **About you (2 of 4) → Verify your email (3 of 4) 
 **About you:**
 - **Kept:** the photo and colour picker, and the "What do you do here?" chips.
 - **Text fields:** First name, Last name, Work email, Phone (optional), and Password with a show/hide toggle.
-- **Creating the account:** Continue sends `POST /auth/signup/` with these fields and the workspace Setup held in `pendingSignupProvider`. A chosen photo is then uploaded.
+- **Creating the account:** Continue sends `POST /auth/signup/` with these fields and the workspace Setup held in `pendingSignupProvider`. A chosen photo is then uploaded. If the server answers `409` (the email is registered, usually by the same person's unfinished sign-up after going back or restarting), the app signs in with the entered email and password and resumes that account's setup, skipping Verify when the email is already confirmed. If that password doesn't open the account, About you stays open with “This email already has an account. Sign in to continue, or use a different email.” The backend has no endpoint to delete an unfinished account, so the app can't discard it; a resumed account keeps the workspace from the first attempt.
 - **Validation:** the email must be valid and the password 8–128 characters.
 - **No skipping:** Skip is hidden while creating an account.
 - **New users load nothing:** opening "About you" makes no request.
@@ -2421,7 +2415,7 @@ unchanged.
 
 **Not yet integrated**
 
-- The public guest page (`/visitor/public-pass/`), QR codes for estate passes,
+- QR codes for estate passes,
   and desk set-up (`save-desk`, `delete-desk`) for admins.
 
 ## Specials · Church services, rosters and attendance

@@ -15,12 +15,13 @@ class _TaskGroupTabs extends StatelessWidget {
   Widget build(BuildContext context) => SingleChildScrollView(
     scrollDirection: Axis.horizontal,
     child: Row(
+      spacing: 20,
       children: [
         for (var i = 0; i < labels.length; i++)
           InkWell(
             onTap: () => onChanged(i),
             child: Container(
-              padding: const EdgeInsets.fromLTRB(0, 10, 22, 12),
+              padding: const EdgeInsets.fromLTRB(0, 10, 0, 12),
               decoration: BoxDecoration(
                 border: Border(
                   bottom: BorderSide(

@@ -310,13 +310,18 @@ class ProfileSetupNotifier extends Notifier<ProfileSetupState> {
         ref.read(accountSessionProvider.notifier).update(account);
       }
     }
-    final accountId = ref.read(accountSessionProvider)?.id;
-    if (accountId != null) await OnboardingProgress(accountId).save('verify');
+    // A resumed sign-up may have confirmed its email already.
+    final account = ref.read(accountSessionProvider);
+    final next = account?.verified == true
+        ? ProfileSetupStep.birthday
+        : ProfileSetupStep.verify;
+    if (account != null) await OnboardingProgress(account.id).save(next.name);
     if (ref.mounted) {
       state = state.copyWith(
-        step: ProfileSetupStep.verify,
+        step: next,
         withAccount: false,
         askWorkspace: false,
+        verified: next == ProfileSetupStep.birthday,
       );
     }
     return ProfileSetupResult.stay;

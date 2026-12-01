@@ -7,6 +7,7 @@ class AppEnvironment {
     this.source = DataSource.mock,
     this.apiBaseUrl = '',
     this.oauthRedirectUri = '',
+    this.publicWebUrl = '',
   });
 
   factory AppEnvironment.fromDefines() {
@@ -19,6 +20,7 @@ class AppEnvironment {
         source: DataSource.live,
         apiBaseUrl: apiBaseUrl,
         oauthRedirectUri: oauthRedirectUri,
+        publicWebUrl: const String.fromEnvironment('PUBLIC_WEB_URL'),
       ),
       _ => throw StateError('DATA_SOURCE must be mock or live'),
     };
@@ -27,6 +29,17 @@ class AppEnvironment {
   final DataSource source;
   final String apiBaseUrl;
   final String oauthRedirectUri;
+  final String publicWebUrl;
+  Uri passLink(String code) {
+    final route = Uri(pathSegments: ['', 'pass', code]);
+    final origin = Uri.tryParse(publicWebUrl);
+    return origin != null &&
+            origin.scheme == 'https' &&
+            origin.host.isNotEmpty &&
+            origin.userInfo.isEmpty
+        ? origin.resolveUri(route)
+        : route;
+  }
 
   Uri? get oauthCallback {
     final uri = Uri.tryParse(oauthRedirectUri);

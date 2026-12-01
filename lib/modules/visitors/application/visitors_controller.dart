@@ -37,16 +37,46 @@ class VisitorsController extends AsyncNotifier<List<VisitPass>> {
     }
   }
 
-  Future<VisitPass> invite(GuestInvite invite) async {
-    final pass = await guardSession(ref, () => _repository.invite(invite));
+  Future<VisitPass> invite(
+    GuestInvite invite, {
+    String? phone,
+    String? deskId,
+    int partySize = 1,
+  }) async {
+    final pass = await guardSession(
+      ref,
+      () => _repository.invite(
+        invite,
+        phone: phone,
+        deskId: deskId,
+        partySize: partySize,
+      ),
+    );
     if (ref.mounted) state = AsyncData([pass, ...?state.value]);
     return pass;
   }
 
-  Future<void> answer(VisitPass pass, GuestAnswer answer) async {
+  Future<void> act(VisitPass pass, PassAction action) async {
     final updated = await guardSession(
       ref,
-      () => _repository.answer(pass, answer),
+      () => _repository.act(pass, action),
+    );
+    if (!ref.mounted) return;
+    state = AsyncData([
+      for (final p in state.value ?? const <VisitPass>[])
+        p.id == updated.id ? updated : p,
+    ]);
+  }
+
+  Future<void> answer(
+    VisitPass pass,
+    GuestAnswer answer, {
+    int minutes = 10,
+    String note = '',
+  }) async {
+    final updated = await guardSession(
+      ref,
+      () => _repository.answer(pass, answer, minutes: minutes, note: note),
     );
     if (!ref.mounted) return;
     state = AsyncData([
@@ -99,7 +129,12 @@ class FrontDeskController extends AsyncNotifier<List<VisitPass>> {
 
   /// The pass with [code], also added to the list when it wasn't there.
   Future<VisitPass> find(String code) async {
-    final pass = await guardSession(ref, () => _repository.findPass(code));
+    final parts = Uri.tryParse(code.trim())?.pathSegments;
+    final value =
+        parts != null && parts.length >= 2 && parts[parts.length - 2] == 'pass'
+        ? parts.last
+        : code.trim();
+    final pass = await guardSession(ref, () => _repository.findPass(value));
     if (ref.mounted) _put(pass);
     return pass;
   }
@@ -118,6 +153,8 @@ class FrontDeskController extends AsyncNotifier<List<VisitPass>> {
     GuestInvite invite, {
     String? deskId,
     int partySize = 1,
+    String? phone,
+    String? hostId,
   }) async {
     final pass = await guardSession(
       ref,
@@ -125,6 +162,8 @@ class FrontDeskController extends AsyncNotifier<List<VisitPass>> {
         invite,
         deskId: deskId,
         walkIn: true,
+        phone: phone,
+        hostId: hostId,
         partySize: partySize,
       ),
     );

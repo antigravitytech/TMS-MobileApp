@@ -3,6 +3,7 @@ import 'package:easy_localization/easy_localization.dart';
 import '../../authentication/presentation/widgets/sign_out.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../core/services/device_auth_service.dart';
 import '../../../router/tms_routes.dart';
 import '../../../shared/design/design_tokens.dart';
 import '../../../shared/design/design_widgets.dart';
@@ -19,6 +20,7 @@ import '../application/profile_settings_controller.dart';
 import '../application/settings_controller.dart';
 import '../data/settings_repository.dart';
 import '../domain/app_language.dart';
+import 'widgets/biometric_unlock.dart';
 import 'widgets/settings_ui.dart';
 
 part 'widgets/settings_rows.dart';
@@ -33,7 +35,6 @@ class SettingsScreen extends ConsumerStatefulWidget {
 }
 
 class _SettingsScreenState extends ConsumerState<SettingsScreen> {
-  bool face = true;
   bool savingTheme = false;
   static const modes = [ThemeMode.dark, ThemeMode.light, ThemeMode.system];
 
@@ -213,19 +214,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                             ),
                             onTap: () => TmsRoute.language.open(context),
                           ),
-                          SettingsRow(
-                            title: context.tr('settings.unlock_with_face_id'),
-                            leading: const SettingsIcon(
-                              TmsIcons.faceScan,
-                              DesignColor.teal,
-                            ),
-                            trailing: SettingsToggle(
-                              label: context.tr('settings.unlock_with_face_id'),
-                              value: face,
-                              onChanged: (value) =>
-                                  setState(() => face = value),
-                            ),
-                          ),
+                          if (ref.watch(deviceAuthServiceProvider).supported)
+                            const BiometricUnlockSetting(),
                         ],
                       ),
                       gap,

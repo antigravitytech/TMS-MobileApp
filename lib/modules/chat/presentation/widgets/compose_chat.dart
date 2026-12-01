@@ -154,7 +154,10 @@ class _ComposeChatState extends ConsumerState<ComposeChat> {
                 child: ListView(
                   children: [
                     if (matches.isEmpty)
-                      DesignLabel(context.tr('chat.no_matches')),
+                      DesignLabel(
+                        context.tr('chat.no_matches'),
+                        centered: true,
+                      ),
                     for (final p in matches)
                       ListTile(
                         contentPadding: EdgeInsets.zero,

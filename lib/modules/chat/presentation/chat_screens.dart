@@ -164,7 +164,7 @@ class _InboxState extends ConsumerState<_Inbox> {
                         onPressed: () => TmsRoute.search.open(context),
                       ),
                       DesignIcon(
-                        icon: TmsIcons.edit,
+                        icon: TmsIcons.chatAdd,
                         label: context.tr('chat.new_conversation'),
                         onPressed: compose,
                       ),

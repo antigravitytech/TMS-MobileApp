@@ -181,7 +181,10 @@ class _Priority extends StatelessWidget {
       children: [
         DesignTitle(context.tr('project.priority')),
         if (actions.isEmpty)
-          DesignLabel(context.tr('project.pa_none'))
+          DesignCard(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
+            child: DesignLabel(context.tr('project.pa_none'), centered: true),
+          )
         else
           DesignSection(
             children: [

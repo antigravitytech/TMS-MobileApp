@@ -8,6 +8,8 @@ import '../../../shared/design/tms_icons.dart';
 import '../../../shared/kit/kit.dart';
 import '../../../shared/kit/kit_controls.dart';
 import '../../../shared/widgets/tms_button.dart';
+import '../../../shared/widgets/tms_qr_scanner.dart';
+import 'package:flutter/foundation.dart';
 import '../../../shared/widgets/tms_chip.dart';
 import '../../../shared/widgets/tms_form_section.dart';
 import '../../../shared/widgets/tms_text_field.dart';
@@ -15,6 +17,7 @@ import '../../../router/tms_routes.dart';
 import '../../admin/application/admin_controller.dart';
 import '../../tasks/presentation/tasks_screen.dart' show taskErrorMessage;
 import '../application/visitors_controller.dart';
+import '../../settings/application/device_settings_controller.dart';
 import '../domain/visit_pass.dart';
 
 part 'widgets/desk_pass_card.dart';
@@ -66,6 +69,23 @@ class _FrontDeskScreenState extends ConsumerState<FrontDeskScreen> {
 
   @override
   Widget build(BuildContext context) {
+    ref.listen(frontDeskProvider, (previous, next) {
+      final old = previous?.value;
+      if (old == null || next.value == null) return;
+      final statuses = {for (final p in old) p.id: p.status};
+      if (next.value!.any(
+            (p) =>
+                statuses.containsKey(p.id) &&
+                statuses[p.id] != p.status &&
+                {'hold_over', 'admitted', 'declined'}.contains(p.status),
+          ) &&
+          ref.read(alertPreferencesProvider).plays('notifications')) {
+        ref
+            .read(alertPreferencesProvider.notifier)
+            .preview('notifications')
+            .catchError((Object _) {});
+      }
+    });
     final async = ref.watch(frontDeskProvider);
     final passes = async.value;
     bool at(VisitPass p) => const {
@@ -75,14 +95,26 @@ class _FrontDeskScreenState extends ConsumerState<FrontDeskScreen> {
       'hold_over',
       'declined',
     }.contains(p.status);
+    const priority = [
+      'hold_over',
+      'admitted',
+      'waiting',
+      'on_hold',
+      'inside',
+      'declined',
+    ];
     final queue =
         [
           for (final p in passes ?? const <VisitPass>[])
             if (at(p)) p,
-        ]..sort(
-          (a, b) =>
-              (b.arrivedAt ?? b.validOn).compareTo(a.arrivedAt ?? a.validOn),
-        );
+        ]..sort((a, b) {
+          final order = priority
+              .indexOf(a.status)
+              .compareTo(priority.indexOf(b.status));
+          return order == 0
+              ? (b.arrivedAt ?? b.validOn).compareTo(a.arrivedAt ?? a.validOn)
+              : order;
+        });
     final expected = [
       for (final p in passes ?? const <VisitPass>[])
         if (p.status == 'expected') p,
@@ -96,7 +128,10 @@ class _FrontDeskScreenState extends ConsumerState<FrontDeskScreen> {
         if (p.arrivedAt != null) p,
     ]..sort((a, b) => b.arrivedAt!.compareTo(a.arrivedAt!));
     Widget list(List<VisitPass> items, String empty) => items.isEmpty
-        ? DesignLabel(context.tr(empty), centered: true)
+        ? DesignCard(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
+            child: DesignLabel(context.tr(empty), centered: true),
+          )
         : Column(
             spacing: 10,
             children: [
@@ -136,7 +171,7 @@ class _FrontDeskScreenState extends ConsumerState<FrontDeskScreen> {
             child: Center(child: CircularProgressIndicator()),
           )
         else if (passes == null) ...[
-          DesignLabel(deskError(context, async.error)),
+          DesignLabel(deskError(context, async.error), centered: true),
           DesignButton(
             context.tr('workspaces.try_again'),
             secondary: true,
@@ -152,6 +187,23 @@ class _FrontDeskScreenState extends ConsumerState<FrontDeskScreen> {
                   hint: context.tr('visitors.desk.code_hint'),
                 ),
               ),
+              if (kIsWeb ||
+                  {
+                    TargetPlatform.android,
+                    TargetPlatform.iOS,
+                    TargetPlatform.macOS,
+                  }.contains(defaultTargetPlatform))
+                KitIconButton(
+                  icon: TmsIcons.camera,
+                  tooltip: context.tr('visitors.public.scan'),
+                  onPressed: () async {
+                    final result = await scanGuestCode(context);
+                    if (result != null && mounted) {
+                      _code.text = result;
+                      await _find();
+                    }
+                  },
+                ),
               SizedBox(
                 width: 96,
                 child: DesignButton(

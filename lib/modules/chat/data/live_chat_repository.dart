@@ -1,7 +1,6 @@
 part of 'chat_repository.dart';
 
-/// Chat over the `/chat` API for the signed-in workspace. There is no
-/// realtime channel yet, so screens poll as the integration guide suggests.
+/// HTTP chat reads and writes, including polling fallback for realtime.
 class LiveChatRepository
     with _LiveChatComposer, _LiveChatActions, _LiveChatGroups
     implements ChatRepository {
@@ -104,7 +103,7 @@ class LiveChatRepository
             _color(person['id'] as String),
             _name(person),
             person['job_title'] as String? ?? '',
-            false,
+            person['presence'] != null && person['presence'] != 'offline',
             id: person['id'] as String,
           ),
       ],
@@ -246,7 +245,7 @@ class LiveChatRepository
     final unread = item['unread_count'] as int? ?? 0;
     return ChatRow(
       id: item['id'] as String,
-      kind: kind,
+      kind: kind, online:peer?['presence'] !=null && peer?['presence']!='offline',
       initials: kind == 'channel'
           ? (group?['glyph'] as String? ?? _initials(name))
           : _initials(name),

@@ -1,5 +1,11 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'dart:typed_data';
 
+import 'package:dio/dio.dart';
+import 'package:file_picker/file_picker.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:mime/mime.dart';
+
+import '../../../core/network/api_response.dart';
 import '../../../core/network/network_calls_repository.dart';
 import '../../authentication/domain/account.dart';
 import 'live_dashboard_data.dart';
@@ -97,17 +103,90 @@ class LiveHomeRepository {
     ),
   );
 
+  /// Submits one occurrence. [files] come from [uploadAttachment]; [fileIds]
+  /// bind images placed in the answers, as the web client sends them.
   Future<void> submitReport(
     String id,
     String date,
-    Map<String, Object> answers,
-  ) async {
+    Map<String, Object> answers, {
+    List<ReportFile> files = const [],
+    List<String> fileIds = const [],
+  }) async {
     accountPayload(
       await _network.post<Object?>(
         '/routine/submit-log/${Uri.encodeComponent(id)}/',
-        data: {'occurrence_date': date, 'answers': answers},
+        data: {
+          'occurrence_date': date,
+          'answers': answers,
+          if (files.isNotEmpty)
+            'files': [
+              for (final file in files) {'name': file.name, 'url': file.url},
+            ],
+          if (fileIds.isNotEmpty) 'file_ids': fileIds,
+        },
         withToken: true,
       ),
     );
   }
+
+  /// Uploads report evidence for a routine that allows attachments.
+  Future<ReportFile> uploadAttachment(String routineId, PlatformFile file) {
+    final path = file.path;
+    if (path == null) throw const AccountFailure(NetworkFailureType.unknown);
+    return _upload(
+      '/routine/upload-attachment/${Uri.encodeComponent(routineId)}/',
+      MultipartFile.fromFile(
+        path,
+        filename: file.name,
+        contentType: _type(lookupMimeType(file.name)),
+      ),
+      id: null,
+    );
+  }
+
+  /// Uploads an image to place in an answer as `![alt](url)`.
+  Future<ReportFile> uploadImage(String workspaceId, Uint8List bytes) {
+    final mime = lookupMimeType('', headerBytes: bytes) ?? 'image/jpeg';
+    return _upload(
+      '/file/upload/${Uri.encodeComponent(workspaceId)}/',
+      Future.value(
+        MultipartFile.fromBytes(
+          bytes,
+          filename: 'image.${extensionFromMime(mime) ?? 'jpg'}',
+          contentType: _type(mime),
+        ),
+      ),
+      id: 'file_id',
+    );
+  }
+
+  static DioMediaType _type(String? mime) =>
+      DioMediaType.parse(mime ?? 'application/octet-stream');
+
+  Future<ReportFile> _upload(
+    String path,
+    Future<MultipartFile> file, {
+    required String? id,
+  }) async {
+    final body = accountPayload(
+      await _network.post<Map<String, dynamic>>(
+        path,
+        data: FormData.fromMap({'file': await file}),
+        withToken: true,
+      ),
+    );
+    final name = body['name'] ?? body['file_name'];
+    final url = body['url'] ?? body['file_url'];
+    final fileId = id == null ? null : body[id];
+    if (name is! String ||
+        url is! String ||
+        url.isEmpty ||
+        (id != null && (fileId is! String || fileId.isEmpty))) {
+      throw const AccountFailure(NetworkFailureType.invalidResponse);
+    }
+    return (name: name, url: url, id: fileId as String?);
+  }
 }
+
+/// An uploaded file: its name, its stable URL and, for images, the file id.
+typedef ReportFile = ({String name, String url, String? id});
