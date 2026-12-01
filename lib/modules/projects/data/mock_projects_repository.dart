@@ -3,9 +3,13 @@ part of 'projects_repository.dart';
 /// The prototype's projects, with milestones dated around today. New
 /// projects are kept for the session.
 class MockProjectsRepository implements ProjectsRepository {
-  MockProjectsRepository(this._me);
+  MockProjectsRepository(this._me, {Map<String, ProjectDetail>? plans})
+    : _plans = plans ?? {};
 
   final String _me;
+
+  /// Plans the project page reads, so a new project opens on its plan.
+  final Map<String, ProjectDetail> _plans;
   late final List<ProjectItem> _projects = _seed();
   var _next = 0;
 
@@ -67,5 +71,41 @@ class MockProjectsRepository implements ProjectsRepository {
     );
     _projects.add(project);
     return project;
+  }
+
+  @override
+  Future<ProjectItem> createWithPlan(NewProjectRequest request) async {
+    final id = 'mock-new-${_next++}';
+    Map<String, dynamic> person(String name) => {
+      'user': {'id': name, 'first_name': name, 'last_name': ''},
+    };
+    final project = {
+      'id': id,
+      'name': request.name.trim(),
+      'health': 'on_track',
+      'owner': person(request.ownerId)['user'],
+      'members': [
+        for (final p in {request.ownerId, ...request.memberIds}) person(p),
+      ],
+    };
+    final detail = LiveProjectDetailRepository.detailFromJson(project, {
+      ...request.plan,
+      'project_id': id,
+      'draft': request.draft,
+    }, me: _me);
+    _plans[id] = detail;
+    final first = detail.milestones.where((m) => m.date != null).firstOrNull;
+    final item = ProjectItem(
+      id: id,
+      name: request.name.trim(),
+      health: ProjectHealth.onTrack,
+      owner: request.ownerId,
+      mode: detail.mode,
+      milestone: first == null
+          ? null
+          : ProjectMilestone(first.name, first.date!),
+    );
+    _projects.add(item);
+    return item;
   }
 }

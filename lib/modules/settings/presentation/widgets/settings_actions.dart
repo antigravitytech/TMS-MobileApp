@@ -21,86 +21,28 @@ extension on _SettingsScreenState {
     () => ref.read(settingsNoticesProvider.notifier).toggle(key, on),
   );
 
-  Future<void> _signOut(BuildContext context) => confirmSignOut(context, ref);
-
-  /// Email and password changes; they need the server, so the preview only
-  /// explains that.
-  Future<void> _security(BuildContext context, bool live) async {
-    if (!live) {
-      return designSheet<void>(
-        context,
-        title: context.tr('settings.password_email'),
-        builder: (_) => DesignLabel(
-          context.tr('settings.changes_are_available_when_this_app_is'),
-        ),
-      );
-    }
-    final action = await designSheet<AccountAction>(
-      context,
-      title: context.tr('settings.password_email'),
-      builder: (sheet) => Column(
-        children: [
-          for (final option in [
-            AccountAction.requestEmailChange,
-            AccountAction.changePassword,
-          ])
-            DesignTile(
-              title: sheet.tr('authentication.action.${option.name}'),
-              onTap: () => Navigator.pop(sheet, option),
-            ),
-        ],
-      ),
-    );
-    if (action == null || !context.mounted) return;
-    final done = await showAccountAction(context, action);
-    if (done != true || !context.mounted) return;
-    if (action == AccountAction.changePassword) {
-      designToast(context, context.tr('settings.password_changed'));
-      TmsRoute.welcome.reset(context);
-    } else {
-      designToast(context, context.tr('settings.email_change_sent'));
+  Future<void> _theme(BuildContext context, ThemeMode mode) async {
+    if (savingTheme) return;
+    savingTheme = true;
+    try {
+      await _save(context, () => _actions.saveTheme(mode));
+    } finally {
+      savingTheme = false;
     }
   }
 
-  Future<void> _edit(
-    BuildContext context,
-    WorkspacePreview state,
-    Account? account,
-  ) async {
-    var first = account?.firstName ?? state.firstName,
-        last = account?.lastName ?? state.lastName,
-        job = account?.jobTitle ?? state.jobTitle;
-    final saved = await designSheet<bool>(
-      context,
-      title: context.tr('common.edit_profile'),
-      builder: (sheet) => Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 11,
-        children: [
-          DesignField(
-            label: context.tr('common.first_name'),
-            initialValue: first,
-            onChanged: (v) => first = v,
-          ),
-          DesignField(
-            label: context.tr('common.last_name'),
-            initialValue: last,
-            onChanged: (v) => last = v,
-          ),
-          DesignField(
-            label: context.tr('common.job_title'),
-            initialValue: job,
-            onChanged: (v) => job = v,
-          ),
-          DesignButton(
-            context.tr('common.save_profile'),
-            onPressed: () => Navigator.pop(sheet, true),
-          ),
-        ],
-      ),
+  Future<void> _signOut(BuildContext context) => confirmSignOut(context, ref);
+
+  /// The Birthday row: the date and who sees it, never the year.
+  String _birthday(BuildContext context) {
+    final stored = ref.watch(storedBirthdayProvider);
+    final date = stored.date;
+    if (date == null) return context.tr('settings.birthday_not_set');
+    return context.tr(
+      stored.visible ? 'settings.birthday_detail' : 'settings.birthday_private',
+      namedArgs: {
+        'date': DateFormat('d MMMM', context.locale.toString()).format(date),
+      },
     );
-    if (saved == true && context.mounted) {
-      await _save(context, () => _actions.saveProfile(first, last, job));
-    }
   }
 }

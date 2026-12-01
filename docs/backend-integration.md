@@ -43,7 +43,7 @@ Every integrated feature follows the same layers: screen → Riverpod controller
 
 ### Not yet integrated
 
-- Your own birthday settings (`GET /birthday/get-my-birthday/`, `PUT /birthday/set-my-birthday/`) and adding, editing or deleting calendar entries (`save-entry`, `delete-entry`). The mobile design has no screens for these.
+- Adding, editing or deleting calendar entries (`save-entry`, `delete-entry`). The mobile design has no screens for these. Your own birthday is set in Settings › Birthday (see [Settings](#settings)).
 - Tapping a `birthday_today` notification only marks it read. It doesn't open Birthdays yet.
 
 ## Tasks
@@ -284,6 +284,23 @@ The queue is `WorkspacePreview.reviewQueue`, adapted to `TaskItem`. The counters
 - **Live-only gaps:** there's no "On track" filter chip (the design shows only Off track and At risk), and the plan mode tag doesn't show.
 - **Paging:** the list loads up to 100 projects.
 
+## New project
+
+**Code:** `projects/presentation/new_project_screen.dart` with `widgets/new_project_*.dart`, `application/new_project_controller.dart` and `new_project_editing.dart`, `domain/project_templates.dart` (with the generated `domain/templates/` catalog) and `domain/project_wizard.dart`.
+
+The wizard from the web app replaces the name-only sheet. It has five steps: Outcome (name, outcome, owner, who accepts, needed by), Template (Start blank, or the built-in templates for the workspace type), Customise (level of detail, deliverables and tasks, roles, risks, automations), People & dates (start date, a person per role) and Preview (stats, a warning if the plan runs past the needed-by date, timeline, milestones, risks). Its 28 built-in templates come from the web app: Business and most Specials get five, Family five, Individual ten and Church eight. As on the web, a customised copy starts in Simple mode.
+
+`buildPlan` makes the same plan the web app makes. Each deliverable's tasks run one after another on working days, a deliverable starts when those it waits for finish, milestones come from the deliverables that mark one, and the needed-by date dates the last milestone. Tasks are saved with their computed start dates.
+
+| Action | Endpoint |
+| --- | --- |
+| People for the pickers | `GET /workspace/list-members/{workspace_id}/?status=active` |
+| Publish or save a draft | `POST /project/create-project/{workspace_id}/` (name, description, `owner_id`, `member_ids` from the approver and roles, `start_date`, `target_date`, `approval_policy: pm_alt`, a colour), then `PUT /project/update-plan/{project_id}/` with `base_version: 1` and the plan, with `draft` set for Save draft |
+
+Mock mode adds the project to the preview list and stores the plan for the project page. After creating, the app opens the new project.
+
+**Not yet integrated:** "My templates" (saving and reusing your own templates). The backend docs don't describe the template endpoints.
+
 ## Project detail
 
 **Code:** `lib/modules/projects/` — `domain/project_plan.dart`, `domain/project_rules.dart`, `data/project_detail_repository.dart` with `mock_project_detail_repository.dart` and `live_project_detail_repository.dart`, `application/project_detail_controller.dart`, and `presentation/project_detail_screen.dart` with its widgets.
@@ -324,7 +341,26 @@ The ⋯ menu's **Change mode** switches a project between Simple, Intermediate a
 
 The figures live in `domain/controls_rules.dart` and `domain/rescue_rules.dart`, and each change is a step in `domain/controls_workflow.dart` with an activity line. Live mode reads `budget`, `cost_baseline`, `baselines`, `risks`, `changes`, `gates`, `decisions`, `benefits` and `snapshots` from the plan, along with task `effort`, `deps` and `blocker` and deliverable `budget`. A save writes back only the lists that changed, laid over the server's rows by id, plus `mode` and task start, duration and state. In mock mode, POS rollout is an Advanced project with a budget, cost baseline, gates, a pending decision, risks and an overbooked engineer, and Q4 hiring plan is Intermediate.
 
+### Members
+
+**Code:** `domain/project_members.dart`, `data/project_members_repository.dart` (with `live_` and `mock_project_members_repository.dart`), `application/project_members_controller.dart`, and `presentation/widgets/project_members.dart` with `project_member_sheet.dart`.
+
+The People tab (Resources in Advanced, and now in Simple mode too) starts with the Members card from the web app's Members tab. It lists each member with their role (PM, alternate PM or member) and their assigned, done and on-time numbers. The PM, the alternate PM and workspace owners and admins can add people and remove members. The PM and alternate PM can't be removed.
+
+| Action | Endpoint |
+| --- | --- |
+| Members, roles and task numbers | `GET /project/get-project/{project_id}/` (`members`, `owner`, `alternate_owner`) |
+| Who can be added | `GET /workspace/list-members/{workspace_id}/?status=active&page_size=100`, minus current members |
+| Add | `POST /project/add-member/{project_id}/` `{ "user_id" }`. A `409` (already a member) shows "already on this project". |
+| Remove | `DELETE /project/remove-member/{project_id}/{membership_id}/`. A `409` (open tasks) puts the member back and asks for their tasks to be reassigned. |
+
+Each change reloads the plan, so new members show up in its people pickers. Mock mode builds members from the preview plan's people, and adds or removes them in that plan for the session.
+
+**Project card:** Tasks, Files and People open the project on the tab that holds them (`openedProjectProvider` takes a `ProjectSection`). Tasks opens Work (Delivery in Advanced). Files opens Files, now a tab in every mode. People opens People (Resources in Advanced). People replaced the Chat button, because projects have no chat.
+
 ### Tests
+
+- `test/modules/projects/project_members_test.dart`: preview add and remove updating the plan, live roles, stats and candidates, the add and remove requests, and a refused removal rolling back. The card buttons and the add sheet are covered in `test/widget_test.dart`.
 
 [`test/modules/projects/project_detail_test.dart`](../test/modules/projects/project_detail_test.dart) and [`project_controls_test.dart`](../test/modules/projects/project_controls_test.dart) cover working days, forecasts and health, money and earned value, capacity conflicts, delay ripple, rescue options, governance steps, the review queue, submit/return/resubmit/accept versions, mock saves, the live load and a save that keeps unknown plan fields, and the 409 conflict.
 
@@ -341,50 +377,40 @@ The figures live in `domain/controls_rules.dart` and `domain/rescue_rules.dart`,
 
 | Layer | File | Role |
 |---|---|---|
-| Models | `domain/team.dart` | `TeamItem` (name, lead, colour, member count, weekly progress), `TeamMember` (lead flag, open tasks) and `TeamDirectory`. |
+| Models | `domain/team.dart` | `TeamItem` (list card), `TeamDetail` (members, lanes, `TeamStats`), `TeamMember` (lead flag, open tasks, membership and lane), `TeamRoutine`, `TeamFile` and `TeamDirectory`. |
 | Repository | `data/teams_repository.dart` with `mock_teams_repository.dart` and `live_teams_repository.dart` | `TeamsRepository` and `teamsRepositoryProvider`. |
-| Providers | `application/teams_controller.dart` | `teamsProvider` and `teamMembersProvider(team)`. |
-| Screen | `presentation/teams_screen.dart` with `widgets/team_card.dart` | Expandable team cards with members. |
-
-**Minimal loading:**
-
-- **Teams:** one request loads every team card.
-- **Members:** a team's members load only when its card is expanded. The screen keeps every opened team's members, so collapsing and reopening a card doesn't fetch again.
+| Providers | `application/teams_controller.dart` | `teamsProvider`, `openedTeamProvider`, `teamDetailProvider(id)` (moving someone to a lane shows at once and goes back on failure), `teamCanManageProvider(id)`, and `teamTasksProvider`, `teamRoutinesProvider` and `teamFilesProvider`. |
+| Screens | `presentation/teams_screen.dart` (list cards) and `team_detail_screen.dart` with `widgets/team_lanes.dart`, `team_tabs.dart` and `team_ui.dart` | The list opens the team page. The page has a header (lead, member count, description, avatars), members grouped by lane with their workload, and Tasks, Routines, Metrics and Files tabs. |
 
 ### Mock mode
 
-`MockTeamsRepository` returns the design's Tech Team and Compliance. The preview user leads Tech Team and shows their job title. It makes no network requests.
+`MockTeamsRepository` returns the design's Tech Team and Compliance. Tech Team's members sit in Frontend, Backend, UX and QA lanes, and lane moves are kept for the session. Its Tasks tab shows the preview's open tasks, so they open in the task page. It makes no network requests.
 
 ### Live mode
 
 | Screen action | Endpoint |
 |---|---|
-| Team cards and the "N teams in {workspace}" caption | `GET /team/list-teams/{workspace_id}/?page_size=100` |
-| Expanded members, with "N open" | `GET /team/list-members/{team_id}/?page_size=100` (`role`, `in_progress_tasks`) |
-| Tap a member | `ChatRepository.start` → `POST /chat/start-dm/{workspace_id}/`, then opens the conversation |
+| Team cards | `GET /team/list-teams/{workspace_id}/?page_size=100` (`stats.weekly_progress`, `member_preview`) |
+| Team page | `GET /team/get-team/{team_id}/` (members with `role`, `in_progress_tasks` and `lane`, `lanes`, `stats`) |
+| Move someone to a lane (lead, owner or admin) | `PATCH /team/set-member-lane/{team_id}/{membership_id}/` `{ "lane_id" }`; `null` for none |
+| Tasks tab | `GET /task/list-tasks/{workspace_id}/?scope=all&team_id=…&status=not_started&status=in_progress&status=submitted&status=returned&sort_by=due` |
+| Routines tab | `GET /routine/list-routines/{workspace_id}/?team_id=…` (`completion_rate`, `active`) |
+| Files tab | `GET /file/list-files/{workspace_id}/?team_id=…`; tapping a file opens its task |
+| Message a member | `ChatRepository.start` → `POST /chat/start-dm/{workspace_id}/` |
 
-- **Card mapping:**
-  - "This week · N% complete" is `stats.weekly_progress`.
-  - The icon colour is the team's `color`.
-  - The lead is listed first.
-- **Mock members:** tapping a prototype person reopens their sample thread.
-
-**Errors:** the list shows an error with "Try again". A failed member list shows "Try again" inside the card.
-
-**Routing:** `teams` is on the live router allowlist.
+- **Workload:** green up to 1 task in progress, amber at 2, red at 3 or more, as on the web.
+- **Who manages:** workspace owners and admins, and the team lead.
+- **Routing:** `teams` and `team` are on the live router allowlist.
 
 ### Tests
 
-[`test/modules/teams/teams_test.dart`](../test/modules/teams/teams_test.dart) covers:
-
-- **Mock:** teams and members load with no network requests.
-- **Live:** a single list request maps every card field, and members load per opened team with the lead first and open counts.
+[`teams_test.dart`](../test/modules/teams/teams_test.dart) and [`team_detail_test.dart`](../test/modules/teams/team_detail_test.dart) cover the list, the preview team's lanes and saved lane moves, the live `get-team` mapping, lane saves with rollback, and the tab queries. A widget test in `test/widget_test.dart` opens a team, moves a member to another lane and switches tabs.
 
 ### Not yet integrated
 
-- **Lead's job title:** `list-members` doesn't include it, so live leads read "Team lead" only.
-- **Not in the mobile design:** creating, editing or deleting teams, adding or removing members, lanes, and the other team stats (on-time, first-time-right, rework).
-- **Paging:** teams and members load up to 100 each.
+- **Job titles:** `get-team` doesn't include them, so live member cards show names only. The web reads them from the people list.
+- **Managing teams:** creating, editing or deleting teams, adding or removing members, and creating lanes are still web-only.
+- **Paging:** teams, members and each tab load up to 100 items.
 
 ## Attendance
 
@@ -2701,3 +2727,28 @@ with each item. Public sharing awaits signed-out verification.
 
 - The backend docs suggest polling every 15 to 30 seconds. The app uses 30 seconds in both places.
 - A "contact support" action for declined workspaces has no endpoint or design yet.
+
+## Settings
+
+**Code:** [`lib/modules/settings/`](../lib/modules/settings/)
+
+Settings is a hub. The account and alert rows open their own pages, ported from the web app's settings sections. Keyboard shortcuts stay on the web.
+
+| Page | Files | Live requests |
+| --- | --- | --- |
+| Profile | `presentation/profile_settings_screen.dart`, `application/profile_settings_controller.dart` | `PATCH /auth/update-profile-json/` with first and last name, job title, department and phone. With a new photo: `PUT /auth/update-profile/` (multipart, through `ProfileSetupRepository`). Department and phone are always sent, so clearing them clears them on the server. |
+| Password & email | `presentation/security_settings_screen.dart`, `application/security_settings_controller.dart` | `POST /auth/update-password/` (then every session ends and the app returns to Welcome); `POST /auth/request-email-change/`; the code from the email goes to `POST /auth/confirm-email-change/`. Requests go through `AccountActions`. |
+| Birthday | `presentation/birthday_settings_screen.dart`, `application/birthday_settings_controller.dart` | `PUT /birthday/set-my-birthday/` with `date_of_birth` (or `null` to remove it) and `visibility`. The date is read from the session account (`date_of_birth`, `birthday_visibility`). |
+| Notifications | `presentation/notification_settings_screen.dart`, `application/notification_preferences_controller.dart` | `GET /notification/get-preferences/{workspace_id}/`; each switch sends one event to `PUT /notification/update-preferences/{workspace_id}/`. The digest sends `digest_enabled` (with the `digest` event's email) or `digest_time`. |
+| Sounds & alerts | `presentation/alert_settings_screen.dart`, `application/device_settings_controller.dart`, `core/services/alert_tone_service.dart` | None. As on the web, these stay on the device. `AlertToneService` synthesises the web app's tones as WAV audio and plays them with `audioplayers`. |
+| Blocked people | `presentation/blocked_people_screen.dart`, `application/device_settings_controller.dart` | None. See below. |
+
+- **Mock mode:** profile edits go to `WorkspacePreview` (now with department and phone), the photo stays in memory, the birthday uses the profile setup's preference keys, and notification preferences are stored on the device. Password and email show the flow without sending anything. Blocked people starts with two reference people.
+- **Hub:** the old "Sounds & vibration" switch became the Sounds & alerts page, and an existing choice carries over as its master switch. Changing preferences refreshes the hub's Reviews & mentions and Daily report switches.
+- **Tests:** `test/modules/settings/settings_test.dart` (live request bodies, rollback, profile and birthday) and `test/modules/settings/settings_pages_test.dart` (validation, birthday rules, device storage, tone rendering), plus the settings pages widget test in `test/widget_test.dart`.
+
+### Not yet integrated
+
+- **Blocking:** the backend has no block endpoints, so the list is kept on the device, and the app doesn't yet offer a Block action in chat. In live mode the list is empty until the server stores blocks.
+- **Alert tones:** they play as previews in Settings. Playing them for incoming chat and notification events, and the web's spoken reminder voice, aren't wired up yet. A spoken voice would need a text-to-speech package.
+- **Face ID:** the switch is still a local preview.

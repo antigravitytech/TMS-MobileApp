@@ -32,15 +32,23 @@ import '../modules/onboarding/presentation/workspace_personalization.dart';
 import '../modules/onboarding/presentation/building_screen.dart';
 import '../modules/home/data/live_space_projection.dart';
 import '../modules/profile/presentation/profile_screen.dart';
+import '../modules/projects/presentation/new_project_screen.dart';
 import '../modules/projects/presentation/project_detail_screen.dart';
 import '../modules/projects/presentation/projects_screen.dart';
 import '../modules/reports/presentation/reports_screen.dart';
 import '../modules/search/presentation/search_screen.dart';
+import '../modules/settings/presentation/alert_settings_screen.dart';
+import '../modules/settings/presentation/birthday_settings_screen.dart';
+import '../modules/settings/presentation/blocked_people_screen.dart';
 import '../modules/settings/presentation/language_screen.dart';
+import '../modules/settings/presentation/notification_settings_screen.dart';
+import '../modules/settings/presentation/profile_settings_screen.dart';
+import '../modules/settings/presentation/security_settings_screen.dart';
 import '../modules/settings/presentation/settings_screen.dart';
 import '../modules/tasks/presentation/task_forms.dart';
 import '../modules/tasks/presentation/task_detail_screen.dart';
 import '../modules/tasks/presentation/tasks_screen.dart';
+import '../modules/teams/presentation/team_detail_screen.dart';
 import '../modules/teams/presentation/teams_screen.dart';
 import '../modules/visitors/presentation/front_desk_screen.dart';
 import '../modules/visitors/presentation/self_checkin_screen.dart';
@@ -86,6 +94,8 @@ class AppRouter extends RootStackRouter {
     TmsRoute.confirmEmailChange,
     TmsRoute.unsubscribe,
     TmsRoute.oauthCallback,
+    // The "English" shortcut opens it from any screen, signed in or not.
+    TmsRoute.language,
   };
 
   @override
@@ -111,6 +121,7 @@ class AppRouter extends RootStackRouter {
                   TmsRoute.approvalTypes.name,
                   TmsRoute.workspaceSettings.name,
                   TmsRoute.project.name,
+                  TmsRoute.newProject.name,
                   TmsRoute.organogram.name,
                   TmsRoute.frontDesk.name,
                   TmsRoute.visitorSetup.name,
@@ -123,6 +134,7 @@ class AppRouter extends RootStackRouter {
                   TmsRoute.approvals.name,
                   TmsRoute.projects.name,
                   TmsRoute.teams.name,
+                  TmsRoute.team.name,
                   TmsRoute.attendance.name,
                   TmsRoute.reports.name,
                   TmsRoute.performance.name,
@@ -132,6 +144,12 @@ class AppRouter extends RootStackRouter {
                   TmsRoute.profile.name,
                   TmsRoute.settings.name,
                   TmsRoute.language.name,
+                  TmsRoute.profileSettings.name,
+                  TmsRoute.securitySettings.name,
+                  TmsRoute.birthdaySettings.name,
+                  TmsRoute.notificationSettings.name,
+                  TmsRoute.alertSettings.name,
+                  TmsRoute.blockedPeople.name,
                   TmsRoute.search.name,
                   TmsRoute.more.name,
                   TmsRoute.profileSetup.name,
@@ -189,6 +207,7 @@ class AppRouter extends RootStackRouter {
     TmsRoute.more: MoreScreen(),
     TmsRoute.projects: ProjectsScreen(),
     TmsRoute.teams: TeamsScreen(),
+    TmsRoute.team: TeamDetailScreen(),
     TmsRoute.files: FilesScreen(),
     TmsRoute.journal: JournalScreen(),
     TmsRoute.birthdays: BirthdaysScreen(),
@@ -196,6 +215,12 @@ class AppRouter extends RootStackRouter {
     TmsRoute.profile: ProfileScreen(),
     TmsRoute.settings: SettingsScreen(),
     TmsRoute.language: LanguageScreen(),
+    TmsRoute.profileSettings: ProfileSettingsScreen(),
+    TmsRoute.securitySettings: SecuritySettingsScreen(),
+    TmsRoute.birthdaySettings: BirthdaySettingsScreen(),
+    TmsRoute.notificationSettings: NotificationSettingsScreen(),
+    TmsRoute.alertSettings: AlertSettingsScreen(),
+    TmsRoute.blockedPeople: BlockedPeopleScreen(),
     TmsRoute.household: HouseholdScreen(),
     TmsRoute.familyTask: FamilyTaskScreen(),
     TmsRoute.kidHome: KidHomeScreen(),
@@ -206,6 +231,7 @@ class AppRouter extends RootStackRouter {
     TmsRoute.approvalTypes: ApprovalTypesScreen(),
     TmsRoute.workspaceSettings: WorkspaceSettingsScreen(),
     TmsRoute.project: ProjectDetailScreen(),
+    TmsRoute.newProject: NewProjectScreen(),
     TmsRoute.organogram: OrganogramScreen(),
     TmsRoute.frontDesk: FrontDeskScreen(),
     TmsRoute.visitorSetup: VisitorSetupScreen(),

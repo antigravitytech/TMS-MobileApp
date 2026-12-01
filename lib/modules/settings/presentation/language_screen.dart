@@ -9,6 +9,7 @@ import '../../../router/tms_routes.dart';
 import '../../../shared/design/design_tokens.dart';
 import '../../../shared/design/design_widgets.dart';
 import '../../../shared/design/tms_icons.dart';
+import '../../authentication/application/account_session.dart';
 import '../../authentication/domain/account.dart';
 import '../application/language_selection.dart';
 import '../application/settings_controller.dart';
@@ -43,7 +44,12 @@ class LanguageScreen extends ConsumerWidget {
         );
       case LanguagePick.apply:
         await context.setLocale(Locale(language.code));
-        if (!context.mounted || !ref.read(environmentProvider).isLive) return;
+        // Signed out, the choice stays on the device until sign-in.
+        if (!context.mounted ||
+            !ref.read(environmentProvider).isLive ||
+            ref.read(accountSessionProvider) == null) {
+          return;
+        }
         try {
           await ref.read(settingsActionsProvider).saveLanguage(language.code);
         } catch (error) {

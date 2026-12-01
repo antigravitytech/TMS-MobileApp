@@ -11,16 +11,21 @@ import '../../../core/config/environment.dart';
 import '../../../l10n/network_failure_localization.dart';
 import '../../authentication/application/account_session.dart';
 import '../../authentication/domain/account.dart';
-import '../../authentication/presentation/widgets/account_action_form.dart';
 import '../../home/application/live_home.dart';
 import '../../workspace/application/workspace_preview.dart';
+import '../application/birthday_settings_controller.dart';
+import '../application/device_settings_controller.dart';
+import '../application/profile_settings_controller.dart';
 import '../application/settings_controller.dart';
 import '../data/settings_repository.dart';
 import '../domain/app_language.dart';
+import 'widgets/settings_ui.dart';
 
 part 'widgets/settings_rows.dart';
 part 'widgets/settings_actions.dart';
 
+/// Settings: a hub of my account, alerts and appearance. Each account and
+/// alert row opens its own page.
 class SettingsScreen extends ConsumerStatefulWidget {
   const SettingsScreen({super.key});
   @override
@@ -32,23 +37,14 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   bool savingTheme = false;
   static const modes = [ThemeMode.dark, ThemeMode.light, ThemeMode.system];
 
-  Future<void> _theme(BuildContext context, ThemeMode mode) async {
-    if (savingTheme) return;
-    savingTheme = true;
-    try {
-      await _save(context, () => _actions.saveTheme(mode));
-    } finally {
-      savingTheme = false;
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(workspacePreviewProvider);
     final live = ref.watch(environmentProvider).isLive;
     final account = live ? ref.watch(accountSessionProvider) : null;
     final notices = ref.watch(settingsNoticesProvider).value;
-    final birthday = live ? account?.birthday : DateTime(2000, 11, 23);
+    final alerts = ref.watch(alertPreferencesProvider);
+    final blocked = ref.watch(blockedPeopleProvider).length;
     final initials =
         [
               account?.firstName ?? state.firstName,
@@ -57,6 +53,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             .where((name) => name.isNotEmpty)
             .map((name) => name.characters.first.toUpperCase())
             .join();
+    const gap = SizedBox(height: 22);
     return Scaffold(
       backgroundColor: context.background,
       body: SafeArea(
@@ -98,87 +95,110 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   child: ListView(
                     padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
                     children: [
-                      _SettingsHeading(context.tr('settings.account')),
-                      _SettingsGroup(
+                      SettingsHeading(context.tr('settings.account')),
+                      SettingsGroup(
                         children: [
-                          _SettingsRow(
+                          SettingsRow(
                             title: context.tr('common.profile'),
                             detail: context.tr(
                               'settings.name_photo_job_title_department',
                             ),
-                            leading: DesignAvatar(
-                              initials,
-                              size: 36,
-                              color: const Color(0xffc4bdf6),
+                            leading: Hero(
+                              tag: 'settings-avatar',
+                              child: SettingsAvatar(
+                                initials: initials,
+                                bytes: live
+                                    ? null
+                                    : ref.watch(previewPhotoProvider),
+                                url: account?.photo,
+                              ),
                             ),
-                            onTap: () => _edit(context, state, account),
+                            onTap: () => TmsRoute.profileSettings.open(context),
                           ),
-                          _SettingsRow(
+                          SettingsRow(
                             title: context.tr('settings.password_email'),
                             detail: account?.email ?? 'chioma@acmegroup.com',
-                            leading: _SettingsIcon(
+                            leading: SettingsIcon(
                               TmsIcons.lock,
                               context.lavender,
                             ),
-                            onTap: () => _security(context, live),
+                            onTap: () =>
+                                TmsRoute.securitySettings.open(context),
                           ),
-                          _SettingsRow(
+                          SettingsRow(
                             title: context.tr('common.birthday'),
-                            detail: birthday == null
-                                ? context.tr('settings.birthday_not_set')
-                                : context.tr(
-                                    account?.birthdayVisible ?? true
-                                        ? 'settings.birthday_detail'
-                                        : 'settings.birthday_private',
-                                    namedArgs: {
-                                      'date': DateFormat(
-                                        'd MMMM',
-                                        context.locale.toString(),
-                                      ).format(birthday),
-                                    },
-                                  ),
-                            leading: const _SettingsIcon(
+                            detail: _birthday(context),
+                            leading: const SettingsIcon(
                               TmsIcons.birthday,
                               DesignColor.red,
                             ),
-                            onTap: () => TmsRoute.profileSetup.open(context),
+                            onTap: () =>
+                                TmsRoute.birthdaySettings.open(context),
                           ),
                         ],
                       ),
-                      const SizedBox(height: 22),
-                      _SettingsHeading(context.tr('common.notifications')),
-                      _SettingsGroup(
+                      gap,
+                      SettingsHeading(context.tr('common.notifications')),
+                      SettingsGroup(
                         children: [
                           for (final key in settingsNotices)
-                            _SettingsRow(
+                            SettingsRow(
                               title: context.tr('settings.$key'),
                               detail: context.tr(
                                 'settings.notification_details.$key',
                               ),
-                              trailing: _SettingsToggle(
+                              trailing: SettingsToggle(
                                 label: context.tr('settings.$key'),
                                 value: notices?[key] ?? false,
-                                onChanged: (value) {
-                                  if (notices != null) {
-                                    _notice(context, key, value);
-                                  }
-                                },
+                                onChanged: notices == null
+                                    ? null
+                                    : (value) => _notice(context, key, value),
                               ),
                             ),
+                          SettingsRow(
+                            title: context.tr('settings.events_row'),
+                            detail: context.tr('settings.events_row_detail'),
+                            leading: const SettingsIcon(
+                              TmsIcons.notifications,
+                              DesignColor.amber,
+                            ),
+                            onTap: () =>
+                                TmsRoute.notificationSettings.open(context),
+                          ),
+                          SettingsRow(
+                            title: context.tr('settings.alerts.title'),
+                            detail: alerts.sound
+                                ? context.tr(
+                                    'settings.alerts.summary_on',
+                                    namedArgs: {
+                                      'volume': NumberFormat.percentPattern(
+                                        context.locale.toString(),
+                                      ).format(alerts.volume),
+                                    },
+                                  )
+                                : context.tr('settings.alerts.summary_off'),
+                            leading: SettingsIcon(
+                              alerts.sound
+                                  ? TmsIcons.volume
+                                  : TmsIcons.volumeOff,
+                              DesignColor.teal,
+                            ),
+                            onTap: () => TmsRoute.alertSettings.open(context),
+                          ),
                         ],
                       ),
-                      const SizedBox(height: 22),
-                      _SettingsHeading(context.tr('settings.appearance')),
+                      gap,
+                      SettingsHeading(context.tr('settings.appearance')),
                       _ThemeSegments(
                         mode: ref.watch(appThemeModeProvider),
                         select: (mode) => _theme(context, mode),
                       ),
                       const SizedBox(height: 10),
-                      _SettingsGroup(
+                      SettingsGroup(
                         children: [
-                          _SettingsRow(
+                          SettingsRow(
                             title: context.tr('settings.language'),
-                            leading: const _SettingsIcon(
+                            leading: const SettingsIcon(
                               TmsIcons.language,
                               DesignColor.blue,
                             ),
@@ -193,13 +213,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                             ),
                             onTap: () => TmsRoute.language.open(context),
                           ),
-                          _SettingsRow(
+                          SettingsRow(
                             title: context.tr('settings.unlock_with_face_id'),
-                            leading: const _SettingsIcon(
+                            leading: const SettingsIcon(
                               TmsIcons.faceScan,
                               DesignColor.teal,
                             ),
-                            trailing: _SettingsToggle(
+                            trailing: SettingsToggle(
                               label: context.tr('settings.unlock_with_face_id'),
                               value: face,
                               onChanged: (value) =>
@@ -208,7 +228,27 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                           ),
                         ],
                       ),
-                      const SizedBox(height: 22),
+                      gap,
+                      SettingsHeading(context.tr('settings.privacy')),
+                      SettingsGroup(
+                        children: [
+                          SettingsRow(
+                            title: context.tr('settings.blocked.title'),
+                            detail: blocked == 0
+                                ? context.tr('settings.blocked.none')
+                                : context.plural(
+                                    'settings.blocked.count',
+                                    blocked,
+                                  ),
+                            leading: const SettingsIcon(
+                              TmsIcons.blocked,
+                              DesignColor.rose,
+                            ),
+                            onTap: () => TmsRoute.blockedPeople.open(context),
+                          ),
+                        ],
+                      ),
+                      gap,
                       OutlinedButton(
                         style: OutlinedButton.styleFrom(
                           foregroundColor: DesignColor.red,

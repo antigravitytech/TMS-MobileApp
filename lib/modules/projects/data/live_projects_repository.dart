@@ -40,6 +40,53 @@ class LiveProjectsRepository implements ProjectsRepository {
     return _parse(() => _item(body));
   }
 
+  /// The web app's project colours; a new project takes one at random.
+  static const _colors = [
+    '#6658c0',
+    '#1fa597',
+    '#c98a12',
+    '#d0507a',
+    '#4f8fd8',
+  ];
+
+  @override
+  Future<ProjectItem> createWithPlan(NewProjectRequest request) async {
+    String day(DateTime d) => DateFormat('yyyy-MM-dd').format(d);
+    final body = accountPayload(
+      await _network.post<_Json>(
+        '/project/create-project/$_ws/',
+        data: {
+          'name': request.name.trim(),
+          if (request.description.trim().isNotEmpty)
+            'description': request.description.trim(),
+          'owner_id': request.ownerId,
+          'member_ids': request.memberIds,
+          'health': 'on_track',
+          'visibility': 'public',
+          'approval_policy': 'pm_alt',
+          'color': _colors[Random().nextInt(_colors.length)],
+          'start_date': day(request.start),
+          'target_date': day(request.target),
+        },
+      ),
+    );
+    final project = _parse(() => _item(body));
+    accountPayload(
+      await _network.put<_Json>(
+        '/project/update-plan/${Uri.encodeComponent(project.id)}/',
+        data: {
+          'base_version': 1,
+          'plan': {
+            ...request.plan,
+            'project_id': project.id,
+            'draft': request.draft,
+          },
+        },
+      ),
+    );
+    return project;
+  }
+
   static ProjectItem _item(_Json p) {
     final owner = p['owner'] as _Json?;
     final stats = p['stats'] as _Json? ?? const {};

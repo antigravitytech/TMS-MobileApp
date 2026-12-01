@@ -47,10 +47,15 @@ class LiveProjectDetailRepository implements ProjectDetailRepository {
   ProjectDetail _remember(String projectId, _Json plan) {
     // A deep copy, so later edits never touch what the server sent.
     _raw[projectId] = jsonDecode(jsonEncode(plan)) as _Json;
-    return _parse(() => _detail(_projects[projectId]!, plan));
+    return _parse(() => detailFromJson(_projects[projectId]!, plan, me: me));
   }
 
-  ProjectDetail _detail(_Json project, _Json plan) {
+  /// A project and its plan, as the API returns them, for [me].
+  static ProjectDetail detailFromJson(
+    Map<String, dynamic> project,
+    Map<String, dynamic> plan, {
+    required String me,
+  }) {
     final owner = project['owner'] as _Json?;
     final alternate = project['alternate_owner'] as _Json?;
     final people = <String, String>{

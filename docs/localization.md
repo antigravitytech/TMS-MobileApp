@@ -14,3 +14,7 @@ Native Flutter screens use `easy_localization`. Edit [en.json](../assets/transla
 Review related copy in `web_sample/web/src/i18n/locales/en/`. The web drafts are unreviewed. Have a native speaker check each catalog before release.
 
 See the [easy_localization package guide](https://pub.dev/packages/easy_localization/versions/3.0.8) for catalog syntax and locale handling.
+
+## The way back to English
+
+While the app isn't in English, every screen shows a small floating "EN" tab (`settings/presentation/widgets/english_shortcut.dart`, added in `TmsApp`'s `builder`). It opens Settings › Language, which is reachable before sign-in too. The tab shows "English" (the language's own name from `appLanguages`) with a short hint when the language changes and on a new screen at most once a minute, then shrinks to a globe. People can drag it up, down or to the other side, and the spot is remembered. It sits inside the system's edge-swipe area, and it steps aside on the Language page, while the keyboard is open, and while a dialog, sheet or menu is showing (`router/popup_tracker.dart`).

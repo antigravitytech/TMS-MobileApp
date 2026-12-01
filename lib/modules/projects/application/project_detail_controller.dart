@@ -9,15 +9,22 @@ import '../domain/project_rules.dart';
 import 'projects_controller.dart';
 
 /// The project a card opened: its id and name, shown while it loads.
-final openedProjectProvider =
-    NotifierProvider<OpenedProject, ({String id, String name})?>(
-      OpenedProject.new,
-    );
+/// A part of the project page another screen can open it on. The page
+/// picks the tab that holds it in the project's mode.
+enum ProjectSection { work, files, people }
 
-class OpenedProject extends Notifier<({String id, String name})?> {
+typedef OpenedProjectRef = ({String id, String name, ProjectSection? section});
+
+final openedProjectProvider =
+    NotifierProvider<OpenedProject, OpenedProjectRef?>(OpenedProject.new);
+
+class OpenedProject extends Notifier<OpenedProjectRef?> {
   @override
-  ({String id, String name})? build() => null;
-  void open(String id, String name) => state = (id: id, name: name);
+  OpenedProjectRef? build() => null;
+
+  /// Opens a project, on [section] when given, otherwise on its first tab.
+  void open(String id, String name, {ProjectSection? section}) =>
+      state = (id: id, name: name, section: section);
 }
 
 /// The catalog key of what's wrong with a change, or null.

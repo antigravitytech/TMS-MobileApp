@@ -1256,6 +1256,356 @@
       "simple": "Simple",
       "intermediate": "Intermediate",
       "advanced": "Advanced"
+    },
+    "templates": {
+      "outreach": {
+        "name": "Event / community outreach",
+        "purpose": "Plan an outreach or community event and reconcile the money afterwards."
+      },
+      "onboarding": {
+        "name": "Client onboarding",
+        "purpose": "Welcome a new client and get them live."
+      },
+      "website": {
+        "name": "Client website",
+        "purpose": "Deliver a client website from brief to supported handover."
+      },
+      "release": {
+        "name": "Software release",
+        "purpose": "Ship a release with test evidence."
+      },
+      "rollout": {
+        "name": "Multi-site rollout",
+        "purpose": "Roll a system out across several sites with stage gates and a cost baseline."
+      },
+      "trip": {
+        "name": "Family trip",
+        "purpose": "Plan a family trip day by day: book, pack and go."
+      },
+      "birthday": {
+        "name": "Birthday party",
+        "purpose": "Guests, cake, decorations and the big day."
+      },
+      "term": {
+        "name": "New school term",
+        "purpose": "Fees, books, uniform and a packed bag for resumption."
+      },
+      "move": {
+        "name": "Moving house",
+        "purpose": "Sort, pack, move and settle into the new home."
+      },
+      "festive": {
+        "name": "Christmas at home",
+        "purpose": "Plan the season, buy gifts and travel to the village."
+      },
+      "brand": {
+        "name": "Logo & brand identity",
+        "purpose": "Brief, concepts, and a final brand pack."
+      },
+      "site": {
+        "name": "Website build",
+        "purpose": "Sitemap, design sign-off, build and launch."
+      },
+      "retainer": {
+        "name": "Monthly retainer",
+        "purpose": "A month of ongoing work, a report and the invoice."
+      },
+      "shoot": {
+        "name": "Photo or video shoot",
+        "purpose": "Plan, shoot day, edits and delivery."
+      },
+      "consult": {
+        "name": "Consulting engagement",
+        "purpose": "Discovery, recommendations and a presentation."
+      },
+      "catering": {
+        "name": "Catering job",
+        "purpose": "Menu, cooking and serving an event."
+      },
+      "tailor": {
+        "name": "Tailoring order",
+        "purpose": "Measure, sew, fit and deliver an outfit."
+      },
+      "tutor": {
+        "name": "Private tutoring",
+        "purpose": "Lessons for a month with a progress report."
+      },
+      "social": {
+        "name": "Social media management",
+        "purpose": "A month of posts with a results report."
+      },
+      "makeup": {
+        "name": "Make-up booking",
+        "purpose": "Booking, trial and the big day."
+      },
+      "harvest": {
+        "name": "Harvest thanksgiving",
+        "purpose": "Plan the service, bazaar and the account afterwards."
+      },
+      "crusade": {
+        "name": "Crusade or outreach",
+        "purpose": "Prepare the ground, hold the meetings, follow up converts."
+      },
+      "youthcamp": {
+        "name": "Youth camp",
+        "purpose": "Venue, registration, the camp and getting everyone home."
+      },
+      "anniversary": {
+        "name": "Church anniversary",
+        "purpose": "A week of services, guests and souvenirs."
+      },
+      "building": {
+        "name": "Building project",
+        "purpose": "Approval, fundraising with pledges, and the build."
+      },
+      "carol": {
+        "name": "Carol service",
+        "purpose": "Rehearsals, decorations and carol night."
+      },
+      "convention": {
+        "name": "Convention or conference",
+        "purpose": "Speakers, publicity and the sessions."
+      },
+      "welfaredrive": {
+        "name": "Welfare drive",
+        "purpose": "Collect food and clothes, then give them out."
+      }
+    },
+    "automations": {
+      "AUTO-01": {
+        "when": "a due date is close and the work is unfinished",
+        "then": "add it to the owner’s digest"
+      },
+      "AUTO-02": {
+        "when": "work is submitted and has a reviewer",
+        "then": "create a review request"
+      },
+      "AUTO-03": {
+        "when": "a blocker is recorded",
+        "then": "tell the helper and set a follow-up"
+      },
+      "AUTO-04": {
+        "when": "every required deliverable is accepted",
+        "then": "invite the owner to close"
+      },
+      "AUTO-05": {
+        "when": "the weekly schedule comes round",
+        "then": "draft a factual status report"
+      },
+      "AUTO-06": {
+        "when": "a predecessor’s date changes",
+        "then": "work out a downstream proposal"
+      },
+      "AUTO-07": {
+        "when": "an approval waits too long",
+        "then": "send it to the set delegate"
+      },
+      "AUTO-08": {
+        "when": "the forecast passes 80% of budget",
+        "then": "raise a budget exception"
+      },
+      "AUTO-09": {
+        "when": "someone is booked over capacity",
+        "then": "raise a conflict and suggest who has room"
+      },
+      "AUTO-10": {
+        "when": "a new request is approved",
+        "then": "draft a project from a template"
+      },
+      "AUTO-11": {
+        "when": "a change is approved",
+        "then": "update scope and the plan revision"
+      },
+      "AUTO-12": {
+        "when": "a contract milestone is accepted",
+        "then": "prepare an invoice request"
+      },
+      "AUTO-13": {
+        "when": "the critical path slips",
+        "then": "recalculate exposure and open a scenario"
+      },
+      "AUTO-14": {
+        "when": "a gate decision is requested",
+        "then": "check evidence and reviewers in parallel"
+      },
+      "AUTO-15": {
+        "when": "an approved finance entry syncs",
+        "then": "update actuals and reconcile commitments"
+      },
+      "AUTO-16": {
+        "when": "delivery closes and a benefit review is due",
+        "then": "ask for the result and evidence"
+      },
+      "AUTO-17": {
+        "when": "a signed webhook arrives",
+        "then": "apply the mapped, authorised event"
+      },
+      "AUTO-18": {
+        "when": "an approved scenario is picked",
+        "then": "apply versioned plan changes"
+      }
+    },
+    "wizard": {
+      "title_project": "New project",
+      "title_plan": "New family plan",
+      "title_gig": "New gig",
+      "close": "Close",
+      "steps": {
+        "outcome": "Outcome",
+        "template": "Template",
+        "customise": "Customise",
+        "people": "People & dates",
+        "preview": "Preview"
+      },
+      "name_project": "Project name",
+      "name_plan": "Plan name",
+      "name_gig": "Gig name",
+      "name_ph": "e.g. Unique Engineering office fit-out",
+      "outcome": "What must be delivered? (the outcome)",
+      "outcome_ph": "e.g. 300 families receive food packs on outreach day",
+      "owner": "Who owns it?",
+      "accept": "Who confirms it’s right?",
+      "due": "When is it needed? (optional — you can add it later)",
+      "pick_date": "Pick a date",
+      "clear_date": "Clear the date",
+      "choose_person": "Choose a person",
+      "people_failed": "Couldn't load the people in this workspace.",
+      "name_it_project": "Give the project a name",
+      "name_it_plan": "Give the plan a name",
+      "name_it_gig": "Give the gig a name",
+      "pick_template": "Pick a template or start blank",
+      "pick_hint": "Pick a starting point. On the next step you can rename, remove or add anything before you publish.",
+      "built_in": "Templates",
+      "blank": "Start blank",
+      "blank_body": "Add deliverables yourself.",
+      "stat_d": {
+        "one": "{} deliverable",
+        "other": "{} deliverables"
+      },
+      "stat_t": {
+        "one": "{} task",
+        "other": "{} tasks"
+      },
+      "stat_a": {
+        "one": "{} automation",
+        "other": "{} automations"
+      },
+      "intro": "This is your own copy. Change any text, remove what you don’t need and add your own steps — the original template stays as it was.",
+      "editing": "You’ve customised this template.",
+      "reset": "Undo my changes",
+      "detail_level": "Level of detail",
+      "mode_help": {
+        "Simple": "Simple: a list of work with who does it and by when. Right for most projects.",
+        "Intermediate": "Intermediate adds phases, what has to wait for what, hours of effort, risks and a budget.",
+        "Advanced": "Advanced adds a budget for each deliverable, to compare value delivered with money spent, and every automation. For large projects run formally."
+      },
+      "tab": {
+        "work": "Deliverables & tasks",
+        "roles": "Roles",
+        "risks": "Risks",
+        "automations": "Automations"
+      },
+      "untitled": "Untitled",
+      "collapsed": {
+        "one": "{role} · {} task · {days} days",
+        "other": "{role} · {} tasks · {days} days"
+      },
+      "del_name": "Deliverable name",
+      "del_ph": "Deliverable name, e.g. Venue confirmed",
+      "done_by": "Done by (role)",
+      "phase": "Phase",
+      "phase_ph": "e.g. Design",
+      "accept_when": "Accepted when",
+      "accept_ph": "How will you know it’s right? e.g. Client signs off the design",
+      "milestone_toggle": "Accepting this is a milestone",
+      "milestone_default": "Milestone",
+      "milestone_name": "Milestone name",
+      "after": "Starts after",
+      "after_hint": "Starts when the selected deliverables finish.",
+      "parallel": "Nothing selected: starts at the beginning, in parallel.",
+      "del_budget": "Budget for this deliverable (₦)",
+      "tasks": "Tasks",
+      "days": "Days",
+      "hours": "Hours",
+      "task_name": "Task name",
+      "remove_task": "Remove task",
+      "add_task": "Add task",
+      "add_deliverable": "Add deliverable",
+      "up": "Move up",
+      "down": "Move down",
+      "duplicate": "Duplicate",
+      "remove_del": "Remove",
+      "copy_of": "{name} (copy)",
+      "roles_hint": "Roles are filled with real people on the next step. Renaming a role updates every deliverable that uses it.",
+      "role_name": "Role name",
+      "used_by": {
+        "zero": "Not used yet",
+        "one": "Used by {} deliverable",
+        "other": "Used by {} deliverables"
+      },
+      "remove_role": "Remove role",
+      "new_role": "Role {n}",
+      "add_role": "Add role",
+      "risks_hint": "Risks you already expect. They start in the project’s risk register.",
+      "risk_ph": "What could go wrong?",
+      "mitigation_ph": "What you’ll do about it",
+      "remove_risk": "Remove risk",
+      "add_risk": "Add risk",
+      "auto_hint": "Pick the automations this project starts with. You can change them later in the project.",
+      "auto_sentence": "When {when}, then {then}.",
+      "available_in": "available in {mode} mode",
+      "issue": {
+        "need_deliverable": "Keep at least one deliverable.",
+        "unnamed_deliverable": "Deliverable {n} needs a name.",
+        "no_tasks": "“{name}” needs at least one task.",
+        "unnamed_task": "Task {n} in “{name}” needs a name.",
+        "need_role": "Keep at least one role."
+      },
+      "start": "Start date",
+      "roles": "Who plays each role?",
+      "no_roles": "No roles to fill for a blank project.",
+      "invites": "Invitations go through your workspace. Nothing is sent outside until you confirm.",
+      "customised": "Customised",
+      "edit_template": "Edit the template",
+      "blank_preview": "Blank project: you’ll be asked to add your first deliverable.",
+      "pv_deliverables": "Deliverables",
+      "pv_tasks": "Tasks",
+      "pv_days": "Working days",
+      "pv_finish": "Finishes",
+      "too_early_title": "The plan runs past your needed-by date",
+      "too_early_body": {
+        "one": "Needed by {due}, but the plan finishes {finish} — {} working day late. Shorten tasks or remove some before you publish.",
+        "other": "Needed by {due}, but the plan finishes {finish} — {} working days late. Shorten tasks or remove some before you publish."
+      },
+      "adjust": "Adjust",
+      "pv_dates": "Dates",
+      "pv_owner": "Owner",
+      "pv_accepts": "Accepted by",
+      "pv_needed": "Needed by",
+      "pv_timeline": "Timeline",
+      "pv_automations": {
+        "zero": "No automations",
+        "one": "{} automation",
+        "other": "{} automations"
+      },
+      "pv_risks": {
+        "zero": "No risks to watch",
+        "one": "{} risk to watch",
+        "other": "{} risks to watch"
+      },
+      "pv_note": "Durations are planning assumptions — you can change any of them after publishing.",
+      "none": "None",
+      "back": "Back",
+      "next": "Next",
+      "save_draft": "Save draft",
+      "publish": "Publish plan",
+      "draft_saved": "Draft saved — publish when you’re ready",
+      "created": "Project created with {d} deliverables and {t} tasks",
+      "discard_title_project": "Discard this project?",
+      "discard_title_plan": "Discard this plan?",
+      "discard_title_gig": "Discard this gig?",
+      "discard_body": "What you’ve entered so far will be lost.",
+      "discard": "Discard"
     }
   },
   "quick_create": {
@@ -1387,31 +1737,188 @@
       "push_notifications": "On this phone",
       "reviews_mentions": "Instant",
       "daily_report_reminder": "Weekdays at 4:30 pm",
-      "quiet_hours": "8:00 pm – 7:00 am",
-      "sounds_vibration": "For chat and approvals"
+      "quiet_hours": "8:00 pm – 7:00 am"
     },
     "account": "Account",
     "appearance": "Appearance",
-    "changes_are_available_when_this_app_is": "Changes are available when this app is connected to your workspace.",
     "daily_report_reminder": "Daily report reminder",
     "dark": "Dark",
     "language": "Language",
     "light": "Light",
     "name_photo_job_title_department": "Name, photo, job title, department",
     "password_email": "Password & email",
-    "preview_preference": "Preview preference",
     "push_notifications": "Push notifications",
     "quiet_hours": "Quiet hours",
     "reviews_mentions": "Reviews & mentions",
     "sabi_pipu_tms_workspace": "Sabi Pipu TMS · {workspace}",
-    "sounds_vibration": "Sounds & vibration",
     "system": "System",
     "unlock_with_face_id": "Unlock with Face ID",
     "birthday_detail": "{date} · colleagues see day and month",
     "birthday_private": "{date} · only you can see it",
     "birthday_not_set": "Not set",
-    "email_change_sent": "Check your new address for a confirmation link.",
-    "password_changed": "Password changed. Sign in again."
+    "events_row": "Notification preferences",
+    "events_row_detail": "In-app and email for each kind of update",
+    "privacy": "Privacy",
+    "saving": "Saving…",
+    "retry": "Try again",
+    "discard": {
+      "title": "Discard your changes?",
+      "body": "You have edits that haven't been saved yet.",
+      "confirm": "Discard"
+    },
+    "profile": {
+      "intro": "How colleagues see you across the workspace",
+      "photo": "Profile photo",
+      "upload_photo": "Upload photo",
+      "change_photo": "Change photo",
+      "photo_failed": "Couldn't open that photo. Try another one.",
+      "no_name": "Your name",
+      "department": "Department",
+      "department_hint": "e.g. Engineering",
+      "phone": "Phone (optional)",
+      "need_name": "Add your first name",
+      "saved": "Profile saved"
+    },
+    "birthday": {
+      "subtitle": "Cards from colleagues on the day",
+      "intro": "Add your date of birth once and the rest looks after itself: on the day, everyone in the workspace is reminded and can send you a card. There is nothing to schedule.",
+      "preview_public": "Colleagues will see {date}",
+      "preview_empty": "Add your date of birth",
+      "preview_private": "Your birthday stays private",
+      "preview_public_body": "Everyone in the workspace is reminded on the day and can send you a card.",
+      "preview_private_body": "It is never announced and no reminder goes out.",
+      "date": "Date of birth",
+      "day": "Day",
+      "month": "Month",
+      "year": "Year",
+      "year_private": "Colleagues only ever see the day and month. The year stays here, so nobody learns your age.",
+      "who_sees": "Who sees it",
+      "colleagues": "My colleagues",
+      "colleagues_hint": "They are reminded on the day and see the date — 9 November, say. Never the year, and never your age.",
+      "nobody": "Nobody",
+      "nobody_hint": "Your birthday is never announced and no reminder goes out.",
+      "save": "Save birthday",
+      "saved_public": "Saved. We’ll let the workspace know on the day 🎂",
+      "saved_private": "Saved. Your birthday stays private.",
+      "incomplete": "Pick a day, month and year first.",
+      "future": "That date is in the future.",
+      "remove_date": "Remove date of birth",
+      "remove_title": "Remove your date of birth?",
+      "remove_body": "Nobody will be reminded on the day, and you won't receive birthday cards.",
+      "remove": "Remove",
+      "removed": "Date of birth removed"
+    },
+    "security": {
+      "subtitle": "How you sign in to Sabi Pipu",
+      "password": "Password",
+      "signed_out": "You'll be signed out everywhere and asked to sign in again.",
+      "current_password": "Current password",
+      "new_password": "New password",
+      "update_password": "Update password",
+      "strength_hint": "Use 8 or more characters with a mix of letters, numbers and symbols.",
+      "strength": {
+        "weak": "Weak password",
+        "fair": "Fair password",
+        "good": "Good password",
+        "strong": "Strong password"
+      },
+      "issue": {
+        "needCurrent": "Enter your current password",
+        "tooShort": "Use at least 8 characters",
+        "tooLong": "Use 128 characters or fewer",
+        "sameAsCurrent": "Choose a password you aren't using now",
+        "invalidEmail": "Enter a valid email address",
+        "sameEmail": "That's already your sign-in email",
+        "done": "Done"
+      },
+      "password_updated": "Password updated. Sign in with your new password.",
+      "password_preview": "Password updated.",
+      "email_title": "Sign-in email",
+      "currently": "Currently {email}.",
+      "new_email": "New email",
+      "send_link": "Send confirmation link",
+      "check_link": "Check {email} for a confirmation link. Your sign-in email changes once you open it.",
+      "enter_code": "Have the code from the email? Enter it",
+      "email_changed": "Your sign-in email is updated.",
+      "dismiss": "Dismiss",
+      "tip": "Use a password you don't use anywhere else. Sabi Pipu will never ask for it in chat or by email."
+    },
+    "notices": {
+      "subtitle": "Choose what reaches you, and where",
+      "groups": {
+        "work": "Your work",
+        "people": "People",
+        "routines": "Routines & reminders"
+      },
+      "events": {
+        "assigned": "A task is assigned to me",
+        "submitted": "Work is submitted for my review",
+        "returned": "My work is returned",
+        "approved": "My work is approved",
+        "date": "A due date changes",
+        "mention": "Someone mentions me or comments on a task I watch",
+        "chat": "New chat messages",
+        "access": "Access requests on confidential tasks",
+        "invite": "Invites are accepted or requested",
+        "routine": "Routine reports are due or reviewed",
+        "reminder": "My journal reminders",
+        "birthday": "A colleague's birthday"
+      },
+      "in_app": "In-app",
+      "email": "Email",
+      "channel": "{event}: {channel}",
+      "digest_heading": "Daily digest",
+      "digest": "Email me a daily digest",
+      "digest_body": "The day's activity in one email",
+      "digest_time": "Digest time",
+      "digest_time_hint": "Sent at this time in the workspace timezone.",
+      "load_failed": "Couldn't load your notification settings"
+    },
+    "alerts": {
+      "title": "Sounds & alerts",
+      "subtitle": "Know what came in without looking",
+      "intro": "Each kind of update has its own short tone, so you know what came in without picking up your phone.",
+      "summary_on": "On · {volume} volume",
+      "summary_off": "Off",
+      "play_sounds": "Play sounds",
+      "play_sounds_hint": "Turn every alert tone on or off in one go.",
+      "volume": "Volume",
+      "vibrate": "Vibrate with alerts",
+      "vibrate_hint": "A short buzz with each tone",
+      "which_events": "Which events make a sound",
+      "play_sound_of": "Play the {name} sound",
+      "events": {
+        "messages": "New chat messages",
+        "messages_hint": "A soft two-note chime when someone writes to you.",
+        "mentions": "Mentions",
+        "mentions_hint": "A brighter chime when someone @mentions you.",
+        "notifications": "Notifications",
+        "notifications_hint": "A small bell for assignments, reviews, returns and reminders.",
+        "tasks": "Approvals and completions",
+        "tasks_hint": "A short fanfare when your work is approved.",
+        "reminders": "Journal reminders",
+        "reminders_hint": "An alarm that keeps sounding until you snooze or dismiss the note.",
+        "birthdays": "Birthdays",
+        "birthdays_hint": "A short fanfare when it is a colleague’s birthday."
+      },
+      "background_note": "Tones play while Sabi Pipu is open. When it's in the background, your phone uses its own notification sound."
+    },
+    "blocked": {
+      "title": "Blocked people",
+      "subtitle": "Who can't send you direct messages",
+      "hint": "People you've blocked can't send you direct messages, and you can't message them. Groups and channels you share aren't affected, and your history stays.",
+      "none": "You haven't blocked anyone.",
+      "empty_body": "When you block someone, they appear here and you can unblock them at any time.",
+      "count": {
+        "one": "{} person",
+        "other": "{} people"
+      },
+      "since": "Blocked {date}",
+      "unblock": "Unblock",
+      "unblock_name": "Unblock {name}",
+      "unblocked": "{name} is unblocked",
+      "undo": "Undo"
+    }
   },
   "tasks": {
     "activity": "Activity",
@@ -1554,7 +2061,36 @@
     "teams": "Teams",
     "this_week_progress_complete": "This week · {progress}% complete",
     "workspace_count": "{count} teams in {workspace}",
-    "empty": "No teams yet. Owners and admins can create one on the web."
+    "empty": "No teams yet. Owners and admins can create one on the web.",
+    "detail": {
+      "members": "Members",
+      "other": "Other",
+      "lead": "Lead",
+      "lane_for": "Lane for {name}",
+      "no_lane": "No lane",
+      "message": "Message {name}",
+      "workload": "Workload",
+      "in_progress": "{count} in progress",
+      "tabs": {
+        "tasks": "Tasks",
+        "routines": "Routines",
+        "metrics": "Metrics",
+        "files": "Files"
+      },
+      "no_tasks": "No open team tasks you can see.",
+      "no_routines": "No routines for this team yet.",
+      "no_files": "No files yet. Files attached to team tasks appear here.",
+      "active": "Active",
+      "paused": "Paused",
+      "completion": "Completion",
+      "metric": {
+        "completed_month": "Completed this month",
+        "on_time": "On-time rate",
+        "first_time": "First-time right",
+        "review_rounds": "Avg review rounds"
+      },
+      "open_dashboard": "Open full dashboard"
+    }
   },
   "visitors": {
     "come_in": "Come in",
@@ -4394,7 +4930,9 @@
       "efik": "Efik",
       "edo": "Edo",
       "ijaw": "Ijaw"
-    }
+    },
+    "shortcut_hint": "Change language",
+    "shortcut_label": "Opens Language, where you can switch the app back to English."
   },
   "password_reset": {
     "forgot_title": "Forgot your password?",
@@ -5334,6 +5872,35 @@
       "commit": "Commit “{name}”",
       "commit_note": "Committing checks that nobody changed the project since you opened this comparison, then saves a new baseline version.",
       "committed": "“{name}” committed as a new baseline version. The previous baseline is kept."
+    },
+    "members": {
+      "title": "Members",
+      "count": {
+        "one": "{} member",
+        "other": "{} members"
+      },
+      "add": "Add",
+      "add_title": "Add members",
+      "add_body": "Pick people from your workspace. They can see the project and be given its tasks.",
+      "search": "Search people",
+      "no_match": "Nobody matches that search",
+      "everyone_added": "Everyone in the workspace is already on this project.",
+      "add_one": "Add",
+      "added": "Added",
+      "done": "Done",
+      "already": "{name} is already on this project",
+      "remove_name": "Remove {name}",
+      "remove_title": "Remove {name} from the project?",
+      "remove_body": "They'll no longer be on this project, and if it's confidential they'll lose access to it. Their open tasks need reassigning first.",
+      "remove": "Remove",
+      "removed": "{name} removed from the project",
+      "has_open_tasks": "{name} still has open tasks on this project. Reassign them first.",
+      "stats": "{assigned} assigned · {done} done · {on_time} on time",
+      "role": {
+        "pm": "PM",
+        "alternate": "Alternate PM",
+        "member": "Member"
+      }
     }
   }
 }

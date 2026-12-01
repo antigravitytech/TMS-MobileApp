@@ -207,7 +207,7 @@ class ProfileSetupNotifier extends Notifier<ProfileSetupState> {
               draft.last,
               draft.job,
               draft.photo,
-              phone: draft.phone,
+              phone: draft.phone.trim().isEmpty ? null : draft.phone,
             );
             if (session.revision != revision) return ProfileSetupResult.stay;
             if (account != null) session.update(account);
@@ -304,7 +304,7 @@ class ProfileSetupNotifier extends Notifier<ProfileSetupState> {
             draft.last,
             draft.job,
             draft.photo,
-            phone: draft.phone,
+            phone: draft.phone.trim().isEmpty ? null : draft.phone,
           );
       if (account != null) {
         ref.read(accountSessionProvider.notifier).update(account);

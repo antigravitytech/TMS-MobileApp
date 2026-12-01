@@ -6,6 +6,8 @@ import '../../../core/network/network_calls_repository.dart';
 import '../../../core/services/shared_pref_service.dart';
 import '../../authentication/domain/account.dart';
 import '../../home/application/live_home.dart';
+import '../domain/notification_preferences.dart';
+import 'device_settings_store.dart';
 
 part 'live_settings_repository.dart';
 part 'mock_settings_repository.dart';
@@ -24,7 +26,6 @@ const settingsNotices = [
   'reviews_mentions',
   'daily_report_reminder',
   'quiet_hours',
-  'sounds_vibration',
 ];
 
 const _noticeDefaults = {
@@ -32,13 +33,22 @@ const _noticeDefaults = {
   'reviews_mentions': true,
   'daily_report_reminder': true,
   'quiet_hours': true,
-  'sounds_vibration': false,
 };
 
 abstract class SettingsRepository {
   /// Whether each of [settingsNotices] is on.
   Future<Map<String, bool>> notices();
   Future<void> setNotice(String key, bool on);
+
+  /// The in-app and email matrix and the daily digest.
+  Future<NotificationPreferences> preferences();
+
+  /// Saves only what's passed: some [events] and, optionally, the digest.
+  Future<void> savePreferences({
+    Map<String, NoticeChannels> events = const {},
+    bool? digestEnabled,
+    String? digestTime,
+  });
 
   /// Saves my theme (`light` or `dark`) or language to my account; returns
   /// the updated account, or null when there's no account to update.

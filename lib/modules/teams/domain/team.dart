@@ -6,6 +6,7 @@ class TeamItem {
     required this.color,
     required this.memberCount,
     this.progress = 0,
+    this.preview = const [],
   });
   final String id, name, lead;
 
@@ -15,6 +16,9 @@ class TeamItem {
 
   /// Percent of team tasks completed in the last seven days.
   final int progress;
+
+  /// A few members' names for the card's avatars.
+  final List<String> preview;
 }
 
 class TeamMember {
@@ -24,12 +28,109 @@ class TeamMember {
     required this.lead,
     this.title = '',
     this.open = 0,
+    this.membershipId = '',
+    this.laneId,
   });
-  final String userId, name, title;
+  final String userId, name, title, membershipId;
   final bool lead;
 
   /// Tasks in progress.
   final int open;
+
+  /// The lane this member is shown in, or null for none.
+  final String? laneId;
+
+  TeamMember withLane(String? lane) => TeamMember(
+    userId: userId,
+    name: name,
+    lead: lead,
+    title: title,
+    open: open,
+    membershipId: membershipId,
+    laneId: lane,
+  );
+}
+
+/// A team role shown as a group on the team page, such as Frontend.
+typedef TeamLane = ({String id, String name});
+
+/// The team's delivery figures.
+class TeamStats {
+  const TeamStats({
+    this.completedMonth = 0,
+    this.onTime = 0,
+    this.firstTime = 0,
+    this.reworkRounds = 0,
+  });
+  final int completedMonth;
+
+  /// Percentages, and the average review rounds per task.
+  final double onTime, firstTime, reworkRounds;
+}
+
+/// One team with its members and lanes, for the team page.
+class TeamDetail {
+  const TeamDetail({
+    required this.id,
+    required this.name,
+    required this.color,
+    required this.leadId,
+    required this.leadName,
+    required this.members,
+    this.description = '',
+    this.lanes = const [],
+    this.stats = const TeamStats(),
+  });
+  final String id, name, color, leadId, leadName, description;
+  final List<TeamMember> members;
+  final List<TeamLane> lanes;
+  final TeamStats stats;
+
+  TeamDetail withMembers(List<TeamMember> next) => TeamDetail(
+    id: id,
+    name: name,
+    color: color,
+    leadId: leadId,
+    leadName: leadName,
+    members: next,
+    description: description,
+    lanes: lanes,
+    stats: stats,
+  );
+}
+
+/// A routine the team reports on.
+class TeamRoutine {
+  const TeamRoutine({
+    required this.id,
+    required this.title,
+    required this.frequency,
+    this.dueTime = '',
+    this.active = true,
+    this.completion = 0,
+  });
+  final String id, title;
+
+  /// `daily`, `weekdays`, `weekly` or `monthly`, and `HH:MM`.
+  final String frequency, dueTime;
+  final bool active;
+
+  /// Percent of reports handed in.
+  final double completion;
+}
+
+/// A file attached to one of the team's tasks.
+class TeamFile {
+  const TeamFile({
+    required this.id,
+    required this.name,
+    required this.uploader,
+    required this.at,
+    this.taskId,
+  });
+  final String id, name, uploader;
+  final DateTime at;
+  final String? taskId;
 }
 
 /// The teams screen: the workspace's name and its teams.

@@ -8,6 +8,8 @@ class Account {
     required this.lastName,
     required this.verified,
     this.jobTitle = '',
+    this.department = '',
+    this.phone = '',
     this.photo,
     this.theme,
     this.birthday,
@@ -21,16 +23,34 @@ class Account {
     lastName: json['last_name'] as String? ?? '',
     verified: json['is_verified'] as bool,
     jobTitle: json['job_title'] as String? ?? '',
+    department: json['department'] as String? ?? '',
+    phone: json['phone'] as String? ?? '',
     photo: json['photo'] as String?,
     theme: json['theme'] as String?,
     birthday: DateTime.tryParse(json['date_of_birth'] as String? ?? ''),
     birthdayVisible: json['birthday_visibility'] != 'private',
   );
 
-  final String id, email, firstName, lastName, jobTitle;
+  final String id, email, firstName, lastName, jobTitle, department, phone;
   final String? photo, theme;
   final DateTime? birthday;
   final bool verified, birthdayVisible;
+
+  /// This account after a birthday change, which the server returns on its own.
+  Account withBirthday(DateTime? date, bool visible) => Account(
+    id: id,
+    email: email,
+    firstName: firstName,
+    lastName: lastName,
+    verified: verified,
+    jobTitle: jobTitle,
+    department: department,
+    phone: phone,
+    photo: photo,
+    theme: theme,
+    birthday: date,
+    birthdayVisible: visible,
+  );
 }
 
 class AccountWorkspace {

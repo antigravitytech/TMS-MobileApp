@@ -29,38 +29,8 @@ class _ProjectsScreenState extends ConsumerState<ProjectsScreen> {
   ProjectHealth? filter;
   String? expanded;
 
-  Future<void> addProject() async {
-    var name = '';
-    final result = await designSheet<String>(
-      context,
-      title: context.tr('projects.new_project'),
-      builder: (sheet) => StatefulBuilder(
-        builder: (context, update) => Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 12,
-          children: [
-            DesignField(
-              label: context.tr('projects.project_name'),
-              onChanged: (value) => update(() => name = value),
-            ),
-            DesignButton(
-              context.tr('projects.create_project'),
-              onPressed: name.trim().isEmpty
-                  ? null
-                  : () => Navigator.pop(sheet, name.trim()),
-            ),
-          ],
-        ),
-      ),
-    );
-    if (!mounted || result == null) return;
-    try {
-      await ref.read(projectsProvider.notifier).create(result);
-      if (mounted) setState(() => filter = null);
-    } catch (error) {
-      if (mounted) designToast(context, taskErrorMessage(context, error));
-    }
-  }
+  /// Opens the New project wizard.
+  void addProject() => TmsRoute.newProject.open(context);
 
   @override
   Widget build(BuildContext context) {

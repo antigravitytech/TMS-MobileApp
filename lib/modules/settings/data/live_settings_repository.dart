@@ -21,24 +21,38 @@ class LiveSettingsRepository implements SettingsRepository {
     return Uri.encodeComponent(id);
   }
 
-  Future<Map<String, ({bool inApp, bool email})>> _events() async {
+  @override
+  Future<NotificationPreferences> preferences() async {
     final body = accountPayload(
       await _network.get<_Json>('/notification/get-preferences/$_ws/'),
     );
-    return _parse(
-      () => {
-        for (final e in (body['events'] as List).cast<_Json>())
-          e['event'] as String: (
-            inApp: e['in_app'] as bool,
-            email: e['email'] as bool,
-          ),
-      },
+    return _parse(() => NotificationPreferences.fromJson(body));
+  }
+
+  @override
+  Future<void> savePreferences({
+    Map<String, NoticeChannels> events = const {},
+    bool? digestEnabled,
+    String? digestTime,
+  }) async {
+    accountPayload(
+      await _network.put<_Json>(
+        '/notification/update-preferences/$_ws/',
+        data: {
+          'events': [
+            for (final MapEntry(:key, :value) in events.entries)
+              {'event': key, 'in_app': value.inApp, 'email': value.email},
+          ],
+          'digest_enabled': ?digestEnabled,
+          'digest_time': ?digestTime,
+        },
+      ),
     );
   }
 
   @override
   Future<Map<String, bool>> notices() async {
-    final events = await _events();
+    final events = (await preferences()).events;
     return {
       for (final key in settingsNotices)
         key: switch (serverNotices[key]) {
@@ -52,21 +66,12 @@ class LiveSettingsRepository implements SettingsRepository {
   Future<void> setNotice(String key, bool on) async {
     final group = serverNotices[key];
     if (group == null) return DeviceNotices.write(key, on);
-    final current = await _events();
-    accountPayload(
-      await _network.put<_Json>(
-        '/notification/update-preferences/$_ws/',
-        data: {
-          'events': [
-            for (final event in group)
-              {
-                'event': event,
-                'in_app': on,
-                'email': current[event]?.email ?? false,
-              },
-          ],
-        },
-      ),
+    final current = await preferences();
+    await savePreferences(
+      events: {
+        for (final event in group)
+          event: (inApp: on, email: current.of(event).email),
+      },
     );
   }
 

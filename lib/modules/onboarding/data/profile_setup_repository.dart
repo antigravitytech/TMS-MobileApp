@@ -23,12 +23,15 @@ final profileSetupRepositoryProvider = Provider<ProfileSetupRepository>((ref) {
 });
 
 abstract class ProfileSetupRepository {
+  /// Saves my profile. [phone] and [department] are left alone when null;
+  /// Settings passes them, even empty, to change or clear them.
   Future<Account?> saveProfile(
     String first,
     String last,
     String job,
     Uint8List? photo, {
     String? phone,
+    String? department,
   });
   Future<void> saveBirthday(DateTime? date, bool visible);
   Future<void> saveNotices(Map<String, bool> notices, {String? workspaceId});
@@ -37,7 +40,14 @@ abstract class ProfileSetupRepository {
 class MockProfileSetupRepository implements ProfileSetupRepository {
   const MockProfileSetupRepository(this._save);
 
-  final void Function(String, String, String) _save;
+  final void Function(
+    String,
+    String,
+    String, {
+    String? department,
+    String? phone,
+  })
+  _save;
 
   @override
   Future<Account?> saveProfile(
@@ -46,8 +56,9 @@ class MockProfileSetupRepository implements ProfileSetupRepository {
     String job,
     Uint8List? photo, {
     String? phone,
+    String? department,
   }) async {
-    _save(first, last, job);
+    _save(first, last, job, department: department, phone: phone);
     return null;
   }
 
@@ -95,11 +106,13 @@ class LiveProfileSetupRepository implements ProfileSetupRepository {
     String job,
     Uint8List? photo, {
     String? phone,
+    String? department,
   }) async {
     final fields = {
       'first_name': first.trim(),
       'last_name': last.trim(),
-      if (phone != null && phone.trim().isNotEmpty) 'phone': phone.trim(),
+      'phone': ?phone?.trim(),
+      'department': ?department?.trim(),
       'job_title': job.trim(),
     };
     if (photo != null) {

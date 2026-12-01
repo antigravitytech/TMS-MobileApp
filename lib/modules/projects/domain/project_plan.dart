@@ -208,6 +208,7 @@ class ProjectDetail {
       tasks.where((t) => t.deliverable == d.id);
 
   ProjectDetail copyWith({
+    Map<String, String>? people,
     int? version,
     String? mode,
     ProjectControls? controls,
@@ -223,7 +224,7 @@ class ProjectDetail {
     name: name,
     health: health,
     me: me,
-    people: people,
+    people: people ?? this.people,
     version: version ?? this.version,
     mode: mode ?? this.mode,
     outcome: outcome,

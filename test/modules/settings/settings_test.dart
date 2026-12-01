@@ -9,6 +9,9 @@ import 'package:sabi_pipu_tms/core/services/shared_pref_service.dart';
 import 'package:sabi_pipu_tms/modules/authentication/application/account_session.dart';
 import 'package:sabi_pipu_tms/modules/authentication/domain/account.dart';
 import 'package:sabi_pipu_tms/modules/home/application/live_home.dart';
+import 'package:sabi_pipu_tms/modules/settings/application/birthday_settings_controller.dart';
+import 'package:sabi_pipu_tms/modules/settings/application/notification_preferences_controller.dart';
+import 'package:sabi_pipu_tms/modules/settings/application/profile_settings_controller.dart';
 import 'package:sabi_pipu_tms/modules/settings/application/settings_controller.dart';
 import 'package:sabi_pipu_tms/modules/settings/data/settings_repository.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -31,11 +34,9 @@ void main() {
     final sub = c.listen(settingsNoticesProvider, (_, _) {});
     addTearDown(sub.close);
     final notices = await c.read(settingsNoticesProvider.future);
-    expect(notices['sounds_vibration'], isFalse);
-    await c
-        .read(settingsNoticesProvider.notifier)
-        .toggle('sounds_vibration', true);
-    expect(DeviceNotices.read('sounds_vibration'), isTrue);
+    expect(notices['quiet_hours'], isTrue);
+    await c.read(settingsNoticesProvider.notifier).toggle('quiet_hours', false);
+    expect(DeviceNotices.read('quiet_hours'), isFalse);
   });
 
   group('live settings', () {
@@ -110,6 +111,85 @@ void main() {
         c.read(settingsNoticesProvider).requireValue['reviews_mentions'],
         isTrue,
       );
+    });
+
+    test('notification preferences save one event or the digest', () async {
+      final sub = c.listen(notificationPreferencesProvider, (_, _) {});
+      addTearDown(sub.close);
+      final prefs = await c.read(notificationPreferencesProvider.future);
+      expect(prefs.of('submitted'), (inApp: false, email: true));
+      expect(prefs.of('assigned'), (inApp: true, email: true));
+      final notices = c.read(notificationPreferencesProvider.notifier);
+      await notices.setChannel('submitted', email: false);
+      expect(transport.write?.$1, '/notification/update-preferences/ws/');
+      expect(transport.write?.$2, {
+        'events': [
+          {'event': 'submitted', 'in_app': false, 'email': false},
+        ],
+      });
+      await notices.setDigest(time: '07:30');
+      expect(transport.write?.$2, {'events': [], 'digest_time': '07:30'});
+      await notices.setDigest(enabled: false);
+      expect(transport.write?.$2, {
+        'events': [
+          {'event': 'digest', 'in_app': false, 'email': false},
+        ],
+        'digest_enabled': false,
+      });
+      expect(
+        c.read(notificationPreferencesProvider).requireValue.digestTime,
+        '07:30',
+      );
+    });
+
+    test('a failed preference goes back', () async {
+      final sub = c.listen(notificationPreferencesProvider, (_, _) {});
+      addTearDown(sub.close);
+      await c.read(notificationPreferencesProvider.future);
+      transport.failWrites = true;
+      await expectLater(
+        c
+            .read(notificationPreferencesProvider.notifier)
+            .setChannel('mention', inApp: false),
+        throwsA(isA<AccountFailure>()),
+      );
+      expect(
+        c.read(notificationPreferencesProvider).requireValue.of('mention'),
+        (inApp: true, email: false),
+      );
+    });
+
+    test('profile sends department and phone, even cleared', () async {
+      final sub = c.listen(profileSettingsProvider, (_, _) {});
+      addTearDown(sub.close);
+      final profile = c.read(profileSettingsProvider.notifier);
+      expect(await profile.save(), ProfileSave.unchanged);
+      profile.set(ProfileField.department, ' Operations ');
+      expect(await profile.save(), ProfileSave.saved);
+      expect(transport.write?.$1, '/auth/update-profile-json/');
+      expect(transport.write?.$2, {
+        'first_name': 'Ari',
+        'last_name': 'Lee',
+        'phone': '',
+        'department': 'Operations',
+        'job_title': '',
+      });
+      expect(c.read(profileSettingsProvider).dirty, isFalse);
+      profile.set(ProfileField.first, '  ');
+      expect(await profile.save(), ProfileSave.needName);
+    });
+
+    test('saving my birthday updates the account', () async {
+      await c
+          .read(storedBirthdayProvider.notifier)
+          .save(DateTime(1995, 11, 9), false);
+      expect(transport.write?.$1, '/birthday/set-my-birthday/');
+      expect(transport.write?.$2, {
+        'date_of_birth': '1995-11-09',
+        'visibility': 'private',
+      });
+      expect(c.read(accountSessionProvider)?.birthday, DateTime(1995, 11, 9));
+      expect(c.read(storedBirthdayProvider).visible, isFalse);
     });
 
     test('theme saves to the account; system stays local', () async {

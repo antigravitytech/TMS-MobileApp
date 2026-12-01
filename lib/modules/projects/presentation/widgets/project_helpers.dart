@@ -9,6 +9,7 @@ List<_Tab> _tabsFor(String mode) => switch (mode) {
     _Tab.commercials,
     _Tab.governance,
     _Tab.analytics,
+    _Tab.files,
   ],
   'Intermediate' => const [
     _Tab.overview,
@@ -17,8 +18,23 @@ List<_Tab> _tabsFor(String mode) => switch (mode) {
     _Tab.people,
     _Tab.money,
     _Tab.reports,
+    _Tab.files,
   ],
-  _ => const [_Tab.overview, _Tab.work, _Tab.dates, _Tab.files],
+  _ => const [_Tab.overview, _Tab.work, _Tab.dates, _Tab.files, _Tab.people],
+};
+
+/// The tab that holds [section] among [tabs], if any.
+_Tab? _tabFor(ProjectSection? section, List<_Tab> tabs) => switch (section) {
+  ProjectSection.work => [
+    _Tab.work,
+    _Tab.delivery,
+  ].where(tabs.contains).firstOrNull,
+  ProjectSection.files => tabs.contains(_Tab.files) ? _Tab.files : null,
+  ProjectSection.people => [
+    _Tab.people,
+    _Tab.resources,
+  ].where(tabs.contains).firstOrNull,
+  null => null,
 };
 
 String naira(BuildContext context, double amount) => NumberFormat.currency(

@@ -39,6 +39,8 @@ class WorkspacePreview extends ChangeNotifier {
   String lastName = 'Okafor';
   String status = 'profile.in_a_meeting';
   String jobTitle = 'Tech Lead';
+  String department = 'Engineering';
+  String phone = '0803 120 4000';
   PreviewTask? selectedTask;
   bool birthdayDismissed = false;
   bool clockedIn = false;
@@ -174,10 +176,18 @@ class WorkspacePreview extends ChangeNotifier {
     notifyListeners();
   }
 
-  void saveProfile(String first, String last, String job) {
+  void saveProfile(
+    String first,
+    String last,
+    String job, {
+    String? department,
+    String? phone,
+  }) {
     if (first.trim().isNotEmpty) firstName = first.trim();
     if (last.trim().isNotEmpty) lastName = last.trim();
     if (job.trim().isNotEmpty) jobTitle = job.trim();
+    if (department != null) this.department = department.trim();
+    if (phone != null) this.phone = phone.trim();
     notifyListeners();
   }
 

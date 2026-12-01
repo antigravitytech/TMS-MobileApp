@@ -52,3 +52,27 @@ class ProjectItem {
   final int progress, accepted;
   final ProjectMilestone? milestone;
 }
+
+/// Everything the New project wizard sends: the project, then its plan.
+class NewProjectRequest {
+  const NewProjectRequest({
+    required this.name,
+    required this.ownerId,
+    required this.start,
+    required this.target,
+    required this.plan,
+    this.description = '',
+    this.memberIds = const [],
+    this.draft = false,
+  });
+
+  final String name, description, ownerId;
+  final List<String> memberIds;
+  final DateTime start, target;
+
+  /// The plan in the API's shape, saved as the project's first version.
+  final Map<String, dynamic> plan;
+
+  /// Saved to finish later instead of published.
+  final bool draft;
+}

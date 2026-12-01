@@ -28,6 +28,8 @@ class TmsTextField extends StatefulWidget {
     this.password = false,
     this.enabled = true,
     this.autofocus = false,
+    this.minLines,
+    this.maxLines = 1,
   });
 
   final String label;
@@ -44,6 +46,9 @@ class TmsTextField extends StatefulWidget {
   final Widget? suffix;
   final TextStyle? labelStyle;
   final bool password, enabled, autofocus;
+
+  /// Lines for a longer answer, such as a description; one by default.
+  final int? minLines, maxLines;
 
   @override
   State<TmsTextField> createState() => _TmsTextFieldState();
@@ -83,13 +88,17 @@ class _TmsTextFieldState extends State<TmsTextField> {
             enabled: widget.enabled,
             autofocus: widget.autofocus,
             obscureText: _hidden,
+            minLines: widget.password ? null : widget.minLines,
+            maxLines: widget.password ? 1 : widget.maxLines,
             autocorrect: !widget.password,
             enableSuggestions: !widget.password,
             keyboardType: widget.keyboardType,
             autofillHints: widget.autofillHints,
             textInputAction:
                 widget.textInputAction ??
-                (widget.onSubmitted == null
+                (widget.maxLines != 1
+                    ? TextInputAction.newline
+                    : widget.onSubmitted == null
                     ? TextInputAction.next
                     : TextInputAction.done),
             style: TextStyle(

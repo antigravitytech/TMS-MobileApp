@@ -23,6 +23,9 @@ import '../domain/controls_workflow.dart';
 import '../domain/project_controls.dart';
 import '../domain/project_rules.dart';
 import '../domain/rescue_rules.dart';
+import '../../admin/application/admin_controller.dart'
+    show canManageWorkspaceProvider;
+import 'widgets/project_members.dart';
 import 'widgets/project_sheets.dart';
 
 part 'widgets/project_overview.dart';
@@ -183,7 +186,9 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
     final p = async.value;
     final health = p == null ? null : healthCheck(p);
     final tabs = _tabsFor(p?.mode ?? 'Simple');
-    final tab = tabs.contains(_tab) ? _tab! : tabs.first;
+    final tab = tabs.contains(_tab)
+        ? _tab!
+        : _tabFor(opened.section, tabs) ?? tabs.first;
     return DesignPage(
       title: p?.name ?? opened.name,
       actions: [
@@ -290,7 +295,13 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
               _Work(project: p, onOpen: _openTask),
               _Schedule(project: p),
             ],
-            _Tab.people || _Tab.resources => [_People(project: p)],
+            _Tab.people || _Tab.resources => [
+              ProjectMembersCard(
+                projectId: p.id,
+                canManage: p.canManage || ref.watch(canManageWorkspaceProvider),
+              ),
+              _People(project: p),
+            ],
             _Tab.money => [_Money(project: p)],
             _Tab.commercials => [
               _Money(project: p, commercial: true),

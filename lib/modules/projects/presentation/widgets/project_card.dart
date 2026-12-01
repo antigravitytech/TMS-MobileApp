@@ -34,6 +34,14 @@ class _ProjectCard extends StatelessWidget {
     );
   }
 
+  /// Opens the project page, on [section] when given.
+  void _open(BuildContext context, WidgetRef ref, {ProjectSection? section}) {
+    ref
+        .read(openedProjectProvider.notifier)
+        .open(project.id, project.name, section: section);
+    TmsRoute.project.open(context);
+  }
+
   static String _day(BuildContext context, DateTime date) =>
       DateFormat('d MMM', context.locale.toString()).format(date);
 
@@ -226,45 +234,49 @@ class _ProjectCard extends StatelessWidget {
                         builder: (context, ref, _) => DesignButton(
                           context.tr('project.open'),
                           icon: TmsIcons.arrowForward,
-                          onPressed: () {
-                            ref
-                                .read(openedProjectProvider.notifier)
-                                .open(project.id, project.name);
-                            TmsRoute.project.open(context);
-                          },
+                          onPressed: () => _open(context, ref),
                         ),
                       ),
-                      Row(
-                        spacing: 6,
-                        children: [
-                          for (final (label, route) in [
-                            (context.tr('common.tasks'), TmsRoute.tasks),
-                            (context.tr('common.files'), TmsRoute.files),
-                            (context.tr('common.chat'), TmsRoute.conversation),
-                          ])
-                            Expanded(
-                              child: OutlinedButton(
-                                onPressed: () => route.open(context),
-                                style: OutlinedButton.styleFrom(
-                                  backgroundColor: context.raised,
-                                  foregroundColor: context.foreground,
-                                  minimumSize: const Size(0, 48),
-                                  padding: EdgeInsets.zero,
-                                  side: BorderSide(color: context.outline),
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(14),
+                      Consumer(
+                        builder: (context, ref, _) => Row(
+                          spacing: 6,
+                          children: [
+                            for (final (label, section) in [
+                              (context.tr('common.tasks'), ProjectSection.work),
+                              (
+                                context.tr('common.files'),
+                                ProjectSection.files,
+                              ),
+                              (
+                                context.tr('project.tabs.people'),
+                                ProjectSection.people,
+                              ),
+                            ])
+                              Expanded(
+                                child: OutlinedButton(
+                                  onPressed: () =>
+                                      _open(context, ref, section: section),
+                                  style: OutlinedButton.styleFrom(
+                                    backgroundColor: context.raised,
+                                    foregroundColor: context.foreground,
+                                    minimumSize: const Size(0, 48),
+                                    padding: EdgeInsets.zero,
+                                    side: BorderSide(color: context.outline),
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(14),
+                                    ),
                                   ),
-                                ),
-                                child: Text(
-                                  label,
-                                  style: const TextStyle(
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.w700,
+                                  child: Text(
+                                    label,
+                                    style: const TextStyle(
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w700,
+                                    ),
                                   ),
                                 ),
                               ),
-                            ),
-                        ],
+                          ],
+                        ),
                       ),
                     ],
                   ),

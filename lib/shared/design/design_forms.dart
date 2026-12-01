@@ -145,18 +145,29 @@ Future<T?> designSheet<T>(
   ),
 );
 
-void designToast(BuildContext context, String text) =>
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text(text),
-          behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
-          ),
-        ),
-      );
+/// Shows a short message. Pass [action] and [onAction] for a button such as
+/// Undo.
+void designToast(
+  BuildContext context,
+  String text, {
+  String? action,
+  VoidCallback? onAction,
+}) => ScaffoldMessenger.of(context)
+  ..hideCurrentSnackBar()
+  ..showSnackBar(
+    SnackBar(
+      content: Text(text),
+      action: action == null || onAction == null
+          ? null
+          : SnackBarAction(
+              label: action,
+              textColor: DesignColor.purple,
+              onPressed: onAction,
+            ),
+      behavior: SnackBarBehavior.floating,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+    ),
+  );
 
 class DesignEmpty extends StatelessWidget {
   const DesignEmpty(

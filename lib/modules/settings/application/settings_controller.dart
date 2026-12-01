@@ -5,7 +5,6 @@ import '../../../core/config/environment.dart';
 import '../../../core/services/shared_pref_service.dart';
 import '../../authentication/application/account_session.dart';
 import '../../authentication/domain/account.dart';
-import '../../onboarding/data/profile_setup_repository.dart';
 import '../data/settings_repository.dart';
 
 /// The notification switches. A change shows at once and is undone if the
@@ -77,18 +76,6 @@ final settingsActionsProvider = Provider.autoDispose(SettingsActions.new);
 class SettingsActions {
   const SettingsActions(this._ref);
   final Ref _ref;
-
-  Future<void> saveProfile(String first, String last, String job) async {
-    final account = await guardSession(
-      _ref,
-      () => _ref
-          .read(profileSetupRepositoryProvider)
-          .saveProfile(first, last, job, null),
-    );
-    if (account != null) {
-      _ref.read(accountSessionProvider.notifier).update(account);
-    }
-  }
 
   /// Applies the device preference immediately and syncs explicit live choices.
   Future<void> saveTheme(ThemeMode mode) async {
