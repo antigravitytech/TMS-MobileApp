@@ -56,7 +56,10 @@ class ConversationScreen extends ConsumerWidget {
     if (ref.watch(environmentProvider).isLive) {
       final params = context.routeData.queryParams;
       final id = params.getString('conversation', '');
-      final workspaceId = params.getString('workspace',ref.watch(activeLiveWorkspaceProvider)?.id ?? '');
+      final workspaceId = params.getString(
+        'workspace',
+        ref.watch(activeLiveWorkspaceProvider)?.id ?? '',
+      );
       if (id.isNotEmpty && workspaceId.isNotEmpty) {
         final target = (id: id, workspaceId: workspaceId);
         final detail = conversationDetailProvider(target);

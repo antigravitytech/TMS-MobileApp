@@ -251,6 +251,15 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         onPressed: () => _signOut(context),
                         child: Text(context.tr('common.sign_out')),
                       ),
+                      TextButton(
+                        style: TextButton.styleFrom(
+                          foregroundColor: DesignColor.red,
+                        ),
+                        onPressed: () => TmsRoute.deleteAccount.open(context),
+                        child: Text(
+                          context.tr('settings.delete_account.title'),
+                        ),
+                      ),
                       const SizedBox(height: 12),
                       Center(
                         child: DesignLabel(

@@ -1957,6 +1957,31 @@
       "unblock_name": "Unblock {name}",
       "unblocked": "{name} is unblocked",
       "undo": "Undo"
+    },
+    "delete_account": {
+      "title": "Delete account",
+      "warning": "Deleting your account removes your profile and your access to every workspace you belong to. Tasks, messages and files you shared may stay with your teams. This can’t be undone.",
+      "reason": "Why are you leaving?",
+      "reasons": {
+        "notUseful": "I don’t find it useful",
+        "tooComplex": "It’s too hard to use",
+        "privacy": "Privacy concerns",
+        "anotherApp": "I’m using another app",
+        "tooManyNotifications": "Too many notifications",
+        "other": "Something else"
+      },
+      "details": "Anything else we should know? (optional)",
+      "details_required": "Tell us a little more",
+      "details_hint": "Your feedback helps us improve Sabi Pipu",
+      "understand": "I understand that my account and data will be permanently deleted.",
+      "submit": "Delete my account",
+      "sending": "Sending request…",
+      "confirm_title": "Delete your account?",
+      "confirm_message": "We’ll send your request to delete this account. You won’t be able to use it again.",
+      "confirm": "Delete account",
+      "failed": "We couldn’t send your request. Please try again.",
+      "sent_title": "Request received",
+      "sent_body": "Your account has been scheduled for deletion. You can no longer use it, and we’ll email you once it’s complete."
     }
   },
   "tasks": {
@@ -2142,7 +2167,19 @@
     }
   },
   "visitors": {
-    "public": {"scan":"Scan guest code","camera_error":"Camera unavailable. Enter the guest code at the front desk.","host":"Host (optional)","hold":"Ask to wait","custom_minutes":"Custom wait (1–240 minutes)","note":"Message for the guest (optional)","share":"Share via WhatsApp","phone":"Guest phone (optional)","title": "Guest pass", "arrive": "I’m here", "leave": "I’ve left"},
+    "public": {
+      "scan": "Scan guest code",
+      "camera_error": "Camera unavailable. Enter the guest code at the front desk.",
+      "host": "Host (optional)",
+      "hold": "Ask to wait",
+      "custom_minutes": "Custom wait (1–240 minutes)",
+      "note": "Message for the guest (optional)",
+      "share": "Share via WhatsApp",
+      "phone": "Guest phone (optional)",
+      "title": "Guest pass",
+      "arrive": "I’m here",
+      "leave": "I’ve left"
+    },
     "come_in": "Come in",
     "copy_code": "Copy code",
     "create_invite": "Create invite",
@@ -3655,7 +3692,14 @@
       "driver": "Trips and errands; logs fuel and trip times",
       "security": "Shift roster and visitor log"
     },
-    "no_account": "{name} has no app account to message."
+    "no_account": "{name} has no app account to message.",
+    "invite": {
+      "title": "Invite to the space",
+      "name": "Full name",
+      "email": "Email",
+      "send": "Send invite",
+      "sent": "Invite sent to {email}"
+    }
   },
   "school": {
     "title": "School",

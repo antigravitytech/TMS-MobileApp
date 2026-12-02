@@ -37,7 +37,6 @@ class FamilyHomeScreen extends ConsumerWidget {
       floatingActionButton: const WorkspaceQuickAdd(kind: WorkspaceKind.family),
       bottomNavigationBar: const WorkspaceNavigation(
         kind: WorkspaceKind.family,
-        badges: true,
         active: TmsRoute.home,
       ),
       body: SafeArea(

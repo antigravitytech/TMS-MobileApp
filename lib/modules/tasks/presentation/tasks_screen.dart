@@ -1,3 +1,4 @@
+import 'package:auto_route/auto_route.dart';
 import 'package:easy_localization/easy_localization.dart';
 import '../../../shared/widgets/tms_chip.dart';
 import 'package:flutter/material.dart';
@@ -13,6 +14,8 @@ import '../../../shared/kit/kit.dart';
 import '../../authentication/application/account_session.dart';
 import '../../authentication/domain/account.dart';
 import '../../authentication/presentation/widgets/account_action_form.dart';
+import '../../workspace/application/active_workspace_kind.dart';
+import '../../workspace/domain/workspace_kind.dart';
 import '../application/tasks_controller.dart';
 import '../domain/task.dart';
 import 'widgets/task_card.dart';
@@ -145,8 +148,19 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
         );
     }
     final filtered = filters.priority != null || filters.place != null;
+    // Family opens Tasks from a Home tab, so the tab gets a way back.
+    final backToHome =
+        ref.watch(activeWorkspaceKindProvider) == WorkspaceKind.family &&
+        TabsRouterScope.of(context) != null;
     return DesignPage(
       title: context.tr('common.tasks'),
+      leading: backToHome
+          ? DesignIcon(
+              icon: TmsIcons.chevronBack,
+              label: context.tr('common.back'),
+              onPressed: () => TmsRoute.home.open(context),
+            )
+          : null,
       tab: TmsRoute.tasks,
       navigation: widget.navigation,
       floatingActionButton:

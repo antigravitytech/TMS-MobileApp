@@ -40,6 +40,7 @@ import '../modules/reports/presentation/reports_screen.dart';
 import '../modules/search/presentation/search_screen.dart';
 import '../modules/settings/presentation/alert_settings_screen.dart';
 import '../modules/settings/presentation/birthday_settings_screen.dart';
+import '../modules/settings/presentation/delete_account_screen.dart';
 import '../modules/settings/presentation/blocked_people_screen.dart';
 import '../modules/settings/presentation/language_screen.dart';
 import '../modules/settings/presentation/notification_settings_screen.dart';
@@ -152,6 +153,7 @@ class AppRouter extends RootStackRouter {
                   TmsRoute.notificationSettings.name,
                   TmsRoute.alertSettings.name,
                   TmsRoute.blockedPeople.name,
+                  TmsRoute.deleteAccount.name,
                   TmsRoute.search.name,
                   TmsRoute.more.name,
                   TmsRoute.profileSetup.name,
@@ -224,6 +226,7 @@ class AppRouter extends RootStackRouter {
     TmsRoute.notificationSettings: NotificationSettingsScreen(),
     TmsRoute.alertSettings: AlertSettingsScreen(),
     TmsRoute.blockedPeople: BlockedPeopleScreen(),
+    TmsRoute.deleteAccount: DeleteAccountScreen(),
     TmsRoute.household: HouseholdScreen(),
     TmsRoute.familyTask: FamilyTaskScreen(),
     TmsRoute.kidHome: KidHomeScreen(),

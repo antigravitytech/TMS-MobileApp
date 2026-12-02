@@ -1,6 +1,7 @@
 import 'package:easy_localization/easy_localization.dart';
 import '../../../shared/widgets/tms_chip.dart';
 import 'package:flutter/material.dart';
+import '../../workspace/application/active_workspace_kind.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../router/dashboard_tabs.dart';
@@ -127,8 +128,9 @@ class _InboxState extends ConsumerState<_Inbox> {
     final request = book.request;
     return Scaffold(
       backgroundColor: context.background,
+      // The live inbox doesn't know its workspace type; the active one does.
       bottomNavigationBar: WorkspaceNavigation(
-        kind: book.kind,
+        kind: ref.watch(activeWorkspaceKindProvider) ?? book.kind,
         active: TmsRoute.chat,
       ),
       body: SafeArea(
@@ -296,8 +298,16 @@ class _InboxState extends ConsumerState<_Inbox> {
                             ),
                         ],
                         _heading(context.tr('chat.recent')),
-                        if (recent.isEmpty)
-                          DesignLabel(context.tr('chat.empty_space')),
+                        if (recent.isEmpty) ...[
+                          SizedBox(height: 10),
+                          DesignCard(
+                            padding: const EdgeInsets.symmetric(vertical: 20),
+                            child: DesignLabel(
+                              context.tr('chat.empty_space'),
+                              centered: true,
+                            ),
+                          ),
+                        ],
                         for (final row in recent.where(
                           (r) => switch (filter) {
                             1 => r.badge.isNotEmpty,
@@ -312,7 +322,13 @@ class _InboxState extends ConsumerState<_Inbox> {
                         for (final row in groups)
                           ChatListRow(row, group: true, onTap: () => open(row)),
                         if (groups.isEmpty)
-                          DesignLabel(context.tr('chat.empty_space')),
+                          DesignCard(
+                            padding: const EdgeInsets.symmetric(vertical: 20),
+                            child: DesignLabel(
+                              context.tr('chat.empty_space'),
+                              centered: true,
+                            ),
+                          ),
                       ],
                     ],
                   ),

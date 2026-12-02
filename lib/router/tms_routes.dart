@@ -49,6 +49,7 @@ enum TmsRoute {
   notificationSettings('/settings/notifications'),
   alertSettings('/settings/sounds'),
   blockedPeople('/settings/blocked'),
+  deleteAccount('/settings/delete-account'),
   familyTask('/family/task/new'),
   household('/family/household'),
   kidHome('/family/kid'),

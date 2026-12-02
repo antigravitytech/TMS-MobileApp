@@ -126,6 +126,13 @@ enum WorkspaceKind {
   const WorkspaceKind(this.sections);
   final List<WorkspaceSection> sections;
 
+  /// Family sections opened from the bottom navigation bar, so Home leaves
+  /// them out of its tabs.
+  static const familyNavSections = [
+    WorkspaceSection.chores,
+    WorkspaceSection.school,
+  ];
+
   static const specials = [event, church, alumni, estate, committee, club];
 }
 

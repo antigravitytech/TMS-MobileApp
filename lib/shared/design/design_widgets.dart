@@ -6,6 +6,9 @@ import '../widgets/tms_chip.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../modules/workspace/application/active_workspace_kind.dart';
+import '../../modules/workspace/domain/workspace_kind.dart';
+import '../../modules/workspace/presentation/widgets/workspace_ui.dart';
 import '../../router/navigation_badges.dart';
 import '../../router/tms_routes.dart';
 import 'design_tokens.dart';
@@ -83,7 +86,8 @@ class DesignPage extends StatelessWidget {
                     if (leading != null) ...[
                       leading!,
                       const SizedBox(width: 10),
-                    ] else if (tab == null) ...[
+                    ] else if (tab == null ||
+                        TabsRouterScope.of(context) == null) ...[
                       DesignIcon(
                         icon: TmsIcons.chevronBack,
                         label: context.tr('common.back'),

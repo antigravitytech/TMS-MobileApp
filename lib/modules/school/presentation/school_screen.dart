@@ -1,3 +1,4 @@
+import 'package:auto_route/auto_route.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -44,7 +45,6 @@ class SchoolScreen extends ConsumerWidget {
         kind: WorkspaceKind.family,
         active: TmsRoute.workspacePlan,
         section: WorkspaceSection.school,
-        badges: true,
       ),
       body: SafeArea(
         bottom: false,
@@ -57,6 +57,15 @@ class SchoolScreen extends ConsumerWidget {
                 children: [
                   Row(
                     children: [
+                      // Opened from More rather than the tab bar.
+                      if (TabsRouterScope.of(c) == null) ...[
+                        DesignIcon(
+                          icon: TmsIcons.chevronBack,
+                          label: c.tr('common.back'),
+                          onPressed: () => kitBack(c),
+                        ),
+                        const SizedBox(width: 10),
+                      ],
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,

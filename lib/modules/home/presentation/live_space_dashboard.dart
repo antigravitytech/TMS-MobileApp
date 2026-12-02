@@ -84,14 +84,16 @@ class _LiveSpaceDashboardState extends State<LiveSpaceDashboard> {
         committee || club || alumni || estate || church || event;
     final available = liveWorkspaceSections[workspace.kind] ?? const {};
     final sections = {
+      // Family Tasks sits right after Overview.
+      if (family) WorkspaceSection.tasks,
       ...workspace.kind.sections.where(
         (section) => !liveTabsOnly || available.contains(section),
       ),
-      if (family) WorkspaceSection.tasks,
       ...workspace.records
           .map((record) => record.section)
           .where((section) => !liveTabsOnly || available.contains(section)),
     };
+    if (family) sections.removeAll(WorkspaceKind.familyNavSections);
 
     return SpecialHomeShell<WorkspaceSection?>(
       workspace: workspace,
@@ -110,7 +112,7 @@ class _LiveSpaceDashboardState extends State<LiveSpaceDashboard> {
               '${widget.account.firstName} ${widget.account.lastName}',
             )
           : null,
-      openAccount: individual ? null : () => TmsRoute.account.open(context),
+      openAccount: individual ? null : () => TmsRoute.profile.open(context),
       navigation: individual || family
           ? WorkspaceNavigation(kind: workspace.kind, active: TmsRoute.home)
           : null,
