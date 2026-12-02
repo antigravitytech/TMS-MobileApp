@@ -3,42 +3,105 @@ import 'dart:math' as math;
 import '../../../shared/kit/kit.dart';
 import 'package:auto_route/auto_route.dart';
 import 'package:easy_localization/easy_localization.dart';
+import '../../../shared/widgets/tms_chip.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/config/environment.dart';
+import '../../../core/services/browser_service.dart';
+import '../../../core/services/media_service.dart';
+import '../../../shared/design/attachment_source_sheet.dart';
 import '../../../router/tms_routes.dart';
 import '../../../shared/design/design_tokens.dart';
 import '../../../shared/design/design_widgets.dart';
 import '../../../shared/design/tms_icons.dart';
 import '../../workspace/application/workspace_preview.dart';
+import '../../home/application/live_home.dart';
 import '../../workspace/domain/workspace_kind.dart';
 import '../../../shared/kit/kit_visuals.dart';
 import '../../workspace/presentation/widgets/workspace_ui.dart';
+import '../application/chat_groups.dart';
+import '../application/chat_replies.dart';
 import '../application/chat_session.dart';
+import '../application/chat_thread.dart';
+import '../data/chat_repository.dart';
+import '../../../shared/kit/kit_controls.dart';
+import '../../../shared/widgets/tms_confirm_dialog.dart';
+import '../application/chat_voice.dart';
 import '../data/chat_directory.dart';
 import 'widgets/chat_widgets.dart';
 
 part 'widgets/conversation_motion.dart';
 part 'widgets/conversation_composer.dart';
+part 'widgets/conversation_parts.dart';
+part 'widgets/live_thread.dart';
+part 'widgets/live_message.dart';
+part 'widgets/chat_composer_tools.dart';
+part 'widgets/chat_message_content.dart';
+part 'widgets/chat_task_sheet.dart';
+part 'widgets/chat_poll_sheet.dart';
+part 'widgets/message_actions.dart';
+part 'widgets/thread_sheet.dart';
 
 class ConversationScreen extends ConsumerWidget {
   const ConversationScreen({super.key});
   @override
-  Widget build(BuildContext context, WidgetRef ref) => ref
-      .watch(chatDirectoryProvider)
-      .when(
-        data: (d) => _Thread(key: ValueKey(d.workspace), directory: d),
-        loading: () =>
-            const Scaffold(body: Center(child: CircularProgressIndicator())),
-        error: (_, _) => Scaffold(
-          body: Center(
-            child: DesignButton(
-              context.tr('workspaces.try_again'),
-              onPressed: () => ref.invalidate(chatDirectoryProvider),
+  Widget build(BuildContext context, WidgetRef ref) {
+    final workspace = ref.watch(environmentProvider).isLive
+        ? ref.watch(activeLiveWorkspaceProvider)
+        : null;
+    if (ref.watch(environmentProvider).isLive) {
+      final params = context.routeData.queryParams;
+      final id = params.getString('conversation', '');
+      final workspaceId = params.getString('workspace', '');
+      if (id.isNotEmpty && workspaceId.isNotEmpty) {
+        final target = (id: id, workspaceId: workspaceId);
+        final detail = conversationDetailProvider(target);
+        return ref
+            .watch(detail)
+            .when(
+              data: (peer) => _LiveThread(key: ValueKey(target), peer: peer),
+              loading: () => const Scaffold(
+                body: Center(child: CircularProgressIndicator()),
+              ),
+              error: (error, _) => DesignPage(
+                title: context.tr('common.chat'),
+                children: [
+                  DesignLabel(chatErrorMessage(context, error)),
+                  DesignButton(
+                    context.tr('workspaces.try_again'),
+                    onPressed: () => ref.invalidate(detail),
+                  ),
+                ],
+              ),
+            );
+      }
+    }
+    if (workspace != null) {
+      final peer = ref.watch(
+        chatSessionProvider(workspace.id).select((s) => s.selected),
+      );
+      if (peer != null && peer.id.isNotEmpty) {
+        return _LiveThread(key: ValueKey(peer.id), peer: peer);
+      }
+    }
+    return ref
+        .watch(chatDirectoryProvider)
+        .when(
+          data: (d) => _Thread(key: ValueKey(d.workspace), directory: d),
+          loading: () =>
+              const Scaffold(body: Center(child: CircularProgressIndicator())),
+          error: (_, _) => Scaffold(
+            body: Center(
+              child: DesignButton(
+                context.tr('workspaces.try_again'),
+                onPressed: () => ref.invalidate(chatDirectoryProvider),
+              ),
             ),
           ),
-        ),
-      );
+        );
+  }
 }
 
 class _Thread extends ConsumerStatefulWidget {
@@ -99,6 +162,9 @@ class _ThreadState extends ConsumerState<_Thread> {
     final provider = chatSessionProvider(book.workspace);
     final session = ref.watch(provider);
     final peer = session.selected ?? book.example?.peer.row;
+    if (peer != null && peer.id.isNotEmpty) {
+      return _LiveThread(key: ValueKey(peer.id), peer: peer);
+    }
     if (peer == null) {
       return DesignPage(
         title: context.tr('common.chat'),
@@ -107,7 +173,7 @@ class _ThreadState extends ConsumerState<_Thread> {
     }
     final example =
         peer.name == book.example?.peer.row.name ||
-            peer.name == book.task.firstOrNull
+            peer.name == book.tasks.firstOrNull?.name
         ? book.example
         : null;
     final legacy =
@@ -140,53 +206,13 @@ class _ThreadState extends ConsumerState<_Thread> {
       body: SafeArea(
         child: Column(
           children: [
-            Container(
-              color: context.background,
-              padding: const EdgeInsets.fromLTRB(20, 8, 20, 10),
-              child: Row(
-                spacing: 10,
-                children: [
-                  IconButton(
-                    icon: const Icon(TmsIcons.chevronBack, size: 18),
-                    tooltip: context.tr('common.back'),
-                    onPressed: () async {
-                      if (!await context.router.maybePop() && context.mounted) {
-                        TmsRoute.chat.reset(context);
-                      }
-                    },
-                  ),
-                  ChatAvatar(peer, size: 36),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          peer.name,
-                          style: const TextStyle(
-                            fontWeight: FontWeight.w700,
-                            fontSize: 16,
-                          ),
-                        ),
-                        if (typing || peer.online)
-                          Text(
-                            context.tr(typing ? 'chat.typing' : 'chat.online'),
-                            style: const TextStyle(
-                              color: DesignColor.green,
-                              fontSize: 12,
-                            ),
-                          ),
-                      ],
-                    ),
-                  ),
-                  Tooltip(
-                    message: context.tr('chat.voice_call'),
-                    child: const SizedBox.square(
-                      dimension: 44,
-                      child: Icon(TmsIcons.phone, size: 19),
-                    ),
-                  ),
-                ],
-              ),
+            _ConversationHeader(
+              peer: peer,
+              status: typing
+                  ? context.tr('chat.typing')
+                  : peer.online
+                  ? context.tr('chat.online')
+                  : null,
             ),
             Expanded(
               child: ListView(
@@ -232,8 +258,8 @@ class _ThreadState extends ConsumerState<_Thread> {
                     bubble(_VoicePreview(duration: example.voice)),
                     Align(
                       alignment: Alignment.centerLeft,
-                      child: DesignPill(
-                        '${voiceReaction ? 2 : 1}',
+                      child: TmsChip(
+                        label: '${voiceReaction ? 2 : 1}',
                         icon: TmsIcons.like,
                         selected: voiceReaction,
                         onTap: () =>
@@ -279,24 +305,6 @@ class _ThreadState extends ConsumerState<_Thread> {
       mine: mine,
     ),
   );
-  Widget bubble(Widget child, {bool mine = false}) => Align(
-    alignment: mine ? Alignment.centerRight : Alignment.centerLeft,
-    child: Container(
-      constraints: BoxConstraints(
-        maxWidth: (MediaQuery.sizeOf(context).width - 40) * .78,
-      ),
-      margin: const EdgeInsets.only(bottom: 8),
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-      decoration: BoxDecoration(
-        color: mine
-            ? (context.dark ? const Color(0xff3b3a57) : const Color(0xffe6e2ff))
-            : context.panel,
-        borderRadius: BorderRadius.circular(20).copyWith(
-          bottomLeft: Radius.circular(mine ? 20 : 6),
-          bottomRight: Radius.circular(mine ? 6 : 20),
-        ),
-      ),
-      child: child,
-    ),
-  );
+  Widget bubble(Widget child, {bool mine = false}) =>
+      _Bubble(mine: mine, child: child);
 }

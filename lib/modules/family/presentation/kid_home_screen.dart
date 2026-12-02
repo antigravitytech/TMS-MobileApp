@@ -3,9 +3,11 @@ import 'dart:async';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../core/config/environment.dart';
 import '../../../router/tms_routes.dart';
 import '../../../shared/design/design_tokens.dart';
 import '../../../shared/design/design_widgets.dart';
+import '../../home/presentation/home_screen.dart';
 import '../application/child_workspace_actions.dart';
 import '../../workspace/application/local_workspaces.dart';
 import '../../workspace/domain/local_workspace.dart';
@@ -47,6 +49,9 @@ class _KidHomeState extends ConsumerState<KidHomeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    if (ref.watch(environmentProvider).isLive) {
+      return const LiveHomeScreen(childOnly: true);
+    }
     final space = ref.watch(localWorkspacesProvider).asData?.value.active;
     final kids =
         space

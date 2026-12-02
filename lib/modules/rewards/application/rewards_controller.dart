@@ -1,12 +1,12 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../workspace/application/local_workspaces.dart';
+import '../../family/application/family_space.dart';
 import '../../workspace/domain/local_workspace.dart';
 import '../../workspace/domain/workspace_kind.dart';
 
 enum RewardsTab { board, shop }
 
-/// The child whose points the Rewards tab spends, as in the prototype.
+/// The child whose points the Rewards tab spends in the prototype.
 const rewardsChild = 'Tobi';
 
 class BoardPerson {
@@ -29,26 +29,54 @@ class BoardStats {
 }
 
 class RewardsView {
-  const RewardsView(this.people, this.stats, this.rewards, this.childPoints);
+  const RewardsView(
+    this.people,
+    this.stats,
+    this.rewards,
+    this.childPoints, {
+    this.child = rewardsChild,
+    this.loading = false,
+    this.error,
+  });
   final List<BoardPerson> people;
   final BoardStats stats;
   final List<WorkspaceRecord> rewards;
   final int childPoints;
+
+  /// The child spending points: the first child with an app account, or
+  /// the prototype's.
+  final String child;
+  final bool loading;
+  final Object? error;
 }
 
 final rewardsViewProvider = Provider.autoDispose.family<RewardsView, String>((
   ref,
   id,
 ) {
-  final space = ref
-      .watch(localWorkspacesProvider)
-      .value
-      ?.workspaces
-      .where((w) => w.id == id)
-      .firstOrNull;
+  final hub = ref.watch(familySpaceProvider(id));
+  final space = hub.value?.space;
   if (space == null) {
-    return const RewardsView([], BoardStats(0, 0, 0, 0), [], 0);
+    return RewardsView(
+      const [],
+      const BoardStats(0, 0, 0, 0),
+      const [],
+      0,
+      loading: !hub.hasError,
+      error: hub.error,
+    );
   }
+  final household = space.items(WorkspaceSection.household).toList();
+  final child =
+      household
+          .where(
+            (m) =>
+                m.fields['householdRole'] == 'child' &&
+                m.fields['userId'] != null,
+          )
+          .map(familyFirstName)
+          .firstOrNull ??
+      rewardsChild;
   final chores = space
       .items(WorkspaceSection.chores)
       .where((r) => r.fields['ledger'] != 'true')
@@ -86,7 +114,8 @@ final rewardsViewProvider = Provider.autoDispose.family<RewardsView, String>((
       people.where((p) => p.role == 'child' && p.points > 0).length,
     ),
     rewards,
-    space.availablePoints(rewardsChild),
+    space.availablePoints(child),
+    child: child,
   );
 });
 
@@ -116,12 +145,25 @@ class RewardsController extends Notifier<RewardsState> {
     return true;
   }
 
-  /// Spends the child's points on [reward]. Returns false when it failed.
-  Future<bool> give(WorkspaceRecord reward) async {
+  FamilySpace get _hub => ref.read(familySpaceProvider(workspaceId).notifier);
+
+  /// Spends [child]'s points on [reward]. Returns false when it failed.
+  Future<bool> give(WorkspaceRecord reward, String child) async {
+    final person = _hub.person(child);
+    if (person == null) return false;
     try {
-      await ref
-          .read(localWorkspacesProvider.notifier)
-          .redeemReward(workspaceId, reward.id, rewardsChild);
+      await _hub.redeem(reward, person);
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// Adds a reward costing [cost] points. Returns false when it failed.
+  Future<bool> addReward(String name, int cost) async {
+    if (name.trim().isEmpty || cost <= 0) return false;
+    try {
+      await _hub.addReward(name.trim(), cost);
       return true;
     } catch (_) {
       return false;

@@ -1,5 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/network/api_response.dart';
+import '../../authentication/application/account_session.dart';
+import '../../authentication/domain/account.dart';
+import '../../tasks/application/tasks_controller.dart';
+import '../../tasks/data/tasks_repository.dart';
+import '../../tasks/domain/task.dart' as tasks;
 import '../../workspace/application/local_workspaces.dart';
 import '../../workspace/domain/local_workspace.dart';
 import '../../workspace/domain/workspace_kind.dart';
@@ -167,6 +173,66 @@ class IndividualHome extends Notifier<String> {
 
   void edit(String line) => state = line;
 
+  bool _adding = false;
+
+  Future<tasks.TaskItem?> addLive() async {
+    final line = state;
+    final draft = parseTask(line);
+    if (_adding || draft.title.isEmpty) return null;
+    final me = ref.read(accountSessionProvider);
+    if (me == null) throw const AccountFailure(NetworkFailureType.unauthorized);
+    _adding = true;
+    try {
+      var assignee = tasks.TaskPerson(
+        me.id,
+        '${me.firstName} ${me.lastName}'.trim(),
+      );
+      String? projectId;
+      if (draft.person != null || draft.project != null) {
+        final options = await guardSession(
+          ref,
+          () => ref
+              .read(tasksRepositoryProvider)
+              .options(
+                include: {
+                  if (draft.person != null) TaskOption.people,
+                  if (draft.project != null) TaskOption.projects,
+                },
+              ),
+        );
+        if (draft.person case final person?) {
+          assignee = _taskMatch(
+            [assignee, ...options.people],
+            person,
+            (candidate) => [candidate.name, candidate.firstName],
+          );
+        }
+        if (draft.project case final project?) {
+          projectId = _taskMatch(options.projects, project, (p) => [p.$2]).$1;
+        }
+      }
+      if (!ref.mounted) return null;
+      final created = await ref.read(createTaskProvider)(
+        tasks.TaskDraft(
+          title: draft.title,
+          description: '',
+          type: projectId == null
+              ? tasks.TaskType.standalone
+              : tasks.TaskType.project,
+          assignee: assignee,
+          due: taskDueDate(draft, DateTime.now()),
+          priority: tasks.TaskPriority.parse(draft.priority ?? ''),
+          confidential: false,
+          projectId: projectId,
+        ),
+      );
+      if (ref.mounted && state == line) state = '';
+      return created;
+    } finally {
+      _adding = false;
+    }
+  }
+
   /// Saves the line as a task. Returns its title, or null when nothing saved.
   Future<String?> add() async {
     final draft = parseTask(state);
@@ -195,4 +261,26 @@ class IndividualHome extends Notifier<String> {
       return null;
     }
   }
+}
+
+class QuickTaskTargetUnavailable implements Exception {
+  const QuickTaskTargetUnavailable(this.token);
+  final String token;
+}
+
+T _taskMatch<T>(
+  Iterable<T> options,
+  String token,
+  List<String> Function(T) names,
+) {
+  String normalize(String value) =>
+      value.trim().toLowerCase().replaceAll(RegExp(r'\s+'), '-');
+  final matches = options
+      .where(
+        (option) =>
+            names(option).any((name) => normalize(name) == normalize(token)),
+      )
+      .toList();
+  if (matches.length != 1) throw QuickTaskTargetUnavailable(token);
+  return matches.single;
 }

@@ -25,23 +25,34 @@ void main() {
       );
       addTearDown(subscription.close);
       final d = container.read(familyPlanControllerProvider('family'));
+      await d.refresh();
       d.start(0);
       d.toggleStep(2);
       d.toggleStep(7);
       expect(d.kept, 7);
       final steps = List.generate(9, (i) => 'Step $i');
-      expect(await d.create('Family trip', steps), isTrue);
-      expect(d.plan!.todos.length, 7);
-      expect(d.plan!.todos.containsKey('Step 2'), isFalse);
-      expect(d.plan!.fields['owner0'], 'Ada');
-      expect(d.plan!.fields['owner1'], 'Funmi');
-      expect(d.plan!.fields['owner2'], 'Ibrahim');
-      expect(d.plan!.fields['owner3'], 'Tobi');
-      expect(await d.toggleDone('Step 5'), isTrue);
-      expect(d.plan!.todos['Step 5'], isTrue);
+      expect(await d.create('Family trip', steps), isNull);
+      final plan = d.plans.single;
+      expect(plan.steps, hasLength(7));
+      expect(plan.steps.map((step) => step.title), isNot(contains('Step 2')));
+      expect(plan.steps.take(4).map((step) => step.owner), [
+        'Ada',
+        'Funmi',
+        'Ibrahim',
+        'Tobi',
+      ]);
+      final step = plan.steps.firstWhere((step) => step.title == 'Step 5');
+      expect(await d.act(plan, step), isNull);
+      expect(d.plans.single.completed, 1);
       container.invalidate(familyPlanControllerProvider('family'));
       final restored = container.read(familyPlanControllerProvider('family'));
-      expect(restored.plan!.todos['Step 5'], isTrue);
+      await restored.refresh();
+      expect(
+        restored.plans.single.steps
+            .firstWhere((step) => step.title == 'Step 5')
+            .done,
+        isTrue,
+      );
       restored.start(5);
       expect(restored.total, 3);
       for (var i = 0; i < 3; i++) {
@@ -49,17 +60,23 @@ void main() {
       }
       expect(
         await restored.create('Our plan', ['First', 'Second', 'Third']),
-        isFalse,
+        isNotNull,
       );
       restored.toggleStep(0);
       restored.changeMode(2);
       expect(
         await restored.create('Our plan', ['First', 'Second', 'Third']),
-        isTrue,
+        isNull,
       );
-      expect(restored.plan!.title, 'Our plan');
-      expect(restored.plan!.todos.keys, ['First']);
-      expect(restored.plan!.fields['mode'], '2');
+      expect(restored.plans.single.title, 'Our plan');
+      expect(restored.plans.single.steps.map((step) => step.title), ['First']);
+      final record = container
+          .read(localWorkspacesProvider)
+          .requireValue
+          .active!
+          .records
+          .singleWhere((record) => record.fields['familyPlan'] == 'true');
+      expect(record.fields['mode'], '2');
     },
   );
 }

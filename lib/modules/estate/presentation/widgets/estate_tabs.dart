@@ -13,9 +13,17 @@ import '../../data/estate_reference.dart';
 import 'estate_pass_sheet.dart';
 
 class EstateOverview extends StatelessWidget {
-  const EstateOverview({super.key, required this.view, required this.onTab});
+  const EstateOverview({
+    super.key,
+    required this.view,
+    required this.onTab,
+    this.showPasses = true,
+  });
   final EstateView view;
   final ValueChanged<EstateTab> onTab;
+
+  /// Live Home hides gate passes until the Visitor API is connected.
+  final bool showPasses;
   @override
   Widget build(BuildContext c) {
     final info = view.info;
@@ -64,13 +72,14 @@ class EstateOverview extends StatelessWidget {
               DesignColor.green,
               () => onTab(EstateTab.levies),
             ),
-            (
-              '${view.upcomingPasses.length}',
-              c.tr('estate.kpi.passes'),
-              TmsIcons.badge,
-              DesignColor.amber,
-              () => onTab(EstateTab.passes),
-            ),
+            if (showPasses)
+              (
+                '${view.upcomingPasses.length}',
+                c.tr('estate.kpi.passes'),
+                TmsIcons.badge,
+                DesignColor.amber,
+                () => onTab(EstateTab.passes),
+              ),
             (
               '${view.openIssues}',
               c.tr('estate.kpi.issues'),

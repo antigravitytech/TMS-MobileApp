@@ -15,10 +15,10 @@ import '../../../shared/kit/kit_visuals.dart';
 import '../../workspace/presentation/widgets/workspace_quick_add.dart';
 import '../../workspace/presentation/widgets/workspace_ui.dart';
 import '../application/individual_home.dart';
-import '../data/individual_reference.dart';
 import 'widgets/individual_gig_watch.dart';
 import 'widgets/individual_home_parts.dart';
 import 'widgets/individual_home_widgets.dart';
+import 'widgets/individual_rhythm.dart';
 
 class IndividualHomeScreen extends ConsumerWidget {
   const IndividualHomeScreen({super.key, required this.workspace});
@@ -31,9 +31,6 @@ class IndividualHomeScreen extends ConsumerWidget {
     final line = ref.watch(individualHomeProvider(id));
     final preview = ref.watch(workspacePreviewProvider);
     final name = workspaceName(c, workspace);
-    final demo = workspace.records.any(
-      (r) => r.id.startsWith(individualRefPrefix),
-    );
     Future<void> add() async {
       final title = await ref.read(individualHomeProvider(id).notifier).add();
       if (title != null && c.mounted) {
@@ -128,39 +125,22 @@ class IndividualHomeScreen extends ConsumerWidget {
                     tooltip: c.tr('common.notifications'),
                     onPressed: () => TmsRoute.notifications.open(c),
                   ),
-                  GestureDetector(
-                    onTap: () => TmsRoute.profile.open(c),
-                    child: IndividualOnlineAvatar(
-                      '${preview.firstName} ${preview.lastName}',
-                    ),
+                  IndividualProfileButton(
+                    '${preview.firstName} ${preview.lastName}',
                   ),
                 ],
               ),
             ),
             Expanded(
               child: ListView(
-                padding: const EdgeInsets.only(bottom: 110),
+                padding: const EdgeInsets.only(
+                  bottom: DesignSpace.fabClearance,
+                ),
                 children: [
                   Padding(
                     padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
                     child: DesignEntrance(
-                      child: Text.rich(
-                        TextSpan(
-                          text: c.tr('individual.greeting'),
-                          children: [
-                            TextSpan(
-                              text: preview.firstName,
-                              style: TextStyle(color: c.lavender),
-                            ),
-                          ],
-                        ),
-                        style: const TextStyle(
-                          fontSize: 28,
-                          height: 1.12,
-                          letterSpacing: -.7,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
+                      child: IndividualGreeting(preview.firstName),
                     ),
                   ),
                   Padding(
@@ -277,52 +257,9 @@ class IndividualHomeScreen extends ConsumerWidget {
                             ),
                     ),
                   ],
-                  if (demo) ...[
-                    heading(
-                      c.tr('individual.rhythm'),
-                      link: c.tr('individual.performance'),
-                      go: () => TmsRoute.performance.open(c),
-                    ),
-                    const Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 20),
-                      child: IndividualRhythm(),
-                    ),
-                  ],
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 10, 20, 0),
-                    child: GestureDetector(
-                      onTap: () => TmsRoute.teams.open(c),
-                      child: KitCard(
-                        color: c.dark ? const Color(0xff2a2846) : null,
-                        child: Row(
-                          spacing: 12,
-                          children: [
-                            const KitTile(TmsIcons.people),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    c.tr('individual.invite_title'),
-                                    style: const TextStyle(
-                                      fontSize: 15,
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                                  ),
-                                  Text(
-                                    c.tr('individual.invite_body'),
-                                    style: TextStyle(
-                                      fontSize: 12,
-                                      color: c.muted,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
+                  const Padding(
+                    padding: EdgeInsets.fromLTRB(20, 20, 20, 0),
+                    child: IndividualRhythm(),
                   ),
                 ],
               ),

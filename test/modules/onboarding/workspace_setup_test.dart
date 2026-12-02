@@ -52,7 +52,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Open my space'));
       await tester.pumpAndSettle();
-      expect(router.current.name, TmsRoute.home.name);
+      expect(router.topRoute.name, TmsRoute.home.name);
     },
   );
 
@@ -86,10 +86,9 @@ void main() {
       expect(find.text('Business'), findsOneWidget);
       expect(find.text('Individual & Family'), findsOneWidget);
       expect(find.text('Specials'), findsOneWidget);
+      // The first page only picks the type; names come on later pages.
+      expect(find.byType(TextFormField), findsNothing);
       await tap('Individual & Family');
-      await tester.enterText(find.byType(TextFormField), 'The Okafors');
-      tester.testTextInput.hide();
-      await tester.pumpAndSettle();
       await tap('Continue');
       expect(find.text('Just you,\nor your home?'), findsOneWidget);
       expect(find.text('2 of 5'), findsOneWidget);
@@ -141,12 +140,6 @@ void main() {
       await tester.tap(find.byTooltip('Back'));
       await tester.pumpAndSettle();
       await tap('Specials');
-      await tester.enterText(
-        find.byType(TextFormField),
-        'Unilag Class of 2015',
-      );
-      tester.testTextInput.hide();
-      await tester.pumpAndSettle();
       await tap('Continue');
       expect(find.text('What kind?'), findsOneWidget);
       expect(find.text('2 of 5'), findsOneWidget);
@@ -164,7 +157,15 @@ void main() {
         await tap('Continue');
         expect(find.text('3 of 5'), findsOneWidget);
         expect(find.text(feature), findsOneWidget);
-        expect(find.text('Unilag Class of 2015'), findsOneWidget);
+        // Building needs a name, given here on the details page.
+        expect(
+          tester
+              .widget<FilledButton>(
+                find.widgetWithText(FilledButton, 'Build my space'),
+              )
+              .onPressed,
+          isNull,
+        );
         if (kind != 'Committee') {
           await tester.tap(find.byTooltip('Back'));
           await tester.pumpAndSettle();

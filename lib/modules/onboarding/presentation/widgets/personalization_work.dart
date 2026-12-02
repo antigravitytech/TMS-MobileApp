@@ -1,6 +1,7 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 
+import '../../../../shared/design/design_widgets.dart';
 import '../../../../shared/design/design_tokens.dart';
 import '../../../../shared/design/tms_icons.dart';
 import '../../../workspace/domain/workspace_setup.dart';
@@ -29,6 +30,7 @@ class WorkPersonalization extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(context.tr('workspaces.setup.job'), style: setupLabel(context)),
+        const SizedBox(height: DesignSpace.label),
         LayoutBuilder(
           builder: (context, bounds) => Wrap(
             spacing: 8,
@@ -73,6 +75,7 @@ class WorkPersonalization extends StatelessWidget {
           context.tr('setup_details.clients_question'),
           style: setupLabel(context),
         ),
+        const SizedBox(height: DesignSpace.label),
         Container(
           padding: const EdgeInsets.all(4),
           decoration: BoxDecoration(
@@ -130,16 +133,20 @@ class WorkPersonalization extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 16),
-        SetupInfo(
-          icon: TmsIcons.star,
-          color: context.lavender,
-          child: Text(
-            context.tr(
-              draft.clients
-                  ? 'setup_details.clients_info'
-                  : 'setup_details.solo_info',
+        // The prototype's info card pops in.
+        DesignRise(
+          style: DesignRiseStyle.pop,
+          child: SetupInfo(
+            icon: TmsIcons.star,
+            color: context.lavender,
+            child: Text(
+              context.tr(
+                draft.clients
+                    ? 'setup_details.clients_info'
+                    : 'setup_details.solo_info',
+              ),
+              style: const TextStyle(fontSize: 13.5, height: 1.5),
             ),
-            style: const TextStyle(fontSize: 13.5, height: 1.5),
           ),
         ),
         const SizedBox(height: 20),

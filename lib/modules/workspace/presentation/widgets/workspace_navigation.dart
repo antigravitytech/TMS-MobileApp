@@ -6,14 +6,12 @@ class WorkspaceNavigation extends StatelessWidget {
     required this.kind,
     required this.active,
     this.section,
-    this.onSection,
     this.badges = false,
   });
   final WorkspaceKind kind;
   final bool badges;
   final TmsRoute active;
   final WorkspaceSection? section;
-  final ValueChanged<WorkspaceSection>? onSection;
 
   @override
   Widget build(BuildContext context) {
@@ -24,7 +22,7 @@ class WorkspaceNavigation extends StatelessWidget {
       0,
     );
     const more = (TmsRoute.more, 'common.more', TmsIcons.more, 0);
-    final chat = (TmsRoute.chat, 'common.chat', TmsIcons.chat, badges ? 4 : 0);
+    final chat = (TmsRoute.chat, 'common.chat', TmsIcons.chat, 0);
     final sections = switch (kind) {
       WorkspaceKind.individual => [
         WorkspaceSection.gigs,
@@ -74,11 +72,7 @@ class WorkspaceNavigation extends StatelessWidget {
           return;
         }
         final next = sections.firstWhere((s) => label(s) == tab.$2);
-        if (onSection != null) {
-          onSection!(next);
-        } else {
-          next.open(context, replace: true);
-        }
+        next.open(context, replace: true);
       },
     );
   }

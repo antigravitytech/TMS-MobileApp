@@ -47,75 +47,15 @@ class DesignTitle extends StatelessWidget {
 }
 
 class DesignLabel extends StatelessWidget {
-  const DesignLabel(this.text, {super.key, this.color});
+  const DesignLabel(this.text, {super.key, this.color, this.centered = false});
   final String text;
   final Color? color;
+  final bool centered;
   @override
   Widget build(BuildContext context) => Text(
     text,
+    textAlign: centered ? TextAlign.center : null,
     style: TextStyle(color: color ?? context.muted, fontSize: 13, height: 1.4),
-  );
-}
-
-class DesignPill extends StatelessWidget {
-  const DesignPill(
-    this.label, {
-    super.key,
-    this.selected = false,
-    this.color,
-    this.onTap,
-    this.icon,
-  });
-  final String label;
-  final Color? color;
-  final bool selected;
-  final VoidCallback? onTap;
-  final IconData? icon;
-  @override
-  Widget build(BuildContext context) => Semantics(
-    selected: onTap != null ? selected : null,
-    button: onTap != null,
-    child: Material(
-      type: MaterialType.transparency,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(30),
-        child: AnimatedContainer(
-          duration: DesignMotion.duration(context, DesignMotion.fast),
-          curve: DesignMotion.curve,
-          padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 12),
-          constraints: BoxConstraints(minHeight: onTap == null ? 0 : 42),
-          decoration: BoxDecoration(
-            color: selected
-                ? DesignColor.purple.withValues(alpha: .22)
-                : (color?.withValues(alpha: .13) ?? context.panel),
-            border: Border.all(
-              color: selected ? DesignColor.purple : context.outline,
-            ),
-            borderRadius: BorderRadius.circular(30),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (icon != null) ...[
-                Icon(icon, size: 14, color: color ?? context.lavender),
-                const SizedBox(width: 5),
-              ],
-              Flexible(
-                child: Text(
-                  label,
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                    color: color ?? context.foreground,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    ),
   );
 }
 
@@ -135,8 +75,8 @@ class DesignChoices extends StatelessWidget {
   Widget build(BuildContext context) {
     final children = [
       for (var i = 0; i < items.length; i++)
-        DesignPill(
-          items[i],
+        TmsChip(
+          label: items[i],
           selected: i == selected,
           onTap: () => onChanged(i),
         ),

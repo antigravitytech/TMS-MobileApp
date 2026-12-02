@@ -1,0 +1,45 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../core/config/environment.dart';
+import '../../../core/network/api_response.dart';
+import '../../../core/network/network_calls_repository.dart';
+import '../../authentication/domain/account.dart';
+import '../../home/application/live_home.dart';
+import '../../workspace/application/workspace_preview.dart';
+import '../../tasks/data/tasks_repository.dart';
+import '../../tasks/domain/task.dart';
+import '../domain/team.dart';
+
+part 'live_teams_repository.dart';
+part 'mock_teams_repository.dart';
+
+final teamsRepositoryProvider = Provider<TeamsRepository>((ref) {
+  if (!ref.watch(environmentProvider).isLive) {
+    return MockTeamsRepository(
+      ref.read(workspacePreviewProvider),
+      ref.read(tasksRepositoryProvider),
+    );
+  }
+  return LiveTeamsRepository(
+    ref.watch(networkCallsRepositoryProvider),
+    workspace: ref.watch(activeLiveWorkspaceProvider),
+  );
+});
+
+abstract class TeamsRepository {
+  Future<TeamDirectory> teams();
+
+  /// A team's members, loaded when its card is opened.
+  Future<List<TeamMember>> members(TeamItem team);
+
+  /// One team with its members, lanes and figures.
+  Future<TeamDetail> team(String id);
+
+  /// Puts a member in a lane, or in none when [laneId] is null.
+  Future<void> setLane(String teamId, String membershipId, String? laneId);
+
+  /// The team's open tasks, soonest due first.
+  Future<List<TaskItem>> tasks(String teamId);
+  Future<List<TeamRoutine>> routines(String teamId);
+  Future<List<TeamFile>> files(String teamId);
+}

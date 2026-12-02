@@ -2,7 +2,10 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/config/environment.dart';
 import '../../../../shared/design/design_widgets.dart';
+import '../../../../shared/design/tms_icons.dart';
+import '../../../workspace/presentation/widgets/workspace_ui.dart';
 import '../../../../shared/kit/kit_controls.dart';
 import '../../application/bills_controller.dart';
 
@@ -26,6 +29,9 @@ class _BillAddFormState extends ConsumerState<_BillAddForm> {
   final _amount = TextEditingController();
   final _due = TextEditingController();
 
+  /// Live bills take a real due date, picked here.
+  DateTime? _dueDate;
+
   @override
   void dispose() {
     _name.dispose();
@@ -39,25 +45,50 @@ class _BillAddFormState extends ConsumerState<_BillAddForm> {
     final navigator = Navigator.of(context);
     final done = context.tr('bills.added');
     final failed = context.tr('workspaces.try_again');
-    final ok = await ref
+    final invalid = context.tr('bills.need_name_amount');
+    final outcome = await ref
         .read(billsControllerProvider(widget.workspaceId).notifier)
         .add(
           name: _name.text,
           amount: _amount.text,
           due: _due.text,
+          dueDate: _dueDate,
           fallbackName: context.tr('bills.example_name'),
           fallbackDue: context.tr('bills.example_due'),
         );
     if (!mounted) return;
+    if (outcome == BillAddOutcome.invalid) {
+      return designToast(context, invalid);
+    }
     navigator.pop();
     messenger
       ..hideCurrentSnackBar()
       ..showSnackBar(
         SnackBar(
-          content: Text(ok ? done : failed),
+          content: Text(outcome == BillAddOutcome.added ? done : failed),
           behavior: SnackBarBehavior.floating,
         ),
       );
+  }
+
+  Widget _dueField(BuildContext c) {
+    if (!ref.watch(environmentProvider).isLive) {
+      return KitInput(controller: _due, hint: c.tr('bills.due_hint'));
+    }
+    final due = _dueDate;
+    return OutlinedButton.icon(
+      icon: const Icon(TmsIcons.calendar, size: 16),
+      label: Text(
+        due == null
+            ? c.tr('bills.due_hint')
+            : MaterialLocalizations.of(c).formatMediumDate(due),
+        overflow: TextOverflow.ellipsis,
+      ),
+      onPressed: () async {
+        final picked = await pickWorkspaceDate(c, _dueDate);
+        if (picked != null && mounted) setState(() => _dueDate = picked);
+      },
+    );
   }
 
   @override
@@ -80,9 +111,7 @@ class _BillAddFormState extends ConsumerState<_BillAddForm> {
               keyboardType: TextInputType.number,
             ),
           ),
-          Expanded(
-            child: KitInput(controller: _due, hint: c.tr('bills.due_hint')),
-          ),
+          Expanded(child: _dueField(c)),
         ],
       ),
       const SizedBox(height: 18),

@@ -1,0 +1,331 @@
+{
+  "chat": {
+    "send": "Viẹ",
+    "labels": {
+      "tasks": "Iwinna",
+      "submitted": "Ẹ viẹ re",
+      "team": "Otu",
+      "in_progress": "Ọ rrọ ẹre"
+    },
+    "people": "Emwa",
+    "tasks": "Iwinna",
+    "priority": {
+      "medium": "Ọ rre ẹkhẹ",
+      "high": "Okhuo",
+      "critical": "Ọ wegbe",
+      "low": "Kherhe"
+    },
+    "actions": {
+      "save": "Bọ"
+    },
+    "details": {
+      "notify": "Iyẹn",
+      "files": "Fayil"
+    },
+    "groups": {
+      "save": "Bọ",
+      "people_title": "Emwa",
+      "owner": "Ọnọ nọ ye"
+    }
+  },
+  "common": {
+    "back": "Rhie gbe",
+    "chat": "Ẹta",
+    "completed": "Ọ fo",
+    "continue": "Lele",
+    "done": "Fo",
+    "files": "Fayil",
+    "high": "Okhuo",
+    "home": "Owa",
+    "in_progress": "Ọ rrọ ẹre",
+    "low": "Kherhe",
+    "medium": "Ọ rre ẹkhẹ",
+    "member": "Ọmwa",
+    "more": "Vbe ọvbehe",
+    "new_task": "Iwinna ọkpa",
+    "not_started": "Ọ ma i sẹtin",
+    "notifications": "Iyẹn",
+    "overdue": "Ẹghẹ gbe",
+    "profile": "Profile mwẹn",
+    "projects": "Projekt",
+    "reports": "Ripọti",
+    "returned": "Ẹ rhie gbe",
+    "search": "Gualọ",
+    "settings": "Saitin",
+    "sign_out": "Fan",
+    "submitted": "Ẹ viẹ re",
+    "tasks": "Iwinna",
+    "team": "Otu",
+    "today": "Ẹrhunmwunda",
+    "tomorrow": "Akhuẹ",
+    "cancel": "Mu ye"
+  },
+  "files": {
+    "upload": "Fi ye"
+  },
+  "more": {
+    "teams": "Otu",
+    "tools": {
+      "projects": "Projekt",
+      "teams": "Otu",
+      "files": "Fayil",
+      "reports": "Ripọti",
+      "home": "Owa",
+      "new_task": "Iwinna ọkpa",
+      "chat": "Ẹta"
+    }
+  },
+  "navigation": {
+    "approvals": "Iyẹnmwẹn",
+    "my_tasks": "Iwinna mwẹn"
+  },
+  "notifications": {
+    "yesterday": "Ode"
+  },
+  "authentication": {
+    "sign_out": "Fan"
+  },
+  "profile": {
+    "owner": "Ọnọ nọ ye"
+  },
+  "reports": {
+    "my_team": "Otu mwẹn",
+    "this_month": "Uki ọgbọn",
+    "this_week": "Uki na"
+  },
+  "search": {
+    "people": "Emwa",
+    "cancel": "Mu ye"
+  },
+  "settings": {
+    "account": "Akaunt"
+  },
+  "tasks": {
+    "my_tasks": "Iwinna mwẹn"
+  },
+  "teams": {
+    "this_week": "Uki na",
+    "teams": "Otu"
+  },
+  "workspaces": {
+    "cancel": "Mu ye",
+    "edit_record": "Kọkọ",
+    "save": "Bọ",
+    "sections": {
+      "tasks": {
+        "title": "Iwinna"
+      }
+    },
+    "status": {
+      "done": "Fo",
+      "inProgress": "Ọ rrọ ẹre"
+    },
+    "overdue": "Ẹghẹ gbe"
+  },
+  "family": {
+    "today": "Ẹrhunmwunda",
+    "tomorrow": "Akhuẹ",
+    "confirm_when_today": "Ẹrhunmwunda",
+    "confirm_when_tomorrow": "Akhuẹ"
+  },
+  "workspace_quick_add": {
+    "new_task": "Iwinna ọkpa"
+  },
+  "family_home": {
+    "quick_save": "Bọ"
+  },
+  "family_reference": {
+    "open": "Rhie ẹkhu"
+  },
+  "school": {
+    "overdue": "Ẹghẹ gbe",
+    "this_week": "Uki na",
+    "group_od": "Ẹghẹ gbe",
+    "group_wk": "Uki na",
+    "yesterday": "Ode",
+    "add_button": "Gbe ye"
+  },
+  "family_plans": {
+    "cancel": "Mu ye",
+    "status_not_started": "Ọ ma i sẹtin",
+    "status_in_progress": "Ọ rrọ ẹre",
+    "status_returned": "Ẹ rhie gbe",
+    "status_completed": "Fo"
+  },
+  "shopping": {
+    "back": "Rhie gbe",
+    "add": "Gbe ye"
+  },
+  "chores": {
+    "dues": {
+      "today": "Ẹrhunmwunda",
+      "tomorrow": "Akhuẹ",
+      "week": "Uki na"
+    },
+    "filters": {
+      "ip": "Ọ rrọ ẹre",
+      "done": "Fo"
+    },
+    "points_tail": "Uki na",
+    "in_progress": "Ọ rrọ ẹre"
+  },
+  "rewards": {
+    "kpi": {
+      "overdue": "Ẹghẹ gbe"
+    }
+  },
+  "individual": {
+    "add": "Gbe ye",
+    "priority": {
+      "high": "Okhuo",
+      "low": "Kherhe",
+      "med": "Ọ rre ẹkhẹ"
+    },
+    "tomorrow": "Akhuẹ",
+    "not_started": "Ọ ma i sẹtin",
+    "done": "Fo",
+    "this_week": "Uki na",
+    "yesterday": "Ode",
+    "sees": {
+      "files": "Fayil"
+    }
+  },
+  "church": {
+    "more": "Vbe ọvbehe",
+    "this_month": "Uki ọgbọn",
+    "send": "Viẹ",
+    "stages": {
+      "member": "Ọmwa"
+    },
+    "next": {
+      "class": "Ọmwa"
+    },
+    "add": "Gbe ye",
+    "live": {
+      "member": "Ọmwa"
+    }
+  },
+  "specials": {
+    "reports": "Ripọti",
+    "add": "Gbe ye"
+  },
+  "estate": {
+    "days": {
+      "today": "Ẹrhunmwunda",
+      "tomorrow": "Akhuẹ"
+    },
+    "gate": {
+      "party_size": "Emwa",
+      "tomorrow": "Akhuẹ"
+    }
+  },
+  "event": {
+    "next": "Lele",
+    "live": {
+      "programme_status": {
+        "done": "Fo"
+      }
+    }
+  },
+  "committee": {
+    "live": {
+      "cancel": "Mu ye"
+    },
+    "actions": {
+      "stages": {
+        "doing": "Ọ rrọ ẹre",
+        "done": "Fo"
+      }
+    },
+    "save": "Bọ"
+  },
+  "calendar": {
+    "today": "Ẹrhunmwunda",
+    "next": "Lele",
+    "kinds": {
+      "task": "Iwinna"
+    },
+    "act": {
+      "open": "Rhie ẹkhu"
+    },
+    "meeting": {
+      "people": "Emwa"
+    },
+    "reminder": {
+      "save": "Bọ",
+      "edit": "Kọkọ"
+    }
+  },
+  "admin": {
+    "titles": {
+      "business": "Emwa"
+    },
+    "members": {
+      "roles": {
+        "owner": "Ọnọ nọ ye",
+        "member": "Ọmwa"
+      },
+      "team": "Otu"
+    },
+    "bulk": {
+      "done": "Fo"
+    }
+  },
+  "project": {
+    "tabs": {
+      "files": "Fayil",
+      "people": "Emwa",
+      "reports": "Ripọti"
+    },
+    "add": "Gbe ye",
+    "del": {
+      "not_started": "Ọ ma i sẹtin",
+      "in_progress": "Ọ rrọ ẹre",
+      "returned": "Ẹ rhie gbe"
+    },
+    "open_item": "Rhie ẹkhu",
+    "work": {
+      "today": "Ẹrhunmwunda",
+      "done": "Fo"
+    },
+    "sheet": {
+      "owner": "Ọnọ nọ ye",
+      "tasks": "Iwinna"
+    },
+    "add_deliverable": {
+      "owner": "Ọnọ nọ ye"
+    },
+    "ctl": {
+      "critical": "Ọ wegbe",
+      "overdue": "Ẹghẹ gbe",
+      "gate_status": {
+        "notStarted": "Ọ ma i sẹtin"
+      },
+      "close": "Gu"
+    }
+  },
+  "visitors": {
+    "setup": {
+      "tabs": {
+        "settings": "Saitin"
+      },
+      "desks_title": {
+        "family": "Owa"
+      }
+    },
+    "checkin": {
+      "range": {
+        "today": "Ẹrhunmwunda",
+        "yesterday": "Ode"
+      },
+      "download": "Yo"
+    }
+  },
+  "attendance": {
+    "settings": {
+      "tab": "Saitin",
+      "add": "Gbe ye",
+      "done": "Fo"
+    }
+  }
+}

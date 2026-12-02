@@ -1,17 +1,29 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:easy_localization/easy_localization.dart';
+import '../../../shared/widgets/tms_chip.dart';
+import '../../authentication/presentation/widgets/sign_out.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/config/environment.dart';
 import '../../../router/tms_routes.dart';
+import '../../authentication/application/account_session.dart';
+import '../../authentication/domain/account.dart';
+import '../../authentication/presentation/widgets/account_action_form.dart';
+import '../../home/application/live_home.dart';
 import '../../../shared/design/design_tokens.dart';
 import '../../../shared/design/design_widgets.dart';
 import '../../../shared/design/tms_icons.dart';
 import '../../workspace/application/workspace_preview.dart';
+import '../application/live_notifications.dart';
 import '../application/open_notification.dart';
+import '../data/live_notifications_repository.dart';
 import '../data/notification_previews.dart';
+import '../domain/notification_filter.dart';
 
 part 'widgets/notification_widgets.dart';
+part 'widgets/notification_appearance.dart';
+part 'live_notifications_screen.dart';
 
 class NotificationsScreen extends ConsumerStatefulWidget {
   const NotificationsScreen({super.key});
@@ -21,8 +33,7 @@ class NotificationsScreen extends ConsumerStatefulWidget {
 }
 
 class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
-  NotificationKind? filter;
-  bool unreadOnly = false;
+  var filter = NotificationFilter.all;
 
   Future<void> open(NotificationPreview item) async {
     final route = await ref.read(openNotificationProvider)(item);
@@ -31,15 +42,19 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    if (ref.watch(environmentProvider).isLive) {
+      return const _LiveNotificationsScreen();
+    }
     final state = ref.watch(workspacePreviewProvider);
     final read = state.readNotifications;
-    final shown = notificationPreviews
-        .where(
-          (item) =>
-              (filter == null || item.kind == filter) &&
-              (!unreadOnly || !read.contains(item.id)),
-        )
-        .toList();
+    bool matches(NotificationPreview item, NotificationFilter tab) =>
+        switch (tab) {
+          NotificationFilter.all => true,
+          NotificationFilter.mentions => item.kind == NotificationKind.mention,
+          NotificationFilter.reviews => item.kind == NotificationKind.review,
+          NotificationFilter.unread => !read.contains(item.id),
+        };
+    final shown = notificationPreviews.where((item) => matches(item, filter));
     final groups = {
       for (final day in NotificationDay.values)
         day: shown.where((item) => item.day == day).toList(),
@@ -53,92 +68,19 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 8, 20, 8),
-                  child: Row(
-                    spacing: 10,
-                    children: [
-                      DesignIcon(
-                        icon: TmsIcons.chevronBack,
-                        label: context.tr('common.back'),
-                        onPressed: () async {
-                          if (!await context.router.maybePop() &&
-                              context.mounted) {
-                            TmsRoute.home.reset(context);
-                          }
-                        },
-                      ),
-                      Expanded(
-                        flex: 3,
-                        child: Text(
-                          context.tr('common.notifications'),
-                          style: const TextStyle(
-                            fontSize: 22,
-                            fontWeight: FontWeight.w700,
-                            letterSpacing: -.45,
-                          ),
+                _NotificationHeader(
+                  onMarkAll: read.length == notificationPreviews.length
+                      ? null
+                      : () => state.markRead(
+                          notificationPreviews.map((item) => item.id),
                         ),
-                      ),
-                      Flexible(
-                        flex: 2,
-                        child: Align(
-                          alignment: AlignmentDirectional.centerEnd,
-                          child: TextButton(
-                            onPressed: () => state.markRead(
-                              notificationPreviews.map((item) => item.id),
-                            ),
-                            style: TextButton.styleFrom(
-                              foregroundColor: context.lavender,
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 4,
-                              ),
-                              textStyle: Theme.of(context).textTheme.labelLarge
-                                  ?.copyWith(
-                                    fontSize: 13.5,
-                                    fontWeight: FontWeight.w600,
-                                    letterSpacing: 0,
-                                  ),
-                            ),
-                            child: Text(
-                              context.tr('notifications.mark_all_read'),
-                              textAlign: TextAlign.end,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
                 ),
-                SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsets.fromLTRB(20, 6, 20, 0),
-                  child: Row(
-                    spacing: 8,
-                    children: [
-                      for (final (kind, label) in const [
-                        (null, 'common.all'),
-                        (NotificationKind.mention, 'notifications.mentions'),
-                        (NotificationKind.review, 'notifications.reviews'),
-                      ])
-                        _NotificationFilter(
-                          label: context.tr(label),
-                          selected: filter == kind,
-                          count: notificationPreviews
-                              .where(
-                                (item) => kind == null || item.kind == kind,
-                              )
-                              .length,
-                          onTap: () => setState(() => filter = kind),
-                        ),
-                    ],
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 4, 20, 0),
-                  child: _UnreadToggle(
-                    selected: unreadOnly,
-                    onTap: () => setState(() => unreadOnly = !unreadOnly),
-                  ),
+                _NotificationTabs(
+                  selected: filter,
+                  count: (tab) => notificationPreviews
+                      .where((item) => matches(item, tab))
+                      .length,
+                  onSelect: (tab) => setState(() => filter = tab),
                 ),
                 Expanded(
                   child: ListView(
@@ -165,14 +107,11 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                             ),
                           ),
                           for (final item in group.value)
-                            Padding(
+                            _NotificationRow(
                               key: ValueKey(item.id),
-                              padding: const EdgeInsets.only(bottom: 4),
-                              child: _NotificationRow(
-                                item: item,
-                                unread: !read.contains(item.id),
-                                onTap: () => open(item),
-                              ),
+                              item: item,
+                              unread: !read.contains(item.id),
+                              onTap: () => open(item),
                             ),
                         ],
                       if (shown.isEmpty)

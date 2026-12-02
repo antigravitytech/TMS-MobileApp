@@ -3,7 +3,7 @@ part of '../sign_in_screen.dart';
 extension on _SignInScreenState {
   Widget _demoSection(BuildContext context, TextStyle muted) {
     final tr = context.tr;
-    return DesignEntrance(
+    return SlideUpEntrance.ordered(
       order: 6,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

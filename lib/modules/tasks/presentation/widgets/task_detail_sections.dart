@@ -33,60 +33,72 @@ class _SmallTag extends StatelessWidget {
 }
 
 class _PersonCard extends StatelessWidget {
-  const _PersonCard(this.initials, this.name, this.role, this.color);
-  final String initials, name, role;
-  final Color color;
+  const _PersonCard(this.name, this.role);
+  final String name, role;
   @override
-  Widget build(BuildContext context) => DesignCard(
-    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-    child: Row(
-      children: [
-        CircleAvatar(
-          radius: 14,
-          backgroundColor: color,
-          child: Text(
-            initials,
-            style: const TextStyle(
-              fontSize: 10,
-              fontWeight: FontWeight.w700,
-              color: DesignColor.ink,
+  Widget build(BuildContext context) {
+    final (initials, color) = kitPerson(name);
+    return DesignCard(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+      child: Row(
+        children: [
+          CircleAvatar(
+            radius: 14,
+            backgroundColor: color,
+            child: Text(
+              initials,
+              style: const TextStyle(
+                fontSize: 10,
+                fontWeight: FontWeight.w700,
+                color: DesignColor.ink,
+              ),
             ),
           ),
-        ),
-        const SizedBox(width: 10),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(role, style: TextStyle(color: context.muted, fontSize: 11)),
-              Text(
-                name,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  role,
+                  style: TextStyle(color: context.muted, fontSize: 11),
                 ),
-              ),
-            ],
+                Text(
+                  name.isEmpty ? '–' : name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
+            ),
           ),
-        ),
-      ],
-    ),
-  );
+        ],
+      ),
+    );
+  }
 }
 
 class _ProgressCard extends StatelessWidget {
   const _ProgressCard(this.task);
-  final PreviewTask task;
+  final TaskItem task;
   @override
   Widget build(BuildContext context) {
     final current = switch (task.status) {
-      'Completed' => 3,
-      'Submitted' => 2,
-      'In progress' => 1,
-      _ => 0,
+      TaskStatus.completed => 3,
+      TaskStatus.submitted => 2,
+      TaskStatus.inProgress || TaskStatus.returned => 1,
+      TaskStatus.notStarted => 0,
     };
+    final locale = context.locale.toString();
+    String day(DateTime? date) =>
+        date == null ? '–' : DateFormat('d MMM', locale).format(date);
+    final moved =
+        task.originalDue != null &&
+        task.due != null &&
+        !DateUtils.isSameDay(task.originalDue, task.due);
     final steps = [
       context.tr('common.not_started'),
       context.tr('common.in_progress'),
@@ -96,70 +108,79 @@ class _ProgressCard extends StatelessWidget {
     return DesignCard(
       child: Column(
         children: [
-          Row(
+          Stack(
             children: [
-              for (var i = 0; i < steps.length; i++)
-                Expanded(
-                  child: Column(
-                    children: [
-                      SizedBox(
-                        height: 32,
-                        child: Stack(
-                          alignment: Alignment.center,
-                          children: [
-                            if (i > 0)
-                              Positioned(
-                                left: 0,
-                                right: 16,
-                                child: Container(
-                                  height: 2,
-                                  color: i <= current
-                                      ? DesignColor.purple
-                                      : context.outline,
-                                ),
-                              ),
-                            CircleAvatar(
-                              radius: 14,
-                              backgroundColor: i < current
-                                  ? DesignColor.purple
-                                  : (i == current
-                                        ? context.background
-                                        : context.raised),
-                              child: i < current
-                                  ? const Icon(
-                                      TmsIcons.check,
-                                      size: 16,
-                                      color: DesignColor.ink,
-                                    )
-                                  : i == current
-                                  ? Container(
-                                      width: 11,
-                                      height: 11,
-                                      decoration: const BoxDecoration(
-                                        color: DesignColor.purple,
-                                        shape: BoxShape.circle,
-                                      ),
-                                    )
-                                  : null,
-                            ),
-                          ],
-                        ),
+              Positioned(
+                top: 15,
+                left: 0,
+                right: 0,
+                child: FractionallySizedBox(
+                  widthFactor: (steps.length - 1) / steps.length,
+                  child: SizedBox(
+                    height: 2,
+                    child: ColoredBox(
+                      color: context.outline,
+                      child: FractionallySizedBox(
+                        widthFactor: current / (steps.length - 1),
+                        alignment: AlignmentDirectional.centerStart,
+                        child: const ColoredBox(color: DesignColor.purple),
                       ),
-                      const SizedBox(height: 5),
-                      Text(
-                        steps[i],
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          fontSize: 10,
-                          fontWeight: FontWeight.w600,
-                          color: i == current
-                              ? context.foreground
-                              : context.muted,
-                        ),
-                      ),
-                    ],
+                    ),
                   ),
                 ),
+              ),
+              Row(
+                children: [
+                  for (var i = 0; i < steps.length; i++)
+                    Expanded(
+                      child: Column(
+                        children: [
+                          SizedBox(
+                            height: 32,
+                            child: Center(
+                              child: CircleAvatar(
+                                radius: 14,
+                                backgroundColor: i < current
+                                    ? DesignColor.purple
+                                    : (i == current
+                                          ? context.background
+                                          : context.raised),
+                                child: i < current
+                                    ? const Icon(
+                                        TmsIcons.check,
+                                        size: 16,
+                                        color: DesignColor.ink,
+                                      )
+                                    : i == current
+                                    ? Container(
+                                        width: 11,
+                                        height: 11,
+                                        decoration: const BoxDecoration(
+                                          color: DesignColor.purple,
+                                          shape: BoxShape.circle,
+                                        ),
+                                      )
+                                    : null,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 5),
+                          Text(
+                            steps[i],
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              fontSize: 10,
+                              fontWeight: FontWeight.w600,
+                              color: i == current
+                                  ? context.foreground
+                                  : context.muted,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                ],
+              ),
             ],
           ),
           const SizedBox(height: 18),
@@ -169,19 +190,21 @@ class _ProgressCard extends StatelessWidget {
             children: [
               _TargetCell(
                 context.tr('tasks.original_target'),
-                context.tr('tasks.original_target_date'),
+                day(task.originalDue ?? task.due),
                 context.tr('tasks.never_changes'),
               ),
               _TargetCell(
                 context.tr('tasks.current_target'),
-                taskDueLabel(context, task.due),
-                context.tr('tasks.on_original_date'),
+                taskDueText(context, task.due, done: task.done),
+                moved
+                    ? context.tr('tasks.moved_target')
+                    : context.tr('tasks.on_original_date'),
                 highlight: true,
               ),
               _TargetCell(
                 context.tr('common.completed'),
-                current == 3
-                    ? context.tr('common.today')
+                task.done
+                    ? day(task.completedAt ?? DateTime.now())
                     : context.tr('tasks.not_yet'),
                 context.tr('tasks.set_on_approval'),
               ),

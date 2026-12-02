@@ -1,4 +1,5 @@
 import 'package:easy_localization/easy_localization.dart';
+import '../../../../shared/widgets/tms_chip.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -30,10 +31,27 @@ class EventGuests extends ConsumerWidget {
     required this.view,
     required this.state,
     required this.actions,
+    this.importGuests,
+    this.onGuest,
+    this.onCheckIn,
+    this.busy = false,
+    this.showDoor = true,
+    this.canShare = true,
   });
   final EventView view;
   final EventState state;
   final EventController actions;
+
+  /// Live import: receives "name, contact, seats" lines; returns success.
+  final Future<bool> Function(String lines)? importGuests;
+
+  /// Opens a guest's RSVP sheet from the guest list.
+  final ValueChanged<WorkspaceRecord>? onGuest;
+  final Future<bool> Function(WorkspaceRecord)? onCheckIn;
+  final bool busy;
+
+  /// Door mode and the RSVP link can be hidden until they're connected.
+  final bool showDoor, canShare;
 
   Future<void> _import(BuildContext c, WidgetRef ref) async {
     final guests = await designSheet<List<WorkspaceRecord>>(
@@ -42,6 +60,21 @@ class EventGuests extends ConsumerWidget {
       builder: (_) => const GuestImportForm(),
     );
     if (guests == null || !c.mounted) return;
+    if (importGuests case final import?) {
+      final ok = await import(
+        guests
+            .map(
+              (g) => [
+                g.title,
+                g.fields['phone'] ?? g.fields['email'] ?? '',
+                '${g.duration < 1 ? 1 : g.duration}',
+              ].join(', '),
+            )
+            .join('\n'),
+      );
+      if (c.mounted && !ok) designToast(c, c.tr('workspaces.try_again'));
+      return;
+    }
     await saveWorkspaceChange(
       c,
       () => ref
@@ -52,21 +85,24 @@ class EventGuests extends ConsumerWidget {
 
   @override
   Widget build(BuildContext c, WidgetRef ref) {
-    final door = state.door;
+    final door = showDoor && state.door;
     final list = view.guests
         .where((g) => state.filter == null || g.status == state.filter)
         .where((g) => !door || g.status == WorkspaceStatus.confirmed)
         .toList();
     return ListView(
+      physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.fromLTRB(20, 14, 20, 110),
       children: [
-        KitSegment<bool>(
-          values: const [false, true],
-          selected: door,
-          label: (d) => c.tr(d ? 'event.door' : 'event.guest_list'),
-          onChanged: actions.door,
-        ),
-        const SizedBox(height: 12),
+        if (showDoor) ...[
+          KitSegment<bool>(
+            values: const [false, true],
+            selected: door,
+            label: (d) => c.tr(d ? 'event.door' : 'event.guest_list'),
+            onChanged: actions.door,
+          ),
+          const SizedBox(height: 12),
+        ],
         SizedBox(
           height: 42,
           child: ListView(
@@ -79,7 +115,7 @@ class EventGuests extends ConsumerWidget {
                 Padding(
                   padding: const EdgeInsets.only(right: 8),
                   child: Center(
-                    child: KitChip(
+                    child: TmsChip(
                       label: s == null
                           ? c.tr('common.all')
                           : c.tr('event.rsvp.${s.name}'),
@@ -130,19 +166,25 @@ class EventGuests extends ConsumerWidget {
                   key: ValueKey(g.id),
                   guest: g,
                   door: door,
-                  onTap: !door
+                  table: view.live ? view.tableName(g) : null,
+                  onTap: busy
                       ? null
+                      : !door
+                      ? (onGuest == null ? null : () => onGuest!(g))
                       : () async {
+                          final table = view.live ? view.tableName(g) : g.group;
                           final arrived = c.tr(
                             'event.checked_in',
                             namedArgs: {
                               'name': g.title,
-                              'table': g.group.isEmpty
+                              'table': table == null || table.isEmpty
                                   ? c.tr('event.no_table')
-                                  : g.group,
+                                  : table,
                             },
                           );
-                          final ok = await actions.toggleCheckIn(g);
+                          final ok =
+                              await (onCheckIn?.call(g) ??
+                                  actions.toggleCheckIn(g));
                           if (ok && !g.checkedIn && c.mounted) {
                             designToast(c, arrived);
                           }
@@ -158,15 +200,16 @@ class EventGuests extends ConsumerWidget {
               child: DesignButton(
                 c.tr('event.import'),
                 secondary: true,
-                onPressed: () => _import(c, ref),
+                onPressed: busy ? null : () => _import(c, ref),
               ),
             ),
-            Expanded(
-              child: DesignButton(
-                c.tr('event.share_rsvp'),
-                onPressed: () => showGuestPage(c, view.space.id),
+            if (canShare)
+              Expanded(
+                child: DesignButton(
+                  c.tr('event.share_rsvp'),
+                  onPressed: () => showGuestPage(c, view.space.id),
+                ),
               ),
-            ),
           ],
         ),
       ],
@@ -181,10 +224,12 @@ class _GuestRow extends StatelessWidget {
     required this.guest,
     required this.door,
     required this.onTap,
+    this.table,
   });
   final WorkspaceRecord guest;
   final bool door;
   final VoidCallback? onTap;
+  final String? table;
   @override
   Widget build(BuildContext c) {
     final g = guest;
@@ -193,6 +238,7 @@ class _GuestRow extends StatelessWidget {
       g.fields['side'] ?? '',
       g.fields['meal'] ?? '',
       g.group,
+      table ?? '',
     ].where((s) => s.isNotEmpty).join(' · ');
     final (label, tone) = door
         ? (
@@ -222,7 +268,7 @@ class _GuestRow extends StatelessWidget {
                       text: g.title,
                       children: [
                         TextSpan(
-                          text: ' ×${g.duration < 1 ? 1 : g.duration}',
+                          text: ' ×${EventView.guestsInParty(g)}',
                           style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w500,

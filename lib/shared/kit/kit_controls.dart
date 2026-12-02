@@ -12,9 +12,9 @@ class KitSegment<T> extends StatelessWidget {
     required this.onChanged,
   });
   final List<T> values;
-  final T selected;
+  final T? selected;
   final String Function(T) label;
-  final ValueChanged<T> onChanged;
+  final ValueChanged<T>? onChanged;
   @override
   Widget build(BuildContext c) => Container(
     padding: const EdgeInsets.all(4),
@@ -29,7 +29,7 @@ class KitSegment<T> extends StatelessWidget {
         for (final v in values)
           Expanded(
             child: GestureDetector(
-              onTap: () => onChanged(v),
+              onTap: onChanged == null ? null : () => onChanged!(v),
               child: AnimatedContainer(
                 duration: DesignMotion.fast,
                 curve: DesignMotion.curve,

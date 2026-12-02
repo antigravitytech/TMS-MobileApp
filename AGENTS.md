@@ -11,7 +11,7 @@
 
 - Run the app with [`./tool/run`](tool/run) or the **Sabi Pipu (.env)** VS Code configuration. The launcher creates the ignored root `.env` from [`.env.example`](.env.example). Use `DATA_SOURCE=mock` for local previews and `DATA_SOURCE=live` with `API_BASE_URL` for the backend. Relaunch after editing `.env`. These values are compiled into the app, so keep credentials and tokens out of the file.
 - Select implementations through Riverpod using `environmentProvider`. Keep shared repository contracts and providers in the owning feature, with mock and live implementations in separate files. Reuse `networkCallsRepositoryProvider` for backend calls and `TokenUtils` for secure session storage.
-- Live routes cover authentication, account, workspace enrollment for Business, Individual, and Family, and profile setup. Keep the live route guard aligned with the backend coverage. The Company, Individual, Family, and Specials dashboards and tools run as local previews in mock mode. A backend failure should surface as a typed failure.
+- Live routes cover authentication, account, workspace enrollment for Business, Individual, Family, and all six Specials subtypes, profile setup, and API-backed Home. Keep the live route guard aligned with the backend coverage. Daily tools run as local previews in mock mode. A backend failure should surface as a typed failure.
 - `workspaceRepositoryProvider` controls local workspace seeding. Mock mode fills eligible non-Business workspaces with reference records. The live implementation passes stored records through. Server workspace listing and creation currently belong to the authenticated account flow. Preserve workspace IDs, active selection, user-created records, and legacy fixture migration behavior when editing local storage.
 
 ## Presentation, notifiers and services
@@ -26,6 +26,17 @@
 - Keep source files at or below 350 lines. When a file exceeds 350 lines, split it at cohesive responsibilities, such as screens, substantial widgets, or related presentation logic, and keep each resulting file within the limit.
 - Do not extract widgets solely to shorten a file that is already within the limit. A screen around 250 lines can remain together when its widgets are closely related. Avoid fragmenting a cohesive screen into many small files or extracting trivial, single-use widgets merely to leave a short screen file.
 - Apply this rule to files being added or changed. Address existing oversized files as their screens are worked on, and preserve their public entry points and behavior when splitting them.
+
+## Shared widgets
+
+- Use `TmsTextField` from `lib/shared/widgets/tms_text_field.dart` for every form text field: a label above a filled, rounded box with a purple focus border. Pass `password: true` for the built-in show/hide eye, `errorText` for inline validation, and `labelStyle` only when a screen's design needs a different label colour. Do not build a new `TextFormField` decoration in a feature; extend `TmsTextField` when a field needs an option it lacks. Search, chat composers and other inline inputs with a distinct design are the exception.
+- Use `TmsButton` from `lib/shared/widgets/tms_button.dart` for a screen's full-width main action, such as Sign in, Continue or Send. Pass `busy` (and optionally `busyLabel`) while a request runs, `trailingIcon` for an arrow, and `outlined: true` for the lavender-outlined secondary version. Do not restyle a `FilledButton` or `OutlinedButton` into this shape in a feature. Compact in-card and sheet actions keep using `DesignButton`.
+- Use `TmsChip` from `lib/shared/widgets/tms_chip.dart` for tab, filter and choice pills, and `TmsChipRow` for a scrolling row of them. Unselected chips sit on the dark panel with a soft outline; selected chips get a purple tint, a purple outline and bold text. Never fill a selected chip with solid white. Pass `color` (with `dot: true` for a status dot) when a chip carries a meaning colour, such as due, overdue or a priority, so the fill, outline and text take that colour. Use `count`, `icon`, `leading` and `trailingIcon` instead of building a custom pill. Segmented controls inside a boxed track are a separate pattern.
+- Use `showTmsConfirmDialog` from `lib/shared/widgets/tms_confirm_dialog.dart` to confirm an action, such as signing out or deleting. Pass `destructive: true` for actions that can't be undone. Do not use a plain `AlertDialog`.
+- Use `TmsFormSection` from `lib/shared/widgets/tms_form_section.dart` for a labelled group in a form (a label, its control 8px below, optional helper text). Space sections 24px apart, for example with `DesignPage(gap: DesignSpace.section)`, so every label clearly belongs to its own control.
+- Take spacing from `DesignSpace` in `design_tokens.dart` (page 20, item 12, label 8, field 16, section 24) instead of one-off values. Scroll views under a floating button end with `DesignSpace.fabClearance` of bottom padding, so the last item can scroll clear of it. `DesignPage` does this automatically.
+- In button styles, extend the theme text style (`Theme.of(context).textTheme.labelLarge?.copyWith(...)`) instead of passing a bare `TextStyle`, so the text keeps the Inter font.
+- Put other app-wide reusable widgets in `lib/shared/widgets/` and check there before writing a new one.
 
 ## Required icon workflow
 

@@ -26,6 +26,23 @@ abstract final class TmsIcons {
   static const email = Iconsax.sms_copy;
   static const add = Iconsax.add_copy;
   static const addPerson = Iconsax.profile_add_copy;
+  static const removePerson = Iconsax.profile_remove_copy;
+  // Project template icons.
+  static const palette = Iconsax.brush_1_copy;
+  static const globe = Iconsax.global_copy;
+  static const plane = Iconsax.airplane_copy;
+  static const truck = Iconsax.truck_copy;
+  static const scissors = Iconsax.scissor_copy;
+  static const lightbulb = Iconsax.lamp_on_copy;
+  static const sparkles = Iconsax.magic_star_copy;
+  static const blankPage = Iconsax.document_text_copy;
+  static const gift = Iconsax.gift_copy;
+  // Iconsax has no chef hat, handshake, tent, wheat or rocket.
+  static const chefHat = LucideIcons.chefHat;
+  static const handshake = LucideIcons.handshake;
+  static const tent = LucideIcons.tent;
+  static const wheat = LucideIcons.wheat;
+  static const rocket = LucideIcons.rocket;
   static const arrowForward = Iconsax.arrow_right_1_copy;
   static const attachment = Iconsax.paperclip_2_copy;
   static const badge = Iconsax.personalcard_copy;
@@ -48,6 +65,7 @@ abstract final class TmsIcons {
   static const circle = Iconsax.record_copy;
   static const city = Iconsax.buildings_2_copy;
   static const clock = Iconsax.clock_copy;
+  static const alarm = Iconsax.alarm_copy;
   static const copy = Iconsax.copy_copy;
   static const dashboard = Iconsax.category_copy;
   static const edit = Iconsax.edit_2_copy;
@@ -64,6 +82,10 @@ abstract final class TmsIcons {
   static const heading = Iconsax.text_copy;
   static const bold = Iconsax.text_bold_copy;
   static const italic = Iconsax.text_italic_copy;
+  static const underline = Iconsax.text_underline_copy;
+  static const strikethrough = LucideIcons.strikethrough;
+  static const numberedList = LucideIcons.listOrdered;
+  static const alignCenter = Iconsax.textalign_center_copy;
   static const quote = Iconsax.quote_up_copy;
   static const history = Iconsax.refresh_left_square_copy;
   static const home = Iconsax.home_2_copy;
@@ -75,9 +97,21 @@ abstract final class TmsIcons {
   static const locate = Iconsax.gps_copy;
   static const location = Iconsax.location_copy;
   static const lock = Iconsax.lock_1_copy;
+  static const key = Iconsax.key_copy;
+  static const info = Iconsax.info_circle_copy;
+  static const volume = Iconsax.volume_high_copy;
+  static const volumeOff = Iconsax.volume_slash_copy;
+  static const playOutline = Iconsax.play_copy;
+  static const blocked = Iconsax.forbidden_2_copy;
+  // Iconsax has no vibration glyph.
+  static const vibrate = LucideIcons.vibrate;
   static const login = Iconsax.login_copy;
   static const logout = Iconsax.logout_copy;
   static const mention = LucideIcons.atSign;
+  static const hashtag = Iconsax.hashtag_copy;
+  static const taskAdd = Iconsax.note_add_copy;
+  static const poll = Iconsax.chart_2_copy;
+  static const shieldTick = Iconsax.shield_tick_copy;
   static const microphone = Iconsax.microphone_2_copy;
   static const more = Iconsax.more_copy;
   static const note = Iconsax.stickynote_copy;
@@ -85,14 +119,17 @@ abstract final class TmsIcons {
   static const pause = Iconsax.pause_circle;
   static const people = Iconsax.profile_2user_copy;
   static const person = Iconsax.user_copy;
+  static const personAdd = Iconsax.user_add_copy;
   static const play = Iconsax.play_circle;
   static const receipt = Iconsax.receipt_text_copy;
   static const removeCircle = Iconsax.minus_cirlce_copy;
+  static const delete = Iconsax.trash_copy;
   static const report = Iconsax.note_2_copy;
   static const school = Iconsax.teacher_copy;
   static const search = Iconsax.search_normal_1_copy;
+  static const repeat = Iconsax.repeat_copy;
   static const send = Iconsax.send_2_copy;
-  static const star = Iconsax.star_1_copy;
+  static const star = Iconsax.star_copy;
   static const like = Iconsax.like_1_copy;
   static const starFilled = Iconsax.star_1;
   static const crown = LucideIcons.crown;
@@ -107,17 +144,21 @@ abstract final class TmsIcons {
   static const timer = Iconsax.timer_1_copy;
   static const undo = Iconsax.undo_copy;
   static const trophy = Iconsax.cup_copy;
+  static const thread = Iconsax.messages_2_copy;
   static const upload = Iconsax.document_upload_copy;
   static const verified = Iconsax.verify_copy;
   static const visibility = Iconsax.eye_copy;
   static const visibilityOff = Iconsax.eye_slash_copy;
   static const warning = Iconsax.danger_copy;
+  static const wifi = Iconsax.wifi_copy;
   static const work = Iconsax.briefcase_copy;
 
   // Lucide supplies glyphs unavailable in Iconsax.
   static const announcement = LucideIcons.megaphone;
   static const celebration = LucideIcons.partyPopper;
   static const check = LucideIcons.check;
+  // Iconsax has no double tick for delivered and seen messages.
+  static const checkDouble = LucideIcons.checkCheck;
   static const church = LucideIcons.church;
   static const close = LucideIcons.x;
   static const dot = LucideIcons.dot;
@@ -125,7 +166,11 @@ abstract final class TmsIcons {
   static const flame = LucideIcons.flame;
   static const laptop = LucideIcons.laptop;
   static const pin = LucideIcons.pin;
+  // Neither Iconsax nor Lucide has a filled pin for the pinned state.
+  static const pinned = Icons.push_pin_rounded;
   static const qrCode = LucideIcons.qrCode;
+  // Iconsax has no reply arrow.
+  static const reply = LucideIcons.reply;
   static const searchEmpty = LucideIcons.searchX;
   static const seat = LucideIcons.armchair;
 }

@@ -2,6 +2,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../shared/design/design_tokens.dart';
 import '../../../../shared/design/design_widgets.dart';
 import '../../../workspace/domain/local_workspace.dart';
 import '../../../workspace/domain/workspace_kind.dart';
@@ -30,6 +31,10 @@ class SpecialMeetingList extends ConsumerWidget {
     required this.records,
     required this.replies,
     required this.copy,
+    this.introKey,
+    this.onAdd,
+    this.recordActions,
+    this.busy = false,
   });
   final LocalWorkspace workspace;
   final WorkspaceSection section;
@@ -42,14 +47,21 @@ class SpecialMeetingList extends ConsumerWidget {
 
   /// Copy prefix holding `intro`, `add` and `replies.<code>`.
   final String copy;
+  final String? introKey;
+  final VoidCallback? onAdd;
+  final Widget Function(WorkspaceRecord)? recordActions;
+  final bool busy;
   @override
   Widget build(BuildContext c, WidgetRef ref) {
     final locale = c.locale.toString();
-    final actions = ref.read(specialActionsProvider(workspace.id));
+    final actions = onAdd == null
+        ? ref.read(specialActionsProvider(workspace.id))
+        : null;
     return ListView(
-      padding: const EdgeInsets.fromLTRB(20, 14, 20, 110),
+      physics: const AlwaysScrollableScrollPhysics(),
+      padding: const EdgeInsets.fromLTRB(20, 14, 20, DesignSpace.fabClearance),
       children: [
-        specialIntro(c, '$copy.intro'),
+        specialIntro(c, introKey ?? '$copy.intro'),
         if (records.isEmpty) SpecialEmpty(section.name),
         for (final (i, m) in records.indexed)
           Padding(
@@ -66,7 +78,9 @@ class SpecialMeetingList extends ConsumerWidget {
                       title: m.title,
                       meta: [
                         DateFormat.MMMEd(locale).format(m.date!),
-                        DateFormat.Hm(locale).format(m.date!),
+                        if (onAdd == null ||
+                            m.fields['time']?.isNotEmpty == true)
+                          DateFormat.Hm(locale).format(m.date!),
                         m.group,
                         m.person,
                       ].where((s) => s.isNotEmpty).join(' · '),
@@ -79,35 +93,45 @@ class SpecialMeetingList extends ConsumerWidget {
                         children: [for (final a in m.tags) KitTag(a)],
                       ),
                     ],
-                    const SizedBox(height: 12),
-                    Row(
-                      spacing: 8,
-                      children: [
-                        for (final reply in replies)
-                          Expanded(
-                            child: KitMiniButton(
-                              c.tr('$copy.replies.$reply'),
-                              primary: m.fields['myReply'] == reply,
-                              onPressed: () async {
-                                final msg = c.tr(
-                                  'specials.reply_toast',
-                                  namedArgs: {
-                                    'reply': c.tr('$copy.replies.$reply'),
-                                    'meeting': m.title,
-                                  },
-                                );
-                                final ok = await actions.reply(m, reply);
-                                if (c.mounted) {
-                                  designToast(
-                                    c,
-                                    ok ? msg : c.tr('workspaces.try_again'),
+                    if (recordActions != null && m.notes.isNotEmpty)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 8),
+                        child: Text(m.notes),
+                      ),
+                    if (recordActions != null) ...[
+                      const SizedBox(height: 8),
+                      recordActions!(m),
+                    ],
+                    if (replies.isNotEmpty) const SizedBox(height: 12),
+                    if (replies.isNotEmpty)
+                      Row(
+                        spacing: 8,
+                        children: [
+                          for (final reply in replies)
+                            Expanded(
+                              child: KitMiniButton(
+                                c.tr('$copy.replies.$reply'),
+                                primary: m.fields['myReply'] == reply,
+                                onPressed: () async {
+                                  final msg = c.tr(
+                                    'specials.reply_toast',
+                                    namedArgs: {
+                                      'reply': c.tr('$copy.replies.$reply'),
+                                      'meeting': m.title,
+                                    },
                                   );
-                                }
-                              },
+                                  final ok = await actions!.reply(m, reply);
+                                  if (c.mounted) {
+                                    designToast(
+                                      c,
+                                      ok ? msg : c.tr('workspaces.try_again'),
+                                    );
+                                  }
+                                },
+                              ),
                             ),
-                          ),
-                      ],
-                    ),
+                        ],
+                      ),
                   ],
                 ),
               ),
@@ -117,7 +141,9 @@ class SpecialMeetingList extends ConsumerWidget {
         DesignButton(
           c.tr('$copy.add'),
           secondary: true,
-          onPressed: () => addSpecialRecord(c, ref, workspace, section),
+          onPressed: busy
+              ? null
+              : onAdd ?? () => addSpecialRecord(c, ref, workspace, section),
         ),
       ],
     );

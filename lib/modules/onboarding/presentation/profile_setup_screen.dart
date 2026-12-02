@@ -1,5 +1,7 @@
+import '../../../shared/animation/slide_up_entrance.dart';
 import 'package:auto_route/auto_route.dart';
 import 'package:easy_localization/easy_localization.dart';
+import '../../authentication/presentation/widgets/sign_out.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -14,7 +16,11 @@ import '../../workspace/domain/local_workspace.dart';
 import 'widgets/profile_avatar_picker.dart';
 import 'widgets/birthday_setup.dart';
 import 'widgets/profile_setup_form.dart';
-import 'widgets/profile_setup_steps.dart';
+import '../../authentication/presentation/widgets/account_action_form.dart'
+    show accountErrorMessage;
+import '../../authentication/application/account_session.dart';
+import 'widgets/profile_setup_buttons.dart';
+import 'widgets/verify_email_step.dart';
 
 class ProfileSetupScreen extends ConsumerStatefulWidget {
   const ProfileSetupScreen({super.key});
@@ -29,7 +35,11 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
   @override
   void initState() {
     super.initState();
-    _loading = ref.read(environmentProvider).isLive;
+    // Only a signed-in user has a profile to load; a new user creates
+    // their account on this page.
+    _loading =
+        ref.read(environmentProvider).isLive &&
+        ref.read(accountSessionProvider) != null;
     if (_loading) {
       WidgetsBinding.instance.addPostFrameCallback((_) async {
         if (!mounted) return;
@@ -52,9 +62,19 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
         break;
       case ProfileSetupResult.expired:
         TmsRoute.signIn.reset(context);
+      case ProfileSetupResult.accountFailed:
+        final failure = ref.read(profileSetupProvider.notifier).failure;
+        designToast(
+          context,
+          failure == null
+              ? context.tr('network.errors.unknown')
+              : accountErrorMessage(context, failure),
+        );
       case ProfileSetupResult.complete:
         if (ref.read(environmentProvider).isLive) {
-          TmsRoute.account.reset(context);
+          // Home waits on "Waiting for approval" until a workspace is
+          // approved, then loads the dashboard.
+          TmsRoute.home.reset(context);
           return;
         }
         final directory = await ref
@@ -87,10 +107,18 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
     }
     final step = setup.step;
     final isProfile = step == ProfileSetupStep.profile;
-    final canPop = isProfile && !setup.saving;
+    // After a restart About you is the first screen; Back signs out and
+    // starts sign-up from Welcome rather than leaving the app.
+    final restarted = isProfile && !context.router.canPop();
+    final canPop = isProfile && !setup.saving && !restarted;
+
+    Future<void> leave() => signOutToWelcome(context, ref);
 
     void back() {
-      if (canPop) {
+      if (setup.saving) return;
+      if (restarted) {
+        leave();
+      } else if (canPop) {
         context.router.maybePop();
       } else {
         notifier.previousStep();
@@ -106,28 +134,36 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
     final caption = tr(switch (step) {
       ProfileSetupStep.profile => 'onboarding.about_you',
       ProfileSetupStep.birthday => 'common.birthday',
-      ProfileSetupStep.notifications => 'onboarding.stay_in_loop',
+      ProfileSetupStep.verify => 'onboarding.verify.title',
     });
     final title = tr(switch (step) {
       ProfileSetupStep.profile => 'onboarding.let_your_team_know_who_you_are',
       ProfileSetupStep.birthday => 'onboarding.birthday_heading',
-      ProfileSetupStep.notifications => 'onboarding.nudges_heading',
+      ProfileSetupStep.verify => 'onboarding.verify.title',
     });
     final body = switch (step) {
       ProfileSetupStep.profile => ProfileSetupForm(
         first: setup.first,
         last: setup.last,
-        job: setup.job,
+        email: setup.email,
+        phone: setup.phone,
+        password: setup.password,
+        withAccount: setup.showAccount,
         color: setup.color,
         photo: setup.photo,
         photoUrl: setup.photoUrl,
         roles: setup.roles,
-        onFirst: notifier.setFirstName,
-        onLast: notifier.setLastName,
-        onJob: notifier.setJobTitle,
         onPhoto: () => _handleResult(context, ref, notifier.choosePhoto()),
         onColor: notifier.selectColor,
         onRole: notifier.toggleRole,
+        onFirst: notifier.setFirstName,
+        onLast: notifier.setLastName,
+        onEmail: notifier.setEmail,
+        onPhone: notifier.setPhone,
+        onPassword: notifier.setPassword,
+        workspace: setup.askWorkspace ? setup.workspace : null,
+        workspaceSlug: setup.workspaceSlug,
+        onWorkspace: notifier.setWorkspace,
       ),
       ProfileSetupStep.birthday => BirthdaySetup(
         date: setup.birthday,
@@ -140,14 +176,27 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
         onYear: (year) => notifier.setBirthday(year: year),
         onVisible: notifier.setBirthdayVisibility,
       ),
-      ProfileSetupStep.notifications when setup.notices.isEmpty => DesignLabel(
-        tr('authentication.preferences_pending'),
-      ),
-      ProfileSetupStep.notifications => NotificationSetup(
-        values: setup.notices,
-        onChanged: notifier.setNotice,
+      ProfileSetupStep.verify => VerifyEmailStep(
+        email: notifier.verifyEmail,
+        code: setup.code,
+        busy: setup.saving,
+        canVerify: setup.canContinue,
+        onCode: notifier.setCode,
+        onVerify: next,
+        onResend: () async {
+          final sent = await notifier.resendCode();
+          if (context.mounted) {
+            designToast(
+              context,
+              tr(sent ? 'onboarding.verify.resent' : 'workspaces.try_again'),
+            );
+          }
+        },
+        onWrongEmail: notifier.wrongEmail,
       ),
     };
+    // Verify your email has its own heading and button, as on the web.
+    final verifying = step == ProfileSetupStep.verify;
     final buttonText = Theme.of(context).textTheme.labelLarge?.copyWith(
       fontSize: 15.5,
       fontWeight: FontWeight.w600,
@@ -157,7 +206,12 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
     return PopScope(
       canPop: canPop,
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop && !isProfile) notifier.previousStep();
+        if (didPop) return;
+        if (!isProfile) {
+          notifier.previousStep();
+        } else if (restarted && !setup.saving) {
+          leave();
+        }
       },
       child: Scaffold(
         backgroundColor: context.background,
@@ -237,73 +291,44 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
                         ),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            Text(
-                              caption.toUpperCase(),
-                              style: TextStyle(
-                                color: context.profileSetupMuted,
-                                fontSize: 11.5,
-                                fontWeight: FontWeight.w600,
-                                letterSpacing: 1,
-                                height: 1.45,
-                              ),
-                            ),
-                            const SizedBox(height: 8),
-                            Text(
-                              title,
-                              style: const TextStyle(
-                                fontSize: 28,
-                                fontWeight: FontWeight.w700,
-                                height: 1.12,
-                                letterSpacing: -.7,
-                              ),
-                            ),
-                            SizedBox(height: isProfile ? 22 : 10),
-                            body,
-                          ],
+                          children: verifying
+                              ? [body]
+                              : SlideUpEntrance.staggered([
+                                  Text(
+                                    caption.toUpperCase(),
+                                    style: TextStyle(
+                                      color: context.profileSetupMuted,
+                                      fontSize: 11.5,
+                                      fontWeight: FontWeight.w600,
+                                      letterSpacing: 1,
+                                      height: 1.45,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 8),
+                                  Text(
+                                    title,
+                                    style: const TextStyle(
+                                      fontSize: 28,
+                                      fontWeight: FontWeight.w700,
+                                      height: 1.12,
+                                      letterSpacing: -.7,
+                                    ),
+                                  ),
+                                  SizedBox(height: isProfile ? 22 : 10),
+                                  body,
+                                ]),
                         ),
                       ),
                     ),
                   ),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      spacing: 6,
-                      children: [
-                        FilledButton(
-                          style: FilledButton.styleFrom(
-                            backgroundColor: DesignColor.purple,
-                            foregroundColor: DesignColor.ink,
-                            minimumSize: const Size(0, 52),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(16),
-                            ),
-                            textStyle: buttonText,
-                          ),
-                          onPressed: setup.canContinue ? next : null,
-                          child: Text(
-                            tr(
-                              step == ProfileSetupStep.notifications
-                                  ? 'onboarding.finish_setup'
-                                  : 'common.continue',
-                            ),
-                          ),
-                        ),
-                        TextButton(
-                          style: TextButton.styleFrom(
-                            foregroundColor: context.profileSetupMuted,
-                            minimumSize: const Size(0, 52),
-                            textStyle: buttonText,
-                          ),
-                          onPressed: setup.saving
-                              ? null
-                              : () => next(skip: true),
-                          child: Text(tr('onboarding.skip_for_now')),
-                        ),
-                      ],
+                  if (!verifying)
+                    ProfileSetupButtons(
+                      setup: setup,
+                      style: buttonText,
+                      onNext: next,
+
+                      onSkip: () => next(skip: true),
                     ),
-                  ),
                 ],
               ),
             ),

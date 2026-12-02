@@ -17,7 +17,7 @@ class PersonalizationDraft extends ChangeNotifier {
   String name, occasion = '';
   int crest = 0;
   DateTime? date;
-  IndividualOccupation job = IndividualOccupation.designer;
+  IndividualOccupation? job;
   bool clients = true;
   final members = <SetupMember>[];
   void setName(String value) {

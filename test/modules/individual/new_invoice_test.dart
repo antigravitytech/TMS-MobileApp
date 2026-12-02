@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:sabi_pipu_tms/modules/individual/application/individual_space.dart';
 import 'package:sabi_pipu_tms/modules/individual/application/new_invoice.dart';
 import 'package:sabi_pipu_tms/modules/workspace/application/local_workspaces.dart';
 import 'package:sabi_pipu_tms/modules/workspace/data/local_workspace_store.dart';
@@ -22,6 +23,10 @@ void main() {
     final c = ProviderContainer();
     addTearDown(c.dispose);
     await c.read(localWorkspacesProvider.future);
+    // The sheet keeps the shared space loaded while it is open.
+    final space = c.listen(individualSpaceProvider('individual'), (_, _) {});
+    addTearDown(space.close);
+    await c.read(individualSpaceProvider('individual').future);
     final invoices = c.read(newInvoiceProvider('individual'));
 
     expect(invoices.clients, [

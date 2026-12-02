@@ -1,8 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../workspace/application/local_workspaces.dart';
 import '../../workspace/domain/local_workspace.dart';
 import '../../workspace/domain/workspace_kind.dart';
+import '../domain/shopping_item_details.dart';
+import 'shopping_list.dart';
 
 /// Status tabs on the shopping list, mapped onto workspace record statuses.
 enum ShoppingFilter {
@@ -41,14 +42,7 @@ class ShoppingState {
 /// Shopping records for a workspace, newest additions first.
 final shoppingItemsProvider = Provider.autoDispose
     .family<List<WorkspaceRecord>, String>((ref, workspaceId) {
-      final directory = ref.watch(localWorkspacesProvider).value;
-      final space = directory?.workspaces
-          .where((w) => w.id == workspaceId)
-          .firstOrNull;
-      final records = space?.items(WorkspaceSection.shopping) ?? const [];
-      final added = records.where((r) => !r.id.startsWith('family-ref-'));
-      final seeded = records.where((r) => r.id.startsWith('family-ref-'));
-      return [...added.toList().reversed, ...seeded];
+      return ref.watch(shoppingListProvider(workspaceId)).value ?? const [];
     });
 
 final shoppingControllerProvider = NotifierProvider.autoDispose
@@ -61,35 +55,36 @@ class ShoppingController extends Notifier<ShoppingState> {
   @override
   ShoppingState build() => const ShoppingState();
 
-  LocalWorkspaces get _directory => ref.read(localWorkspacesProvider.notifier);
+  ShoppingList get _list =>
+      ref.read(shoppingListProvider(workspaceId).notifier);
 
   void filter(ShoppingFilter value) => state = state.copyWith(filter: value);
   void store(String value) => state = state.copyWith(store: value);
 
   /// Adds an item at the chosen store. Returns false when nothing was saved.
-  Future<bool> add(String name) async {
+  Future<bool> add(
+    String name, {
+    ShoppingItemDetails details = const ShoppingItemDetails(),
+  }) async {
     final title = name.trim();
     if (title.isEmpty) return false;
+    if (details.quantity case final count? when count <= 0) {
+      throw ShoppingInputError.invalidQuantity;
+    }
     try {
-      await _directory.saveRecord(
-        workspaceId,
-        WorkspaceRecord(
-          id: '',
-          section: WorkspaceSection.shopping,
-          title: title,
-          points: 0,
-          fields: {
-            'store': _storeNames[state.store] ?? '',
-            'addedByYou': 'true',
-          },
-        ),
-      );
+      await _list.add(title, _storeNames[state.store] ?? '', details);
+      if (!ref.mounted) return false;
       state = state.copyWith(filter: ShoppingFilter.all);
       return true;
     } catch (_) {
       return false;
     }
   }
+
+  Future<void> incrementQuantity(WorkspaceRecord item) =>
+      _list.incrementQuantity(item);
+
+  Future<void> remove(WorkspaceRecord item) => _list.remove(item);
 
   /// Toggles bought. Returns true when the item is now bought.
   Future<bool?> toggleBought(WorkspaceRecord item) => _set(
@@ -109,11 +104,7 @@ class ShoppingController extends Notifier<ShoppingState> {
   /// Returns whether the new status is done, or null when saving failed.
   Future<bool?> _set(WorkspaceRecord item, WorkspaceStatus status) async {
     try {
-      await _directory.updateRecord(
-        workspaceId,
-        item.id,
-        (r) => r.copyWith(status: status),
-      );
+      await _list.setStatus(item, status);
       return status == WorkspaceStatus.done;
     } catch (_) {
       return null;

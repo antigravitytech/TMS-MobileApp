@@ -1,5 +1,3 @@
-import 'package:easy_localization/easy_localization.dart';
-import '../../../../shared/design/design_widgets.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../shared/design/design_tokens.dart';
@@ -135,68 +133,4 @@ class WorkspaceSetupChoice extends StatelessWidget {
       ),
     ),
   );
-}
-
-class WorkspaceNameField extends StatelessWidget {
-  const WorkspaceNameField({
-    super.key,
-    required this.fieldType,
-    required this.name,
-    required this.slug,
-    required this.onChanged,
-  });
-  final String fieldType;
-  final String name;
-  final String slug;
-  final ValueChanged<String> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    final label = context.tr('onboarding.setup_name.$fieldType');
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          label,
-          style: TextStyle(
-            color: context.muted,
-            fontSize: 13,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-        const SizedBox(height: 8),
-        Semantics(
-          label: label,
-          textField: true,
-          child: TextFormField(
-            key: ValueKey(fieldType),
-            initialValue: name,
-            onChanged: onChanged,
-            decoration: InputDecoration(
-              hintText: context.tr('onboarding.setup_name_hint.$fieldType'),
-              filled: true,
-              fillColor: context.panel,
-              enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(15),
-                borderSide: BorderSide(color: context.outline),
-              ),
-              focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(15),
-                borderSide: const BorderSide(color: DesignColor.purple),
-              ),
-            ),
-          ),
-        ),
-        if (slug.isNotEmpty) ...[
-          const SizedBox(height: 8),
-          DesignLabel(
-            context.tr(
-              'onboarding.workspace_link',
-              namedArgs: {'url': 'sabipipu.app/$slug'},
-            ),
-          ),
-        ],
-      ],
-    );
-  }
 }

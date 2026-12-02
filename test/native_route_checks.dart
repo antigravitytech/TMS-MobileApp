@@ -73,7 +73,7 @@ void _registerRouteTests(AssetLoader Function() catalog) {
     );
     await tester.tap(find.text('Forgot password?'));
     await tester.pumpAndSettle();
-    expect(find.byType(BottomSheet), findsOneWidget);
+    expect(find.text('Forgot your password?'), findsOneWidget);
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
     await tester.drag(find.byType(ListView), const Offset(0, -450));
@@ -185,7 +185,7 @@ void _registerRouteTests(AssetLoader Function() catalog) {
       expect(tester.getTopLeft(find.byTooltip('Back')).dy, closeTo(36, 2));
       expect(find.text('TODAY'), findsOneWidget);
       expect(find.text('YESTERDAY'), findsOneWidget);
-      expect(find.text('6'), findsOneWidget);
+      expect(find.text('6'), findsNWidgets(2));
       await tester.tap(find.text('Reviews'));
       await tester.pumpAndSettle();
       expect(find.textContaining('Tunde Bakare resubmitted'), findsOneWidget);
@@ -203,7 +203,9 @@ void _registerRouteTests(AssetLoader Function() catalog) {
 
       await router.replaceAll([NamedRoute(TmsRoute.notifications.name)]);
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Unread only'));
+      await tester.ensureVisible(find.text('Unread'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Unread'));
       await tester.pumpAndSettle();
       expect(mention, findsNothing);
       await tester.tap(find.text('Mark all read'));
@@ -241,7 +243,7 @@ void _registerRouteTests(AssetLoader Function() catalog) {
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 500));
         await tester.pump();
-        expect(router.current.name, route.name);
+        expect(router.topRoute.name, route.name);
         expect(
           find.byType(AppRouter.screens[route]!.runtimeType),
           findsOneWidget,

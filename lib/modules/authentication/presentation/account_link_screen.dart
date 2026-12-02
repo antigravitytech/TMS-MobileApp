@@ -1,3 +1,4 @@
+import '../../../shared/animation/slide_up_entrance.dart';
 import 'package:auto_route/auto_route.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
@@ -26,7 +27,7 @@ class AccountLinkScreen extends ConsumerWidget {
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.all(20),
-          children: [
+          children: SlideUpEntrance.staggered([
             if (live &&
                 (action != AccountAction.verify ||
                     token.isNotEmpty ||
@@ -49,7 +50,7 @@ class AccountLinkScreen extends ConsumerWidget {
                 onPressed: () => TmsRoute.signIn.reset(context),
                 child: Text(context.tr('common.sign_in')),
               ),
-          ],
+          ]),
         ),
       ),
     );

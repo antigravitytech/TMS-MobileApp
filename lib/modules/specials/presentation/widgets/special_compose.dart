@@ -15,10 +15,12 @@ class SpecialCompose extends StatefulWidget {
     required this.onSend,
     this.options = const [],
     this.footnote,
+    this.enabled = true,
   });
   final String hint, action;
   final String? footnote;
   final List<Widget> options;
+  final bool enabled;
 
   /// Returns true when the text was saved, which clears the box.
   final Future<bool> Function(String text) onSend;
@@ -28,6 +30,7 @@ class SpecialCompose extends StatefulWidget {
 
 class _SpecialComposeState extends State<SpecialCompose> {
   final _text = TextEditingController();
+  bool _sending = false;
 
   @override
   void dispose() {
@@ -36,8 +39,14 @@ class _SpecialComposeState extends State<SpecialCompose> {
   }
 
   Future<void> _send() async {
-    if (_text.text.trim().isEmpty) return;
-    if (await widget.onSend(_text.text) && mounted) _text.clear();
+    if (_sending || !widget.enabled || _text.text.trim().isEmpty) return;
+    FocusScope.of(context).unfocus();
+    setState(() => _sending = true);
+    try {
+      if (await widget.onSend(_text.text) && mounted) _text.clear();
+    } finally {
+      if (mounted) setState(() => _sending = false);
+    }
   }
 
   @override
@@ -48,6 +57,7 @@ class _SpecialComposeState extends State<SpecialCompose> {
       children: [
         TextField(
           controller: _text,
+          enabled: widget.enabled && !_sending,
           minLines: 2,
           maxLines: 5,
           style: const TextStyle(fontSize: 15),
@@ -74,7 +84,11 @@ class _SpecialComposeState extends State<SpecialCompose> {
                     )
                   : Wrap(spacing: 8, runSpacing: 8, children: widget.options),
             ),
-            KitMiniButton(widget.action, primary: true, onPressed: _send),
+            KitMiniButton(
+              widget.action,
+              primary: true,
+              onPressed: widget.enabled && !_sending ? _send : null,
+            ),
           ],
         ),
       ],
@@ -114,10 +128,11 @@ class SpecialFaces extends StatelessWidget {
 
 /// Empty state for a tab with nothing recorded yet.
 class SpecialEmpty extends StatelessWidget {
-  const SpecialEmpty(this.section, {super.key});
+  const SpecialEmpty(this.section, {super.key, this.detailKey});
 
   /// Section name, for `workspaces.sections.<section>.empty`.
   final String section;
+  final String? detailKey;
   @override
   Widget build(BuildContext c) => KitPop(
     child: KitCard(
@@ -130,7 +145,7 @@ class SpecialEmpty extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           Text(
-            c.tr('workspaces.sections.$section.empty'),
+            c.tr(detailKey ?? 'workspaces.sections.$section.empty'),
             textAlign: TextAlign.center,
             style: TextStyle(fontSize: 12, color: c.muted),
           ),

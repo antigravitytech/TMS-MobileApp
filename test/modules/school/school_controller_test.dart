@@ -25,7 +25,11 @@ void main() {
       );
       addTearDown(subscription.close);
       final school = container.read(schoolControllerProvider('family'));
+      await school.ready;
+      expect(school.checks.single.id, 'fractions');
       school.select('Ada');
+      // Tobi's worksheet isn't shown under Ada.
+      expect(school.checks, isEmpty);
       expect(school.visible.where((r) => r.group == 'wk').length, 4);
       expect(school.visible.where((r) => r.group == 'od'), isEmpty);
       school.select('Tobi');
@@ -49,6 +53,7 @@ void main() {
       expect(await school.toggle(added), isTrue);
       container.invalidate(schoolControllerProvider('family'));
       final restored = container.read(schoolControllerProvider('family'));
+      await restored.ready;
       expect(restored.items.firstWhere((r) => r.id == '1').done, isTrue);
       expect(
         restored.items.firstWhere((r) => r.title == 'Permission slip').done,

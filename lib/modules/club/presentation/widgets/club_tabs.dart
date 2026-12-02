@@ -1,22 +1,27 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../shared/design/design_tokens.dart';
 import '../../../../shared/design/design_widgets.dart';
 import '../../../../shared/design/tms_icons.dart';
 import '../../../specials/presentation/widgets/special_widgets.dart';
 import '../../../workspace/domain/local_workspace.dart';
-import '../../../workspace/domain/workspace_kind.dart';
 import '../../../../shared/kit/kit_controls.dart';
 import '../../../../shared/kit/kit.dart';
 import '../../../../shared/kit/kit_visuals.dart';
 import '../../application/club_controller.dart';
 import '../../data/club_reference.dart';
+import '../../domain/club_attendance_mark.dart';
 
 class ClubOverview extends StatelessWidget {
-  const ClubOverview({super.key, required this.view, required this.onTab});
+  const ClubOverview({
+    super.key,
+    required this.view,
+    required this.onTab,
+    this.live = false,
+  });
   final ClubView view;
+  final bool live;
   final ValueChanged<ClubTab> onTab;
   @override
   Widget build(BuildContext c) {
@@ -25,6 +30,7 @@ class ClubOverview extends StatelessWidget {
     final next = view.upcoming.firstOrNull;
     final demo = view.space.records.any((r) => r.id.startsWith(clubRefPrefix));
     return ListView(
+      physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.fromLTRB(20, 14, 20, 110),
       children: [
         if (season?.date != null)
@@ -53,6 +59,8 @@ class ClubOverview extends StatelessWidget {
                   : DateFormat('EEE d', locale).format(next.date!),
               next == null
                   ? c.tr('club.kpi.no_session')
+                  : live && next.fields['time']?.isNotEmpty != true
+                  ? next.title
                   : '${next.title} · ${DateFormat.Hm(locale).format(next.date!)}',
               TmsIcons.calendar,
               DesignColor.blue,
@@ -70,8 +78,8 @@ class ClubOverview extends StatelessWidget {
               () => onTab(ClubTab.fees),
             ),
             (
-              '${view.marked(0)}/${view.attendance.length}',
-              c.tr('club.kpi.coming'),
+              '${view.marked(0, live: live)}/${view.attendance.length}',
+              c.tr(live ? 'club.live.attendance_present' : 'club.kpi.coming'),
               TmsIcons.people,
               DesignColor.amber,
               () => onTab(ClubTab.attendance),
@@ -80,6 +88,8 @@ class ClubOverview extends StatelessWidget {
               '${view.notices.length}',
               view.notices.isEmpty
                   ? c.tr('club.kpi.no_notice')
+                  : live
+                  ? c.tr('club.tabs.notices')
                   : c.plural('club.kpi.notices', view.notices.length),
               TmsIcons.announcement,
               null,
@@ -104,28 +114,35 @@ class ClubOverview extends StatelessWidget {
 
 /// Attendance tab: counts per mark, then each member with a
 /// Present / Maybe / Absent switch.
-class ClubAttendance extends ConsumerWidget {
+class ClubAttendance extends StatelessWidget {
   const ClubAttendance({
     super.key,
-    required this.workspace,
     required this.view,
-    required this.actions,
+    required this.onMark,
+    required this.onAdd,
+    this.live = false,
+    this.busy = false,
   });
-  final LocalWorkspace workspace;
   final ClubView view;
-  final ClubController actions;
+  final void Function(WorkspaceRecord, ClubAttendanceMark) onMark;
+  final VoidCallback onAdd;
+  final bool live, busy;
   static const _tones = [KitColor.done, KitColor.submitted, KitColor.overdue];
 
   @override
-  Widget build(BuildContext c, WidgetRef ref) => ListView(
+  Widget build(BuildContext c) => ListView(
+    physics: const AlwaysScrollableScrollPhysics(),
     padding: const EdgeInsets.fromLTRB(20, 14, 20, 110),
     children: [
-      specialIntro(c, 'club.attendance_intro'),
+      specialIntro(
+        c,
+        live ? 'club.live.attendance_intro' : 'club.attendance_intro',
+      ),
       DesignEntrance(
         child: Row(
           spacing: 8,
           children: [
-            for (final (i, m) in attendanceMarks.indexed)
+            for (final mark in ClubAttendanceMark.values)
               Expanded(
                 child: KitCard(
                   padding: const EdgeInsets.all(10),
@@ -133,15 +150,15 @@ class ClubAttendance extends ConsumerWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        '${view.marked(i)}',
+                        '${view.marked(mark.index, live: live)}',
                         style: TextStyle(
                           fontSize: 20,
                           fontWeight: FontWeight.w800,
-                          color: _tones[i],
+                          color: _tones[mark.index],
                         ),
                       ),
                       Text(
-                        c.tr('club.marks.$m'),
+                        c.tr('club.marks.${mark.name}'),
                         style: TextStyle(fontSize: 11.5, color: c.muted),
                       ),
                     ],
@@ -153,7 +170,10 @@ class ClubAttendance extends ConsumerWidget {
       ),
       const SizedBox(height: 12),
       if (view.attendance.isEmpty)
-        const SpecialEmpty('attendance')
+        SpecialEmpty(
+          'attendance',
+          detailKey: live ? 'club.live.attendance_empty' : null,
+        )
       else
         DesignEntrance(
           order: 1,
@@ -200,16 +220,15 @@ class ClubAttendance extends ConsumerWidget {
                         ],
                       ),
                       const SizedBox(height: 10),
-                      KitSegment<int>(
-                        values: const [0, 1, 2],
-                        selected: a.mark,
-                        label: (i) => c.tr('club.marks.${attendanceMarks[i]}'),
-                        onChanged: (i) async {
-                          final ok = await actions.mark(a, i);
-                          if (!ok && c.mounted) {
-                            designToast(c, c.tr('workspaces.try_again'));
-                          }
-                        },
+                      KitSegment<ClubAttendanceMark>(
+                        values: ClubAttendanceMark.values,
+                        selected: live
+                            ? ClubAttendanceMark.fromStatus(a.status)
+                            : ClubAttendanceMark.values
+                                  .where((mark) => mark.index == a.mark)
+                                  .firstOrNull,
+                        label: (mark) => c.tr('club.marks.${mark.name}'),
+                        onChanged: busy ? null : (mark) => onMark(a, mark),
                       ),
                     ],
                   ),
@@ -221,8 +240,7 @@ class ClubAttendance extends ConsumerWidget {
       DesignButton(
         c.tr('club.add_member'),
         secondary: true,
-        onPressed: () =>
-            addSpecialRecord(c, ref, workspace, WorkspaceSection.attendance),
+        onPressed: busy ? null : onAdd,
       ),
     ],
   );

@@ -11,8 +11,10 @@ import '../../../shared/kit/kit_controls.dart';
 import '../../../shared/kit/kit.dart';
 import '../../../shared/kit/kit_visuals.dart';
 import '../../workspace/presentation/widgets/workspace_ui.dart';
+import '../../family/application/family_space.dart';
 import '../application/rewards_controller.dart';
 import 'widgets/rewards_widgets.dart';
+import 'widgets/reward_add_sheet.dart';
 
 class RewardsScreen extends ConsumerWidget {
   const RewardsScreen({super.key, required this.workspace});
@@ -25,7 +27,7 @@ class RewardsScreen extends ConsumerWidget {
     final actions = ref.read(rewardsControllerProvider(id).notifier);
     final view = ref.watch(rewardsViewProvider(id));
     Future<void> give(WorkspaceRecord reward) async {
-      final ok = await actions.give(reward);
+      final ok = await actions.give(reward, view.child);
       if (!c.mounted) return;
       designToast(
         c,
@@ -34,7 +36,7 @@ class RewardsScreen extends ConsumerWidget {
                 'rewards.given',
                 namedArgs: {
                   'reward': reward.title,
-                  'name': rewardsChild,
+                  'name': view.child,
                   'cost': '${reward.points}',
                 },
               )
@@ -69,18 +71,31 @@ class RewardsScreen extends ConsumerWidget {
                 onChanged: actions.tab,
               ),
             ),
-            Expanded(
-              child: AnimatedSwitcher(
-                duration: DesignMotion.fast,
-                child: ListView(
-                  key: ValueKey(state.tab),
-                  padding: const EdgeInsets.fromLTRB(20, 16, 20, 30),
-                  children: board
-                      ? _board(c, view, state, actions)
-                      : _shop(c, view, give),
+            if (view.loading || view.error != null)
+              Expanded(
+                child: Center(
+                  child: view.loading
+                      ? const CircularProgressIndicator()
+                      : DesignButton(
+                          c.tr('workspaces.try_again'),
+                          onPressed: () =>
+                              ref.invalidate(familySpaceProvider(id)),
+                        ),
+                ),
+              )
+            else
+              Expanded(
+                child: AnimatedSwitcher(
+                  duration: DesignMotion.fast,
+                  child: ListView(
+                    key: ValueKey(state.tab),
+                    padding: const EdgeInsets.fromLTRB(20, 16, 20, 30),
+                    children: board
+                        ? _board(c, view, state, actions)
+                        : _shop(c, view, give, actions),
+                  ),
                 ),
               ),
-            ),
           ],
         ),
       ),
@@ -178,8 +193,9 @@ class RewardsScreen extends ConsumerWidget {
     BuildContext c,
     RewardsView view,
     Future<void> Function(WorkspaceRecord) give,
+    RewardsController actions,
   ) {
-    final (initials, color) = kitPerson(rewardsChild);
+    final (initials, color) = kitPerson(view.child);
     return [
       DesignEntrance(
         child: KitCard(
@@ -195,7 +211,7 @@ class RewardsScreen extends ConsumerWidget {
                       c.tr(
                         'rewards.has_points',
                         namedArgs: {
-                          'name': rewardsChild,
+                          'name': view.child,
                           'points': '${view.childPoints}',
                         },
                       ),
@@ -224,6 +240,7 @@ class RewardsScreen extends ConsumerWidget {
             child: RewardCard(
               reward: r,
               points: view.childPoints,
+              child: view.child,
               onGive: () => give(r),
             ),
           ),
@@ -232,7 +249,7 @@ class RewardsScreen extends ConsumerWidget {
       DesignButton(
         c.tr('rewards.add'),
         secondary: true,
-        onPressed: () => designToast(c, c.tr('rewards.add_hint')),
+        onPressed: () => showRewardAdd(c, actions),
       ),
     ];
   }

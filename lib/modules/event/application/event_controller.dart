@@ -34,7 +34,7 @@ extension EventRecord on WorkspaceRecord {
 
 /// Everything the Event home shows, derived from the workspace records.
 class EventView {
-  EventView(this.space, DateTime now)
+  EventView(this.space, DateTime now, {this.live = false})
     : today = DateTime(now.year, now.month, now.day),
       guests = space.items(WorkspaceSection.guests).toList(),
       tables = space.items(WorkspaceSection.seating).toList(),
@@ -47,30 +47,45 @@ class EventView {
           .firstOrNull;
   final LocalWorkspace space;
   final DateTime today;
+  final bool live;
   final List<WorkspaceRecord> guests, tables, vendors, programme;
 
   /// Hosts, the event's name and style.
   final WorkspaceRecord? info;
 
+  static int guestsInParty(WorkspaceRecord guest) => guest.duration > 0
+      ? guest.duration
+      : int.tryParse(guest.fields['partySize'] ?? '') ?? 1;
+
   int partyOf(WorkspaceStatus s) => guests
       .where((g) => g.status == s)
-      .fold(0, (n, g) => n + (g.duration < 1 ? 1 : g.duration));
+      .fold(0, (n, g) => n + guestsInParty(g));
   int count(WorkspaceStatus s) => guests.where((g) => g.status == s).length;
   int get seatsConfirmed => partyOf(WorkspaceStatus.confirmed);
   int get awaiting =>
       count(WorkspaceStatus.pending) + count(WorkspaceStatus.maybe);
-  int get checkedIn => guests
-      .where((g) => g.checkedIn)
-      .fold(0, (n, g) => n + (g.duration < 1 ? 1 : g.duration));
+  int get checkedIn =>
+      guests.where((g) => g.checkedIn).fold(0, (n, g) => n + guestsInParty(g));
 
-  int get committed => vendors.fold(0, (s, v) => s + v.amount);
-  int get paid => vendors.fold(0, (s, v) => s + v.paid.clamp(0, v.amount));
+  int get committed => vendors
+      .where((vendor) => !live || vendor.fields['stage'] != 'cancelled')
+      .fold(0, (s, v) => s + v.amount);
+  int get paid => vendors.fold(
+    0,
+    (s, v) => s + (live ? v.paid : v.paid.clamp(0, v.amount)),
+  );
+  int get vendorBalance => live
+      ? vendors
+            .where((v) => v.fields['stage'] != 'cancelled')
+            .fold(0, (sum, v) => sum + v.outstanding)
+      : committed - paid;
 
   /// Vendor balances due in the next two weeks, soonest first.
   List<WorkspaceRecord> get dueSoon =>
       vendors
           .where(
             (v) =>
+                (!live || v.fields['stage'] != 'cancelled') &&
                 v.outstanding > 0 &&
                 v.date != null &&
                 !v.date!.isBefore(today) &&
@@ -79,13 +94,28 @@ class EventView {
           .toList()
         ..sort((a, b) => a.date!.compareTo(b.date!));
 
-  int seatedAt(String table) => space.seatsTaken(table);
-  int get seated => tables.fold(0, (s, t) => s + seatedAt(t.title));
+  String tableKey(WorkspaceRecord table) => live ? table.id : table.title;
+  String guestTableKey(WorkspaceRecord guest) =>
+      live ? guest.fields['tableId'] ?? '' : guest.group;
+  String? tableName(WorkspaceRecord guest) => tables
+      .where((table) => tableKey(table) == guestTableKey(guest))
+      .firstOrNull
+      ?.title;
+  Iterable<WorkspaceRecord> guestsAt(String table) =>
+      guests.where((guest) => guestTableKey(guest) == table);
+  int seatedAt(String table, {String? except}) => live
+      ? space.arrivingGuests
+            .where(
+              (guest) => guestTableKey(guest) == table && guest.id != except,
+            )
+            .fold(0, (n, guest) => n + guestsInParty(guest))
+      : space.seatsTaken(table, except: except);
+  int get seated => tables.fold(0, (s, t) => s + seatedAt(tableKey(t)));
   int get capacity => tables.fold(0, (s, t) => s + t.duration);
 
   /// Attending or maybe guests without a table.
   List<WorkspaceRecord> get unseated =>
-      space.arrivingGuests.where((g) => g.group.isEmpty).toList();
+      space.arrivingGuests.where((g) => guestTableKey(g).isEmpty).toList();
 }
 
 final eventViewProvider = Provider.autoDispose.family<EventView?, String>((

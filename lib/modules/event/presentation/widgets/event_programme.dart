@@ -4,7 +4,6 @@ import '../../../../shared/design/design_tokens.dart';
 import '../../../../shared/design/design_widgets.dart';
 import '../../../../shared/design/tms_icons.dart';
 import '../../../specials/presentation/widgets/special_widgets.dart';
-import '../../../workspace/domain/local_workspace.dart';
 import '../../../../shared/kit/kit.dart';
 import '../../application/event_controller.dart';
 
@@ -112,10 +111,12 @@ class EventProgramme extends StatelessWidget {
         ),
         const SizedBox(height: 14),
         for (final (i, p) in items.indexed)
-          _TimelineItem(
+          EventProgrammeTimelineItem(
             key: ValueKey(p.id),
             time: time.format(p.date!).replaceAll(RegExp(r'\s?[AP]M$'), ''),
-            item: p,
+            title: p.title,
+            duration: p.duration,
+            notes: p.notes,
             part: p.fields['part'] ?? '',
             now: state.running && i == now,
             past: state.running && i < now,
@@ -127,24 +128,28 @@ class EventProgramme extends StatelessWidget {
 }
 
 /// `.tl-it`: time on the left, a dot on the line, then the item.
-class _TimelineItem extends StatelessWidget {
-  const _TimelineItem({
+class EventProgrammeTimelineItem extends StatelessWidget {
+  const EventProgrammeTimelineItem({
     super.key,
     required this.time,
-    required this.item,
+    required this.title,
+    required this.duration,
+    required this.notes,
     required this.part,
     required this.now,
     required this.past,
     required this.last,
+    this.footer,
   });
-  final String time, part;
-  final WorkspaceRecord item;
+  final String time, part, title, notes;
+  final int duration;
   final bool now, past, last;
+  final Widget? footer;
   @override
   Widget build(BuildContext c) {
     final meta = [
-      c.plural('event.minutes', item.duration),
-      if (item.notes.isNotEmpty) item.notes,
+      c.plural('event.minutes', duration),
+      if (notes.isNotEmpty) notes,
     ].join(' · ');
     return AnimatedOpacity(
       duration: const Duration(milliseconds: 300),
@@ -234,13 +239,14 @@ class _TimelineItem extends StatelessWidget {
                         ),
                       ),
                     Text(
-                      item.title,
+                      title,
                       style: const TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
                     Text(meta, style: TextStyle(fontSize: 12, color: c.muted)),
+                    ?footer,
                   ],
                 ),
               ),

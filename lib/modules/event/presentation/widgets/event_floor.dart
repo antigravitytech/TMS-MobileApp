@@ -59,8 +59,9 @@ class EventFloor extends StatelessWidget {
               for (final t in view.tables)
                 _Table(
                   table: t,
-                  seated: view.seatedAt(t.title),
+                  seated: view.seatedAt(view.tableKey(t)),
                   targeting: targeting,
+                  room: Size(box.maxWidth, box.maxHeight),
                   center: Offset(
                     box.maxWidth * t.px / 100,
                     box.maxHeight * t.py / 100,
@@ -81,12 +82,14 @@ class _Table extends StatelessWidget {
     required this.seated,
     required this.targeting,
     required this.center,
+    required this.room,
     required this.onTap,
   });
   final WorkspaceRecord table;
   final int seated;
   final bool targeting;
   final Offset center;
+  final Size room;
   final VoidCallback onTap;
   @override
   Widget build(BuildContext c) {
@@ -94,8 +97,12 @@ class _Table extends StatelessWidget {
     final size = long ? const Size(130, 46) : const Size(74, 74);
     final full = seated >= table.duration;
     return Positioned(
-      left: center.dx - size.width / 2,
-      top: center.dy - size.height / 2,
+      left: (center.dx - size.width / 2)
+          .clamp(0.0, (room.width - size.width).clamp(0.0, double.infinity))
+          .toDouble(),
+      top: (center.dy - size.height / 2)
+          .clamp(0.0, (room.height - size.height).clamp(0.0, double.infinity))
+          .toDouble(),
       width: size.width,
       height: size.height,
       child: Semantics(

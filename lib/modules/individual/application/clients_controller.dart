@@ -1,44 +1,38 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/config/environment.dart';
 import '../../workspace/application/local_workspaces.dart';
+import '../../workspace/application/workspace_writer.dart';
 import '../../workspace/domain/local_workspace.dart';
 import '../../workspace/domain/workspace_kind.dart';
+import '../domain/client_stage.dart';
+import 'individual_space.dart';
 
-/// Client stages and proposal stages, kept as codes and translated in the UI.
-const clientStages = ['active', 'lead', 'past', 'invited'];
-const proposalStages = ['todo', 'sent', 'accepted'];
+export '../domain/client_stage.dart';
 
-extension ClientStage on WorkspaceRecord {
-  String get stage =>
-      fields['stage'] ??
-      (section == WorkspaceSection.proposals
-          ? switch (status) {
-              WorkspaceStatus.done => 'accepted',
-              WorkspaceStatus.inProgress => 'sent',
-              _ => 'todo',
-            }
-          : 'active');
-}
+enum ClientChange { saved, unavailable, failed, busy }
 
 class ClientsState {
-  const ClientsState({required this.proposals, this.filter = 'all'});
+  const ClientsState({
+    required this.proposals,
+    this.filter = 'all',
+    this.saving = false,
+  });
   final bool proposals;
   final String filter;
-  ClientsState copyWith({bool? proposals, String? filter}) => ClientsState(
-    proposals: proposals ?? this.proposals,
-    filter: filter ?? this.filter,
-  );
+  final bool saving;
+  ClientsState copyWith({bool? proposals, String? filter, bool? saving}) =>
+      ClientsState(
+        proposals: proposals ?? this.proposals,
+        filter: filter ?? this.filter,
+        saving: saving ?? this.saving,
+      );
 }
 
 /// Records for one tab of the Clients screen.
 final clientRecordsProvider = Provider.autoDispose
     .family<List<WorkspaceRecord>, (String, WorkspaceSection)>((ref, args) {
-      final space = ref
-          .watch(localWorkspacesProvider)
-          .value
-          ?.workspaces
-          .where((w) => w.id == args.$1)
-          .firstOrNull;
+      final space = ref.watch(individualSpaceProvider(args.$1)).value;
       return space?.items(args.$2).toList() ?? const [];
     });
 
@@ -57,41 +51,65 @@ class ClientsController extends Notifier<ClientsState> {
   ClientsState build() => ClientsState(proposals: args.$2);
 
   LocalWorkspaces get _directory => ref.read(localWorkspacesProvider.notifier);
+  bool get _live => ref.read(environmentProvider).isLive;
+  IndividualSpace get _space =>
+      ref.read(individualSpaceProvider(args.$1).notifier);
 
   void tab(bool proposals) =>
-      state = ClientsState(proposals: proposals, filter: 'all');
+      state = state.copyWith(proposals: proposals, filter: 'all');
   void filter(String value) => state = state.copyWith(filter: value);
 
-  /// Moves a client or proposal to [stage]. Returns false when it failed.
-  Future<bool> setStage(WorkspaceRecord record, String stage) async {
-    try {
-      await _directory.updateRecord(
-        args.$1,
-        record.id,
-        (r) => r.copyWith(
-          fields: {...r.fields, 'stage': stage},
-          status: r.section == WorkspaceSection.proposals
-              ? switch (stage) {
-                  'accepted' => WorkspaceStatus.done,
-                  'sent' => WorkspaceStatus.inProgress,
-                  _ => WorkspaceStatus.todo,
-                }
-              : r.status,
-        ),
-      );
-      return true;
-    } catch (_) {
-      return false;
-    }
-  }
+  Future<ClientChange> setStage(WorkspaceRecord record, String stage) =>
+      _change(() async {
+        if (_live) {
+          final status = clientStageStatus[stage];
+          if (record.section != WorkspaceSection.clients || status == null) {
+            throw const WorkspaceChangeUnavailable();
+          }
+          await _space.setStatus(record, status);
+          return;
+        }
+        await _directory.updateRecord(
+          args.$1,
+          record.id,
+          (r) => r.copyWith(
+            fields: {...r.fields, 'stage': stage},
+            status: r.section == WorkspaceSection.proposals
+                ? switch (stage) {
+                    'accepted' => WorkspaceStatus.done,
+                    'sent' => WorkspaceStatus.inProgress,
+                    _ => WorkspaceStatus.todo,
+                  }
+                : r.status,
+          ),
+        );
+      });
 
-  /// Saves a record from the shared form. Returns false when it failed.
-  Future<bool> save(WorkspaceRecord record, Iterable<String> others) async {
+  Future<ClientChange> save(WorkspaceRecord record, Iterable<String> others) =>
+      _change(() async {
+        if (!_live) {
+          await _directory.saveRecord(args.$1, record, alsoAssignTo: others);
+        } else if (record.section == WorkspaceSection.clients &&
+            record.id.isEmpty &&
+            others.isEmpty) {
+          await _space.add(record);
+        } else {
+          throw const WorkspaceChangeUnavailable();
+        }
+      });
+
+  Future<ClientChange> _change(Future<void> Function() action) async {
+    if (state.saving) return ClientChange.busy;
+    state = state.copyWith(saving: true);
     try {
-      await _directory.saveRecord(args.$1, record, alsoAssignTo: others);
-      return true;
-    } catch (_) {
-      return false;
+      await action();
+      return ClientChange.saved;
+    } on WorkspaceChangeUnavailable {
+      return ClientChange.unavailable;
+    } on Exception {
+      return ClientChange.failed;
+    } finally {
+      if (ref.mounted) state = state.copyWith(saving: false);
     }
   }
 }

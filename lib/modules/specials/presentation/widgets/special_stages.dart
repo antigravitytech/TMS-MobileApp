@@ -1,4 +1,5 @@
 import 'package:easy_localization/easy_localization.dart';
+import '../../../../shared/widgets/tms_chip.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -15,7 +16,13 @@ import 'special_records.dart';
 
 /// A record's stage index, from its `stage` field.
 extension SpecialStage on WorkspaceRecord {
-  int get stage => int.tryParse(fields['stage'] ?? '') ?? 0;
+  int get stage =>
+      int.tryParse(fields['stage'] ?? '') ??
+      switch (status) {
+        WorkspaceStatus.inProgress => 1,
+        WorkspaceStatus.done => 2,
+        _ => 0,
+      };
 }
 
 /// Items that move through stages (e.g. Reported → Being fixed → Fixed):
@@ -29,6 +36,12 @@ class SpecialStageList extends ConsumerStatefulWidget {
     required this.records,
     required this.stages,
     required this.copy,
+    this.onAdd,
+    this.addLabelKey = 'specials.add',
+    this.reopenLabelKey = 'workspaces.reopen',
+    this.onStage,
+    this.recordActions,
+    this.busy = false,
   });
   final LocalWorkspace workspace;
   final WorkspaceSection section;
@@ -39,6 +52,11 @@ class SpecialStageList extends ConsumerStatefulWidget {
 
   /// Copy prefix holding `intro`, `hint`, `added_by` and `stages.<code>`.
   final String copy;
+  final VoidCallback? onAdd;
+  final String addLabelKey, reopenLabelKey;
+  final void Function(WorkspaceRecord, int)? onStage;
+  final Widget Function(WorkspaceRecord)? recordActions;
+  final bool busy;
   @override
   ConsumerState<SpecialStageList> createState() => _SpecialStageListState();
 }
@@ -70,24 +88,28 @@ class _SpecialStageListState extends ConsumerState<SpecialStageList> {
   Widget build(BuildContext c) {
     final issues = widget.records;
     final last = widget.stages.length - 1;
-    final actions = ref.read(specialActionsProvider(widget.workspace.id));
+    final actions = widget.onStage == null
+        ? ref.read(specialActionsProvider(widget.workspace.id))
+        : null;
+    final date = DateFormat.yMMMd(c.locale.toString());
     final tones = [c.muted, KitColor.progress, KitColor.done];
     return ListView(
-      padding: const EdgeInsets.fromLTRB(20, 14, 20, 110),
+      physics: const AlwaysScrollableScrollPhysics(),
+      padding: const EdgeInsets.fromLTRB(20, 14, 20, DesignSpace.fabClearance),
       children: [
         specialIntro(c, '${widget.copy}.intro'),
         Wrap(
           spacing: 8,
           runSpacing: 8,
           children: [
-            KitChip(
+            TmsChip(
               label: c.tr('common.all'),
               count: issues.length,
               selected: filter == null,
               onTap: () => setState(() => filter = null),
             ),
             for (final (i, s) in widget.stages.indexed)
-              KitChip(
+              TmsChip(
                 label: c.tr('${widget.copy}.stages.$s'),
                 count: issues.where((x) => x.stage == i).length,
                 selected: filter == i,
@@ -96,7 +118,7 @@ class _SpecialStageListState extends ConsumerState<SpecialStageList> {
           ],
         ),
         const SizedBox(height: 12),
-        if (issues.isEmpty) const SpecialEmpty('issues'),
+        if (issues.isEmpty) SpecialEmpty(widget.section.name),
         for (final (i, x)
             in issues.where((x) => filter == null || x.stage == filter).indexed)
           Padding(
@@ -112,20 +134,33 @@ class _SpecialStageListState extends ConsumerState<SpecialStageList> {
                     children: [
                       KitTick(
                         on: x.stage == last,
-                        label: c.tr('specials.mark_done'),
-                        onTap: () async {
-                          final done = c.tr(
-                            'specials.done_toast',
-                            namedArgs: {'title': x.title},
-                          );
-                          final fixing = x.stage != last;
-                          final ok = await actions.setStage(
-                            x,
-                            fixing ? last : 0,
-                            last: last,
-                          );
-                          if (ok && fixing && c.mounted) designToast(c, done);
-                        },
+                        label: c.tr(
+                          x.stage == last && widget.onStage != null
+                              ? widget.reopenLabelKey
+                              : 'specials.mark_done',
+                        ),
+                        onTap: widget.busy
+                            ? null
+                            : () async {
+                                final next = x.stage == last ? 0 : last;
+                                if (widget.onStage case final change?) {
+                                  change(x, next);
+                                  return;
+                                }
+                                final done = c.tr(
+                                  'specials.done_toast',
+                                  namedArgs: {'title': x.title},
+                                );
+                                final fixing = x.stage != last;
+                                final ok = await actions!.setStage(
+                                  x,
+                                  fixing ? last : 0,
+                                  last: last,
+                                );
+                                if (ok && fixing && c.mounted) {
+                                  designToast(c, done);
+                                }
+                              },
                       ),
                       Expanded(
                         child: Column(
@@ -142,6 +177,18 @@ class _SpecialStageListState extends ConsumerState<SpecialStageList> {
                                 decorationColor: KitColor.tick,
                               ),
                             ),
+                            if (widget.onStage != null &&
+                                (x.person.isNotEmpty || x.date != null))
+                              Text(
+                                [
+                                      x.person,
+                                      if (x.date case final due?)
+                                        date.format(due),
+                                    ]
+                                    .where((value) => value.isNotEmpty)
+                                    .join(' · '),
+                                style: TextStyle(fontSize: 12, color: c.muted),
+                              ),
                             if (x.notes.isNotEmpty)
                               Padding(
                                 padding: const EdgeInsets.only(top: 3),
@@ -157,11 +204,17 @@ class _SpecialStageListState extends ConsumerState<SpecialStageList> {
                         ),
                       ),
                       GestureDetector(
-                        onTap: () => actions.setStage(
-                          x,
-                          (x.stage + 1) % widget.stages.length,
-                          last: last,
-                        ),
+                        onTap: widget.busy
+                            ? null
+                            : () {
+                                final next =
+                                    (x.stage + 1) % widget.stages.length;
+                                if (widget.onStage case final change?) {
+                                  change(x, next);
+                                } else {
+                                  actions!.setStage(x, next, last: last);
+                                }
+                              },
                         child: KitPop(
                           key: ValueKey(x.stage),
                           child: KitStatus(
@@ -174,6 +227,8 @@ class _SpecialStageListState extends ConsumerState<SpecialStageList> {
                           ),
                         ),
                       ),
+                      if (widget.recordActions case final buildActions?)
+                        buildActions(x),
                     ],
                   ),
                 ),
@@ -181,31 +236,38 @@ class _SpecialStageListState extends ConsumerState<SpecialStageList> {
             ),
           ),
         const SizedBox(height: 2),
-        Row(
-          spacing: 8,
-          children: [
-            Expanded(
-              child: KitInput(
-                controller: _draft,
-                hint: c.tr('${widget.copy}.hint'),
-              ),
-            ),
-            SizedBox(
-              height: 54,
-              child: FilledButton(
-                onPressed: _report,
-                style: FilledButton.styleFrom(
-                  backgroundColor: DesignColor.purple,
-                  foregroundColor: DesignColor.ink,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(13),
-                  ),
+        if (widget.onAdd != null)
+          DesignButton(
+            c.tr(widget.addLabelKey),
+            secondary: true,
+            onPressed: widget.busy ? null : widget.onAdd,
+          )
+        else
+          Row(
+            spacing: 8,
+            children: [
+              Expanded(
+                child: KitInput(
+                  controller: _draft,
+                  hint: c.tr('${widget.copy}.hint'),
                 ),
-                child: Text(c.tr('specials.add')),
               ),
-            ),
-          ],
-        ),
+              SizedBox(
+                height: 54,
+                child: FilledButton(
+                  onPressed: _report,
+                  style: FilledButton.styleFrom(
+                    backgroundColor: DesignColor.purple,
+                    foregroundColor: DesignColor.ink,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(13),
+                    ),
+                  ),
+                  child: Text(c.tr('specials.add')),
+                ),
+              ),
+            ],
+          ),
       ],
     );
   }

@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../shared/design/design_tokens.dart';
 import '../../../../shared/design/design_widgets.dart';
+import '../../../../shared/design/tms_icons.dart';
+import '../../../workspace/domain/local_workspace.dart';
 import '../../../specials/presentation/widgets/special_widgets.dart';
 import '../../../workspace/application/workspace_preview.dart';
 import '../../../workspace/domain/workspace_kind.dart';
@@ -131,9 +133,23 @@ class AlumniCommittees extends ConsumerWidget {
 }
 
 class AlumniDirectory extends ConsumerWidget {
-  const AlumniDirectory({super.key, required this.view, required this.actions});
+  const AlumniDirectory({
+    super.key,
+    required this.view,
+    this.actions,
+    this.onActivity,
+    this.onAdd,
+    this.onRemove,
+    this.busy = false,
+  });
   final AlumniView view;
-  final AlumniController actions;
+
+  /// Preview actions; live screens pass the callbacks instead.
+  final AlumniController? actions;
+  final void Function(WorkspaceRecord classmate, int activity)? onActivity;
+  final VoidCallback? onAdd;
+  final ValueChanged<WorkspaceRecord>? onRemove;
+  final bool busy;
   @override
   Widget build(BuildContext c, WidgetRef ref) {
     final tones = [KitColor.done, KitColor.submitted, KitColor.overdue];
@@ -216,6 +232,12 @@ class AlumniDirectory extends ConsumerWidget {
                               ],
                             ),
                           ),
+                          if (onRemove case final remove?)
+                            IconButton(
+                              tooltip: c.tr('workspaces.remove'),
+                              icon: const Icon(TmsIcons.delete, size: 17),
+                              onPressed: busy ? null : () => remove(p),
+                            ),
                         ],
                       ),
                       const SizedBox(height: 10),
@@ -224,7 +246,11 @@ class AlumniDirectory extends ConsumerWidget {
                         selected: p.activity,
                         label: (i) =>
                             c.tr('alumni.activity.${alumniActivity[i]}'),
-                        onChanged: (i) => actions.setActivity(p, i),
+                        onChanged: (i) => busy
+                            ? null
+                            : onActivity != null
+                            ? onActivity!(p, i)
+                            : actions?.setActivity(p, i),
                       ),
                     ],
                   ),
@@ -235,8 +261,15 @@ class AlumniDirectory extends ConsumerWidget {
         DesignButton(
           c.tr('alumni.add_classmate'),
           secondary: true,
-          onPressed: () =>
-              addSpecialRecord(c, ref, view.space, WorkspaceSection.directory),
+          onPressed: busy
+              ? null
+              : onAdd ??
+                    () => addSpecialRecord(
+                      c,
+                      ref,
+                      view.space,
+                      WorkspaceSection.directory,
+                    ),
         ),
       ],
     );

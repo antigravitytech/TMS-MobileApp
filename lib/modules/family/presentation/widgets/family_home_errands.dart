@@ -4,119 +4,131 @@ class FamilyErrandsPanel extends ConsumerWidget {
   const FamilyErrandsPanel({super.key, required this.workspace});
   final LocalWorkspace workspace;
   @override
-  Widget build(BuildContext c, WidgetRef ref) => DesignCard(
-    padding: EdgeInsets.zero,
-    child: Column(
-      children: [
-        for (final r in workspace.items(WorkspaceSection.errands))
-          Container(
-            padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(
-              border: Border(bottom: BorderSide(color: c.outline)),
-            ),
-            child: Column(
-              children: [
-                Row(
-                  children: [
-                    DesignAvatar(
-                      r.person == 'Kwame' ? 'KM' : 'BO',
-                      size: 28,
-                      color: r.person == 'Kwame'
-                          ? DesignColor.blue
-                          : const Color(0xffd8b4ec),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+  Widget build(BuildContext c, WidgetRef ref) =>
+      workspace.items(WorkspaceSection.errands).isEmpty
+      // No errands yet: the voice prompt below stands on its own.
+      ? const SizedBox.shrink()
+      : DesignCard(
+          padding: EdgeInsets.zero,
+          child: Column(
+            children: [
+              for (final r in workspace.items(WorkspaceSection.errands))
+                Container(
+                  padding: const EdgeInsets.all(14),
+                  decoration: BoxDecoration(
+                    border: Border(bottom: BorderSide(color: c.outline)),
+                  ),
+                  child: Column(
+                    children: [
+                      Row(
                         children: [
+                          DesignAvatar(
+                            r.person == 'Kwame' ? 'KM' : 'BO',
+                            size: 28,
+                            color: r.person == 'Kwame'
+                                ? DesignColor.blue
+                                : const Color(0xffd8b4ec),
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  r.title,
+                                  style: const TextStyle(
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                                const SizedBox(height: 4),
+                                Text(
+                                  c.tr(
+                                    'family_reference.issued',
+                                    namedArgs: {
+                                      'name': r.person,
+                                      'amount': naira(
+                                        c,
+                                        (int.tryParse(
+                                                  r.fields['issued'] ?? '0',
+                                                ) ??
+                                                0) *
+                                            100,
+                                      ),
+                                    },
+                                  ),
+                                  style: TextStyle(
+                                    color: c.muted,
+                                    fontSize: 11,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(width: 6),
                           Text(
-                            r.title,
-                            style: const TextStyle(
-                              fontSize: 13,
+                            c.tr(
+                              r.fields.containsKey('spent')
+                                  ? 'family_reference.change_due'
+                                  : 'family_reference.out_now',
+                            ),
+                            style: TextStyle(
+                              color: r.fields.containsKey('spent')
+                                  ? DesignColor.amber
+                                  : DesignColor.blue,
+                              fontSize: 10,
                               fontWeight: FontWeight.w600,
                             ),
                           ),
-                          const SizedBox(height: 4),
-                          Text(
-                            c.tr(
-                              'family_reference.issued',
-                              namedArgs: {
-                                'name': r.person,
-                                'amount': naira(
-                                  c,
-                                  (int.tryParse(r.fields['issued'] ?? '0') ??
-                                          0) *
-                                      100,
-                                ),
-                              },
-                            ),
-                            style: TextStyle(color: c.muted, fontSize: 11),
-                          ),
                         ],
                       ),
-                    ),
-                    const SizedBox(width: 6),
-                    Text(
-                      c.tr(
-                        r.fields.containsKey('spent')
-                            ? 'family_reference.change_due'
-                            : 'family_reference.out_now',
-                      ),
-                      style: TextStyle(
-                        color: r.fields.containsKey('spent')
-                            ? DesignColor.amber
-                            : DesignColor.blue,
-                        fontSize: 10,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ],
-                ),
-                if (r.fields.containsKey('spent'))
-                  Padding(
-                    padding: const EdgeInsets.only(top: 12, left: 38),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            c.tr('family_reference.change_summary'),
-                            style: TextStyle(color: c.muted, fontSize: 11),
-                          ),
-                        ),
-                        _action(
-                          c,
-                          c.tr(
-                            r.fields['changeReceived'] == 'true'
-                                ? 'family_reference.received'
-                                : 'family_reference.change_received',
-                          ),
-                          () => saveWorkspaceChange(
-                            c,
-                            () => ref
-                                .read(localWorkspacesProvider.notifier)
-                                .updateRecord(
-                                  workspace.id,
-                                  r.id,
-                                  (old) => old.copyWith(
-                                    fields: {
-                                      ...old.fields,
-                                      'changeReceived': 'true',
-                                    },
+                      if (r.fields.containsKey('spent'))
+                        Padding(
+                          padding: const EdgeInsets.only(top: 12, left: 38),
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  c.tr('family_reference.change_summary'),
+                                  style: TextStyle(
+                                    color: c.muted,
+                                    fontSize: 11,
                                   ),
                                 ),
+                              ),
+                              _action(
+                                c,
+                                c.tr(
+                                  r.fields['changeReceived'] == 'true'
+                                      ? 'family_reference.received'
+                                      : 'family_reference.change_received',
+                                ),
+                                () => saveWorkspaceChange(
+                                  c,
+                                  () => ref
+                                      .read(localWorkspacesProvider.notifier)
+                                      .updateRecord(
+                                        workspace.id,
+                                        r.id,
+                                        (old) => old.copyWith(
+                                          fields: {
+                                            ...old.fields,
+                                            'changeReceived': 'true',
+                                          },
+                                        ),
+                                      ),
+                                ),
+                                green: true,
+                              ),
+                            ],
                           ),
-                          green: true,
                         ),
-                      ],
-                    ),
+                    ],
                   ),
-              ],
-            ),
+                ),
+            ],
           ),
-      ],
-    ),
-  );
+        );
 }
 
 class FamilyUpcomingPanel extends StatelessWidget {

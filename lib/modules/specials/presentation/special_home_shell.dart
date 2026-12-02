@@ -1,4 +1,5 @@
 import 'package:easy_localization/easy_localization.dart';
+import '../../../shared/widgets/tms_chip.dart';
 import 'package:flutter/material.dart';
 
 import '../../../router/tms_routes.dart';
@@ -22,9 +23,20 @@ class SpecialHomeShell<T> extends StatelessWidget {
     required this.onTab,
     required this.body,
     this.logo,
+    this.openAccount,
+    this.leading,
+    this.notificationBell,
+    this.quickAdd,
+    this.navigation,
+    this.caption,
+    this.profileAction,
   });
   final LocalWorkspace workspace;
   final Color logoColor;
+  final VoidCallback? openAccount;
+  final Widget? notificationBell, leading;
+  final Widget? quickAdd, navigation, profileAction;
+  final String? caption;
 
   /// Logo text; defaults to the workspace's initials.
   final String? logo;
@@ -39,11 +51,16 @@ class SpecialHomeShell<T> extends StatelessWidget {
     final name = workspaceName(c, workspace);
     return Scaffold(
       backgroundColor: c.background,
-      floatingActionButton: WorkspaceQuickAdd(kind: workspace.kind),
-      bottomNavigationBar: WorkspaceNavigation(
-        kind: workspace.kind,
-        active: TmsRoute.home,
-      ),
+      floatingActionButton:
+          quickAdd ??
+          (openAccount == null
+              ? WorkspaceQuickAdd(kind: workspace.kind)
+              : null),
+      bottomNavigationBar:
+          navigation ??
+          (openAccount == null
+              ? WorkspaceNavigation(kind: workspace.kind, active: TmsRoute.home)
+              : null),
       body: SafeArea(
         bottom: false,
         child: Column(
@@ -54,6 +71,7 @@ class SpecialHomeShell<T> extends StatelessWidget {
               child: Row(
                 spacing: 10,
                 children: [
+                  ?leading,
                   Container(
                     width: 40,
                     height: 40,
@@ -76,7 +94,7 @@ class SpecialHomeShell<T> extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          workspace.kind.label(c),
+                          caption ?? workspace.kind.label(c),
                           style: TextStyle(fontSize: 12, color: c.muted),
                         ),
                         Text(
@@ -91,37 +109,48 @@ class SpecialHomeShell<T> extends StatelessWidget {
                       ],
                     ),
                   ),
-                  Stack(
-                    clipBehavior: Clip.none,
-                    children: [
-                      KitIconButton(
-                        icon: TmsIcons.notifications,
-                        tooltip: c.tr('common.notifications'),
-                        onPressed: () => TmsRoute.notifications.open(c),
-                      ),
-                      const Positioned(
-                        right: 10,
-                        top: 10,
-                        child: CircleAvatar(
-                          radius: 4,
-                          backgroundColor: DesignColor.red,
+                  ?notificationBell,
+                  if (profileAction != null)
+                    profileAction!
+                  else if (openAccount != null)
+                    KitIconButton(
+                      icon: TmsIcons.person,
+                      tooltip: c.tr('authentication.account'),
+                      onPressed: openAccount!,
+                    )
+                  else
+                    Stack(
+                      clipBehavior: Clip.none,
+                      children: [
+                        KitIconButton(
+                          icon: TmsIcons.notifications,
+                          tooltip: c.tr('common.notifications'),
+                          onPressed: () => TmsRoute.notifications.open(c),
                         ),
-                      ),
-                    ],
-                  ),
+                        const Positioned(
+                          right: 10,
+                          top: 10,
+                          child: CircleAvatar(
+                            radius: 4,
+                            backgroundColor: DesignColor.red,
+                          ),
+                        ),
+                      ],
+                    ),
                 ],
               ),
             ),
-            KitTabs(
-              children: [
-                for (final t in tabs)
-                  KitChip(
-                    label: label(t),
-                    selected: selected == t,
-                    onTap: () => onTab(t),
-                  ),
-              ],
-            ),
+            if (tabs.isNotEmpty)
+              TmsChipRow(
+                children: [
+                  for (final t in tabs)
+                    TmsChip(
+                      label: label(t),
+                      selected: selected == t,
+                      onTap: () => onTab(t),
+                    ),
+                ],
+              ),
             Expanded(
               child: AnimatedSwitcher(
                 duration: DesignMotion.fast,

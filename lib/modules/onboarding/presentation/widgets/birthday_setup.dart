@@ -1,8 +1,10 @@
+import '../../../../shared/animation/slide_up_entrance.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../shared/design/design_tokens.dart';
 import '../../../../shared/design/tms_icons.dart';
+import '../../../../shared/widgets/tms_dropdown_field.dart';
 
 import 'profile_avatar_picker.dart';
 import '../../../../shared/design/hero_gradient.dart';
@@ -36,7 +38,7 @@ class BirthdaySetup extends StatelessWidget {
     final month = DateFormat.MMMM(locale);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
+      children: SlideUpEntrance.staggered([
         Text(
           tr('onboarding.birthday_description'),
           style: TextStyle(
@@ -116,20 +118,22 @@ class BirthdaySetup extends StatelessWidget {
             children: [
               SizedBox(
                 width: (constraints.maxWidth * .4).clamp(0.0, 110.0),
-                child: _BirthdayField(
+                child: TmsDropdownField<int>(
                   label: tr('onboarding.birthday_day'),
                   value: date.day,
                   options: Iterable.generate(daysInMonth, (index) => index + 1),
                   format: number.format,
+                  labelStyle: _label(context),
                   onChanged: onDay,
                 ),
               ),
               Expanded(
-                child: _BirthdayField(
+                child: TmsDropdownField<int>(
                   label: tr('onboarding.birthday_month'),
                   value: date.month,
                   options: Iterable.generate(12, (index) => index + 1),
                   format: (value) => month.format(DateTime(2000, value)),
+                  labelStyle: _label(context),
                   onChanged: onMonth,
                 ),
               ),
@@ -137,11 +141,12 @@ class BirthdaySetup extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 14),
-        _BirthdayField(
+        TmsDropdownField<int>(
           label: tr('onboarding.birthday_year'),
           value: date.year,
           options: years,
           format: number.format,
+          labelStyle: _label(context),
           onChanged: onYear,
         ),
         const SizedBox(height: 18),
@@ -212,7 +217,7 @@ class BirthdaySetup extends StatelessWidget {
             ],
           ),
         ),
-      ],
+      ], from: 2),
     );
   }
 }
@@ -223,61 +228,3 @@ TextStyle _label(BuildContext context) => TextStyle(
   fontWeight: FontWeight.w500,
   height: 1.35,
 );
-
-class _BirthdayField extends StatelessWidget {
-  const _BirthdayField({
-    required this.label,
-    required this.value,
-    required this.options,
-    required this.format,
-    required this.onChanged,
-  });
-  final String label;
-  final int value;
-  final Iterable<int> options;
-  final String Function(int) format;
-  final ValueChanged<int?> onChanged;
-
-  @override
-  Widget build(BuildContext context) => Semantics(
-    label: label,
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        ExcludeSemantics(child: Text(label, style: _label(context))),
-        const SizedBox(height: 8),
-        DecoratedBox(
-          decoration: BoxDecoration(
-            color: context.panel,
-            border: Border.all(color: context.outline),
-            borderRadius: BorderRadius.circular(15),
-          ),
-          child: DropdownButtonHideUnderline(
-            child: DropdownButton<int>(
-              value: value,
-              isExpanded: true,
-              borderRadius: BorderRadius.circular(15),
-              dropdownColor: context.panel,
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 3),
-              icon: Icon(
-                TmsIcons.chevronDown,
-                color: context.profileSetupMuted,
-                size: 16,
-              ),
-              style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                color: context.foreground,
-                fontSize: 16,
-                letterSpacing: 0,
-              ),
-              items: [
-                for (final option in options)
-                  DropdownMenuItem(value: option, child: Text(format(option))),
-              ],
-              onChanged: onChanged,
-            ),
-          ),
-        ),
-      ],
-    ),
-  );
-}

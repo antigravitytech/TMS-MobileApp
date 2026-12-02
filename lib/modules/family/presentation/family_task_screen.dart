@@ -1,7 +1,10 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:auto_route/auto_route.dart';
+import '../../../core/config/environment.dart';
 import '../../../shared/kit/kit.dart';
+import 'live_family_task_screen.dart';
 import 'widgets/household_sheets.dart';
+import '../../../shared/widgets/tms_chip.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../router/tms_routes.dart';
@@ -20,6 +23,9 @@ class FamilyTaskScreen extends ConsumerWidget {
   const FamilyTaskScreen({super.key});
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    if (ref.watch(environmentProvider).isLive) {
+      return const LiveFamilyTaskScreen();
+    }
     final space = ref.watch(localWorkspacesProvider).asData?.value.active;
     if (space == null || space.kind != WorkspaceKind.family) {
       return DesignPage(
@@ -262,8 +268,8 @@ class _TaskFormState extends ConsumerState<_TaskForm> {
           runSpacing: 6,
           children: [
             for (final w in FamilyWhen.values)
-              _FamilyChip(
-                context.tr('family.${w.name}'),
+              TmsChip(
+                label: context.tr('family.${w.name}'),
                 selected: draft.when == w,
                 onTap: () => draft.chooseWhen(w),
               ),
@@ -280,8 +286,8 @@ class _TaskFormState extends ConsumerState<_TaskForm> {
                     builder: (context) {
                       final now = DateTime.now(),
                           date = DateTime(now.year, now.month, now.day + i);
-                      return DesignPill(
-                        DateFormat(
+                      return TmsChip(
+                        label: DateFormat(
                           'EEE d',
                           context.locale.toString(),
                         ).format(date),

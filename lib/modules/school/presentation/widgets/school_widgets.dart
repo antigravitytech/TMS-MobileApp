@@ -1,4 +1,5 @@
 import 'package:easy_localization/easy_localization.dart';
+import '../../../../shared/widgets/tms_chip.dart';
 import 'package:flutter/material.dart';
 import '../../../../shared/kit/kit.dart';
 import '../../../../shared/design/design_tokens.dart';
@@ -25,6 +26,13 @@ Color schoolColor(String type) => switch (type) {
   _ => DesignColor.red,
 };
 
+/// When an item is due: the preview's wording, or a live due date.
+String schoolWhen(BuildContext c, SchoolItem item) {
+  if (item.keyed) return c.tr(item.when);
+  final due = item.due;
+  return due == null ? '' : DateFormat.MMMd(c.locale.toString()).format(due);
+}
+
 class SchoolChildChip extends StatelessWidget {
   const SchoolChildChip({
     super.key,
@@ -39,34 +47,11 @@ class SchoolChildChip extends StatelessWidget {
   final bool selected;
   final VoidCallback onTap;
   @override
-  Widget build(BuildContext c) => Material(
-    color: selected ? c.foreground : c.panel,
-    shape: RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(25),
-      side: BorderSide(color: c.outline),
-    ),
-    child: InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(25),
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(5, 5, 12, 5),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            DesignAvatar(initials, size: 30, color: color),
-            const SizedBox(width: 7),
-            Text(
-              name,
-              style: TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
-                color: selected ? c.background : c.foreground,
-              ),
-            ),
-          ],
-        ),
-      ),
-    ),
+  Widget build(BuildContext context) => TmsChip(
+    label: name,
+    selected: selected,
+    onTap: onTap,
+    leading: DesignAvatar(initials, size: 26, color: color),
   );
 }
 
@@ -110,7 +95,7 @@ class SchoolItemCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      '${c.tr('school.type_${item.type}')}${item.subject.isNotEmpty ? ' · ${c.tr(item.subject)}' : ''}',
+                      '${c.tr('school.type_${item.type}')}${item.subject.isNotEmpty ? ' · ${item.keyed ? c.tr(item.subject) : item.subject}' : ''}',
                       style: TextStyle(fontSize: 11, color: c.muted),
                     ),
                     const SizedBox(height: 5),
@@ -139,7 +124,10 @@ class SchoolItemCard extends StatelessWidget {
                         ],
                         Expanded(
                           child: Text(
-                            '${item.child.isNotEmpty ? '${item.child} · ' : ''}${c.tr(item.when)}',
+                            [
+                              item.child,
+                              schoolWhen(c, item),
+                            ].where((s) => s.isNotEmpty).join(' · '),
                             style: TextStyle(fontSize: 11, color: c.muted),
                           ),
                         ),
@@ -168,7 +156,7 @@ class SchoolItemCard extends StatelessWidget {
                 ),
               ),
               child: Text(
-                '“${c.tr(item.note)}”',
+                '“${item.keyed ? c.tr(item.note) : item.note}”',
                 style: const TextStyle(
                   fontSize: 12,
                   fontStyle: FontStyle.italic,
@@ -185,9 +173,14 @@ class SchoolItemCard extends StatelessWidget {
 class SchoolReview extends StatelessWidget {
   const SchoolReview({
     super.key,
+    required this.item,
     required this.onApprove,
     required this.onRedo,
   });
+
+  /// The done work to check. The preview's worksheet carries translation
+  /// keys and its written answers; live work shows its own details.
+  final SchoolItem item;
   final VoidCallback onApprove, onRedo;
   @override
   Widget build(BuildContext c) => Container(
@@ -201,14 +194,18 @@ class SchoolReview extends StatelessWidget {
       children: [
         Row(
           children: [
-            const DesignAvatar('TI', color: DesignColor.amber, size: 34),
+            DesignAvatar(
+              kitPerson(item.child).$1,
+              color: DesignColor.amber,
+              size: 34,
+            ),
             const SizedBox(width: 12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    c.tr('school.worksheet_title'),
+                    item.keyed ? c.tr(item.title) : item.title,
                     style: const TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w700,
@@ -216,7 +213,13 @@ class SchoolReview extends StatelessWidget {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    c.tr('school.worksheet_detail'),
+                    item.keyed
+                        ? c.tr(item.when)
+                        : [
+                            item.child,
+                            item.subject,
+                            item.note,
+                          ].where((s) => s.isNotEmpty).join(' · '),
                     style: TextStyle(fontSize: 11, color: c.muted),
                   ),
                 ],
@@ -224,33 +227,35 @@ class SchoolReview extends StatelessWidget {
             ),
           ],
         ),
-        const SizedBox(height: 12),
-        Container(
-          height: 110,
-          width: double.infinity,
-          clipBehavior: Clip.antiAlias,
-          decoration: BoxDecoration(
-            color: const Color(0xfff3efdf),
-            borderRadius: BorderRadius.circular(14),
-          ),
-          child: CustomPaint(
-            painter: _Paper(),
-            child: Padding(
-              padding: const EdgeInsets.all(14),
-              child: Text(
-                '½ + ¼ = ¾\n⅔ − ⅙ = ½\n3 × ⅓ = 1',
-                style: const TextStyle(
-                  color: Color(0xff263d71),
-                  fontFamily: 'Inter',
-                  fontStyle: FontStyle.italic,
-                  fontSize: 13,
-                  height: 1.7,
-                  fontWeight: FontWeight.w600,
+        if (item.keyed) ...[
+          const SizedBox(height: 12),
+          Container(
+            height: 110,
+            width: double.infinity,
+            clipBehavior: Clip.antiAlias,
+            decoration: BoxDecoration(
+              color: const Color(0xfff3efdf),
+              borderRadius: BorderRadius.circular(14),
+            ),
+            child: CustomPaint(
+              painter: _Paper(),
+              child: Padding(
+                padding: const EdgeInsets.all(14),
+                child: Text(
+                  '½ + ¼ = ¾\n⅔ − ⅙ = ½\n3 × ⅓ = 1',
+                  style: const TextStyle(
+                    color: Color(0xff263d71),
+                    fontFamily: 'Inter',
+                    fontStyle: FontStyle.italic,
+                    fontSize: 13,
+                    height: 1.7,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ),
             ),
           ),
-        ),
+        ],
         const SizedBox(height: 12),
         Row(
           spacing: 8,
@@ -325,4 +330,31 @@ class _Paper extends CustomPainter {
 
   @override
   bool shouldRepaint(_Paper old) => false;
+}
+
+/// Asks for an optional note to go with "Do it again". Returns null when
+/// dismissed, or the note (possibly empty).
+Future<String?> askSchoolRedoNote(BuildContext context) {
+  final note = TextEditingController();
+  return designSheet<String>(
+    context,
+    title: context.tr('school.again'),
+    builder: (sheet) => Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 12,
+      children: [
+        DesignField(
+          label: sheet.tr('school.redo_note_label'),
+          hint: sheet.tr('school.redo_note_hint'),
+          controller: note,
+          lines: 2,
+          autofocus: true,
+        ),
+        DesignButton(
+          sheet.tr('school.send_back'),
+          onPressed: () => Navigator.pop(sheet, note.text),
+        ),
+      ],
+    ),
+  ).whenComplete(note.dispose);
 }

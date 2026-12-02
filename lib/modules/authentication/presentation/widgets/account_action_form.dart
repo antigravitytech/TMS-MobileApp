@@ -1,9 +1,11 @@
+import '../../../../shared/animation/slide_up_entrance.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../l10n/network_failure_localization.dart';
 import '../../../../shared/design/design_widgets.dart';
+import '../../../../shared/widgets/tms_text_field.dart';
 import '../../application/account_actions.dart';
 import '../../domain/account.dart';
 
@@ -98,20 +100,17 @@ class _ActionFormState extends ConsumerState<AccountActionForm> {
     }
   }
 
-  Widget field(String name, {bool secret = false}) => TextFormField(
+  Widget field(String name, {bool secret = false}) => TmsTextField(
     key: ValueKey(name),
+    label: context.tr('authentication.field.$name'),
     initialValue: values[name],
     enabled: !busy,
-    obscureText: secret,
-    autocorrect: false,
+    password: secret,
     keyboardType: switch (name) {
       'email' => TextInputType.emailAddress,
       'code' => TextInputType.number,
       _ => TextInputType.text,
     },
-    decoration: InputDecoration(
-      labelText: context.tr('authentication.field.$name'),
-    ),
     onChanged: (value) => values[name] = value,
   );
 
@@ -119,7 +118,7 @@ class _ActionFormState extends ConsumerState<AccountActionForm> {
   Widget build(BuildContext context) => Column(
     mainAxisSize: MainAxisSize.min,
     crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
+    children: SlideUpEntrance.staggered([
       if (action == AccountAction.register) ...[
         field('first_name'),
         field('last_name'),
@@ -162,6 +161,6 @@ class _ActionFormState extends ConsumerState<AccountActionForm> {
               : () => setState(() => action = AccountAction.reset),
           child: Text(context.tr('authentication.action.reset')),
         ),
-    ],
+    ]),
   );
 }

@@ -1,0 +1,331 @@
+{
+  "chat": {
+    "send": "Tindi",
+    "labels": {
+      "tasks": "Tom",
+      "submitted": "Tindi",
+      "team": "Mbatom",
+      "in_progress": "Ngu sha"
+    },
+    "people": "Ior",
+    "tasks": "Tom",
+    "priority": {
+      "medium": "Hen ataka",
+      "high": "Kehe",
+      "critical": "Kehe kpishi",
+      "low": "Kiriki"
+    },
+    "actions": {
+      "save": "Koso"
+    },
+    "details": {
+      "notify": "Kwaghfan",
+      "files": "Fayil"
+    },
+    "groups": {
+      "save": "Koso",
+      "people_title": "Ior",
+      "owner": "Orya"
+    }
+  },
+  "common": {
+    "back": "Hide",
+    "chat": "Lamen",
+    "completed": "Bee",
+    "continue": "Za hemen",
+    "done": "Bee",
+    "files": "Fayil",
+    "high": "Kehe",
+    "home": "Ya",
+    "in_progress": "Ngu sha",
+    "low": "Kiriki",
+    "medium": "Hen ataka",
+    "member": "Or u mbatom",
+    "more": "Seer",
+    "new_task": "Tom u he",
+    "not_started": "Hii ga",
+    "notifications": "Kwaghfan",
+    "overdue": "Shighe kar",
+    "profile": "Profile wam",
+    "projects": "Projekt",
+    "reports": "Ripoti",
+    "returned": "Hide",
+    "search": "Keren",
+    "settings": "Saitin",
+    "sign_out": "Dugh",
+    "submitted": "Tindi",
+    "tasks": "Tom",
+    "team": "Mbatom",
+    "today": "Imongo",
+    "tomorrow": "Ken",
+    "cancel": "Gema"
+  },
+  "files": {
+    "upload": "Ver"
+  },
+  "more": {
+    "teams": "Mbatomov",
+    "tools": {
+      "projects": "Projekt",
+      "teams": "Mbatomov",
+      "files": "Fayil",
+      "reports": "Ripoti",
+      "home": "Ya",
+      "new_task": "Tom u he",
+      "chat": "Lamen"
+    }
+  },
+  "navigation": {
+    "approvals": "Kwaghsoron",
+    "my_tasks": "Tom wam"
+  },
+  "notifications": {
+    "yesterday": "Wa"
+  },
+  "authentication": {
+    "sign_out": "Dugh"
+  },
+  "profile": {
+    "owner": "Orya"
+  },
+  "reports": {
+    "my_team": "Mbatom av",
+    "this_month": "Uwer ne",
+    "this_week": "Sati ne"
+  },
+  "search": {
+    "people": "Ior",
+    "cancel": "Gema"
+  },
+  "settings": {
+    "account": "Akaunt"
+  },
+  "tasks": {
+    "my_tasks": "Tom wam"
+  },
+  "teams": {
+    "this_week": "Sati ne",
+    "teams": "Mbatomov"
+  },
+  "workspaces": {
+    "cancel": "Gema",
+    "edit_record": "Gber",
+    "save": "Koso",
+    "sections": {
+      "tasks": {
+        "title": "Tom"
+      }
+    },
+    "status": {
+      "done": "Bee",
+      "inProgress": "Ngu sha"
+    },
+    "overdue": "Shighe kar"
+  },
+  "family": {
+    "today": "Imongo",
+    "tomorrow": "Ken",
+    "confirm_when_today": "Imongo",
+    "confirm_when_tomorrow": "Ken"
+  },
+  "workspace_quick_add": {
+    "new_task": "Tom u he"
+  },
+  "family_home": {
+    "quick_save": "Koso"
+  },
+  "family_reference": {
+    "open": "Bugh"
+  },
+  "school": {
+    "overdue": "Shighe kar",
+    "this_week": "Sati ne",
+    "group_od": "Shighe kar",
+    "group_wk": "Sati ne",
+    "yesterday": "Wa",
+    "add_button": "Seer"
+  },
+  "family_plans": {
+    "cancel": "Gema",
+    "status_not_started": "Hii ga",
+    "status_in_progress": "Ngu sha",
+    "status_returned": "Hide",
+    "status_completed": "Bee"
+  },
+  "shopping": {
+    "back": "Hide",
+    "add": "Seer"
+  },
+  "chores": {
+    "dues": {
+      "today": "Imongo",
+      "tomorrow": "Ken",
+      "week": "Sati ne"
+    },
+    "filters": {
+      "ip": "Ngu sha",
+      "done": "Bee"
+    },
+    "points_tail": "Sati ne",
+    "in_progress": "Ngu sha"
+  },
+  "rewards": {
+    "kpi": {
+      "overdue": "Shighe kar"
+    }
+  },
+  "individual": {
+    "add": "Seer",
+    "priority": {
+      "high": "Kehe",
+      "low": "Kiriki",
+      "med": "Hen ataka"
+    },
+    "tomorrow": "Ken",
+    "not_started": "Hii ga",
+    "done": "Bee",
+    "this_week": "Sati ne",
+    "yesterday": "Wa",
+    "sees": {
+      "files": "Fayil"
+    }
+  },
+  "church": {
+    "more": "Seer",
+    "this_month": "Uwer ne",
+    "send": "Tindi",
+    "stages": {
+      "member": "Or u mbatom"
+    },
+    "next": {
+      "class": "Or u mbatom"
+    },
+    "add": "Seer",
+    "live": {
+      "member": "Or u mbatom"
+    }
+  },
+  "specials": {
+    "reports": "Ripoti",
+    "add": "Seer"
+  },
+  "estate": {
+    "days": {
+      "today": "Imongo",
+      "tomorrow": "Ken"
+    },
+    "gate": {
+      "party_size": "Ior",
+      "tomorrow": "Ken"
+    }
+  },
+  "event": {
+    "next": "Hen ijime",
+    "live": {
+      "programme_status": {
+        "done": "Bee"
+      }
+    }
+  },
+  "committee": {
+    "live": {
+      "cancel": "Gema"
+    },
+    "actions": {
+      "stages": {
+        "doing": "Ngu sha",
+        "done": "Bee"
+      }
+    },
+    "save": "Koso"
+  },
+  "calendar": {
+    "today": "Imongo",
+    "next": "Hen ijime",
+    "kinds": {
+      "task": "Tom"
+    },
+    "act": {
+      "open": "Bugh"
+    },
+    "meeting": {
+      "people": "Ior"
+    },
+    "reminder": {
+      "save": "Koso",
+      "edit": "Gber"
+    }
+  },
+  "admin": {
+    "titles": {
+      "business": "Mbaiv"
+    },
+    "members": {
+      "roles": {
+        "owner": "Orya",
+        "member": "Or u mbatom"
+      },
+      "team": "Mbatom"
+    },
+    "bulk": {
+      "done": "Bee"
+    }
+  },
+  "project": {
+    "tabs": {
+      "files": "Fayil",
+      "people": "Ior",
+      "reports": "Ripoti"
+    },
+    "add": "Seer",
+    "del": {
+      "not_started": "Hii ga",
+      "in_progress": "Ngu sha",
+      "returned": "Hide"
+    },
+    "open_item": "Bugh",
+    "work": {
+      "today": "Imongo",
+      "done": "Bee"
+    },
+    "sheet": {
+      "owner": "Orya",
+      "tasks": "Tom"
+    },
+    "add_deliverable": {
+      "owner": "Orya"
+    },
+    "ctl": {
+      "critical": "Kehe kpishi",
+      "overdue": "Shighe kar",
+      "gate_status": {
+        "notStarted": "Hii ga"
+      },
+      "close": "Kar"
+    }
+  },
+  "visitors": {
+    "setup": {
+      "tabs": {
+        "settings": "Saitin"
+      },
+      "desks_title": {
+        "family": "Ya"
+      }
+    },
+    "checkin": {
+      "range": {
+        "today": "Imongo",
+        "yesterday": "Wa"
+      },
+      "download": "Yi"
+    }
+  },
+  "attendance": {
+    "settings": {
+      "tab": "Saitin",
+      "add": "Seer",
+      "done": "Bee"
+    }
+  }
+}

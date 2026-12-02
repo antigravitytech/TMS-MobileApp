@@ -1,4 +1,5 @@
 import 'package:easy_localization/easy_localization.dart';
+import '../../../../shared/widgets/tms_chip.dart';
 import 'package:flutter/material.dart';
 import '../../../specials/presentation/widgets/special_widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -47,13 +48,13 @@ class ChurchPrayer extends ConsumerWidget {
             return ok;
           },
           options: [
-            KitChip(
+            TmsChip(
               compact: true,
               label: c.tr('church.pastors_only'),
               selected: state.pastorsOnly,
               onTap: actions.togglePastorsOnly,
             ),
-            KitChip(
+            TmsChip(
               compact: true,
               label: c.tr('church.hide_name'),
               selected: state.hideName,
@@ -62,25 +63,32 @@ class ChurchPrayer extends ConsumerWidget {
           ],
         ),
         const SizedBox(height: 12),
-        Row(
+        Wrap(
           spacing: 8,
+          runSpacing: 8,
           children: [
-            KitChip(
+            TmsChip(
               label: c.tr('church.praying'),
               count: view.openPrayers,
-              selected: true,
-              onTap: () {},
+              selected: !state.showAnswered,
+              onTap: () => actions.showAnsweredPrayers(false),
             ),
-            KitChip(
+            TmsChip(
               label: c.tr('church.answered'),
               count: view.answeredPrayers,
-              selected: false,
-              onTap: () {},
+              selected: state.showAnswered,
+              onTap: () => actions.showAnsweredPrayers(true),
             ),
           ],
         ),
         const SizedBox(height: 12),
-        for (final (i, p) in view.prayers.indexed)
+        for (final (i, p)
+            in view.prayers
+                .where(
+                  (p) =>
+                      (p.status == WorkspaceStatus.done) == state.showAnswered,
+                )
+                .indexed)
           Padding(
             key: ValueKey(p.id),
             padding: const EdgeInsets.only(bottom: 10),
@@ -157,8 +165,10 @@ class _PrayerCard extends StatelessWidget {
             const SizedBox(height: 10),
             Text(p.title, style: const TextStyle(fontSize: 13.5, height: 1.5)),
             const SizedBox(height: 12),
-            Row(
+            Wrap(
               spacing: 8,
+              runSpacing: 4,
+              crossAxisAlignment: WrapCrossAlignment.center,
               children: [
                 AnimatedScale(
                   scale: praying ? 1.06 : 1,
@@ -201,14 +211,12 @@ class _PrayerCard extends StatelessWidget {
                     ),
                   ),
                 ),
-                Expanded(
-                  child: Text(
-                    c.tr(
-                      'church.praying_count',
-                      namedArgs: {'n': '${p.field('praying')}'},
-                    ),
-                    style: TextStyle(fontSize: 12, color: c.muted),
+                Text(
+                  c.tr(
+                    'church.praying_count',
+                    namedArgs: {'n': '${p.field('praying')}'},
                   ),
+                  style: TextStyle(fontSize: 12, color: c.muted),
                 ),
                 if (!done)
                   TextButton(

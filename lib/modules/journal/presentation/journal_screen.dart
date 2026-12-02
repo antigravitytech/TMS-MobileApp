@@ -1,211 +1,76 @@
 import 'package:easy_localization/easy_localization.dart';
+import '../../../shared/widgets/tms_chip.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../router/tms_routes.dart';
 import '../../../shared/design/design_tokens.dart';
 import '../../../shared/design/design_widgets.dart';
 import '../../../shared/design/tms_icons.dart';
+import '../../../shared/voice_capture/voice_capture_sheet.dart';
+import '../../tasks/presentation/tasks_screen.dart' show taskErrorMessage;
+import '../application/journal_controller.dart';
+import '../domain/note.dart';
 
-class JournalScreen extends StatefulWidget {
+part 'journal_composer.dart';
+part 'journal_note_card.dart';
+
+class JournalScreen extends ConsumerStatefulWidget {
   const JournalScreen({super.key});
   @override
-  State<JournalScreen> createState() => _JournalScreenState();
+  ConsumerState<JournalScreen> createState() => _JournalScreenState();
 }
 
-class _JournalScreenState extends State<JournalScreen> {
+class _JournalScreenState extends ConsumerState<JournalScreen> {
   static const filters = [
-    'common.all',
+    'journal.all_notes',
     'common.pinned',
     'journal.reminders',
     'common.recent',
   ];
-  static const colors = [
-    Color(0xff393450),
-    Color(0xff343d36),
-    Color(0xff48333d),
-    Color(0xff304456),
-    Color(0xff4c4131),
-    Color(0xff343d44),
-  ];
-  final notes = <_Note>[
-    _Note(
-      'Hiring plan',
-      'Check in with Ibrahim about the backend shortlist.',
-      0,
-      pinned: true,
-    ),
-    _Note(
-      'Portal review',
-      'Bring the severity ranking and clips to standup.',
-      1,
-    ),
-    _Note(
-      'Tunde’s birthday',
-      'Cake at lunch. Bring the card.',
-      2,
-      reminder: '23 Nov',
-    ),
-    _Note('Sprint 14 retro', 'Ask for feedback on the review queue.', 3),
-  ];
   int tab = 0;
-  Future<void> compose() async {
-    String title = '', body = '';
-    int color = 0;
-    String? reminder;
-    final note = await showModalBottomSheet<_Note>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (sheet) => StatefulBuilder(
-        builder: (context, update) => AnimatedContainer(
-          duration: DesignMotion.fast,
-          padding: EdgeInsets.fromLTRB(
-            20,
-            12,
-            20,
-            MediaQuery.viewInsetsOf(context).bottom +
-                MediaQuery.viewPaddingOf(context).bottom +
-                20,
-          ),
-          decoration: BoxDecoration(
-            color: Color.lerp(context.panel, colors[color], .65),
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: 12,
-            children: [
-              Center(
-                child: Container(
-                  width: 40,
-                  height: 5,
-                  decoration: BoxDecoration(
-                    color: context.muted.withValues(alpha: .3),
-                    borderRadius: BorderRadius.circular(4),
-                  ),
-                ),
-              ),
-              TextField(
-                style: const TextStyle(
-                  fontSize: 23,
-                  fontWeight: FontWeight.w700,
-                ),
-                decoration: InputDecoration(
-                  hintText: context.tr('common.title'),
-                  border: InputBorder.none,
-                ),
-                onChanged: (value) => title = value,
-              ),
-              TextField(
-                maxLines: 4,
-                decoration: InputDecoration(
-                  hintText: context.tr('journal.thought_hint'),
-                  border: InputBorder.none,
-                ),
-                onChanged: (value) => body = value,
-              ),
-              Wrap(
-                spacing: 3,
-                children: [
-                  for (var i = 0; i < colors.length; i++)
-                    IconButton(
-                      tooltip: context.tr(
-                        'journal.note_colour',
-                        namedArgs: {'number': (i + 1).toString()},
-                      ),
-                      icon: CircleAvatar(
-                        radius: 14,
-                        backgroundColor: colors[i],
-                        child: color == i
-                            ? const Icon(
-                                TmsIcons.check,
-                                size: 16,
-                                color: Colors.white,
-                              )
-                            : null,
-                      ),
-                      onPressed: () => update(() => color = i),
-                    ),
-                ],
-              ),
-              Row(
-                spacing: 8,
-                children: [
-                  Expanded(
-                    child: DesignButton(
-                      reminder ?? context.tr('journal.remind_me'),
-                      secondary: true,
-                      icon: TmsIcons.clock,
-                      onPressed: () async {
-                        final now = DateTime.now();
-                        final day = await showDatePicker(
-                          switchToInputEntryModeIcon: const Icon(
-                            TmsIcons.keyboard,
-                          ),
-                          switchToCalendarEntryModeIcon: const Icon(
-                            TmsIcons.calendar,
-                          ),
-                          context: context,
-                          initialDate: now,
-                          firstDate: now,
-                          lastDate: DateTime(now.year + 5),
-                        );
-                        if (context.mounted && day != null) {
-                          update(
-                            () => reminder = MaterialLocalizations.of(
-                              context,
-                            ).formatShortDate(day),
-                          );
-                        }
-                      },
-                    ),
-                  ),
-                  Expanded(
-                    child: DesignButton(
-                      context.tr('journal.save_note'),
-                      color: context.foreground,
-                      onPressed: () => Navigator.pop(
-                        sheet,
-                        _Note(
-                          title.trim().isEmpty
-                              ? context.tr('journal.untitled')
-                              : title.trim(),
-                          body.trim(),
-                          color,
-                          reminder: reminder,
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-    if (mounted && note != null) {
-      setState(() {
-        notes.insert(0, note);
-        tab = 0;
-      });
+
+  Future<void> _run(Future<void> Function(JournalController) action) async {
+    try {
+      await action(ref.read(journalProvider.notifier));
+    } catch (error) {
+      if (mounted) designToast(context, taskErrorMessage(context, error));
     }
   }
 
+  Future<void> compose() async {
+    final draft = await _showJournalComposer(context);
+    if (!mounted || draft == null) return;
+    await _run((notes) => notes.create(draft));
+    if (mounted) setState(() => tab = 0);
+  }
+
+  Future<void> _edit(JournalNote note) async {
+    final draft = await _showJournalComposer(context, note: note);
+    if (mounted && draft != null) {
+      await _run((notes) => notes.edit(note, draft));
+    }
+  }
+
+  bool _matches(JournalNote note, int filter, DateTime week) =>
+      switch (filter) {
+        1 => note.pinned,
+        2 => note.remindAt != null,
+        3 => note.updatedAt.isAfter(week),
+        _ => true,
+      };
+
   @override
   Widget build(BuildContext context) {
-    final visible = notes
-        .where(
-          (note) => switch (tab) {
-            1 => note.pinned,
-            2 => note.reminder != null,
-            _ => true,
-          },
-        )
-        .toList();
+    final async = ref.watch(journalProvider);
+    final notes = async.value ?? const <JournalNote>[];
+    final week = DateTime.now().subtract(const Duration(days: 7));
+    final visible = notes.where((n) => _matches(n, tab, week)).toList();
     return DesignPage(
       title: context.tr('common.journal'),
       subtitle: context.tr('journal.yours_alone_not_your_managers'),
+      subtitleBelow: true,
+      subtitleIcon: TmsIcons.lock,
       actions: [
         DesignIcon(
           icon: TmsIcons.search,
@@ -220,86 +85,93 @@ class _JournalScreenState extends State<JournalScreen> {
         onPressed: compose,
         child: const Icon(TmsIcons.add, color: DesignColor.ink),
       ),
+      padding: const EdgeInsets.fromLTRB(20, 4, 20, 110),
       children: [
-        DesignChoices(
-          items: filters.map(context.tr).toList(),
+        _JournalTabs(
+          labels: filters.map(context.tr).toList(),
+          counts: async.value == null
+              ? null
+              : [
+                  for (var i = 0; i < filters.length; i++)
+                    notes.where((n) => _matches(n, i, week)).length,
+                ],
           selected: tab,
           onChanged: (i) => setState(() => tab = i),
         ),
-        if (visible.isEmpty)
+        if (async.value == null && !async.hasError)
+          const Padding(
+            padding: EdgeInsets.all(40),
+            child: Center(child: CircularProgressIndicator()),
+          )
+        else if (async.value == null) ...[
+          DesignLabel(taskErrorMessage(context, async.error)),
+          DesignButton(
+            context.tr('workspaces.try_again'),
+            secondary: true,
+            onPressed: () => ref.invalidate(journalProvider),
+          ),
+        ] else if (visible.isEmpty)
           DesignEmpty(
             context.tr('journal.no_notes_here'),
             context.tr('journal.new_notes_will_appear_in_your_journal'),
             icon: TmsIcons.note,
-          ),
-        for (var i = 0; i < visible.length; i += 2)
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: 10,
-            children: [
-              Expanded(child: _card(visible[i])),
-              if (i + 1 < visible.length)
-                Expanded(child: _card(visible[i + 1]))
-              else
-                const Spacer(),
-            ],
+          )
+        else
+          _NoteColumns(
+            notes: visible,
+            onOpen: _edit,
+            onPin: (note) => _run((notes) => notes.togglePin(note)),
           ),
       ],
     );
   }
+}
 
-  Widget _card(_Note note) => DesignCard(
-    color: colors[note.color],
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: 7,
+class _JournalTabs extends StatelessWidget {
+  const _JournalTabs({
+    required this.labels,
+    required this.counts,
+    required this.selected,
+    required this.onChanged,
+  });
+
+  final List<String> labels;
+  final List<int>? counts;
+  final int selected;
+  final ValueChanged<int> onChanged;
+
+  @override
+  Widget build(BuildContext context) => SingleChildScrollView(
+    scrollDirection: Axis.horizontal,
+    child: Row(
+      spacing: 8,
       children: [
-        Row(
-          children: [
-            Expanded(
-              child: Text(
-                note.title,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ),
-            IconButton(
-              tooltip: note.pinned
-                  ? context.tr('journal.unpin')
-                  : context.tr('journal.pin'),
-              onPressed: () => setState(() => note.pinned = !note.pinned),
-              icon: Icon(
-                note.pinned ? TmsIcons.pin : TmsIcons.pin,
-                color: Colors.white70,
-                size: 17,
-              ),
-            ),
-          ],
-        ),
-        if (note.body.isNotEmpty) DesignLabel(note.body, color: Colors.white70),
-        if (note.reminder != null)
-          DesignPill(
-            note.reminder!,
-            icon: TmsIcons.clock,
-            color: Colors.white70,
+        for (final (i, label) in labels.indexed)
+          _JournalTab(
+            label: label,
+            count: counts?[i],
+            selected: i == selected,
+            onTap: () => onChanged(i),
           ),
       ],
     ),
   );
 }
 
-class _Note {
-  _Note(
-    this.title,
-    this.body,
-    this.color, {
-    this.pinned = false,
-    this.reminder,
+class _JournalTab extends StatelessWidget {
+  const _JournalTab({
+    required this.label,
+    required this.count,
+    required this.selected,
+    required this.onTap,
   });
-  final String title, body;
-  final int color;
-  final String? reminder;
-  bool pinned;
+
+  final String label;
+  final int? count;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) =>
+      TmsChip(label: label, selected: selected, onTap: onTap, count: count);
 }

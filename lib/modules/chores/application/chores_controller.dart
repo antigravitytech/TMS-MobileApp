@@ -1,8 +1,12 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../workspace/application/local_workspaces.dart';
+import '../../../core/config/environment.dart';
 import '../../workspace/domain/local_workspace.dart';
 import '../../workspace/domain/workspace_kind.dart';
+import '../domain/chores_board.dart';
+import 'chores_board.dart';
+
+export 'chores_board.dart' show ChoreDone, choresBoardProvider;
 
 enum ChoreFilter {
   all(null),
@@ -17,10 +21,6 @@ enum ChoreFilter {
 
 /// Due choices in the add sheet, kept as codes and translated in the UI.
 const choreDues = ['today', 'tomorrow', 'week'];
-
-/// People a chore can go to; children earn points by default.
-const choreAssignees = ['Tobi', 'Ada', 'Bisi', 'Kwame', 'Sule'];
-const _children = {'Tobi', 'Ada'};
 
 class ChoreDraft {
   const ChoreDraft({this.who = 'Tobi', this.due = 'today', this.points = 10});
@@ -44,40 +44,26 @@ class ChoresState {
       ChoresState(filter: filter ?? this.filter, draft: draft ?? this.draft);
 }
 
-/// Chores for a workspace, newest additions first, without the points ledger.
+/// Chores for a workspace, newest additions first (empty while loading).
 final choreItemsProvider = Provider.autoDispose
-    .family<List<WorkspaceRecord>, String>((ref, id) {
-      final space = ref
-          .watch(localWorkspacesProvider)
-          .value
-          ?.workspaces
-          .where((w) => w.id == id)
-          .firstOrNull;
-      final records =
-          space
-              ?.items(WorkspaceSection.chores)
-              .where((r) => r.fields['ledger'] != 'true')
-              .toList() ??
-          const <WorkspaceRecord>[];
-      final added = records.where((r) => !r.id.startsWith('family-ref-'));
-      return [
-        ...added.toList().reversed,
-        ...records.where((r) => r.id.startsWith('family-ref-')),
-      ];
-    });
+    .family<List<WorkspaceRecord>, String>(
+      (ref, id) => ref.watch(choresBoardProvider(id)).value?.chores ?? const [],
+    );
 
-/// Points a person can spend, live from the workspace.
+/// People a chore can go to (empty while loading).
+final choreAssigneesProvider = Provider.autoDispose
+    .family<List<ChorePerson>, String>(
+      (ref, id) => ref.watch(choresBoardProvider(id)).value?.people ?? const [],
+    );
+
+/// Points a person can spend.
 final familyPointsProvider = Provider.autoDispose.family<int, (String, String)>(
-  (ref, args) {
-    final space = ref
-        .watch(localWorkspacesProvider)
-        .value
-        ?.workspaces
-        .where((w) => w.id == args.$1)
-        .firstOrNull;
-    return space?.availablePoints(args.$2) ?? 0;
-  },
+  (ref, args) =>
+      ref.watch(choresBoardProvider(args.$1)).value?.points[args.$2] ?? 0,
 );
+
+/// What happened when a chore was added, with who it went to.
+enum ChoreAdded { added, invalid, failed }
 
 final choresControllerProvider = NotifierProvider.autoDispose
     .family<ChoresController, ChoresState, String>(ChoresController.new);
@@ -89,18 +75,30 @@ class ChoresController extends Notifier<ChoresState> {
   @override
   ChoresState build() => const ChoresState();
 
-  LocalWorkspaces get _directory => ref.read(localWorkspacesProvider.notifier);
+  ChoresBoardController get _board =>
+      ref.read(choresBoardProvider(workspaceId).notifier);
+  ChoresBoard? get _loaded => ref.read(choresBoardProvider(workspaceId)).value;
 
   void filter(ChoreFilter value) => state = state.copyWith(filter: value);
 
-  void pickWho(String who) => state = state.copyWith(
-    draft: state.draft.copyWith(
-      who: who,
-      points: _children.contains(who)
-          ? (state.draft.points == 0 ? 10 : state.draft.points)
-          : 0,
-    ),
-  );
+  /// Children who can earn get 10 points by default; others get none.
+  void pickWho(String who) {
+    final person = _loaded?.person(who);
+    final earns = person != null && person.kid && person.earns;
+    state = state.copyWith(
+      draft: state.draft.copyWith(
+        who: who,
+        points: earns ? (state.draft.points == 0 ? 10 : state.draft.points) : 0,
+      ),
+    );
+  }
+
+  /// Picks the first person when the draft's isn't in this household.
+  void ensureWho() {
+    final people = _loaded?.people ?? const <ChorePerson>[];
+    if (people.isEmpty || people.any((p) => p.name == state.draft.who)) return;
+    pickWho(people.first.name);
+  }
 
   void pickDue(String due) =>
       state = state.copyWith(draft: state.draft.copyWith(due: due));
@@ -111,42 +109,30 @@ class ChoresController extends Notifier<ChoresState> {
     ),
   );
 
-  /// Saves the draft; an empty name uses the prototype's example chore.
-  Future<String?> add(String name, String fallback) async {
+  /// Saves the draft. Live chores need a name; the preview uses its
+  /// example chore for an empty name.
+  Future<ChoreAdded> add(String name, String fallback) async {
     final d = state.draft;
+    final live = ref.read(environmentProvider).isLive;
+    final title = name.trim().isEmpty && !live ? fallback : name.trim();
+    final who = _loaded?.person(d.who);
+    if (title.isEmpty || who == null) return ChoreAdded.invalid;
     try {
-      await _directory.saveRecord(
-        workspaceId,
-        WorkspaceRecord(
-          id: '',
-          section: WorkspaceSection.chores,
-          title: name.trim().isEmpty ? fallback : name.trim(),
-          person: d.who,
-          points: d.points,
-          fields: {'dueKey': d.due},
-        ),
-      );
-      state = const ChoresState();
-      return d.who;
+      await _board.add((
+        title: title,
+        who: who,
+        due: d.due,
+        points: who.earns ? d.points : 0,
+      ));
+      if (ref.mounted) state = const ChoresState();
+      return ChoreAdded.added;
     } catch (_) {
-      return null;
+      return ChoreAdded.failed;
     }
   }
 
-  /// Returns the new done state, or null when saving failed.
-  Future<bool?> toggle(WorkspaceRecord chore) async {
-    final done = chore.status != WorkspaceStatus.done;
-    try {
-      await _directory.updateRecord(
-        workspaceId,
-        chore.id,
-        (r) => r.copyWith(
-          status: done ? WorkspaceStatus.done : WorkspaceStatus.todo,
-        ),
-      );
-      return done;
-    } catch (_) {
-      return null;
-    }
-  }
+  Future<ChoreDone> toggle(WorkspaceRecord chore) => _board.toggleDone(chore);
+  Future<bool> toggleStarted(WorkspaceRecord chore) =>
+      _board.toggleStarted(chore);
+  Future<ChoreDone> award(WorkspaceRecord chore) => _board.award(chore);
 }

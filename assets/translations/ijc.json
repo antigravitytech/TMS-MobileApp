@@ -1,0 +1,330 @@
+{
+  "chat": {
+    "send": "Pi",
+    "labels": {
+      "tasks": "Tobou",
+      "submitted": "Pi bo",
+      "team": "Ogbo",
+      "in_progress": "Ye tobou"
+    },
+    "people": "Kimi",
+    "tasks": "Tobou",
+    "priority": {
+      "medium": "Mu otoru",
+      "high": "Kurou",
+      "critical": "Kurou duo",
+      "low": "Pere"
+    },
+    "actions": {
+      "save": "Kuro"
+    },
+    "details": {
+      "notify": "Ikɛ ba",
+      "files": "Fayil"
+    },
+    "groups": {
+      "save": "Kuro",
+      "people_title": "Kimi",
+      "owner": "Ama-owei"
+    }
+  },
+  "common": {
+    "back": "Kpo bo",
+    "chat": "Ofiri",
+    "completed": "Ya baa",
+    "continue": "Seri",
+    "done": "Ya baa",
+    "files": "Fayil",
+    "high": "Kurou",
+    "home": "Wari",
+    "in_progress": "Ye tobou",
+    "low": "Pere",
+    "medium": "Mu otoru",
+    "member": "Ogbo kimi",
+    "more": "Ozuo",
+    "new_task": "Tobou okposu",
+    "not_started": "Bein sa",
+    "notifications": "Ikɛ ba",
+    "overdue": "Seri tin",
+    "projects": "Projekt",
+    "reports": "Ripoti",
+    "returned": "Ye kpo",
+    "search": "Biri",
+    "settings": "Saitin",
+    "sign_out": "Bo bo",
+    "submitted": "Pi bo",
+    "tasks": "Tobou",
+    "team": "Ogbo",
+    "today": "Ani ere",
+    "tomorrow": "Kirin",
+    "cancel": "Bu"
+  },
+  "files": {
+    "upload": "Pa"
+  },
+  "more": {
+    "teams": "Ogbo",
+    "tools": {
+      "projects": "Projekt",
+      "teams": "Ogbo",
+      "files": "Fayil",
+      "reports": "Ripoti",
+      "home": "Wari",
+      "new_task": "Tobou okposu",
+      "chat": "Ofiri"
+    }
+  },
+  "navigation": {
+    "approvals": "Kuroe",
+    "my_tasks": "Ari tobou"
+  },
+  "notifications": {
+    "yesterday": "Iye"
+  },
+  "authentication": {
+    "sign_out": "Bo bo"
+  },
+  "profile": {
+    "owner": "Ama-owei"
+  },
+  "reports": {
+    "my_team": "Ari ogbo",
+    "this_month": "Ofou ani",
+    "this_week": "Wiki ani"
+  },
+  "search": {
+    "people": "Kimi",
+    "cancel": "Bu"
+  },
+  "settings": {
+    "account": "Akaunt"
+  },
+  "tasks": {
+    "my_tasks": "Ari tobou"
+  },
+  "teams": {
+    "this_week": "Wiki ani",
+    "teams": "Ogbo"
+  },
+  "workspaces": {
+    "cancel": "Bu",
+    "edit_record": "Sun",
+    "save": "Kuro",
+    "sections": {
+      "tasks": {
+        "title": "Tobou"
+      }
+    },
+    "status": {
+      "done": "Ya baa",
+      "inProgress": "Ye tobou"
+    },
+    "overdue": "Seri tin"
+  },
+  "family": {
+    "today": "Ani ere",
+    "tomorrow": "Kirin",
+    "confirm_when_today": "Ani ere",
+    "confirm_when_tomorrow": "Kirin"
+  },
+  "workspace_quick_add": {
+    "new_task": "Tobou okposu"
+  },
+  "family_home": {
+    "quick_save": "Kuro"
+  },
+  "family_reference": {
+    "open": "Tin"
+  },
+  "school": {
+    "overdue": "Seri tin",
+    "this_week": "Wiki ani",
+    "group_od": "Seri tin",
+    "group_wk": "Wiki ani",
+    "yesterday": "Iye",
+    "add_button": "Pa"
+  },
+  "family_plans": {
+    "cancel": "Bu",
+    "status_not_started": "Bein sa",
+    "status_in_progress": "Ye tobou",
+    "status_returned": "Ye kpo",
+    "status_completed": "Ya baa"
+  },
+  "shopping": {
+    "back": "Kpo bo",
+    "add": "Pa"
+  },
+  "chores": {
+    "dues": {
+      "today": "Ani ere",
+      "tomorrow": "Kirin",
+      "week": "Wiki ani"
+    },
+    "filters": {
+      "ip": "Ye tobou",
+      "done": "Ya baa"
+    },
+    "points_tail": "Wiki ani",
+    "in_progress": "Ye tobou"
+  },
+  "rewards": {
+    "kpi": {
+      "overdue": "Seri tin"
+    }
+  },
+  "individual": {
+    "add": "Pa",
+    "priority": {
+      "high": "Kurou",
+      "low": "Pere",
+      "med": "Mu otoru"
+    },
+    "tomorrow": "Kirin",
+    "not_started": "Bein sa",
+    "done": "Ya baa",
+    "this_week": "Wiki ani",
+    "yesterday": "Iye",
+    "sees": {
+      "files": "Fayil"
+    }
+  },
+  "church": {
+    "more": "Ozuo",
+    "this_month": "Ofou ani",
+    "send": "Pi",
+    "stages": {
+      "member": "Ogbo kimi"
+    },
+    "next": {
+      "class": "Ogbo kimi"
+    },
+    "add": "Pa",
+    "live": {
+      "member": "Ogbo kimi"
+    }
+  },
+  "specials": {
+    "reports": "Ripoti",
+    "add": "Pa"
+  },
+  "estate": {
+    "days": {
+      "today": "Ani ere",
+      "tomorrow": "Kirin"
+    },
+    "gate": {
+      "party_size": "Kimi",
+      "tomorrow": "Kirin"
+    }
+  },
+  "event": {
+    "next": "Seri",
+    "live": {
+      "programme_status": {
+        "done": "Ya baa"
+      }
+    }
+  },
+  "committee": {
+    "live": {
+      "cancel": "Bu"
+    },
+    "actions": {
+      "stages": {
+        "doing": "Ye tobou",
+        "done": "Ya baa"
+      }
+    },
+    "save": "Kuro"
+  },
+  "calendar": {
+    "today": "Ani ere",
+    "next": "Seri",
+    "kinds": {
+      "task": "Tobou"
+    },
+    "act": {
+      "open": "Tin"
+    },
+    "meeting": {
+      "people": "Kimi"
+    },
+    "reminder": {
+      "save": "Kuro",
+      "edit": "Sun"
+    }
+  },
+  "admin": {
+    "titles": {
+      "business": "Kimi"
+    },
+    "members": {
+      "roles": {
+        "owner": "Ama-owei",
+        "member": "Ogbo kimi"
+      },
+      "team": "Ogbo"
+    },
+    "bulk": {
+      "done": "Ya baa"
+    }
+  },
+  "project": {
+    "tabs": {
+      "files": "Fayil",
+      "people": "Kimi",
+      "reports": "Ripoti"
+    },
+    "add": "Pa",
+    "del": {
+      "not_started": "Bein sa",
+      "in_progress": "Ye tobou",
+      "returned": "Ye kpo"
+    },
+    "open_item": "Tin",
+    "work": {
+      "today": "Ani ere",
+      "done": "Ya baa"
+    },
+    "sheet": {
+      "owner": "Ama-owei",
+      "tasks": "Tobou"
+    },
+    "add_deliverable": {
+      "owner": "Ama-owei"
+    },
+    "ctl": {
+      "critical": "Kurou duo",
+      "overdue": "Seri tin",
+      "gate_status": {
+        "notStarted": "Bein sa"
+      },
+      "close": "Kpo"
+    }
+  },
+  "visitors": {
+    "setup": {
+      "tabs": {
+        "settings": "Saitin"
+      },
+      "desks_title": {
+        "family": "Wari"
+      }
+    },
+    "checkin": {
+      "range": {
+        "today": "Ani ere",
+        "yesterday": "Iye"
+      },
+      "download": "Kan"
+    }
+  },
+  "attendance": {
+    "settings": {
+      "tab": "Saitin",
+      "add": "Pa",
+      "done": "Ya baa"
+    }
+  }
+}

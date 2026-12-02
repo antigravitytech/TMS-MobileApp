@@ -22,6 +22,7 @@ abstract class DioRepository {
     bool withToken = false,
     CancelToken? cancelToken,
     void Function(int, int)? onReceiveProgress,
+    ResponseType? responseType,
   });
 
   Future<Response<T>> post<T>(
@@ -215,13 +216,14 @@ class DioRepositoryImpl extends DioRepository {
     bool withToken = false,
     CancelToken? cancelToken,
     ProgressCallback? onReceiveProgress,
+    ResponseType? responseType,
   }) async {
     await initialize();
     return _dio.get<T>(
       path,
       data: data,
       queryParameters: _query(queryParameters),
-      options: _options(withToken),
+      options: _options(withToken, responseType: responseType),
       cancelToken: cancelToken,
       onReceiveProgress: onReceiveProgress,
     );

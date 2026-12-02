@@ -6,16 +6,30 @@ import '../../../../shared/design/design_tokens.dart';
 import '../../../../shared/design/design_widgets.dart';
 import '../../../../shared/kit/kit.dart';
 import '../../../../shared/kit/kit_visuals.dart';
+import '../../../workspace/domain/local_workspace.dart';
 import '../../application/church_controller.dart';
 import 'church_compose.dart';
 
 class ChurchUnits extends StatelessWidget {
-  const ChurchUnits({super.key, required this.view});
+  const ChurchUnits({
+    super.key,
+    required this.view,
+    this.header,
+    this.unitActions,
+  });
   final ChurchView view;
+
+  /// Shown above the units, for example an "Add unit" button.
+  final Widget? header;
+
+  /// Notice, duty and member tools for a unit the viewer can manage.
+  final Widget? Function(WorkspaceRecord unit)? unitActions;
   @override
   Widget build(BuildContext c) => ListView(
+    physics: const AlwaysScrollableScrollPhysics(),
     padding: const EdgeInsets.fromLTRB(20, 14, 20, 110),
     children: [
+      ?header,
       if (view.units.isEmpty) const SpecialEmpty('units'),
       for (final (i, u) in view.units.indexed)
         Padding(
@@ -87,6 +101,7 @@ class ChurchUnits extends StatelessWidget {
                       ),
                     ],
                   ),
+                  ?unitActions?.call(u),
                 ],
               ),
             ),

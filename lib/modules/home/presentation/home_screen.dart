@@ -1,20 +1,55 @@
+import 'dart:async';
 import 'dart:math' as math;
+import 'dart:ui' as ui show TextDirection;
 
+import 'package:auto_route/auto_route.dart';
 import 'package:easy_localization/easy_localization.dart';
+import '../../../shared/widgets/tms_chip.dart';
+import '../../authentication/presentation/widgets/sign_out.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/config/environment.dart';
+import '../../../router/dashboard_tabs.dart';
 import '../../../router/tms_routes.dart';
 import '../../../shared/design/design_tokens.dart';
 import '../../../shared/design/design_widgets.dart';
 import '../../../shared/design/quick_create.dart';
 import '../../../shared/design/tms_icons.dart';
+import '../../family/data/family_home_api.dart';
+import '../../family/data/kid_home_data.dart';
+import '../../family/presentation/live_kid_home.dart';
 import '../../tasks/presentation/widgets/task_card.dart';
 import '../../tasks/presentation/widgets/task_labels.dart';
 import '../../workspace/application/local_workspaces.dart';
 import '../../workspace/application/workspace_preview.dart';
 import '../../workspace/presentation/workspace_home.dart';
 
+import '../../authentication/application/account_session.dart';
+import '../../authentication/domain/account.dart';
+import '../../authentication/presentation/account_screen.dart';
+import '../../authentication/presentation/awaiting_approval_screen.dart';
+import '../../authentication/presentation/widgets/sign_in_loading.dart';
+import '../../authentication/presentation/widgets/account_action_form.dart';
+import '../../notifications/application/live_notifications.dart';
+import '../../notifications/presentation/widgets/live_notification_bell.dart';
+import '../../birthdays/domain/birthday.dart';
+import '../../tasks/application/tasks_controller.dart';
+import '../../tasks/data/tasks_repository.dart' show taskItemFromJson;
+import '../application/live_home.dart';
+import '../data/live_home_repository.dart';
+import 'live_space_dashboard.dart';
+
+import '../../search/presentation/widgets/voice_search_sheet.dart';
+
+import '../../profile/application/profile_controller.dart';
+import '../application/report_week.dart';
+
+part 'live_home_screen.dart';
+part 'widgets/live_business_home.dart';
+part 'widgets/live_home_navigation.dart';
+part 'widgets/live_dashboard_task.dart';
+part 'widgets/live_report_form.dart';
 part 'widgets/home_overview.dart';
 part 'widgets/home_cards.dart';
 part 'widgets/home_report.dart';
@@ -25,6 +60,7 @@ class HomeScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    if (ref.watch(environmentProvider).isLive) return const LiveHomeScreen();
     final state = ref.watch(workspacePreviewProvider);
     final workspace = ref.watch(localWorkspacesProvider).asData?.value.active;
     if (workspace != null) {
@@ -50,17 +86,9 @@ class HomeScreen extends ConsumerWidget {
       backgroundColor: context.background,
       bottomNavigationBar: DesignTabs(
         active: TmsRoute.home,
-        items: [
-          for (final (route, label, icon, badge) in DesignTabs.companyTabs)
-            (
-              route,
-              label,
-              icon,
-              route == TmsRoute.approvals ? reviews.length : badge,
-            ),
-        ],
+        items: DesignTabs.companyTabs,
       ),
-      floatingActionButton: const QuickCreate(),
+      floatingActionButton: QuickCreate(firstName: state.firstName),
       floatingActionButtonLocation: const _HomeFabLocation(),
       body: SafeArea(
         bottom: false,
@@ -73,16 +101,24 @@ class HomeScreen extends ConsumerWidget {
                 _HomeHeader(state: state),
                 Expanded(
                   child: ListView(
-                    padding: const EdgeInsets.fromLTRB(20, 14, 20, 16),
+                    padding: const EdgeInsets.fromLTRB(
+                      20,
+                      14,
+                      20,
+                      DesignSpace.fabClearance,
+                    ),
                     children: [
                       DesignEntrance(
                         child: _HomeOverview(
-                          state: state,
+                          firstName: state.firstName,
+                          birthday: state.birthdayDismissed
+                              ? null
+                              : _BirthdayBanner(onClose: state.dismissBirthday),
                           due: due.length,
                           reviews: reviews.length,
                         ),
                       ),
-                      const SizedBox(height: 26),
+                      const SizedBox(height: DesignSpace.section),
                       _Heading(
                         context.tr('home.daily_report'),
                         trailing: _StatusBadge(
@@ -98,7 +134,7 @@ class HomeScreen extends ConsumerWidget {
                       ),
                       const SizedBox(height: 12),
                       _DailyReport(sent: state.reportSent),
-                      const SizedBox(height: 26),
+                      const SizedBox(height: DesignSpace.section),
                       _Heading(
                         context.tr('home.due_heading'),
                         count: due.length,
@@ -115,7 +151,7 @@ class HomeScreen extends ConsumerWidget {
                           open: () => _openTask(context, state, task),
                         ),
                       ],
-                      const SizedBox(height: 26),
+                      const SizedBox(height: DesignSpace.section),
                       _Heading(
                         context.tr('home.awaiting_heading'),
                         count: reviews.length,
@@ -171,7 +207,7 @@ class HomeScreen extends ConsumerWidget {
                           ],
                         ),
                       ),
-                      const SizedBox(height: 26),
+                      const SizedBox(height: DesignSpace.section),
                       _Heading(
                         context.tr('home.team_today'),
                         trailing: _HomeLink(
@@ -182,7 +218,7 @@ class HomeScreen extends ConsumerWidget {
                       const SizedBox(height: 12),
                       const _TeamSummary(),
                       if (upcoming != null) ...[
-                        const SizedBox(height: 26),
+                        const SizedBox(height: DesignSpace.section),
                         _Heading(
                           context.tr('home.coming_up'),
                           trailing: _HomeCaption(context.tr('home.next_week')),

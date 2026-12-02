@@ -1,6 +1,8 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/widgets.dart';
 
+import 'dashboard_tabs.dart';
+
 enum TmsRoute {
   splash('/'),
   welcome('/welcome'),
@@ -9,6 +11,7 @@ enum TmsRoute {
   building('/setup/building'),
   signIn('/sign-in'),
   account('/account'),
+  forgotPassword('/forgot-password'),
   resetPassword('/reset-password'),
   verifyEmail('/verify-email'),
   confirmEmailChange('/confirm-email-change'),
@@ -31,35 +34,52 @@ enum TmsRoute {
   more('/more'),
   projects('/projects'),
   teams('/teams'),
+  team('/teams/detail'),
   files('/files'),
   journal('/journal'),
   birthdays('/birthdays'),
   visitors('/visitors'),
   profile('/profile'),
   settings('/settings'),
+  language('/settings/language'),
+  profileSettings('/settings/profile'),
+  securitySettings('/settings/security'),
+  birthdaySettings('/settings/birthday'),
+  notificationSettings('/settings/notifications'),
+  alertSettings('/settings/sounds'),
+  blockedPeople('/settings/blocked'),
   familyTask('/family/task/new'),
   household('/family/household'),
   kidHome('/family/kid'),
-  workspacePlan('/workspace/plan');
+  workspacePlan('/workspace/plan'),
+  calendar('/calendar'),
+  members('/workspace/members'),
+  routines('/workspace/routines'),
+  approvalTypes('/workspace/approval-types'),
+  workspaceSettings('/workspace/settings'),
+  project('/projects/detail'),
+  newProject('/projects/new'),
+  organogram('/workspace/organogram'),
+  frontDesk('/visitors/desk'),
+  visitorSetup('/visitors/setup'),
+  selfCheckin('/visitors/check-ins');
 
   const TmsRoute(this.path);
   final String path;
 
-  bool get isTab =>
-      const {home, tasks, chat, approvals, more, workspacePlan}.contains(this);
+  bool get isTab => const {home, tasks, chat, approvals, more}.contains(this);
 
   void open(BuildContext context) {
-    if (name == context.router.current.name) return;
-    if (isTab &&
-        TmsRoute.values.any(
-          (route) => route.name == context.router.current.name && route.isTab,
-        )) {
-      context.router.replacePath(path);
-    } else {
-      context.router.pushPath(path);
+    final router = context.router;
+    if (name == router.topRoute.name) return;
+    if (isTab) {
+      selectDashboardTab(context, name);
+      return;
     }
+    router.pushPath(path);
   }
 
-  void reset(BuildContext context) =>
-      context.router.replaceAll([NamedRoute(name)]);
+  void reset(BuildContext context) => context.router.root.replaceAll([
+    NamedRoute(name),
+  ], updateExistingRoutes: !isTab);
 }

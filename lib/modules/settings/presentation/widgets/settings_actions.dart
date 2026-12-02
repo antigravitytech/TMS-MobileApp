@@ -1,59 +1,48 @@
 part of '../settings_screen.dart';
 
 extension on _SettingsScreenState {
-  Future<void> _language(BuildContext context) async {
-    final locale = await designSheet<Locale>(
-      context,
-      title: context.tr('settings.language'),
-      builder: (sheet) => Column(
-        children: [
-          for (final option in sheet.supportedLocales)
-            DesignTile(
-              title: sheet.tr('locales.${option.toLanguageTag()}'),
-              trailing: option == sheet.locale
-                  ? const Icon(TmsIcons.check)
-                  : null,
-              onTap: () => Navigator.pop(sheet, option),
-            ),
-        ],
-      ),
-    );
-    if (context.mounted && locale != null) {
-      await context.setLocale(locale);
+  SettingsActions get _actions => ref.read(settingsActionsProvider);
+
+  String _error(BuildContext context, Object error) => error is AccountFailure
+      ? error.type.localizedMessage(context)
+      : context.tr('network.errors.unknown');
+
+  /// Runs a save and shows why it failed, if it did.
+  Future<void> _save(BuildContext context, Future<void> Function() save) async {
+    try {
+      await save();
+    } catch (error) {
+      if (context.mounted) designToast(context, _error(context, error));
     }
   }
 
-  Future<void> _edit(BuildContext context, WorkspacePreview state) async {
-    var first = state.firstName, last = state.lastName, job = state.jobTitle;
-    final saved = await designSheet<bool>(
-      context,
-      title: context.tr('common.edit_profile'),
-      builder: (sheet) => Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 11,
-        children: [
-          DesignField(
-            label: context.tr('common.first_name'),
-            initialValue: first,
-            onChanged: (v) => first = v,
-          ),
-          DesignField(
-            label: context.tr('common.last_name'),
-            initialValue: last,
-            onChanged: (v) => last = v,
-          ),
-          DesignField(
-            label: context.tr('common.job_title'),
-            initialValue: job,
-            onChanged: (v) => job = v,
-          ),
-          DesignButton(
-            context.tr('common.save_profile'),
-            onPressed: () => Navigator.pop(sheet, true),
-          ),
-        ],
-      ),
+  void _notice(BuildContext context, String key, bool on) => _save(
+    context,
+    () => ref.read(settingsNoticesProvider.notifier).toggle(key, on),
+  );
+
+  Future<void> _theme(BuildContext context, ThemeMode mode) async {
+    if (savingTheme) return;
+    savingTheme = true;
+    try {
+      await _save(context, () => _actions.saveTheme(mode));
+    } finally {
+      savingTheme = false;
+    }
+  }
+
+  Future<void> _signOut(BuildContext context) => confirmSignOut(context, ref);
+
+  /// The Birthday row: the date and who sees it, never the year.
+  String _birthday(BuildContext context) {
+    final stored = ref.watch(storedBirthdayProvider);
+    final date = stored.date;
+    if (date == null) return context.tr('settings.birthday_not_set');
+    return context.tr(
+      stored.visible ? 'settings.birthday_detail' : 'settings.birthday_private',
+      namedArgs: {
+        'date': DateFormat('d MMMM', context.locale.toString()).format(date),
+      },
     );
-    if (saved == true) state.saveProfile(first, last, job);
   }
 }

@@ -2,11 +2,13 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/config/environment.dart';
 import '../../specials/presentation/special_home_shell.dart';
 import '../../specials/presentation/widgets/special_notices.dart';
 import '../../workspace/domain/local_workspace.dart';
 import '../../../shared/kit/kit.dart';
 import '../application/church_controller.dart';
+import 'live_church_screen.dart';
 import 'widgets/church_care.dart';
 import 'widgets/church_giving.dart';
 import 'widgets/church_overview.dart';
@@ -24,6 +26,9 @@ class ChurchHomeScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext c, WidgetRef ref) {
+    if (ref.watch(environmentProvider).isLive) {
+      return LiveChurchScreen(workspace: workspace, initial: initial);
+    }
     final args = (workspace.id, initial);
     final state = ref.watch(churchControllerProvider(args));
     final actions = ref.read(churchControllerProvider(args).notifier);

@@ -77,7 +77,37 @@ abstract class _WorkspacePlanActions extends ConsumerState<_WorkspaceSections> {
   LocalWorkspace get workspace => widget.workspace;
   LocalWorkspaces get directory => ref.read(localWorkspacesProvider.notifier);
 
+  /// Live Individual workspaces save through their API controller.
+  bool get _liveSpace =>
+      ref.read(environmentProvider).isLive &&
+      workspace.kind == WorkspaceKind.individual;
+
+  /// Live Family workspaces save errands and gate visitors through the
+  /// family hub.
+  bool get _liveFamily =>
+      ref.read(environmentProvider).isLive &&
+      workspace.kind == WorkspaceKind.family;
+
+  WorkspaceWriter get writer => _liveSpace
+      ? ref.read(individualSpaceProvider(workspace.id).notifier)
+      : _liveFamily
+      ? ref.read(familySpaceProvider(workspace.id).notifier)
+      : directory;
+
   Future<void> edit(WorkspaceSection section, [WorkspaceRecord? record]) async {
+    // A live invoice's lines are in its document; load them before editing
+    // so saving doesn't drop them.
+    if (_liveSpace && record != null && section == WorkspaceSection.invoices) {
+      try {
+        record = await ref
+            .read(invoiceDocumentsRepositoryProvider)
+            .open(workspace.id, record);
+      } catch (_) {
+        if (mounted) designToast(context, context.tr('workspaces.try_again'));
+        return;
+      }
+      if (!mounted) return;
+    }
     final changed = await editWorkspaceRecord(
       context,
       workspace,
@@ -87,7 +117,7 @@ abstract class _WorkspacePlanActions extends ConsumerState<_WorkspaceSections> {
     if (!mounted || changed == null) return;
     await saveWorkspaceChange(
       context,
-      () => directory.saveRecord(
+      () => writer.saveRecord(
         workspace.id,
         changed.record,
         alsoAssignTo: changed.others,
@@ -100,7 +130,7 @@ abstract class _WorkspacePlanActions extends ConsumerState<_WorkspaceSections> {
     WorkspaceRecord Function(WorkspaceRecord) change,
   ) => saveWorkspaceChange(
     context,
-    () => directory.updateRecord(workspace.id, item.id, change),
+    () => writer.updateRecord(workspace.id, item.id, change),
   );
 
   Future<void> recordPayment(WorkspaceRecord item) async {
@@ -112,7 +142,7 @@ abstract class _WorkspacePlanActions extends ConsumerState<_WorkspaceSections> {
     if (!mounted || amount == null) return;
     await saveWorkspaceChange(
       context,
-      () => directory.recordPayment(workspace.id, item.id, amount),
+      () => writer.recordPayment(workspace.id, item.id, amount),
     );
   }
 
@@ -146,7 +176,7 @@ abstract class _WorkspacePlanActions extends ConsumerState<_WorkspaceSections> {
     if (mounted && confirmed == true) {
       await saveWorkspaceChange(
         context,
-        () => directory.removeRecord(workspace.id, item.id),
+        () => writer.removeRecord(workspace.id, item.id),
       );
     }
   }
@@ -157,18 +187,36 @@ abstract class _WorkspacePlanActions extends ConsumerState<_WorkspaceSections> {
       title: item.title,
       builder: (context) => Consumer(
         builder: (context, ref, _) {
-          final current = ref
-              .watch(localWorkspacesProvider)
-              .asData
-              ?.value
-              .active
-              ?.records
-              .where((r) => r.id == item.id)
-              .firstOrNull;
+          final records = _liveSpace
+              ? ref.watch(individualSpaceProvider(workspace.id)).value?.records
+              : _liveFamily
+              ? ref
+                    .watch(familySpaceProvider(workspace.id))
+                    .value
+                    ?.space
+                    .records
+              : ref
+                    .watch(localWorkspacesProvider)
+                    .asData
+                    ?.value
+                    .active
+                    ?.records;
+          final current = records?.where((r) => r.id == item.id).firstOrNull;
           if (current == null) return const SizedBox.shrink();
+          final pending =
+              _liveSpace && current.section == WorkspaceSection.invoices
+              ? ref.watch(invoiceRecoveryProvider(workspace.id)).value
+              : null;
+          final draft = pending?[item.id];
           return WorkspaceRecordDetails(
             workspaceId: workspace.id,
             record: current,
+            documentRecovery: draft == null
+                ? null
+                : InvoiceDocumentRecoveryCard(
+                    workspaceId: workspace.id,
+                    record: draft,
+                  ),
             onAction: (action) => Navigator.pop(context, action),
             onTodo: (name) => update(
               current,

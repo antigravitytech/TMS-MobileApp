@@ -36,6 +36,12 @@ const _business = <(String, List<_Tool>)>[
     'more.tools.personal',
     [
       (
+        'more.tools.calendar',
+        TmsIcons.calendar,
+        DesignColor.teal,
+        TmsRoute.calendar,
+      ),
+      (
         'more.tools.journal',
         TmsIcons.note,
         DesignColor.purple,
@@ -118,6 +124,12 @@ const _family = <(String, List<_Tool>)>[
         TmsIcons.badge,
         DesignColor.amber,
         TmsRoute.visitors,
+      ),
+      (
+        'more.tools.calendar',
+        TmsIcons.calendar,
+        DesignColor.teal,
+        TmsRoute.calendar,
       ),
       (
         'more.tools.journal',
@@ -229,6 +241,12 @@ const _individual = <(String, List<_Tool>)>[
         TmsRoute.performance,
       ),
       (
+        'more.tools.calendar',
+        TmsIcons.calendar,
+        DesignColor.teal,
+        TmsRoute.calendar,
+      ),
+      (
         'more.tools.journal',
         TmsIcons.note,
         DesignColor.purple,
@@ -295,6 +313,12 @@ const _special = <(String, List<_Tool>)>[
         TmsIcons.badge,
         DesignColor.amber,
         TmsRoute.visitors,
+      ),
+      (
+        'more.tools.calendar',
+        TmsIcons.calendar,
+        DesignColor.teal,
+        TmsRoute.calendar,
       ),
       (
         'more.tools.journal',

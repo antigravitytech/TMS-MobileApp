@@ -4,9 +4,10 @@ import 'package:flutter/material.dart';
 import '../../../../router/tms_routes.dart';
 import '../../../../shared/design/design_tokens.dart';
 import '../../../../shared/design/design_widgets.dart';
-import '../../../individual/presentation/widgets/individual_home_widgets.dart';
 import '../../../../shared/kit/kit.dart';
 import '../../../../shared/kit/kit_visuals.dart';
+
+export 'special_kpi_grid.dart';
 
 /// Text colours on the indigo `.hero`.
 const specialLight = Color(0xfff3f5fe);
@@ -126,47 +127,6 @@ class SpecialCountdownHero extends StatelessWidget {
 }
 
 /// One Overview card: value, label, icon tint and what tapping does.
-typedef SpecialKpi = (
-  String value,
-  String label,
-  IconData icon,
-  Color? color,
-  VoidCallback onTap,
-);
-
-/// Two-column grid of `.kpi` cards with equal heights per row.
-class SpecialKpiGrid extends StatelessWidget {
-  const SpecialKpiGrid(this.cards, {super.key});
-  final List<SpecialKpi> cards;
-  @override
-  Widget build(BuildContext c) => Column(
-    spacing: 10,
-    children: [
-      for (var i = 0; i < cards.length; i += 2)
-        IntrinsicHeight(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: 10,
-            children: [
-              for (final (value, label, icon, color, onTap)
-                  in cards.skip(i).take(2))
-                Expanded(
-                  child: IndividualKpi(
-                    icon: icon,
-                    color: color,
-                    value: value,
-                    label: label,
-                    onTap: onTap,
-                  ),
-                ),
-              if (i + 1 >= cards.length) const Expanded(child: SizedBox()),
-            ],
-          ),
-        ),
-    ],
-  );
-}
-
 /// "N of M sent today's summary" with faces and a Reports button.
 /// Demo workspaces only: nothing tracks daily summaries yet.
 class SpecialWorkersCard extends StatelessWidget {

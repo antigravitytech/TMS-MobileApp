@@ -1,4 +1,5 @@
 import 'package:easy_localization/easy_localization.dart';
+import '../../../../shared/widgets/tms_chip.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -57,8 +58,8 @@ class WorkspaceActivity extends ConsumerWidget {
             runSpacing: 8,
             children: [
               for (final kind in actions)
-                DesignPill(
-                  context.tr('workspaces.entry.action.${kind.name}'),
+                TmsChip(
+                  label: context.tr('workspaces.entry.action.${kind.name}'),
                   icon: TmsIcons.add,
                   onTap: () => add(context, ref, kind),
                 ),

@@ -109,13 +109,14 @@ class KitTick extends StatelessWidget {
   });
   final bool on;
   final String label;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
 
   /// 30px in lists, 44px on the kid's chore cards.
   final double size;
   @override
   Widget build(BuildContext c) => Semantics(
     button: true,
+    enabled: onTap != null,
     toggled: on,
     label: label,
     child: GestureDetector(

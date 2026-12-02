@@ -1,6 +1,6 @@
 part of 'design_widgets.dart';
 
-class DesignTabs extends StatelessWidget {
+class DesignTabs extends ConsumerWidget {
   const DesignTabs({
     super.key,
     required this.active,
@@ -15,12 +15,12 @@ class DesignTabs extends StatelessWidget {
   static const companyTabs = <DesignTab>[
     (TmsRoute.home, 'common.home', TmsIcons.dashboard, 0),
     (TmsRoute.tasks, 'navigation.my_tasks', TmsIcons.checkSquare, 0),
-    (TmsRoute.chat, 'common.chat', TmsIcons.chat, 11),
-    (TmsRoute.approvals, 'navigation.approvals', TmsIcons.checkCircle, 3),
+    (TmsRoute.chat, 'common.chat', TmsIcons.chat, 0),
+    (TmsRoute.approvals, 'navigation.approvals', TmsIcons.checkCircle, 0),
     (TmsRoute.more, 'common.more', TmsIcons.more, 0),
   ];
   @override
-  Widget build(BuildContext context) => Material(
+  Widget build(BuildContext context, WidgetRef ref) => Material(
     color: context.dark ? const Color(0xff12131e) : Colors.white,
     child: SafeArea(
       top: false,
@@ -30,95 +30,97 @@ class DesignTabs extends StatelessWidget {
           constraints: const BoxConstraints(maxWidth: 560),
           child: Row(
             children: [
-              for (final (route, label, icon, badge) in items)
-                Expanded(
-                  child: Semantics(
-                    selected:
-                        (route == active &&
-                        (activeLabel == null || activeLabel == label)),
-                    button: true,
-                    child: InkWell(
-                      onTap: () {
-                        if (onSelect != null) {
-                          onSelect!((route, label, icon, badge));
-                        } else {
-                          route.open(context);
-                        }
-                      },
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 7),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Stack(
-                              clipBehavior: Clip.none,
-                              children: [
-                                _TabGlyph(
-                                  key: ValueKey((
-                                    route,
-                                    (route == active &&
+              for (final (route, label, icon, own) in items)
+                if ((ref.watch(navigationBadgeProvider(route)) ?? own)
+                    case final badge)
+                  Expanded(
+                    child: Semantics(
+                      selected:
+                          (route == active &&
+                          (activeLabel == null || activeLabel == label)),
+                      button: true,
+                      child: InkWell(
+                        onTap: () {
+                          if (onSelect != null) {
+                            onSelect!((route, label, icon, badge));
+                          } else {
+                            route.open(context);
+                          }
+                        },
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 7),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Stack(
+                                clipBehavior: Clip.none,
+                                children: [
+                                  _TabGlyph(
+                                    key: ValueKey((
+                                      route,
+                                      (route == active &&
+                                          (activeLabel == null ||
+                                              activeLabel == label)),
+                                    )),
+                                    icon: icon,
+                                    active:
+                                        (route == active &&
                                         (activeLabel == null ||
                                             activeLabel == label)),
-                                  )),
-                                  icon: icon,
-                                  active:
-                                      (route == active &&
-                                      (activeLabel == null ||
-                                          activeLabel == label)),
-                                ),
-                                if (badge > 0)
-                                  Positioned(
-                                    top: -2,
-                                    right: 1,
-                                    child: Badge(
-                                      label: Text('$badge'),
-                                      backgroundColor: route == TmsRoute.chat
-                                          ? DesignColor.red
-                                          : DesignColor.amber,
-                                      textColor: DesignColor.ink,
-                                    ),
                                   ),
-                              ],
-                            ),
-                            const SizedBox(height: 3),
-                            Text(
-                              context.tr(label),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                fontSize: 11,
-                                fontWeight: FontWeight.w600,
-                                color:
+                                  if (badge > 0)
+                                    Positioned(
+                                      top: -2,
+                                      right: 1,
+                                      child: Badge(
+                                        label: Text('$badge'),
+                                        backgroundColor: route == TmsRoute.chat
+                                            ? DesignColor.red
+                                            : DesignColor.amber,
+                                        textColor: DesignColor.ink,
+                                      ),
+                                    ),
+                                ],
+                              ),
+                              const SizedBox(height: 3),
+                              Text(
+                                context.tr(label),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w600,
+                                  color:
+                                      (route == active &&
+                                          (activeLabel == null ||
+                                              activeLabel == label))
+                                      ? context.foreground
+                                      : context.muted,
+                                ),
+                              ),
+                              const SizedBox(height: 3),
+                              AnimatedOpacity(
+                                duration: DesignMotion.duration(
+                                  context,
+                                  DesignMotion.fast,
+                                ),
+                                opacity:
                                     (route == active &&
                                         (activeLabel == null ||
                                             activeLabel == label))
-                                    ? context.foreground
-                                    : context.muted,
+                                    ? 1
+                                    : 0,
+                                child: CircleAvatar(
+                                  radius: 2.5,
+                                  backgroundColor: context.lavender,
+                                ),
                               ),
-                            ),
-                            const SizedBox(height: 3),
-                            AnimatedOpacity(
-                              duration: DesignMotion.duration(
-                                context,
-                                DesignMotion.fast,
-                              ),
-                              opacity:
-                                  (route == active &&
-                                      (activeLabel == null ||
-                                          activeLabel == label))
-                                  ? 1
-                                  : 0,
-                              child: CircleAvatar(
-                                radius: 2.5,
-                                backgroundColor: context.lavender,
-                              ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
                       ),
                     ),
                   ),
-                ),
             ],
           ),
         ),

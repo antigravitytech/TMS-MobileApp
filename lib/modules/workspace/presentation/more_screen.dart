@@ -1,25 +1,54 @@
 import 'package:easy_localization/easy_localization.dart';
+import '../../../shared/widgets/tms_chip.dart';
+import '../../authentication/presentation/widgets/sign_out.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../router/dashboard_tabs.dart';
 import '../../../router/tms_routes.dart';
 import '../../../shared/design/design_tokens.dart';
 import '../../../shared/design/design_widgets.dart';
 import '../application/local_workspaces.dart';
 import '../application/workspace_preview.dart';
 import '../../../shared/kit/kit.dart';
-import 'widgets/workspace_picker.dart';
 import 'workspace_tools.dart';
 import '../domain/workspace_kind.dart';
 import 'widgets/workspace_ui.dart';
 import '../../../shared/design/tms_icons.dart';
+import '../../../core/config/environment.dart';
+import '../../../l10n/network_failure_localization.dart';
+import '../../authentication/application/account_session.dart';
+import '../../authentication/domain/account.dart';
+import '../../authentication/presentation/account_screen.dart';
+import '../../home/application/live_home.dart';
+import '../../family/data/kid_home_data.dart';
+import '../../home/data/live_space_projection.dart';
+import '../../notifications/application/live_notifications.dart';
+import '../../profile/application/profile_controller.dart';
+import '../../profile/presentation/widgets/presence_labels.dart';
+
+part 'widgets/more_live.dart';
 
 class MoreScreen extends ConsumerWidget {
   const MoreScreen({super.key});
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final state = ref.watch(workspacePreviewProvider);
-    final workspace = ref.watch(localWorkspacesProvider).asData?.value.active;
+  Widget build(BuildContext context, WidgetRef ref) => DashboardTabRefresh(
+    onReturn: () => _refreshMore(ref),
+    child: _buildPage(context, ref),
+  );
+
+  Widget _buildPage(BuildContext context, WidgetRef ref) {
+    // final state = ref.watch(workspacePreviewProvider);
+    final live = ref.watch(environmentProvider).isLive;
+    final active = live ? ref.watch(activeLiveWorkspaceProvider) : null;
+    if (live && active == null) return const AccountScreen();
+    final me = _moreHeader(ref, live);
+    final workspace = live
+        ? (active != null &&
+                  (active.kind == 'individual' || active.kind == 'family')
+              ? liveWorkspaceShell(active)
+              : null)
+        : ref.watch(localWorkspacesProvider).asData?.value.active;
     final head = workspace?.kind == WorkspaceKind.family
         ? workspace!
               .items(WorkspaceSection.household)
@@ -27,6 +56,8 @@ class MoreScreen extends ConsumerWidget {
               .firstOrNull
         : null;
     final headFace = head == null ? null : kitPerson(head.title);
+    final family = workspace?.kind == WorkspaceKind.family;
+    final familyRole = live && family ? _moreFamilyRole(ref, active!) : null;
     final solo = workspace?.kind == WorkspaceKind.individual;
     final church = workspace?.kind == WorkspaceKind.church;
     final alumni = workspace?.kind == WorkspaceKind.alumni;
@@ -35,23 +66,23 @@ class MoreScreen extends ConsumerWidget {
     final committee = workspace?.kind == WorkspaceKind.committee;
     final club = workspace?.kind == WorkspaceKind.club;
     // Family and Individual workspaces show the prototype's logo card.
-    final logoColor = head != null
-        ? DesignColor.teal
-        : solo
-        ? KitColor.avatar(5)
-        : church
-        ? KitColor.avatar(1)
-        : alumni
-        ? KitColor.avatar(2)
-        : estate
-        ? KitColor.avatar(3)
-        : event
-        ? KitColor.avatar(4)
-        : committee
-        ? KitColor.avatar(7)
-        : club
-        ? KitColor.avatar(6)
-        : null;
+    // final logoColor = family
+    //     ? DesignColor.teal
+    //     : solo
+    //     ? KitColor.avatar(5)
+    //     : church
+    //     ? KitColor.avatar(1)
+    //     : alumni
+    //     ? KitColor.avatar(2)
+    //     : estate
+    //     ? KitColor.avatar(3)
+    //     : event
+    //     ? KitColor.avatar(4)
+    //     : committee
+    //     ? KitColor.avatar(7)
+    //     : club
+    //     ? KitColor.avatar(6)
+    //     : null;
     Widget online(Widget avatar) => Stack(
       clipBehavior: Clip.none,
       children: [
@@ -97,12 +128,14 @@ class MoreScreen extends ConsumerWidget {
                 committee ||
                 club)
               DesignTile(
-                title: '${state.firstName} ${state.lastName}',
-                subtitle:
-                    '${state.jobTitle} · ${workspaceName(context, workspace!)}',
+                title: me.name,
+                subtitle: [
+                  me.job,
+                  workspaceName(context, workspace!),
+                ].where((value) => value.isNotEmpty).join(' · '),
                 leading: online(
                   DesignAvatar(
-                    kitPerson('${state.firstName} ${state.lastName}').$1,
+                    kitPerson(me.name).$1,
                     size: 52,
                     color: KitColor.avatar(solo ? 5 : 2),
                   ),
@@ -111,72 +144,104 @@ class MoreScreen extends ConsumerWidget {
               )
             else
               DesignTile(
-                title: '${state.firstName} ${state.lastName}',
-                subtitle: '${state.jobTitle} · ${context.tr(state.status)}',
-                leading: const DesignAvatar('CO', size: 48),
+                title: me.name,
+                subtitle: [
+                  me.job,
+                  if (me.statusKey case final key?) context.tr(key),
+                ].where((s) => s.isNotEmpty).join(' · '),
+                leading: DesignAvatar(kitPerson(me.name).$1, size: 48),
                 onTap: () => TmsRoute.profile.open(context),
               ),
           ],
         ),
+        // DesignSection(
+        //   children: [
+        //     if (logoColor != null)
+        //       _FamilyWorkspaceTile(
+        //         name: workspaceName(context, workspace!),
+        //         label: context.tr(
+        //           solo
+        //               ? 'more.individual_workspace'
+        //               : church
+        //               ? 'more.church_workspace'
+        //               : alumni
+        //               ? 'more.alumni_workspace'
+        //               : estate
+        //               ? 'more.estate_workspace'
+        //               : event
+        //               ? 'more.event_workspace'
+        //               : committee
+        //               ? 'more.committee_workspace'
+        //               : club
+        //               ? 'more.club_workspace'
+        //               : 'more.family_workspace',
+        //         ),
+        //         color: logoColor,
+        //         onSwitch: () => live
+        //             ? _switchLiveWorkspace(context, ref)
+        //             : showWorkspacePicker(
+        //                 context,
+        //                 ref,
+        //                 state.workspace,
+        //                 returnHome: true,
+        //               ),
+        //       )
+        //     else
+        //       DesignTile(
+        //         title: workspace == null
+        //             ? me.workspace
+        //             : workspaceName(context, workspace),
+        //         subtitle: workspace == null
+        //             ? context.tr('more.workspace')
+        //             : workspace.kind.label(context),
+        //         leading: workspace == null
+        //             ? DesignAvatar(
+        //                 kitPerson(me.workspace).$1,
+        //                 color: DesignColor.teal,
+        //               )
+        //             : head != null
+        //             ? _Logo(workspaceName(context, workspace))
+        //             : null,
+        //         icon: head != null ? null : workspace?.kind.icon,
+        //         trailing: TextButton(
+        //           onPressed: () => live
+        //               ? _switchLiveWorkspace(context, ref)
+        //               : showWorkspacePicker(
+        //                   context,
+        //                   ref,
+        //                   state.workspace,
+        //                   returnHome: true,
+        //                 ),
+        //           child: Text(context.tr('more.switch')),
+        //         ),
+        //       ),
+        //   ],
+        // ),
+        if (!live || !family || familyRole == FamilyHomeRole.parent)
+          WorkspaceTools(
+            kind: workspace?.kind ?? WorkspaceKind.business,
+            live: live,
+          )
+        else if (familyRole == FamilyHomeRole.child)
+          DesignTile(
+            title: context.tr('kid_home.title'),
+            icon: TmsIcons.smile,
+            onTap: () => TmsRoute.kidHome.open(context),
+          ),
         DesignSection(
           children: [
-            if (logoColor != null)
-              _FamilyWorkspaceTile(
-                name: workspaceName(context, workspace!),
-                label: context.tr(
-                  solo
-                      ? 'more.individual_workspace'
-                      : church
-                      ? 'more.church_workspace'
-                      : alumni
-                      ? 'more.alumni_workspace'
-                      : estate
-                      ? 'more.estate_workspace'
-                      : event
-                      ? 'more.event_workspace'
-                      : committee
-                      ? 'more.committee_workspace'
-                      : club
-                      ? 'more.club_workspace'
-                      : 'more.family_workspace',
-                ),
-                color: logoColor,
-                onSwitch: () => showWorkspacePicker(
-                  context,
-                  ref,
-                  state.workspace,
-                  returnHome: true,
-                ),
-              )
-            else
+            // Pending and rejected workspaces, and email verification, are on
+            // the Account screen; the switcher lists approved ones only.
+            if (live)
               DesignTile(
-                title: workspace == null
-                    ? state.workspace
-                    : workspaceName(context, workspace),
-                subtitle: workspace == null
-                    ? context.tr('more.workspace')
-                    : workspace.kind.label(context),
-                leading: workspace == null
-                    ? const DesignAvatar('AG', color: DesignColor.teal)
-                    : head != null
-                    ? _Logo(workspaceName(context, workspace))
-                    : null,
-                icon: head != null ? null : workspace?.kind.icon,
-                trailing: TextButton(
-                  onPressed: () => showWorkspacePicker(
-                    context,
-                    ref,
-                    state.workspace,
-                    returnHome: true,
-                  ),
-                  child: Text(context.tr('more.switch')),
-                ),
+                title: context.tr('more.account_workspaces'),
+                subtitle: switch (pendingWorkspaces(ref)) {
+                  0 => null,
+                  final n => context.plural('more.pending_workspaces', n),
+                },
+                icon: TmsIcons.person,
+                onTap: () => TmsRoute.account.open(context),
               ),
-          ],
-        ),
-        WorkspaceTools(kind: workspace?.kind ?? WorkspaceKind.business),
-        DesignSection(
-          children: [
             DesignTile(
               title: context.tr('common.settings'),
               icon: TmsIcons.settings,
@@ -185,16 +250,14 @@ class MoreScreen extends ConsumerWidget {
             DesignTile(
               title: context.tr('common.notifications'),
               icon: TmsIcons.notifications,
-              trailing: DesignPill(
-                (6 - state.readNotifications.length).toString(),
-              ),
+              trailing: me.unread > 0 ? TmsChip(label: '${me.unread}') : null,
               onTap: () => TmsRoute.notifications.open(context),
             ),
             DesignTile(
               title: context.tr('common.sign_out'),
               icon: TmsIcons.logout,
               color: DesignColor.rose,
-              onTap: () => TmsRoute.welcome.reset(context),
+              onTap: () => confirmSignOut(context, ref),
             ),
           ],
         ),
@@ -206,6 +269,7 @@ class MoreScreen extends ConsumerWidget {
 
 /// Square workspace logo with initials (`.ws-logo`).
 class _Logo extends StatelessWidget {
+  // ignore: unused_element_parameter
   const _Logo(this.name, {this.color = DesignColor.teal});
   final String name;
   final Color color;
@@ -236,53 +300,53 @@ class _Logo extends StatelessWidget {
 }
 
 /// Family workspace card: logo, "Family workspace" above the name, Switch.
-class _FamilyWorkspaceTile extends StatelessWidget {
-  const _FamilyWorkspaceTile({
-    required this.name,
-    required this.label,
-    required this.color,
-    required this.onSwitch,
-  });
-  final String name, label;
-  final Color color;
-  final VoidCallback onSwitch;
-  @override
-  Widget build(BuildContext context) => InkWell(
-    onTap: onSwitch,
-    child: Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-      child: Row(
-        spacing: 12,
-        children: [
-          _Logo(name, color: color),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  label,
-                  style: TextStyle(fontSize: 12, color: context.muted),
-                ),
-                Text(
-                  name,
-                  style: const TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          Text(
-            context.tr('more.switch'),
-            style: TextStyle(
-              fontSize: 13.5,
-              fontWeight: FontWeight.w600,
-              color: context.lavender,
-            ),
-          ),
-        ],
-      ),
-    ),
-  );
-}
+// class _FamilyWorkspaceTile extends StatelessWidget {
+//   const _FamilyWorkspaceTile({
+//     required this.name,
+//     required this.label,
+//     required this.color,
+//     required this.onSwitch,
+//   });
+//   final String name, label;
+//   final Color color;
+//   final VoidCallback onSwitch;
+//   @override
+//   Widget build(BuildContext context) => InkWell(
+//     onTap: onSwitch,
+//     child: Padding(
+//       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+//       child: Row(
+//         spacing: 12,
+//         children: [
+//           _Logo(name, color: color),
+//           Expanded(
+//             child: Column(
+//               crossAxisAlignment: CrossAxisAlignment.start,
+//               children: [
+//                 Text(
+//                   label,
+//                   style: TextStyle(fontSize: 12, color: context.muted),
+//                 ),
+//                 Text(
+//                   name,
+//                   style: const TextStyle(
+//                     fontSize: 15,
+//                     fontWeight: FontWeight.w600,
+//                   ),
+//                 ),
+//               ],
+//             ),
+//           ),
+//           Text(
+//             context.tr('more.switch'),
+//             style: TextStyle(
+//               fontSize: 13.5,
+//               fontWeight: FontWeight.w600,
+//               color: context.lavender,
+//             ),
+//           ),
+//         ],
+//       ),
+//     ),
+//   );
+// }

@@ -1,17 +1,14 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 
-import '../../../../router/tms_routes.dart';
 import '../../../../shared/design/design_tokens.dart';
 import '../../../../shared/design/design_widgets.dart';
 import '../../../../shared/design/tms_icons.dart';
 import '../../../workspace/domain/local_workspace.dart';
-import '../../../workspace/domain/workspace_kind.dart';
-import '../../../../shared/kit/kit_controls.dart';
 import '../../../../shared/kit/kit.dart';
 import '../../../../shared/kit/kit_visuals.dart';
-import '../../../workspace/presentation/widgets/workspace_ui.dart';
 import '../../application/clients_controller.dart';
+import '../../domain/project_sharing.dart';
 
 /// Status pill colour for a client or proposal stage.
 Color stageColor(BuildContext c, String stage) => switch (stage) {
@@ -21,8 +18,8 @@ Color stageColor(BuildContext c, String stage) => switch (stage) {
   _ => c.muted,
 };
 
-(String, Color) clientFace(WorkspaceRecord client) {
-  final avatar = int.tryParse(client.fields['avatar'] ?? '');
+(String, Color) clientFace(ClientDirectoryEntry client) {
+  final avatar = int.tryParse(client.record?.fields['avatar'] ?? '');
   final (initials, color) = kitPerson(client.title);
   return (initials, avatar == null ? color : KitColor.avatar(avatar));
 }
@@ -30,7 +27,7 @@ Color stageColor(BuildContext c, String stage) => switch (stage) {
 /// `.cl` row: avatar, name, what they hired you for, stage.
 class ClientRow extends StatelessWidget {
   const ClientRow({super.key, required this.client, required this.onTap});
-  final WorkspaceRecord client;
+  final ClientDirectoryEntry client;
   final VoidCallback onTap;
   @override
   Widget build(BuildContext c) {
@@ -78,7 +75,8 @@ class ClientRow extends StatelessWidget {
 
 /// "What a client sees" card.
 class ClientSeesCard extends StatelessWidget {
-  const ClientSeesCard({super.key});
+  const ClientSeesCard({super.key, this.live = false});
+  final bool live;
   @override
   Widget build(BuildContext c) => KitCard(
     color: c.dark ? const Color(0xff2a2846) : null,
@@ -123,7 +121,11 @@ class ClientSeesCard extends StatelessWidget {
         ),
         const SizedBox(height: 10),
         Text(
-          c.tr('individual.sees_note'),
+          c.tr(
+            live
+                ? 'individual.sharing.client_sees_note'
+                : 'individual.sees_note',
+          ),
           style: TextStyle(fontSize: 12, color: c.muted),
         ),
       ],
@@ -149,7 +151,7 @@ class ProposalCard extends StatelessWidget {
     final day = date == null
         ? ''
         : DateFormat.MMMEd(c.locale.toString()).format(date);
-    final meta = stage == 'accepted'
+    final meta = stage == 'accepted' && day.isNotEmpty
         ? c.tr('individual.accepted_on', namedArgs: {'date': day})
         : [
             if ((proposal.fields['meta'] ?? '').isNotEmpty)
@@ -232,94 +234,3 @@ class ProposalCard extends StatelessWidget {
     );
   }
 }
-
-/// Client sheet: stage picker, then Invoices or Message.
-Future<void> showClientSheet(
-  BuildContext context, {
-  required WorkspaceRecord client,
-  required ValueChanged<String> onStage,
-}) => designSheet<void>(
-  context,
-  title: '',
-  builder: (sheet) {
-    var stage = client.stage;
-    final (initials, color) = clientFace(client);
-    return StatefulBuilder(
-      builder: (sheet, set) => Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            spacing: 12,
-            children: [
-              DesignAvatar(initials, size: 52, color: color),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      client.title,
-                      style: const TextStyle(
-                        fontSize: 17,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    if (client.notes.isNotEmpty)
-                      Text(
-                        client.notes,
-                        style: TextStyle(fontSize: 13.5, color: sheet.muted),
-                      ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 16),
-          Text(
-            sheet.tr('individual.stage'),
-            style: TextStyle(
-              fontSize: 13,
-              fontWeight: FontWeight.w600,
-              color: sheet.muted,
-            ),
-          ),
-          const SizedBox(height: 8),
-          KitSegment<String>(
-            values: clientStages,
-            selected: stage,
-            label: (s) => sheet.tr('individual.stages.$s'),
-            onChanged: (s) {
-              set(() => stage = s);
-              onStage(s);
-            },
-          ),
-          const SizedBox(height: 16),
-          Row(
-            spacing: 8,
-            children: [
-              Expanded(
-                child: DesignButton(
-                  sheet.tr('workspaces.sections.invoices.title'),
-                  secondary: true,
-                  onPressed: () {
-                    Navigator.pop(sheet);
-                    WorkspaceSection.invoices.open(context);
-                  },
-                ),
-              ),
-              Expanded(
-                child: DesignButton(
-                  sheet.tr('individual.message'),
-                  color: DesignColor.purple,
-                  onPressed: () {
-                    Navigator.pop(sheet);
-                    TmsRoute.conversation.open(context);
-                  },
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  },
-);

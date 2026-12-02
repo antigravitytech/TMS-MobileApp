@@ -1,9 +1,9 @@
 import 'dart:math' as math;
 
+import '../../../../shared/widgets/tms_chip.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../shared/design/design_tokens.dart';
-import '../../../../shared/design/design_widgets.dart';
 import '../../domain/workspace_kind.dart';
 import 'workspace_ui.dart';
 
@@ -55,8 +55,8 @@ class _WorkspaceSectionRailState extends State<WorkspaceSectionRail> {
         for (final section in widget.sections)
           KeyedSubtree(
             key: section == widget.selected ? selectedKey : ValueKey(section),
-            child: DesignPill(
-              section.label(context),
+            child: TmsChip(
+              label: section.label(context),
               selected: section == widget.selected,
               icon: section.icon,
               onTap: () => widget.onChanged(section),

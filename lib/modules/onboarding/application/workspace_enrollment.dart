@@ -1,6 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/network/api_response.dart';
 import '../../authentication/application/account_session.dart';
 import '../../authentication/data/auth_repository.dart';
 import '../../authentication/domain/account.dart';
@@ -21,14 +20,16 @@ class WorkspaceEnrollment {
   final AccountSession _session;
 
   Future<void> create(WorkspaceSignup signup) async {
+    final revision = _session.revision;
     try {
       await _repository.createWorkspace(
         signup.name,
-        signup.kind.name,
+        signup.backendKind,
         signup.details,
+        subtype: signup.subtype,
       );
     } on AccountFailure catch (error) {
-      await _session.expire(error);
+      await _session.expire(error, revision: revision);
       rethrow;
     }
   }
@@ -41,15 +42,17 @@ class WorkspaceSignup {
   final WorkspaceKind kind;
   final WorkspaceSetup setup;
 
+  String? get subtype =>
+      WorkspaceKind.specials.contains(kind) ? kind.name : null;
+  String get backendKind => subtype == null ? kind.name : 'specials';
+
   Map<String, Object?> get details {
-    if (!const {
-      WorkspaceKind.business,
-      WorkspaceKind.individual,
-      WorkspaceKind.family,
-    }.contains(kind)) {
-      throw const AccountFailure(NetworkFailureType.validation);
-    }
+    final eventDate = setup.date;
     return {
+      if (subtype != null && setup.occasion.trim().isNotEmpty)
+        'event_name': setup.occasion.trim(),
+      if (subtype != null && eventDate != null)
+        'event_date': eventDate.toIso8601String().split('T').first,
       if (setup.occupation != null) 'job': setup.occupation!.name,
       if (kind == WorkspaceKind.individual) 'has_clients': setup.withClients,
       if (setup.members.isNotEmpty)
@@ -69,8 +72,24 @@ class WorkspaceSignup {
 
   Map<String, Object?> get fields => {
     'workspace_name': name,
-    'workspace_type': kind.name,
+    'workspace_type': backendKind,
+    'workspace_subtype': ?subtype,
     if (details case final setup when setup.isNotEmpty)
       'workspace_setup': setup,
   };
+}
+
+/// The workspace a new user chose during Setup, kept until "About you"
+/// creates their account with it. Business continues to the remaining
+/// profile steps; the other types go on to Building.
+final pendingSignupProvider = NotifierProvider<PendingSignup, WorkspaceSignup?>(
+  PendingSignup.new,
+);
+
+class PendingSignup extends Notifier<WorkspaceSignup?> {
+  @override
+  WorkspaceSignup? build() => null;
+
+  void hold(WorkspaceSignup signup) => state = signup;
+  void clear() => state = null;
 }

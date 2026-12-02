@@ -1,0 +1,331 @@
+{
+  "chat": {
+    "send": "Nọ",
+    "labels": {
+      "tasks": "Utom",
+      "submitted": "Ọnọ",
+      "team": "Otu",
+      "in_progress": "Ke edinam"
+    },
+    "people": "Owo",
+    "tasks": "Utom",
+    "priority": {
+      "medium": "Ufọt",
+      "high": "Ọkọn",
+      "critical": "Akamba",
+      "low": "Ọsụhọde"
+    },
+    "actions": {
+      "save": "Nịm"
+    },
+    "details": {
+      "notify": "Etop",
+      "files": "Fayil"
+    },
+    "groups": {
+      "save": "Nịm",
+      "people_title": "Owo",
+      "owner": "Andinyene"
+    }
+  },
+  "common": {
+    "back": "Fiak",
+    "chat": "Nneme",
+    "completed": "Ama okụre",
+    "continue": "Ka iso",
+    "done": "Okụre",
+    "files": "Fayil",
+    "high": "Ọkọn",
+    "home": "Ufọk",
+    "in_progress": "Ke edinam",
+    "low": "Ọsụhọde",
+    "medium": "Ufọt",
+    "member": "Andibuana",
+    "more": "Efen",
+    "new_task": "Obufa utom",
+    "not_started": "Ibọrọke",
+    "notifications": "Etop",
+    "overdue": "Ini ama ebe",
+    "profile": "Profile mi",
+    "projects": "Projekt",
+    "reports": "Ripot",
+    "returned": "Afiak",
+    "search": "Yom",
+    "settings": "Saitin",
+    "sign_out": "Wọrọ",
+    "submitted": "Ọnọ",
+    "tasks": "Utom",
+    "team": "Otu",
+    "today": "Mfịn",
+    "tomorrow": "Mkpong",
+    "cancel": "Tre"
+  },
+  "files": {
+    "upload": "Dọn"
+  },
+  "more": {
+    "teams": "Otu",
+    "tools": {
+      "projects": "Projekt",
+      "teams": "Otu",
+      "files": "Fayil",
+      "reports": "Ripot",
+      "home": "Ufọk",
+      "new_task": "Obufa utom",
+      "chat": "Nneme"
+    }
+  },
+  "navigation": {
+    "approvals": "Unyịme",
+    "my_tasks": "Utom mi"
+  },
+  "notifications": {
+    "yesterday": "Mkpọñ"
+  },
+  "authentication": {
+    "sign_out": "Wọrọ"
+  },
+  "profile": {
+    "owner": "Andinyene"
+  },
+  "reports": {
+    "my_team": "Otu mi",
+    "this_month": "Ọfiọn emi",
+    "this_week": "Urua emi"
+  },
+  "search": {
+    "people": "Owo",
+    "cancel": "Tre"
+  },
+  "settings": {
+    "account": "Akaunt"
+  },
+  "tasks": {
+    "my_tasks": "Utom mi"
+  },
+  "teams": {
+    "this_week": "Urua emi",
+    "teams": "Otu"
+  },
+  "workspaces": {
+    "cancel": "Tre",
+    "edit_record": "Nam ọfọn",
+    "save": "Nịm",
+    "sections": {
+      "tasks": {
+        "title": "Utom"
+      }
+    },
+    "status": {
+      "done": "Okụre",
+      "inProgress": "Ke edinam"
+    },
+    "overdue": "Ini ama ebe"
+  },
+  "family": {
+    "today": "Mfịn",
+    "tomorrow": "Mkpong",
+    "confirm_when_today": "Mfịn",
+    "confirm_when_tomorrow": "Mkpong"
+  },
+  "workspace_quick_add": {
+    "new_task": "Obufa utom"
+  },
+  "family_home": {
+    "quick_save": "Nịm"
+  },
+  "family_reference": {
+    "open": "Bere"
+  },
+  "school": {
+    "overdue": "Ini ama ebe",
+    "this_week": "Urua emi",
+    "group_od": "Ini ama ebe",
+    "group_wk": "Urua emi",
+    "yesterday": "Mkpọñ",
+    "add_button": "Dian"
+  },
+  "family_plans": {
+    "cancel": "Tre",
+    "status_not_started": "Ibọrọke",
+    "status_in_progress": "Ke edinam",
+    "status_returned": "Afiak",
+    "status_completed": "Okụre"
+  },
+  "shopping": {
+    "back": "Fiak",
+    "add": "Dian"
+  },
+  "chores": {
+    "dues": {
+      "today": "Mfịn",
+      "tomorrow": "Mkpong",
+      "week": "Urua emi"
+    },
+    "filters": {
+      "ip": "Ke edinam",
+      "done": "Okụre"
+    },
+    "points_tail": "Urua emi",
+    "in_progress": "Ke edinam"
+  },
+  "rewards": {
+    "kpi": {
+      "overdue": "Ini ama ebe"
+    }
+  },
+  "individual": {
+    "add": "Dian",
+    "priority": {
+      "high": "Ọkọn",
+      "low": "Ọsụhọde",
+      "med": "Ufọt"
+    },
+    "tomorrow": "Mkpong",
+    "not_started": "Ibọrọke",
+    "done": "Okụre",
+    "this_week": "Urua emi",
+    "yesterday": "Mkpọñ",
+    "sees": {
+      "files": "Fayil"
+    }
+  },
+  "church": {
+    "more": "Efen",
+    "this_month": "Ọfiọn emi",
+    "send": "Nọ",
+    "stages": {
+      "member": "Andibuana"
+    },
+    "next": {
+      "class": "Andibuana"
+    },
+    "add": "Dian",
+    "live": {
+      "member": "Andibuana"
+    }
+  },
+  "specials": {
+    "reports": "Ripot",
+    "add": "Dian"
+  },
+  "estate": {
+    "days": {
+      "today": "Mfịn",
+      "tomorrow": "Mkpong"
+    },
+    "gate": {
+      "party_size": "Owo",
+      "tomorrow": "Mkpong"
+    }
+  },
+  "event": {
+    "next": "Ke iso",
+    "live": {
+      "programme_status": {
+        "done": "Okụre"
+      }
+    }
+  },
+  "committee": {
+    "live": {
+      "cancel": "Tre"
+    },
+    "actions": {
+      "stages": {
+        "doing": "Ke edinam",
+        "done": "Okụre"
+      }
+    },
+    "save": "Nịm"
+  },
+  "calendar": {
+    "today": "Mfịn",
+    "next": "Ke iso",
+    "kinds": {
+      "task": "Utom"
+    },
+    "act": {
+      "open": "Bere"
+    },
+    "meeting": {
+      "people": "Owo"
+    },
+    "reminder": {
+      "save": "Nịm",
+      "edit": "Nam ọfọn"
+    }
+  },
+  "admin": {
+    "titles": {
+      "business": "Mbon"
+    },
+    "members": {
+      "roles": {
+        "owner": "Andinyene",
+        "member": "Andibuana"
+      },
+      "team": "Otu"
+    },
+    "bulk": {
+      "done": "Okụre"
+    }
+  },
+  "project": {
+    "tabs": {
+      "files": "Fayil",
+      "people": "Owo",
+      "reports": "Ripot"
+    },
+    "add": "Dian",
+    "del": {
+      "not_started": "Ibọrọke",
+      "in_progress": "Ke edinam",
+      "returned": "Afiak"
+    },
+    "open_item": "Bere",
+    "work": {
+      "today": "Mfịn",
+      "done": "Okụre"
+    },
+    "sheet": {
+      "owner": "Andinyene",
+      "tasks": "Utom"
+    },
+    "add_deliverable": {
+      "owner": "Andinyene"
+    },
+    "ctl": {
+      "critical": "Akamba",
+      "overdue": "Ini ama ebe",
+      "gate_status": {
+        "notStarted": "Ibọrọke"
+      },
+      "close": "Bọp"
+    }
+  },
+  "visitors": {
+    "setup": {
+      "tabs": {
+        "settings": "Saitin"
+      },
+      "desks_title": {
+        "family": "Ufọk"
+      }
+    },
+    "checkin": {
+      "range": {
+        "today": "Mfịn",
+        "yesterday": "Mkpọñ"
+      },
+      "download": "Bọ"
+    }
+  },
+  "attendance": {
+    "settings": {
+      "tab": "Saitin",
+      "add": "Dian",
+      "done": "Okụre"
+    }
+  }
+}

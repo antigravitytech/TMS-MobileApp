@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/legacy.dart';
 
 final workspacePreviewProvider = ChangeNotifierProvider<WorkspacePreview>(
@@ -34,12 +34,13 @@ class PreviewTask {
 }
 
 class WorkspacePreview extends ChangeNotifier {
-  ThemeMode theme = ThemeMode.dark;
   String workspace = 'Acme Group';
   String firstName = 'Chioma';
   String lastName = 'Okafor';
   String status = 'profile.in_a_meeting';
   String jobTitle = 'Tech Lead';
+  String department = 'Engineering';
+  String phone = '0803 120 4000';
   PreviewTask? selectedTask;
   bool birthdayDismissed = false;
   bool clockedIn = false;
@@ -51,6 +52,7 @@ class WorkspacePreview extends ChangeNotifier {
   final birthdayCards = <String>{};
   final messages = <String>[];
   final comments = <String, List<String>>{};
+  final taskAttachments = <String, List<(String, int)>>{};
   int _nextTaskNumber = 193;
   final tasks = <PreviewTask>[
     const PreviewTask(
@@ -164,11 +166,6 @@ class WorkspacePreview extends ChangeNotifier {
     orElse: () => tasks.first,
   );
 
-  void setTheme(ThemeMode value) {
-    theme = value;
-    notifyListeners();
-  }
-
   void setWorkspace(String value) {
     workspace = value;
     notifyListeners();
@@ -179,10 +176,18 @@ class WorkspacePreview extends ChangeNotifier {
     notifyListeners();
   }
 
-  void saveProfile(String first, String last, String job) {
+  void saveProfile(
+    String first,
+    String last,
+    String job, {
+    String? department,
+    String? phone,
+  }) {
     if (first.trim().isNotEmpty) firstName = first.trim();
     if (last.trim().isNotEmpty) lastName = last.trim();
     if (job.trim().isNotEmpty) jobTitle = job.trim();
+    if (department != null) this.department = department.trim();
+    if (phone != null) this.phone = phone.trim();
     notifyListeners();
   }
 
@@ -240,6 +245,11 @@ class WorkspacePreview extends ChangeNotifier {
   void setAttendance({required bool inOffice}) {
     clockedIn = inOffice;
     clockedOut = !inOffice;
+    notifyListeners();
+  }
+
+  void addTaskAttachment(String taskId, String name, int size) {
+    taskAttachments.putIfAbsent(taskId, () => []).add((name, size));
     notifyListeners();
   }
 

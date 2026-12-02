@@ -2,12 +2,16 @@ import 'package:auto_route/auto_route.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 
+import '../../../../router/dashboard_tabs.dart';
 import '../../../../router/tms_routes.dart';
 import '../../../../shared/design/design_widgets.dart';
 import '../../../../shared/design/design_tokens.dart';
 import '../../domain/local_workspace.dart';
 import '../../domain/workspace_kind.dart';
+import '../../application/workspace_writer.dart';
 import '../../../../shared/design/tms_icons.dart';
+
+export '../../domain/workspace_amount.dart';
 
 part 'workspace_navigation.dart';
 
@@ -138,13 +142,17 @@ extension WorkspaceSectionUi on WorkspaceSection {
   }.contains(this);
 
   /// Pushes the section so back returns to the caller. Pass [replace] for
-  /// tab-bar switches, which swap the current tab instead.
+  /// tab-bar switches, which select the retained section tab.
   void open(
     BuildContext context, {
     WorkspaceStatus? filter,
     String? recordId,
     bool replace = false,
   }) {
+    if (replace) {
+      selectDashboardTab(context, dashboardSectionRouteName(name));
+      return;
+    }
     final path = Uri(
       path: TmsRoute.workspacePlan.path,
       queryParameters: {
@@ -153,15 +161,7 @@ extension WorkspaceSectionUi on WorkspaceSection {
         if (filter != null) 'status': filter.name,
       },
     ).toString();
-    final router = context.router;
-    if (replace &&
-        TmsRoute.values.any(
-          (route) => route.name == router.current.name && route.isTab,
-        )) {
-      router.replacePath(path);
-    } else {
-      router.pushPath(path);
-    }
+    context.router.pushPath(path);
   }
 }
 
@@ -179,15 +179,6 @@ String workspaceAmount(BuildContext context, int kobo) => context.tr(
   },
 );
 
-int? parseWorkspaceAmount(String raw) {
-  final match = RegExp(
-    r'^(\d{1,10})(?:[.,](\d{1,2}))?$',
-  ).firstMatch(raw.trim());
-  if (match == null) return null;
-  return int.parse(match[1]!) * 100 +
-      int.parse((match[2] ?? '').padRight(2, '0'));
-}
-
 Future<bool> saveWorkspaceChange(
   BuildContext context,
   Future<void> Function() action,
@@ -199,11 +190,11 @@ Future<bool> saveWorkspaceChange(
     if (context.mounted) {
       designToast(
         context,
-        context.tr(
-          error is PointsAlreadySpent
-              ? 'workspaces.points_spent'
-              : 'workspaces.save_failed',
-        ),
+        context.tr(switch (error) {
+          PointsAlreadySpent() => 'workspaces.points_spent',
+          WorkspaceChangeUnavailable() => 'workspaces.change_unavailable',
+          _ => 'workspaces.save_failed',
+        }),
       );
     }
     return false;

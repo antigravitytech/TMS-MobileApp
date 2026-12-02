@@ -1,0 +1,331 @@
+{
+  "chat": {
+    "send": "Je",
+    "labels": {
+      "tasks": "Ọle",
+      "submitted": "A je",
+      "team": "Ọkpa",
+      "in_progress": "Ọ dẹ ọle"
+    },
+    "people": "Ọnya",
+    "tasks": "Ọle",
+    "priority": {
+      "medium": "Ọ yọ",
+      "high": "Ọ dụ",
+      "critical": "Ọ dụ hiẹ",
+      "low": "Ọ kẹ"
+    },
+    "actions": {
+      "save": "Gbo"
+    },
+    "details": {
+      "notify": "Ihi",
+      "files": "Fayil"
+    },
+    "groups": {
+      "save": "Gbo",
+      "people_title": "Ọnya",
+      "owner": "Onye ọ"
+    }
+  },
+  "common": {
+    "back": "Che",
+    "chat": "Iyo",
+    "completed": "Ọ gu",
+    "continue": "Gbe",
+    "done": "Gu",
+    "files": "Fayil",
+    "high": "Ọ dụ",
+    "home": "Oyi",
+    "in_progress": "Ọ dẹ ọle",
+    "low": "Ọ kẹ",
+    "medium": "Ọ yọ",
+    "member": "Ọnya ọkpa",
+    "more": "Ọkpọ",
+    "new_task": "Ọle ọhẹ",
+    "not_started": "A ka hie",
+    "notifications": "Ihi",
+    "overdue": "Ẹhị gu",
+    "profile": "Profile mi",
+    "projects": "Projekt",
+    "reports": "Ripoti",
+    "returned": "A che",
+    "search": "Wẹ",
+    "settings": "Saitin",
+    "sign_out": "Che",
+    "submitted": "A je",
+    "tasks": "Ọle",
+    "team": "Ọkpa",
+    "today": "Ọnu",
+    "tomorrow": "Ọchẹ",
+    "cancel": "Ma"
+  },
+  "files": {
+    "upload": "Ta"
+  },
+  "more": {
+    "teams": "Ọkpa",
+    "tools": {
+      "projects": "Projekt",
+      "teams": "Ọkpa",
+      "files": "Fayil",
+      "reports": "Ripoti",
+      "home": "Oyi",
+      "new_task": "Ọle ọhẹ",
+      "chat": "Iyo"
+    }
+  },
+  "navigation": {
+    "approvals": "Ọbị",
+    "my_tasks": "Ọle mi"
+  },
+  "notifications": {
+    "yesterday": "Ọnụ hụ"
+  },
+  "authentication": {
+    "sign_out": "Che"
+  },
+  "profile": {
+    "owner": "Onye ọ"
+  },
+  "reports": {
+    "my_team": "Ọkpa mi",
+    "this_month": "Ọwọ ọnu",
+    "this_week": "Ọse ọnu"
+  },
+  "search": {
+    "people": "Ọnya",
+    "cancel": "Ma"
+  },
+  "settings": {
+    "account": "Akaunt"
+  },
+  "tasks": {
+    "my_tasks": "Ọle mi"
+  },
+  "teams": {
+    "this_week": "Ọse ọnu",
+    "teams": "Ọkpa"
+  },
+  "workspaces": {
+    "cancel": "Ma",
+    "edit_record": "Gba",
+    "save": "Gbo",
+    "sections": {
+      "tasks": {
+        "title": "Ọle"
+      }
+    },
+    "status": {
+      "done": "Gu",
+      "inProgress": "Ọ dẹ ọle"
+    },
+    "overdue": "Ẹhị gu"
+  },
+  "family": {
+    "today": "Ọnu",
+    "tomorrow": "Ọchẹ",
+    "confirm_when_today": "Ọnu",
+    "confirm_when_tomorrow": "Ọchẹ"
+  },
+  "workspace_quick_add": {
+    "new_task": "Ọle ọhẹ"
+  },
+  "family_home": {
+    "quick_save": "Gbo"
+  },
+  "family_reference": {
+    "open": "Ho"
+  },
+  "school": {
+    "overdue": "Ẹhị gu",
+    "this_week": "Ọse ọnu",
+    "group_od": "Ẹhị gu",
+    "group_wk": "Ọse ọnu",
+    "yesterday": "Ọnụ hụ",
+    "add_button": "Ta"
+  },
+  "family_plans": {
+    "cancel": "Ma",
+    "status_not_started": "A ka hie",
+    "status_in_progress": "Ọ dẹ ọle",
+    "status_returned": "A che",
+    "status_completed": "Gu"
+  },
+  "shopping": {
+    "back": "Che",
+    "add": "Ta"
+  },
+  "chores": {
+    "dues": {
+      "today": "Ọnu",
+      "tomorrow": "Ọchẹ",
+      "week": "Ọse ọnu"
+    },
+    "filters": {
+      "ip": "Ọ dẹ ọle",
+      "done": "Gu"
+    },
+    "points_tail": "Ọse ọnu",
+    "in_progress": "Ọ dẹ ọle"
+  },
+  "rewards": {
+    "kpi": {
+      "overdue": "Ẹhị gu"
+    }
+  },
+  "individual": {
+    "add": "Ta",
+    "priority": {
+      "high": "Ọ dụ",
+      "low": "Ọ kẹ",
+      "med": "Ọ yọ"
+    },
+    "tomorrow": "Ọchẹ",
+    "not_started": "A ka hie",
+    "done": "Gu",
+    "this_week": "Ọse ọnu",
+    "yesterday": "Ọnụ hụ",
+    "sees": {
+      "files": "Fayil"
+    }
+  },
+  "church": {
+    "more": "Ọkpọ",
+    "this_month": "Ọwọ ọnu",
+    "send": "Je",
+    "stages": {
+      "member": "Ọnya ọkpa"
+    },
+    "next": {
+      "class": "Ọnya ọkpa"
+    },
+    "add": "Ta",
+    "live": {
+      "member": "Ọnya ọkpa"
+    }
+  },
+  "specials": {
+    "reports": "Ripoti",
+    "add": "Ta"
+  },
+  "estate": {
+    "days": {
+      "today": "Ọnu",
+      "tomorrow": "Ọchẹ"
+    },
+    "gate": {
+      "party_size": "Ọnya",
+      "tomorrow": "Ọchẹ"
+    }
+  },
+  "event": {
+    "next": "Ọkpo",
+    "live": {
+      "programme_status": {
+        "done": "Gu"
+      }
+    }
+  },
+  "committee": {
+    "live": {
+      "cancel": "Ma"
+    },
+    "actions": {
+      "stages": {
+        "doing": "Ọ dẹ ọle",
+        "done": "Gu"
+      }
+    },
+    "save": "Gbo"
+  },
+  "calendar": {
+    "today": "Ọnu",
+    "next": "Ọkpo",
+    "kinds": {
+      "task": "Ọle"
+    },
+    "act": {
+      "open": "Ho"
+    },
+    "meeting": {
+      "people": "Ọnya"
+    },
+    "reminder": {
+      "save": "Gbo",
+      "edit": "Gba"
+    }
+  },
+  "admin": {
+    "titles": {
+      "business": "Ọnya"
+    },
+    "members": {
+      "roles": {
+        "owner": "Onye ọ",
+        "member": "Ọnya ọkpa"
+      },
+      "team": "Ọkpa"
+    },
+    "bulk": {
+      "done": "Gu"
+    }
+  },
+  "project": {
+    "tabs": {
+      "files": "Fayil",
+      "people": "Ọnya",
+      "reports": "Ripoti"
+    },
+    "add": "Ta",
+    "del": {
+      "not_started": "A ka hie",
+      "in_progress": "Ọ dẹ ọle",
+      "returned": "A che"
+    },
+    "open_item": "Ho",
+    "work": {
+      "today": "Ọnu",
+      "done": "Gu"
+    },
+    "sheet": {
+      "owner": "Onye ọ",
+      "tasks": "Ọle"
+    },
+    "add_deliverable": {
+      "owner": "Onye ọ"
+    },
+    "ctl": {
+      "critical": "Ọ dụ hiẹ",
+      "overdue": "Ẹhị gu",
+      "gate_status": {
+        "notStarted": "A ka hie"
+      },
+      "close": "Kpa"
+    }
+  },
+  "visitors": {
+    "setup": {
+      "tabs": {
+        "settings": "Saitin"
+      },
+      "desks_title": {
+        "family": "Oyi"
+      }
+    },
+    "checkin": {
+      "range": {
+        "today": "Ọnu",
+        "yesterday": "Ọnụ hụ"
+      },
+      "download": "Gbo"
+    }
+  },
+  "attendance": {
+    "settings": {
+      "tab": "Saitin",
+      "add": "Ta",
+      "done": "Gu"
+    }
+  }
+}

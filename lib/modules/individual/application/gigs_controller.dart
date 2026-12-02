@@ -1,13 +1,22 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/config/environment.dart';
+import '../../authentication/application/account_session.dart';
 import '../../workspace/application/local_workspaces.dart';
 import '../../workspace/domain/local_workspace.dart';
 import '../../workspace/domain/workspace_kind.dart';
+import '../data/gigs_repository.dart';
+
+export '../data/gigs_repository.dart'
+    show GigDraft, GigEdit, GigMilestone, gigMilestones, missingMilestones;
 
 /// Number of gig templates in the `studio.gigs.g{i}` catalog.
 const gigTemplateCount = 10;
 
 enum MilestoneState { done, late, upcoming }
+
+/// What happened when a gig changed, for the screen's feedback.
+enum GigOutcome { saved, failed, fromTasks, partial, invalid }
 
 /// Reads a gig record the way the Gigs screen shows it.
 extension GigView on WorkspaceRecord {
@@ -34,81 +43,112 @@ extension GigView on WorkspaceRecord {
       (int.tryParse(fields['accepted'] ?? '') ?? 0) / 100;
 }
 
-/// Running gigs, newest first.
-final gigsProvider = Provider.autoDispose.family<List<WorkspaceRecord>, String>(
-  (ref, id) {
-    final space = ref
-        .watch(localWorkspacesProvider)
-        .value
-        ?.workspaces
-        .where((w) => w.id == id)
-        .firstOrNull;
-    final gigs =
-        space
-            ?.items(WorkspaceSection.gigs)
-            .where((g) => g.status != WorkspaceStatus.done)
-            .toList() ??
-        const <WorkspaceRecord>[];
-    return gigs.reversed.toList();
-  },
-);
+/// Running gigs, newest first. Loads once; starting or ticking replaces the
+/// changed gig without reloading.
+final gigsProvider = AsyncNotifierProvider.autoDispose
+    .family<GigsController, List<WorkspaceRecord>, String>(
+      GigsController.new,
+      retry: (_, _) => null,
+    );
 
-final gigsControllerProvider = Provider.autoDispose
-    .family<GigsController, String>((ref, id) => GigsController(ref, id));
-
-class GigsController {
-  GigsController(this._ref, this.workspaceId);
-  final Ref _ref;
+class GigsController extends AsyncNotifier<List<WorkspaceRecord>> {
+  GigsController(this.workspaceId);
   final String workspaceId;
-  LocalWorkspaces get _directory => _ref.read(localWorkspacesProvider.notifier);
 
-  /// Starts a gig from a template. Milestones land this week, next week
-  /// and in three weeks. Returns false when nothing was saved.
-  Future<bool> start({
-    required String name,
-    required String description,
-    required List<String> milestones,
-    required String client,
-  }) async {
-    final now = DateTime.now();
-    final day = DateTime(now.year, now.month, now.day);
+  GigsRepository get _repository => ref.read(gigsRepositoryProvider);
+
+  @override
+  Future<List<WorkspaceRecord>> build() async {
+    // Mock gigs live in the local store, so follow its changes.
+    if (!ref.watch(environmentProvider).isLive) {
+      ref.watch(localWorkspacesProvider);
+    }
+    final gigs = await guardSession(
+      ref,
+      () => ref.watch(gigsRepositoryProvider).gigs(workspaceId),
+    );
+    return gigs
+        .where((g) => g.status != WorkspaceStatus.done)
+        .toList()
+        .reversed
+        .toList();
+  }
+
+  Future<GigOutcome> start(GigDraft draft) async {
     try {
-      await _directory.saveRecord(
-        workspaceId,
-        WorkspaceRecord(
-          id: '',
-          section: WorkspaceSection.gigs,
-          title: name,
-          notes: description,
-          person: client,
-          points: 0,
-          status: WorkspaceStatus.inProgress,
-          fields: {
-            'health': 'ontrack',
-            'mode': 'simple',
-            for (final (i, offset) in [3, 10, 21].indexed)
-              'm$i': day.add(Duration(days: offset)).toIso8601String(),
-          },
-          todos: {for (final m in milestones) m: false},
-        ),
+      final gig = await guardSession(
+        ref,
+        () => _repository.start(workspaceId, draft),
       );
-      return true;
+      if (ref.mounted) state = AsyncData([gig, ...?state.value]);
+      return GigOutcome.saved;
+    } on GigPartlySaved catch (partial) {
+      // The gig exists; show it with what's left to add.
+      if (ref.mounted) state = AsyncData([partial.gig, ...?state.value]);
+      return GigOutcome.partial;
     } catch (_) {
-      return false;
+      return GigOutcome.failed;
     }
   }
 
-  /// Ticks or unticks a milestone. Returns false when saving failed.
-  Future<bool> toggleMilestone(WorkspaceRecord gig, String milestone) async {
+  void _replace(WorkspaceRecord gig) {
+    if (!ref.mounted) return;
+    state = AsyncData([
+      for (final g in state.value ?? const <WorkspaceRecord>[])
+        g.id == gig.id ? gig : g,
+    ]);
+  }
+
+  /// Saves a gig's details and milestones. A name and named milestones
+  /// are required; due dates are optional.
+  Future<GigOutcome> save(WorkspaceRecord gig, GigEdit edit) async {
+    final names = [for (final m in edit.milestones) m.name.trim()];
+    if (edit.name.trim().isEmpty ||
+        names.any((n) => n.isEmpty) ||
+        names.toSet().length != names.length) {
+      return GigOutcome.invalid;
+    }
     try {
-      await _directory.updateRecord(workspaceId, gig.id, (r) {
-        final todos = {...r.todos, milestone: !(r.todos[milestone] ?? false)};
-        final fields = {...r.fields}..remove('progress');
-        return r.copyWith(todos: todos, fields: fields);
-      });
-      return true;
+      _replace(
+        await guardSession(ref, () => _repository.save(workspaceId, gig, edit)),
+      );
+      return GigOutcome.saved;
+    } on GigPartlySaved catch (partial) {
+      _replace(partial.gig);
+      return GigOutcome.partial;
     } catch (_) {
-      return false;
+      return GigOutcome.failed;
+    }
+  }
+
+  /// Adds the milestones a partly saved gig is still missing.
+  Future<GigOutcome> recover(WorkspaceRecord gig) => save(gig, (
+    name: gig.title,
+    description: gig.notes,
+    atRisk: gig.atRisk,
+    milestones: [...gigMilestones(gig), ...missingMilestones(gig)],
+  ));
+
+  Future<GigOutcome> toggleMilestone(
+    WorkspaceRecord gig,
+    String milestone,
+  ) async {
+    try {
+      final updated = await guardSession(
+        ref,
+        () => _repository.toggleMilestone(workspaceId, gig, milestone),
+      );
+      if (ref.mounted) {
+        state = AsyncData([
+          for (final g in state.value ?? const <WorkspaceRecord>[])
+            g.id == updated.id ? updated : g,
+        ]);
+      }
+      return GigOutcome.saved;
+    } on MilestoneFromTasks {
+      return GigOutcome.fromTasks;
+    } catch (_) {
+      return GigOutcome.failed;
     }
   }
 }

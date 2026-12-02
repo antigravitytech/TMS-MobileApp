@@ -10,6 +10,7 @@ import '../domain/local_workspace.dart';
 import '../domain/event_seating.dart';
 import '../domain/workspace_kind.dart';
 import '../domain/workspace_setup.dart';
+import 'workspace_writer.dart';
 
 part 'local_workspace_events.dart';
 
@@ -18,7 +19,8 @@ final localWorkspacesProvider =
       LocalWorkspaces.new,
     );
 
-class LocalWorkspaces extends AsyncNotifier<WorkspaceDirectory> {
+class LocalWorkspaces extends AsyncNotifier<WorkspaceDirectory>
+    implements WorkspaceWriter {
   late LocalWorkspaceStore _store;
   Future<void> _pendingWrite = Future.value();
 
@@ -113,6 +115,7 @@ class LocalWorkspaces extends AsyncNotifier<WorkspaceDirectory> {
     );
   });
 
+  @override
   Future<void> saveRecord(
     String workspaceId,
     WorkspaceRecord record, {
@@ -193,6 +196,7 @@ class LocalWorkspaces extends AsyncNotifier<WorkspaceDirectory> {
     );
   });
 
+  @override
   Future<void> updateRecord(
     String workspaceId,
     String recordId,
@@ -235,6 +239,7 @@ class LocalWorkspaces extends AsyncNotifier<WorkspaceDirectory> {
     }
     return record.copyWith(entries: [...record.entries, entry]);
   });
+  @override
   Future<void> recordPayment(String workspaceId, String recordId, int amount) =>
       addEntry(
         workspaceId,
@@ -246,6 +251,7 @@ class LocalWorkspaces extends AsyncNotifier<WorkspaceDirectory> {
         ),
       );
 
+  @override
   Future<void> removeRecord(String workspaceId, String recordId) =>
       _updateWorkspace(
         workspaceId,
@@ -255,6 +261,9 @@ class LocalWorkspaces extends AsyncNotifier<WorkspaceDirectory> {
               .toList(),
         ),
       );
+
+  Future<void> rename(String id, String name) =>
+      _updateWorkspace(id, (workspace) => workspace.copyWith(name: name));
 
   Future<void> _updateWorkspace(
     String id,

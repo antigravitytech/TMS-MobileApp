@@ -1,4 +1,5 @@
 import 'package:easy_localization/easy_localization.dart';
+import '../../../../shared/widgets/tms_chip.dart';
 import 'package:flutter/material.dart';
 import '../../../specials/presentation/widgets/special_widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -13,10 +14,34 @@ import '../../../../shared/kit/kit.dart';
 import '../../../../shared/kit/kit_visuals.dart';
 import '../../application/church_controller.dart';
 
+part 'church_giving_sheet.dart';
+
+/// Saves a gift: fund, the typed amount, method and whether it's anonymous.
+/// Returns null when saved, otherwise the message to show.
+typedef GiftSaver =
+    Future<String?> Function(
+      WorkspaceRecord fund,
+      String amount,
+      String method,
+      bool anonymous,
+    );
+
 class ChurchGiving extends StatelessWidget {
-  const ChurchGiving({super.key, required this.view, required this.actions});
+  const ChurchGiving({
+    super.key,
+    required this.view,
+    this.actions,
+    this.saveGift,
+    this.footer,
+  });
   final ChurchView view;
-  final ChurchController actions;
+
+  /// Preview changes; live screens pass [saveGift] instead.
+  final ChurchController? actions;
+  final GiftSaver? saveGift;
+
+  /// Shown after the gifts, for example pledges and fund management.
+  final Widget? footer;
   @override
   Widget build(BuildContext c) {
     Widget eyebrow(String key) => Padding(
@@ -54,10 +79,10 @@ class ChurchGiving extends StatelessWidget {
                     radius: 20,
                     padding: const EdgeInsets.all(14),
                     child: SizedBox(
-                      height: 48,
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        mainAxisSize: MainAxisSize.min,
+                        spacing: 6,
                         children: [
                           FittedBox(
                             fit: BoxFit.scaleDown,
@@ -73,6 +98,8 @@ class ChurchGiving extends StatelessWidget {
                           ),
                           Text(
                             c.tr(label),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                             style: TextStyle(fontSize: 12.5, color: c.muted),
                           ),
                         ],
@@ -201,118 +228,10 @@ class ChurchGiving extends StatelessWidget {
         const SizedBox(height: 12),
         DesignButton(
           c.tr('church.record_giving'),
-          onPressed: () => showGivingSheet(c, view, actions),
+          onPressed: () => showGivingSheet(c, view, actions, saveGift),
         ),
+        ?footer,
       ],
     );
   }
 }
-
-/// Record a gift: fund, amount, method and whether it is anonymous.
-Future<void> showGivingSheet(
-  BuildContext context,
-  ChurchView view,
-  ChurchController actions,
-) => designSheet<void>(
-  context,
-  title: context.tr('church.record_giving'),
-  builder: (_) => _GivingForm(view: view, actions: actions),
-);
-
-class _GivingForm extends ConsumerStatefulWidget {
-  const _GivingForm({required this.view, required this.actions});
-  final ChurchView view;
-  final ChurchController actions;
-  @override
-  ConsumerState<_GivingForm> createState() => _GivingFormState();
-}
-
-class _GivingFormState extends ConsumerState<_GivingForm> {
-  final _amount = TextEditingController();
-  late WorkspaceRecord fund = widget.view.funds.firstWhere(
-    (f) => f.fields['kind'] == 'offerings',
-    orElse: () => widget.view.funds.first,
-  );
-  String method = giftMethods.first;
-  bool anonymous = false;
-
-  @override
-  void dispose() {
-    _amount.dispose();
-    super.dispose();
-  }
-
-  Future<void> _save() async {
-    final preview = ref.read(workspacePreviewProvider);
-    final naira = int.tryParse(_amount.text.replaceAll(RegExp('[^0-9]'), ''));
-    final kobo = (naira == null || naira == 0 ? 20000 : naira) * 100;
-    final messenger = ScaffoldMessenger.of(context);
-    final navigator = Navigator.of(context);
-    final done = context.tr(
-      'church.gift_saved',
-      namedArgs: {'amount': nairaOf(context, kobo), 'fund': fund.title},
-    );
-    final failed = context.tr('workspaces.try_again');
-    final ok = await widget.actions.recordGift(
-      fund,
-      kobo: kobo,
-      method: method,
-      giver: anonymous ? '' : '${preview.firstName} ${preview.lastName}',
-    );
-    if (!mounted) return;
-    navigator.pop();
-    messenger.showSnackBar(
-      SnackBar(
-        content: Text(ok ? done : failed),
-        behavior: SnackBarBehavior.floating,
-      ),
-    );
-  }
-
-  @override
-  Widget build(BuildContext c) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      Wrap(
-        spacing: 8,
-        runSpacing: 8,
-        children: [
-          for (final f in widget.view.funds)
-            KitChip(
-              label: f.title.split(' — ').first,
-              selected: f.id == fund.id,
-              onTap: () => setState(() => fund = f),
-            ),
-        ],
-      ),
-      const SizedBox(height: 14),
-      KitInput(
-        controller: _amount,
-        hint: c.tr('church.amount_hint'),
-        keyboardType: TextInputType.number,
-      ),
-      const SizedBox(height: 12),
-      KitSegment<String>(
-        values: giftMethods,
-        selected: method,
-        label: (m) => c.tr('church.methods.$m'),
-        onChanged: (m) => setState(() => method = m),
-      ),
-      const SizedBox(height: 6),
-      SwitchListTile.adaptive(
-        contentPadding: EdgeInsets.zero,
-        value: anonymous,
-        activeTrackColor: DesignColor.purple,
-        title: Text(
-          c.tr('church.anonymous'),
-          style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
-        ),
-        onChanged: (v) => setState(() => anonymous = v),
-      ),
-      const SizedBox(height: 10),
-      DesignButton(c.tr('church.record'), onPressed: _save),
-    ],
-  );
-}
-
-String nairaOf(BuildContext c, int kobo) => naira(c, kobo);

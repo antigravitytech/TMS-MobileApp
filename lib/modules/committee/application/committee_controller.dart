@@ -41,8 +41,11 @@ class CommitteeView {
   final WorkspaceRecord? decision, term;
 
   int get members => int.tryParse(term?.fields['size'] ?? '') ?? 0;
-  List<WorkspaceRecord> get upcoming =>
-      meetings.where((m) => !m.date!.isBefore(today)).toList();
+  List<WorkspaceRecord> get upcoming => meetings
+      .where(
+        (m) => m.status != WorkspaceStatus.done && !m.date!.isBefore(today),
+      )
+      .toList();
   int get openActions =>
       actions.where((a) => a.status != WorkspaceStatus.done).length;
   int get draftMinutes =>

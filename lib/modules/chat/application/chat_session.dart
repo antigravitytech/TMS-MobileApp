@@ -1,5 +1,7 @@
 import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../core/config/environment.dart';
+import '../../authentication/application/account_session.dart';
 import '../data/chat_directory.dart';
 
 class ChatSession {
@@ -48,6 +50,9 @@ class ChatSessionController extends Notifier<ChatSession> {
   final _timers = <String, Timer>{};
   @override
   ChatSession build() {
+    if (ref.watch(environmentProvider).isLive) {
+      ref.watch(accountSessionProvider.select((account) => account?.id));
+    }
     ref.onDispose(() {
       for (final timer in _timers.values) {
         timer.cancel();

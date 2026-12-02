@@ -1,11 +1,10 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 
+import '../../../../router/tms_routes.dart';
 import '../../../../shared/design/design_tokens.dart';
 import '../../../../shared/design/design_widgets.dart';
-import '../../../../shared/design/tms_icons.dart';
 import '../../../../shared/kit/kit.dart';
-import '../../../../shared/kit/kit_visuals.dart';
 
 class IndividualKpiGrid extends StatelessWidget {
   const IndividualKpiGrid({super.key, required this.children});
@@ -33,69 +32,6 @@ class IndividualKpiGrid extends StatelessWidget {
   );
 }
 
-/// The prototype's on-time streak, shown for the demo workspace only.
-class IndividualRhythm extends StatelessWidget {
-  const IndividualRhythm({super.key});
-  @override
-  Widget build(BuildContext c) => KitCard(
-    child: Column(
-      children: [
-        Row(
-          spacing: 12,
-          children: [
-            const Icon(TmsIcons.flame, size: 26, color: Color(0xffee9a6a)),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    c.tr('individual.streak_title'),
-                    style: const TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  Text(
-                    c.tr('individual.streak_body'),
-                    style: TextStyle(fontSize: 12, color: c.muted),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 12),
-        Row(
-          spacing: 6,
-          children: [
-            for (var d = 1; d <= 5; d++)
-              Expanded(
-                child: Container(
-                  height: 34,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    color: d <= 3 ? KitColor.done : c.raised,
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: Text(
-                    DateFormat.E(
-                      c.locale.toString(),
-                    ).format(DateTime(2024, 1, d)),
-                    style: TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w700,
-                      color: d <= 3 ? const Color(0xff0f2418) : c.muted,
-                    ),
-                  ),
-                ),
-              ),
-          ],
-        ),
-      ],
-    ),
-  );
-}
-
 class IndividualCount extends StatelessWidget {
   const IndividualCount(this.n, {super.key});
   final int n;
@@ -116,6 +52,8 @@ class IndividualCount extends StatelessWidget {
   );
 }
 
+final individualHeaderColor = KitColor.avatar(5);
+
 /// `.ws-logo` square with the workspace's initials.
 class IndividualLogo extends StatelessWidget {
   const IndividualLogo(this.name, {super.key});
@@ -126,7 +64,7 @@ class IndividualLogo extends StatelessWidget {
     height: 40,
     alignment: Alignment.center,
     decoration: BoxDecoration(
-      color: KitColor.avatar(5),
+      color: individualHeaderColor,
       borderRadius: BorderRadius.circular(12),
     ),
     child: Text(
@@ -140,9 +78,24 @@ class IndividualLogo extends StatelessWidget {
   );
 }
 
-/// Profile avatar with the green online dot (`.on-dot`).
-class IndividualOnlineAvatar extends StatelessWidget {
-  const IndividualOnlineAvatar(this.name, {super.key});
+class IndividualProfileButton extends StatelessWidget {
+  const IndividualProfileButton(this.name, {super.key});
+
+  final String name;
+
+  @override
+  Widget build(BuildContext context) => Tooltip(
+    message: context.tr('home.my_profile'),
+    child: InkWell(
+      onTap: () => TmsRoute.profile.open(context),
+      borderRadius: BorderRadius.circular(22),
+      child: _IndividualOnlineAvatar(name),
+    ),
+  );
+}
+
+class _IndividualOnlineAvatar extends StatelessWidget {
+  const _IndividualOnlineAvatar(this.name);
   final String name;
   @override
   Widget build(BuildContext c) => SizedBox.square(
@@ -151,7 +104,11 @@ class IndividualOnlineAvatar extends StatelessWidget {
       child: Stack(
         clipBehavior: Clip.none,
         children: [
-          DesignAvatar(kitPerson(name).$1, size: 40, color: KitColor.avatar(5)),
+          DesignAvatar(
+            kitPerson(name).$1,
+            size: 40,
+            color: individualHeaderColor,
+          ),
           Positioned(
             right: -1,
             bottom: -1,
@@ -169,4 +126,35 @@ class IndividualOnlineAvatar extends StatelessWidget {
       ),
     ),
   );
+}
+
+class IndividualGreeting extends StatelessWidget {
+  const IndividualGreeting(this.firstName, {super.key});
+
+  final String firstName;
+
+  @override
+  Widget build(BuildContext context) {
+    final greeting = context.tr('home.greeting').split('{name}');
+    return Text.rich(
+      TextSpan(
+        text: greeting.first,
+        children: [
+          for (final suffix in greeting.skip(1)) ...[
+            TextSpan(
+              text: firstName,
+              style: TextStyle(color: context.lavender),
+            ),
+            TextSpan(text: suffix),
+          ],
+        ],
+      ),
+      style: const TextStyle(
+        fontSize: 28,
+        fontWeight: FontWeight.w700,
+        height: 1.12,
+        letterSpacing: -.7,
+      ),
+    );
+  }
 }

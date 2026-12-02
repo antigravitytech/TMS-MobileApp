@@ -1,5 +1,8 @@
 import 'package:easy_localization/easy_localization.dart';
+import '../../../../shared/widgets/tms_button.dart';
 import 'package:flutter/material.dart';
+
+import '../../../../shared/widgets/tms_text_field.dart';
 
 import '../../../../shared/design/design_tokens.dart';
 import '../../../../shared/design/setup_controls.dart';
@@ -78,42 +81,12 @@ class SetupNameInput extends StatelessWidget {
   final String label, hint, value;
   final ValueChanged<String> onChanged;
   @override
-  Widget build(BuildContext context) {
-    final outline = OutlineInputBorder(
-      borderRadius: BorderRadius.circular(15),
-      borderSide: BorderSide(color: context.outline),
-    );
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Text(label, style: setupLabel(context)),
-        const SizedBox(height: 8),
-        Semantics(
-          label: label,
-          child: TextFormField(
-            initialValue: value,
-            onChanged: onChanged,
-            style: const TextStyle(fontSize: 16, letterSpacing: 0),
-            decoration: InputDecoration(
-              hintText: hint,
-              filled: true,
-              fillColor: context.panel,
-              isDense: true,
-              constraints: const BoxConstraints(minHeight: 54),
-              contentPadding: const EdgeInsets.symmetric(
-                horizontal: 16,
-                vertical: 16,
-              ),
-              enabledBorder: outline,
-              focusedBorder: outline.copyWith(
-                borderSide: const BorderSide(color: DesignColor.purple),
-              ),
-            ),
-          ),
-        ),
-      ],
-    );
-  }
+  Widget build(BuildContext context) => TmsTextField(
+    label: label,
+    hint: hint,
+    initialValue: value,
+    onChanged: onChanged,
+  );
 }
 
 class PersonalSetupFooter extends StatelessWidget {
@@ -121,9 +94,13 @@ class PersonalSetupFooter extends StatelessWidget {
     super.key,
     required this.onPressed,
     this.labelKey = 'common.continue',
+    this.busy = false,
   });
   final VoidCallback? onPressed;
   final String labelKey;
+
+  /// A request is running: shows a spinner instead of the label.
+  final bool busy;
   @override
   Widget build(BuildContext context) => DecoratedBox(
     decoration: BoxDecoration(
@@ -133,24 +110,10 @@ class PersonalSetupFooter extends StatelessWidget {
     ),
     child: Padding(
       padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
-      child: SizedBox(
-        width: double.infinity,
-        child: FilledButton(
-          onPressed: onPressed,
-          style: FilledButton.styleFrom(
-            minimumSize: const Size(0, 52),
-            backgroundColor: DesignColor.purple,
-            foregroundColor: DesignColor.ink,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(16),
-            ),
-            textStyle: Theme.of(context).textTheme.labelLarge?.copyWith(
-              fontSize: 15.5,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-          child: Text(context.tr(labelKey)),
-        ),
+      child: TmsButton(
+        label: context.tr(labelKey),
+        busy: busy,
+        onPressed: onPressed,
       ),
     ),
   );

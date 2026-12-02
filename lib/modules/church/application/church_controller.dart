@@ -1,5 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/config/environment.dart';
+import '../../authentication/application/account_session.dart';
+import 'church_services.dart';
+
 import '../../specials/presentation/widgets/special_stages.dart';
 import '../../workspace/application/local_workspaces.dart';
 
@@ -129,15 +133,24 @@ class ChurchState {
     this.tab = ChurchTab.overview,
     this.pastorsOnly = false,
     this.hideName = false,
+    this.showAnswered = false,
   });
   final ChurchTab tab;
   final bool pastorsOnly, hideName;
-  ChurchState copyWith({ChurchTab? tab, bool? pastorsOnly, bool? hideName}) =>
-      ChurchState(
-        tab: tab ?? this.tab,
-        pastorsOnly: pastorsOnly ?? this.pastorsOnly,
-        hideName: hideName ?? this.hideName,
-      );
+
+  /// Whether the prayer wall lists answered requests instead of open ones.
+  final bool showAnswered;
+  ChurchState copyWith({
+    ChurchTab? tab,
+    bool? pastorsOnly,
+    bool? hideName,
+    bool? showAnswered,
+  }) => ChurchState(
+    tab: tab ?? this.tab,
+    pastorsOnly: pastorsOnly ?? this.pastorsOnly,
+    hideName: hideName ?? this.hideName,
+    showAnswered: showAnswered ?? this.showAnswered,
+  );
 }
 
 final churchControllerProvider = NotifierProvider.autoDispose
@@ -157,10 +170,17 @@ class ChurchController extends Notifier<ChurchState> {
 
   LocalWorkspaces get _directory => ref.read(localWorkspacesProvider.notifier);
 
+  /// The Church API controller in live mode; null for local previews.
+  ChurchSpace? get _live => ref.read(environmentProvider).isLive
+      ? ref.read(churchServicesProvider(_id).notifier)
+      : null;
+
   void tab(ChurchTab value) => state = state.copyWith(tab: value);
   void togglePastorsOnly() =>
       state = state.copyWith(pastorsOnly: !state.pastorsOnly);
   void toggleHideName() => state = state.copyWith(hideName: !state.hideName);
+  void showAnsweredPrayers(bool answered) =>
+      state = state.copyWith(showAnswered: answered);
 
   Future<bool> _try(Future<void> Function() action) async {
     try {
@@ -215,6 +235,16 @@ class ChurchController extends Notifier<ChurchState> {
   Future<bool> sharePrayer(String text, String me) {
     final body = text.trim();
     if (body.isEmpty) return Future.value(false);
+    if (_live case final live?) {
+      return _try(
+        () => live.addPrayer(
+          body,
+          private: state.pastorsOnly,
+          anonymous: state.hideName,
+          name: me,
+        ),
+      );
+    }
     return _try(
       () => _directory.saveRecord(
         _id,
@@ -237,6 +267,18 @@ class ChurchController extends Notifier<ChurchState> {
 
   /// Joins or leaves praying for a request. Returns the new state, or null.
   Future<bool?> togglePraying(WorkspaceRecord p) async {
+    if (_live case final live?) {
+      if (!await _try(() => live.pray(p.id))) return null;
+      return ref
+              .read(churchServicesProvider(_id))
+              .value
+              ?.snapshot
+              .prayers
+              .where((r) => r.id == p.id)
+              .firstOrNull
+              ?.flag('iPray') ??
+          false;
+    }
     final on = !p.flag('iPray');
     final ok = await _update(
       p,
@@ -251,11 +293,27 @@ class ChurchController extends Notifier<ChurchState> {
     return ok ? on : null;
   }
 
-  Future<bool> markAnswered(WorkspaceRecord p) =>
-      _update(p, (r) => r.copyWith(status: WorkspaceStatus.done));
+  Future<bool> markAnswered(WorkspaceRecord p) => switch (_live) {
+    final live? => _try(() => live.answerPrayer(p.id)),
+    null => _update(p, (r) => r.copyWith(status: WorkspaceStatus.done)),
+  };
 
   /// Moves a first-timer to the next stage; unassigned ones go to [me].
-  Future<bool> advance(WorkspaceRecord f, String me) => _update(f, (r) {
+  Future<bool> advance(WorkspaceRecord f, String me) async {
+    if (_live case final live?) {
+      final next = (f.stage + 1).clamp(0, firstTimerStages.length - 1);
+      final myId = ref.read(accountSessionProvider)?.id;
+      return _try(() async {
+        await live.setFirstTimerStage(f.id, next);
+        if ((f.fields['followUpId'] ?? '').isEmpty && myId != null) {
+          await live.assignFirstTimer(f.id, myId);
+        }
+      });
+    }
+    return _advanceLocally(f, me);
+  }
+
+  Future<bool> _advanceLocally(WorkspaceRecord f, String me) => _update(f, (r) {
     final next = (r.stage + 1).clamp(0, firstTimerStages.length - 1);
     return r.copyWith(
       status: next == firstTimerStages.length - 1
@@ -273,6 +331,7 @@ class ChurchController extends Notifier<ChurchState> {
   Future<bool> addFirstTimer(String name) {
     final who = name.trim();
     if (who.isEmpty) return Future.value(false);
+    if (_live case final live?) return _try(() => live.addFirstTimer(who));
     return _try(
       () => _directory.saveRecord(
         _id,

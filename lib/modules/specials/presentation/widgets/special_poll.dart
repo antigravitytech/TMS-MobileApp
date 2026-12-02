@@ -20,6 +20,10 @@ class SpecialPoll extends ConsumerWidget {
     required this.voters,
     this.section = WorkspaceSection.poll,
     this.intro = 'specials.poll_intro',
+    this.onVote,
+    this.onAdd,
+    this.busy = false,
+    this.showAdd = true,
   });
   final String intro;
   final LocalWorkspace workspace;
@@ -29,19 +33,26 @@ class SpecialPoll extends ConsumerWidget {
   final WorkspaceRecord? poll;
 
   /// How many people can vote, for "N of M voted".
-  final int voters;
+  final int? voters;
+  final ValueChanged<int>? onVote;
+  final VoidCallback? onAdd;
+  final bool busy, showAdd;
   @override
   Widget build(BuildContext c, WidgetRef ref) {
-    final actions = ref.read(specialActionsProvider(workspace.id));
+    final actions = onVote == null
+        ? ref.read(specialActionsProvider(workspace.id))
+        : null;
     final poll = this.poll;
     final votes = poll?.votes ?? const <int>[];
     final total = votes.fold(0, (a, b) => a + b);
+    final number = NumberFormat.decimalPattern(c.locale.toString());
     return ListView(
-      padding: const EdgeInsets.fromLTRB(20, 14, 20, 110),
+      physics: const AlwaysScrollableScrollPhysics(),
+      padding: const EdgeInsets.fromLTRB(20, 14, 20, DesignSpace.fabClearance),
       children: [
         specialIntro(c, intro),
         if (poll == null)
-          const SpecialEmpty('poll')
+          SpecialEmpty(section.name)
         else
           DesignEntrance(
             child: KitCard(
@@ -81,10 +92,19 @@ class SpecialPoll extends ConsumerWidget {
                       ),
                       const Spacer(),
                       Text(
-                        c.tr(
-                          'specials.voted',
-                          namedArgs: {'n': '$total', 'of': '$voters'},
-                        ),
+                        voters == null
+                            ? c.plural(
+                                'specials.votes_cast',
+                                total,
+                                namedArgs: {'n': number.format(total)},
+                              )
+                            : c.tr(
+                                'specials.voted',
+                                namedArgs: {
+                                  'n': number.format(total),
+                                  'of': number.format(voters),
+                                },
+                              ),
                         style: TextStyle(fontSize: 12, color: c.muted),
                       ),
                     ],
@@ -105,15 +125,21 @@ class SpecialPoll extends ConsumerWidget {
                         label: option,
                         share: total == 0 ? 0 : votes[i] / total,
                         mine: poll.vote == i,
-                        onTap: () async {
-                          final done = c.tr(
-                            'specials.your_vote',
-                            namedArgs: {'option': option},
-                          );
-                          if (await actions.vote(poll, i) && c.mounted) {
-                            designToast(c, done);
-                          }
-                        },
+                        onTap: busy
+                            ? null
+                            : () async {
+                                if (onVote case final vote?) {
+                                  vote(i);
+                                  return;
+                                }
+                                final done = c.tr(
+                                  'specials.your_vote',
+                                  namedArgs: {'option': option},
+                                );
+                                if (await actions!.vote(poll, i) && c.mounted) {
+                                  designToast(c, done);
+                                }
+                              },
                       ),
                     ),
                   const SizedBox(height: 4),
@@ -129,12 +155,16 @@ class SpecialPoll extends ConsumerWidget {
               ),
             ),
           ),
-        const SizedBox(height: 12),
-        DesignButton(
-          c.tr('specials.new_poll'),
-          secondary: true,
-          onPressed: () => addSpecialRecord(c, ref, workspace, section),
-        ),
+        if (showAdd) ...[
+          const SizedBox(height: 12),
+          DesignButton(
+            c.tr('specials.new_poll'),
+            secondary: true,
+            onPressed: busy
+                ? null
+                : onAdd ?? () => addSpecialRecord(c, ref, workspace, section),
+          ),
+        ],
       ],
     );
   }
@@ -151,7 +181,7 @@ class _VoteOption extends StatelessWidget {
   final String label;
   final double share;
   final bool mine;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
   @override
   Widget build(BuildContext c) => GestureDetector(
     onTap: onTap,
@@ -195,7 +225,9 @@ class _VoteOption extends StatelessWidget {
                     ),
                   ),
                   Text(
-                    '${(share * 100).round()}%',
+                    NumberFormat.percentPattern(
+                      c.locale.toString(),
+                    ).format(share),
                     style: const TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w700,

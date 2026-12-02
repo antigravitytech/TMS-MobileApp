@@ -1,0 +1,177 @@
+part of '../project_templates.dart';
+
+/// Built-in templates for Business and most Specials workspaces, from the web app. Deliverable,
+/// task and risk text seeds the new plan, where people can edit it.
+const _businessTemplates2 = <ProjectTemplate>[
+  ProjectTemplate(
+    key: 'website',
+    mode: 'Intermediate',
+    icon: 'Globe',
+    roles: [
+      'Project lead',
+      'Designer',
+      'Developer',
+      'QA lead',
+      'Release owner',
+    ],
+    budget: 4500000,
+    deliverables: [
+      TemplateDeliverable(
+        key: 'brief',
+        name: 'Signed brief',
+        phase: 'Discover',
+        role: 'Project lead',
+        accept: 'Sponsor approves scope and exclusions',
+        tasks: [
+          TemplateTask('Kick-off', 1, 4),
+          TemplateTask('Collect content', 3, 12),
+          TemplateTask('Confirm sitemap', 2, 6),
+        ],
+      ),
+      TemplateDeliverable(
+        key: 'design',
+        name: 'Design package',
+        phase: 'Design',
+        role: 'Designer',
+        after: ['brief'],
+        milestone: 'Design approved',
+        accept: 'Client accepts a named version',
+        tasks: [
+          TemplateTask('Wireframes', 4, 24),
+          TemplateTask('Visual design', 5, 32),
+          TemplateTask('Accessibility review', 2, 10),
+        ],
+      ),
+      TemplateDeliverable(
+        key: 'build',
+        name: 'Staging release',
+        phase: 'Build',
+        role: 'Developer',
+        after: ['design'],
+        accept: 'Lead verifies checklist and staging evidence',
+        tasks: [
+          TemplateTask('Front end', 8, 56, deps: []),
+          TemplateTask('Back end', 8, 56, deps: []),
+          TemplateTask('Content integration', 3, 18, deps: [0, 1]),
+        ],
+      ),
+      TemplateDeliverable(
+        key: 'test',
+        name: 'Test report',
+        phase: 'Validate',
+        role: 'QA lead',
+        after: ['build'],
+        accept: 'No open release-blocking defects; client test sign-off',
+        tasks: [
+          TemplateTask('Functional checks', 3, 18),
+          TemplateTask('Responsive checks', 2, 10),
+          TemplateTask('Fixes', 3, 20),
+        ],
+      ),
+      TemplateDeliverable(
+        key: 'launch',
+        name: 'Live release',
+        phase: 'Launch',
+        role: 'Release owner',
+        after: ['test'],
+        milestone: 'Go-live',
+        accept: 'Release owner confirms checks',
+        tasks: [
+          TemplateTask('Backup', 1, 2),
+          TemplateTask('Deployment', 1, 4),
+          TemplateTask('Smoke checks', 1, 3),
+        ],
+      ),
+      TemplateDeliverable(
+        key: 'handover',
+        name: 'Accepted handover',
+        phase: 'Handover',
+        role: 'Project lead',
+        after: ['launch'],
+        milestone: 'Handover',
+        accept: 'Client accepts handover; secrets use secure transfer',
+        tasks: [
+          TemplateTask('User guide', 2, 8),
+          TemplateTask('Training', 1, 6),
+          TemplateTask('Access transfer', 1, 2),
+          TemplateTask('Support plan', 1, 4),
+        ],
+      ),
+    ],
+    risks: [
+      TemplateRisk(
+        'Content arrives late',
+        'Agree a content deadline in the brief',
+      ),
+      TemplateRisk(
+        'Scope grows during design',
+        'Use change requests with impact preview',
+      ),
+    ],
+    automations: [
+      'AUTO-01',
+      'AUTO-02',
+      'AUTO-03',
+      'AUTO-04',
+      'AUTO-05',
+      'AUTO-06',
+      'AUTO-07',
+      'AUTO-08',
+      'AUTO-11',
+      'AUTO-12',
+    ],
+  ),
+  ProjectTemplate(
+    key: 'release',
+    icon: 'Rocket',
+    roles: ['Product owner', 'Engineer', 'QA'],
+    deliverables: [
+      TemplateDeliverable(
+        key: 'scope',
+        name: 'Scope agreed',
+        role: 'Product owner',
+        accept: 'Scope signed off',
+        tasks: [
+          TemplateTask('Write release scope', 1, 3),
+          TemplateTask('Review with product', 1, 2),
+        ],
+      ),
+      TemplateDeliverable(
+        key: 'build',
+        name: 'Build complete',
+        role: 'Engineer',
+        after: ['scope'],
+        accept: 'Code reviewed and merged',
+        tasks: [
+          TemplateTask('Implement features', 6, 40),
+          TemplateTask('Code review', 2, 6),
+        ],
+      ),
+      TemplateDeliverable(
+        key: 'test',
+        name: 'Tests passed',
+        role: 'QA',
+        after: ['build'],
+        accept: 'Regression evidence attached',
+        tasks: [
+          TemplateTask('Regression tests', 2, 12),
+          TemplateTask('Fix defects', 2, 10),
+        ],
+      ),
+      TemplateDeliverable(
+        key: 'rel',
+        name: 'Released',
+        role: 'Engineer',
+        after: ['test'],
+        milestone: 'Release',
+        accept: 'Release notes published',
+        tasks: [
+          TemplateTask('Release to production', 1, 3),
+          TemplateTask('Release notes', 1, 2),
+        ],
+      ),
+    ],
+    risks: [TemplateRisk('Late critical defect', 'Keep a rollback plan ready')],
+    automations: ['AUTO-01', 'AUTO-02', 'AUTO-03', 'AUTO-04'],
+  ),
+];

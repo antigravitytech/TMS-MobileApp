@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:sabi_pipu_tms/shared/widgets/tms_chip.dart';
 import 'package:sabi_pipu_tms/app/tms_app.dart';
 import 'package:sabi_pipu_tms/modules/onboarding/application/profile_setup_notifier.dart';
 import 'package:sabi_pipu_tms/router/router_config.dart';
@@ -62,36 +63,62 @@ void main() {
       );
       expect(find.text('Let your team\nknow who you are'), findsOneWidget);
       expect(
-        tester.getTopLeft(find.text('First name')).dy,
+        tester.getTopLeft(find.text('Company or team name')).dy,
         lessThan(tester.getTopLeft(find.byType(TextFormField).first).dy),
       );
+      // The web sign-up's fields, and nothing else.
+      // A new Business is named here, now that Setup only picks the type.
+      expect(find.textContaining('sabipipu.app/acme-group'), findsOneWidget);
+      for (final label in [
+        'Company or team name',
+        'First name',
+        'Last name',
+        'Work email',
+        'Phone (optional)',
+        'Password',
+      ]) {
+        expect(find.text(label), findsOneWidget);
+      }
+      expect(find.byType(TextFormField), findsNWidgets(6));
+      expect(find.text('Job title'), findsNothing);
+      expect(find.byTooltip('Show password'), findsOneWidget);
+      // The photo and colour picker and role chips stay.
       expect(
         tester.getCenter(find.byTooltip('Avatar colour 1')).dy,
         tester.getCenter(find.byTooltip('Avatar colour 6')).dy,
       );
-
-      final member = find.widgetWithText(ChoiceChip, 'Member');
-      final project = find.widgetWithText(ChoiceChip, 'Project manager');
-      expect(tester.widget<ChoiceChip>(member).selected, isTrue);
-      expect(tester.widget<ChoiceChip>(project).selected, isFalse);
-      expect(
-        tester.getTopLeft(project).dy,
-        greaterThan(tester.getTopLeft(member).dy),
-      );
+      final member = find.widgetWithText(TmsChip, 'Member');
+      final project = find.widgetWithText(TmsChip, 'Project manager');
+      expect(tester.widget<TmsChip>(member).selected, isTrue);
+      expect(tester.widget<TmsChip>(project).selected, isFalse);
 
       final next = find.widgetWithText(FilledButton, 'Continue');
       expect(tester.getSize(next).height, 52);
       expect(tester.getTopLeft(find.byTooltip('Back')).dy, 34);
-      expect(
-        tester
-            .getBottomLeft(find.widgetWithText(TextButton, 'Skip for now'))
-            .dy,
-        844 - insets.bottom - 12,
-      );
-      await tester.enterText(find.byType(TextFormField).first, 'Ada');
+      // About you is required, so it has no Skip for now.
+      expect(find.text('Skip for now'), findsNothing);
+      expect(tester.getBottomLeft(next).dy, 844 - insets.bottom - 12);
+      await tester.enterText(find.byType(TextFormField).at(1), 'Ada');
       await tester.tap(next);
       await tester.pumpAndSettle();
+      // Verify your email comes next, with its own button and links.
       expect(find.text('3 of 4'), findsOneWidget);
+      expect(find.text('Verify your email'), findsOneWidget);
+      expect(
+        find.textContaining('chioma@acmegroup.com', findRichText: true),
+        findsOneWidget,
+      );
+      expect(find.text('Resend code'), findsOneWidget);
+      expect(find.text('Wrong email?'), findsOneWidget);
+      expect(find.text('Skip for now'), findsNothing);
+      final verify = find.widgetWithText(OutlinedButton, 'Verify and continue');
+      expect(tester.widget<OutlinedButton>(verify).onPressed, isNull);
+      await tester.enterText(find.byType(TextFormField), '123456');
+      await tester.pump();
+      await tester.tap(verify);
+      await tester.pumpAndSettle();
+      expect(find.text('4 of 4'), findsOneWidget);
+      expect(find.text('Finish setup'), findsOneWidget);
       expect(find.text('1997'), findsOneWidget);
       expect(find.text('“Ada’s birthday · 23 November”'), findsOneWidget);
       final dateFields = find.byType(DropdownButton<int>);
@@ -109,20 +136,12 @@ void main() {
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
       expect(find.text('Ada'), findsOneWidget);
+      // Once verified, About you goes straight back to Birthday.
       await tester.tap(next);
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Skip for now'));
-      await tester.pumpAndSettle();
       expect(find.text('4 of 4'), findsOneWidget);
-      expect(find.text('Finish setup'), findsOneWidget);
-
-      final clockReminder = find.widgetWithText(
-        SwitchListTile,
-        'Clock-in reminder',
-      );
-      await tester.ensureVisible(clockReminder);
-      await tester.tap(clockReminder);
-      await tester.pumpAndSettle();
+      // Notification preferences aren't part of sign-up any more.
+      expect(find.text('Clock-in reminder'), findsNothing);
       await tester.tap(find.text('Finish setup'));
       await tester.pumpAndSettle();
       final router = container.read(routerConfigProvider);
@@ -135,13 +154,17 @@ void main() {
       expect(tester.getBottomLeft(openDay).dy, 844 - insets.bottom - 12);
       await tester.tap(openDay);
       await tester.pumpAndSettle();
-      expect(router.current.name, TmsRoute.home.name);
+      expect(router.topRoute.name, TmsRoute.home.name);
       expect(find.text('Go to my day'), findsNothing);
 
       final preferences = await SharedPreferences.getInstance();
-      expect(preferences.getString('onboarding.birthday'), '');
+      // Finish setup on Birthday saves the chosen date.
+      expect(
+        preferences.getString('onboarding.birthday'),
+        startsWith('1997-02-23'),
+      );
       expect(preferences.getBool('onboarding.birthday_visible'), isTrue);
-      expect(preferences.getBool('onboarding.nudge.clock'), isTrue);
+      expect(preferences.containsKey('onboarding.nudge.clock'), isFalse);
       expect(tester.takeException(), isNull);
     },
   );
@@ -162,11 +185,17 @@ void main() {
     final router = container.read(routerConfigProvider);
     await router.replaceAll([NamedRoute(TmsRoute.profileSetup.name)]);
     await tester.pumpAndSettle();
-    for (var step = 0; step < 3; step++) {
-      await tester.tap(find.text('Skip for now'));
-      await tester.pumpAndSettle();
-    }
-    expect(router.current.name, TmsRoute.home.name);
+    expect(find.text('Skip for now'), findsNothing);
+    await tester.enterText(find.byType(TextFormField).first, 'Ada');
+    await tester.tap(find.widgetWithText(FilledButton, 'Continue'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextFormField), '123456');
+    await tester.pump();
+    await tester.tap(find.text('Verify and continue'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Skip for now'));
+    await tester.pumpAndSettle();
+    expect(router.topRoute.name, TmsRoute.home.name);
     expect(find.text('Go to my day'), findsNothing);
   });
 }

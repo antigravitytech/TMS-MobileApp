@@ -1,159 +1,123 @@
 part of '../notifications_screen.dart';
 
+class _NotificationHeader extends StatelessWidget {
+  const _NotificationHeader({required this.onMarkAll});
+
+  final VoidCallback? onMarkAll;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.fromLTRB(20, 8, 20, 4),
+    child: Row(
+      spacing: 8,
+      children: [
+        DesignIcon(
+          icon: TmsIcons.chevronBack,
+          label: context.tr('common.back'),
+          onPressed: () async {
+            if (!await context.router.maybePop() && context.mounted) {
+              TmsRoute.home.reset(context);
+            }
+          },
+        ),
+        Expanded(
+          child: Text(
+            context.tr('common.notifications'),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              fontSize: 22,
+              fontWeight: FontWeight.w700,
+              letterSpacing: -.45,
+            ),
+          ),
+        ),
+        ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 128),
+          child: TextButton(
+            onPressed: onMarkAll,
+            style: TextButton.styleFrom(
+              foregroundColor: context.lavender,
+              minimumSize: const Size(0, 44),
+              padding: const EdgeInsets.symmetric(horizontal: 4),
+              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              textStyle: Theme.of(context).textTheme.labelLarge?.copyWith(
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+                letterSpacing: 0,
+              ),
+            ),
+            child: Text(
+              context.tr('notifications.mark_all_read'),
+              textAlign: TextAlign.end,
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
+class _NotificationTabs extends StatelessWidget {
+  const _NotificationTabs({
+    required this.selected,
+    required this.count,
+    required this.onSelect,
+  });
+
+  final NotificationFilter selected;
+  final int? Function(NotificationFilter) count;
+  final ValueChanged<NotificationFilter>? onSelect;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 4),
+    child: TmsChipRow(
+      children: [
+        for (final tab in NotificationFilter.values)
+          _NotificationFilter(
+            key: ValueKey(tab),
+            label: context.tr(switch (tab) {
+              NotificationFilter.all => 'common.all',
+              NotificationFilter.mentions => 'notifications.mentions',
+              NotificationFilter.reviews => 'notifications.reviews',
+              NotificationFilter.unread => 'notifications.unread',
+            }),
+            count: count(tab),
+            selected: selected == tab,
+            onTap: onSelect == null ? null : () => onSelect!(tab),
+          ),
+      ],
+    ),
+  );
+}
+
 class _NotificationFilter extends StatelessWidget {
   const _NotificationFilter({
+    super.key,
     required this.label,
     required this.count,
     required this.selected,
     required this.onTap,
   });
   final String label;
-  final int count;
+  final int? count;
   final bool selected;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
 
   @override
-  Widget build(BuildContext context) {
-    final selectedInk = context.dark ? DesignColor.ink : Colors.white;
-    return Semantics(
-      selected: selected,
-      button: true,
-      child: AnimatedContainer(
-        duration: DesignMotion.duration(context, DesignMotion.fast),
-        decoration: ShapeDecoration(
-          color: selected ? context.foreground : Colors.transparent,
-          shape: StadiumBorder(
-            side: BorderSide(
-              color: selected ? context.foreground : context.outline,
-            ),
-          ),
-        ),
-        child: Material(
-          type: MaterialType.transparency,
-          child: InkWell(
-            customBorder: const StadiumBorder(),
-            onTap: onTap,
-            child: Container(
-              constraints: const BoxConstraints(minHeight: 38),
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-              child: Row(
-                spacing: 7,
-                children: [
-                  Text(
-                    label,
-                    style: TextStyle(
-                      fontSize: 13.5,
-                      fontWeight: FontWeight.w600,
-                      color: selected ? selectedInk : context.muted,
-                      letterSpacing: 0,
-                    ),
-                  ),
-                  Container(
-                    constraints: const BoxConstraints(
-                      minWidth: 18,
-                      minHeight: 18,
-                    ),
-                    alignment: Alignment.center,
-                    padding: const EdgeInsets.symmetric(horizontal: 4),
-                    decoration: BoxDecoration(
-                      color: selected ? selectedInk : context.raised,
-                      borderRadius: BorderRadius.circular(9),
-                    ),
-                    child: Text(
-                      NumberFormat.decimalPattern(
-                        context.locale.toString(),
-                      ).format(count),
-                      style: TextStyle(
-                        color: context.foreground,
-                        fontSize: 11.5,
-                        fontWeight: FontWeight.w700,
-                        height: 1,
-                        letterSpacing: 0,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _UnreadToggle extends StatelessWidget {
-  const _UnreadToggle({required this.selected, required this.onTap});
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) => Semantics(
-    toggled: selected,
-    child: InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(16),
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 44),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text(
-              context.tr('notifications.unread_only'),
-              style: TextStyle(
-                color: context.muted,
-                fontSize: 13.5,
-                letterSpacing: 0,
-              ),
-            ),
-            AnimatedContainer(
-              duration: DesignMotion.duration(context, DesignMotion.fast),
-              width: 52,
-              height: 32,
-              padding: const EdgeInsets.all(3),
-              decoration: BoxDecoration(
-                color: selected
-                    ? DesignColor.purple
-                    : context.dark
-                    ? const Color(0xff3f424d)
-                    : const Color(0xffd5d8e6),
-                borderRadius: BorderRadius.circular(16),
-              ),
-              child: AnimatedAlign(
-                duration: DesignMotion.duration(
-                  context,
-                  const Duration(milliseconds: 300),
-                ),
-                curve: DesignMotion.curve,
-                alignment: selected
-                    ? AlignmentDirectional.centerEnd
-                    : AlignmentDirectional.centerStart,
-                child: Container(
-                  width: 26,
-                  height: 26,
-                  decoration: const BoxDecoration(
-                    color: Color(0xffe9e9ed),
-                    shape: BoxShape.circle,
-                    boxShadow: [
-                      BoxShadow(
-                        color: Color(0x66000000),
-                        blurRadius: 6,
-                        offset: Offset(0, 2),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    ),
+  Widget build(BuildContext context) => TmsChip(
+    label: label,
+    selected: selected,
+    onTap: onTap,
+    count: count,
+    compact: true,
   );
 }
 
 class _NotificationRow extends StatelessWidget {
   const _NotificationRow({
+    super.key,
     required this.item,
     required this.unread,
     required this.onTap,
@@ -164,10 +128,10 @@ class _NotificationRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final (icon, badge) = switch (item.kind) {
-      NotificationKind.review => (TmsIcons.check, DesignColor.amber),
-      NotificationKind.mention => (TmsIcons.mention, DesignColor.purple),
-      NotificationKind.birthday => (TmsIcons.add, DesignColor.rose),
+    final appearance = switch (item.kind) {
+      NotificationKind.review => _reviewAppearance,
+      NotificationKind.mention => _mentionAppearance,
+      NotificationKind.birthday => _birthdayAppearance,
     };
     final avatar = switch (item.initials) {
       'TB' => const Color(0xff86d6cb),
@@ -185,12 +149,47 @@ class _NotificationRow extends StatelessWidget {
             age < 60 ? age : age ~/ 60,
             name: 'count',
           );
+    return _NotificationTile(
+      initials: item.initials,
+      avatar: avatar,
+      appearance: appearance,
+      message: context.tr('notifications.${item.message}'),
+      time: time,
+      unread: unread,
+      onTap: onTap,
+    );
+  }
+}
+
+class _NotificationTile extends StatelessWidget {
+  const _NotificationTile({
+    super.key,
+    required this.initials,
+    required this.avatar,
+    required this.appearance,
+    this.photo,
+    required this.message,
+    required this.time,
+    required this.unread,
+    required this.onTap,
+  });
+
+  final String initials, message, time;
+  final Color avatar;
+  final String? photo;
+  final _NotificationAppearance appearance;
+  final bool unread;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
     const radius = BorderRadius.all(Radius.circular(18));
     return AnimatedContainer(
       duration: DesignMotion.duration(
         context,
         const Duration(milliseconds: 400),
       ),
+      margin: const EdgeInsets.only(bottom: 4),
       decoration: BoxDecoration(
         color: unread ? const Color(0x149184d9) : Colors.transparent,
         borderRadius: radius,
@@ -206,28 +205,11 @@ class _NotificationRow extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               spacing: 12,
               children: [
-                Stack(
-                  clipBehavior: Clip.none,
-                  children: [
-                    DesignAvatar(item.initials, color: avatar, size: 36),
-                    PositionedDirectional(
-                      end: -4,
-                      bottom: -4,
-                      child: Container(
-                        width: 20,
-                        height: 20,
-                        decoration: BoxDecoration(
-                          color: badge,
-                          border: Border.all(
-                            color: context.background,
-                            width: 2,
-                          ),
-                          borderRadius: BorderRadius.circular(7),
-                        ),
-                        child: Icon(icon, color: DesignColor.ink, size: 11),
-                      ),
-                    ),
-                  ],
+                _NotificationAvatar(
+                  initials: initials,
+                  color: avatar,
+                  photo: photo,
+                  appearance: appearance,
                 ),
                 Expanded(
                   child: Column(
@@ -235,7 +217,7 @@ class _NotificationRow extends StatelessWidget {
                     spacing: 3,
                     children: [
                       Text(
-                        context.tr('notifications.${item.message}'),
+                        message,
                         style: const TextStyle(
                           fontSize: 13.5,
                           height: 1.4,

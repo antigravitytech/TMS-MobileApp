@@ -15,7 +15,16 @@ const alumniActivity = ['active', 'occasional', 'inactive'];
 
 extension AlumniRecord on WorkspaceRecord {
   bool get isClass => fields['meta'] == 'true';
-  int get activity => int.tryParse(fields['activity'] ?? '') ?? 0;
+
+  /// 0 active, 1 occasional, 2 inactive. Live rows use the people status
+  /// (yes, maybe, no); an invited or unset row counts as active.
+  int get activity =>
+      int.tryParse(fields['activity'] ?? '') ??
+      switch (status) {
+        WorkspaceStatus.maybe => 1,
+        WorkspaceStatus.declined => 2,
+        _ => 0,
+      };
   List<String> get members => [
     for (final m in (fields['members'] ?? '').split('\n'))
       if (m.trim().isNotEmpty) m.trim(),
@@ -24,9 +33,12 @@ extension AlumniRecord on WorkspaceRecord {
 
 /// Everything the Alumni home shows, derived from the workspace records.
 class AlumniView {
-  AlumniView(this.space, DateTime now)
+  AlumniView(this.space, DateTime now, {this.duesTarget = 0})
     : today = DateTime(now.year, now.month, now.day),
-      dues = space.items(WorkspaceSection.dues).toList(),
+      dues = space
+          .items(WorkspaceSection.dues)
+          .where((due) => due.amount >= 0)
+          .toList(),
       committees = space.items(WorkspaceSection.committees).toList(),
       polls = space.items(WorkspaceSection.poll).toList(),
       notices = space.items(WorkspaceSection.notices).toList()
@@ -41,6 +53,7 @@ class AlumniView {
           .firstOrNull;
   final LocalWorkspace space;
   final DateTime today;
+  final int duesTarget;
   final List<WorkspaceRecord> dues, committees, polls, notices, classmates;
 
   /// The class record: size, reunion date and dues target.
@@ -49,7 +62,11 @@ class AlumniView {
   int get size => int.tryParse(info?.fields['size'] ?? '') ?? classmates.length;
   int get collected => dues.fold(0, (s, d) => s + d.paid.clamp(0, d.amount));
   int get pledged => dues.fold(0, (s, d) => s + d.amount);
-  int get target => (info?.amount ?? 0) > 0 ? info!.amount : pledged;
+  int get target => duesTarget > 0
+      ? duesTarget
+      : (info?.amount ?? 0) > 0
+      ? info!.amount
+      : pledged;
   List<WorkspaceRecord> get owing =>
       dues.where((d) => d.outstanding > 0).toList();
   int get outstanding => owing.fold(0, (s, d) => s + d.outstanding);

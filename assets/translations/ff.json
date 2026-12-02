@@ -1,0 +1,346 @@
+{
+  "approvals": {
+    "just_now": "jooni jooni"
+  },
+  "chat": {
+    "send": "Neldu",
+    "labels": {
+      "tasks": "Golle",
+      "submitted": "Neldaama",
+      "team": "Fedde",
+      "in_progress": "Ina wuurtude"
+    },
+    "people": "Yimɓe",
+    "tasks": "Golle",
+    "priority": {
+      "medium": "Hakkunde",
+      "high": "Dow",
+      "critical": "Ko hitti",
+      "low": "Les"
+    },
+    "actions": {
+      "save": "Danndu"
+    },
+    "details": {
+      "notify": "Kabaruuji",
+      "files": "Fiilde"
+    },
+    "groups": {
+      "save": "Danndu",
+      "people_title": "Yimɓe",
+      "owner": "Jom"
+    }
+  },
+  "common": {
+    "back": "Rutto",
+    "chat": "Haala",
+    "completed": "Gasii",
+    "continue": "Jokku",
+    "done": "Gasii",
+    "files": "Fiilde",
+    "high": "Dow",
+    "home": "Galle",
+    "in_progress": "Ina wuurtude",
+    "low": "Les",
+    "medium": "Hakkunde",
+    "member": "Tergal",
+    "more": "Ɓeydu",
+    "new_task": "Golle keso",
+    "not_started": "Fuɗɗaaki",
+    "notifications": "Kabaruuji",
+    "overdue": "Sahaa ɓennii",
+    "profile": "Tinndol am",
+    "projects": "Porjeeji",
+    "reports": "Rapooruuji",
+    "returned": "Rutaama",
+    "search": "Yiylo",
+    "settings": "Teelte",
+    "sign_out": "Yaltu",
+    "submitted": "Neldaama",
+    "tasks": "Golle",
+    "team": "Fedde",
+    "today": "Hannde",
+    "tomorrow": "Jaŋngo",
+    "cancel": "Haaytu"
+  },
+  "files": {
+    "upload": "Yollu"
+  },
+  "home": {
+    "live_modules": {
+      "guests": "Hoɓɓe"
+    }
+  },
+  "more": {
+    "teams": "Fedde",
+    "tools": {
+      "projects": "Porjeeji",
+      "teams": "Fedde",
+      "files": "Fiilde",
+      "reports": "Rapooruuji",
+      "home": "Galle",
+      "new_task": "Golle keso",
+      "chat": "Haala"
+    }
+  },
+  "navigation": {
+    "approvals": "Jaɓɓi",
+    "my_tasks": "Golle am"
+  },
+  "notifications": {
+    "yesterday": "Haŋki",
+    "just_now": "jooni jooni"
+  },
+  "authentication": {
+    "sign_out": "Yaltu"
+  },
+  "profile": {
+    "owner": "Jom",
+    "admin": "Hooreejo"
+  },
+  "reports": {
+    "my_team": "Fedde am",
+    "this_month": "Lewru ndee",
+    "this_week": "Yontere ndee"
+  },
+  "search": {
+    "people": "Yimɓe",
+    "cancel": "Haaytu"
+  },
+  "settings": {
+    "account": "Konte"
+  },
+  "tasks": {
+    "just_now": "jooni jooni",
+    "my_tasks": "Golle am"
+  },
+  "teams": {
+    "this_week": "Yontere ndee",
+    "teams": "Fedde"
+  },
+  "workspaces": {
+    "cancel": "Haaytu",
+    "edit_record": "Wayliu",
+    "save": "Danndu",
+    "sections": {
+      "tasks": {
+        "title": "Golle"
+      }
+    },
+    "status": {
+      "done": "Gasii",
+      "inProgress": "Ina wuurtude"
+    },
+    "overdue": "Sahaa ɓennii"
+  },
+  "family": {
+    "today": "Hannde",
+    "tomorrow": "Jaŋngo",
+    "confirm_when_today": "Hannde",
+    "confirm_when_tomorrow": "Jaŋngo"
+  },
+  "studio": {
+    "admin": "Hooreejo"
+  },
+  "workspace_quick_add": {
+    "new_task": "Golle keso"
+  },
+  "family_home": {
+    "quick_save": "Danndu"
+  },
+  "family_reference": {
+    "open": "Uddit"
+  },
+  "school": {
+    "overdue": "Sahaa ɓennii",
+    "this_week": "Yontere ndee",
+    "group_od": "Sahaa ɓennii",
+    "group_wk": "Yontere ndee",
+    "yesterday": "Haŋki",
+    "add_button": "Ɓeydu"
+  },
+  "family_plans": {
+    "cancel": "Haaytu",
+    "status_not_started": "Fuɗɗaaki",
+    "status_in_progress": "Ina wuurtude",
+    "status_returned": "Rutaama",
+    "status_completed": "Gasii"
+  },
+  "shopping": {
+    "back": "Rutto",
+    "add": "Ɓeydu"
+  },
+  "chores": {
+    "dues": {
+      "today": "Hannde",
+      "tomorrow": "Jaŋngo",
+      "week": "Yontere ndee"
+    },
+    "filters": {
+      "ip": "Ina wuurtude",
+      "done": "Gasii"
+    },
+    "points_tail": "Yontere ndee",
+    "in_progress": "Ina wuurtude"
+  },
+  "rewards": {
+    "kpi": {
+      "overdue": "Sahaa ɓennii"
+    }
+  },
+  "individual": {
+    "add": "Ɓeydu",
+    "priority": {
+      "high": "Dow",
+      "low": "Les",
+      "med": "Hakkunde"
+    },
+    "tomorrow": "Jaŋngo",
+    "not_started": "Fuɗɗaaki",
+    "done": "Gasii",
+    "this_week": "Yontere ndee",
+    "yesterday": "Haŋki",
+    "sees": {
+      "files": "Fiilde"
+    }
+  },
+  "church": {
+    "more": "Ɓeydu",
+    "this_month": "Lewru ndee",
+    "send": "Neldu",
+    "stages": {
+      "member": "Tergal"
+    },
+    "next": {
+      "class": "Tergal"
+    },
+    "add": "Ɓeydu",
+    "live": {
+      "member": "Tergal"
+    }
+  },
+  "specials": {
+    "reports": "Rapooruuji",
+    "add": "Ɓeydu"
+  },
+  "estate": {
+    "days": {
+      "today": "Hannde",
+      "tomorrow": "Jaŋngo"
+    },
+    "gate": {
+      "party_size": "Yimɓe",
+      "tomorrow": "Jaŋngo"
+    }
+  },
+  "event": {
+    "next": "Ɗo yaha",
+    "live": {
+      "programme_status": {
+        "done": "Gasii"
+      }
+    }
+  },
+  "committee": {
+    "live": {
+      "cancel": "Haaytu"
+    },
+    "actions": {
+      "stages": {
+        "doing": "Ina wuurtude",
+        "done": "Gasii"
+      }
+    },
+    "save": "Danndu"
+  },
+  "calendar": {
+    "today": "Hannde",
+    "next": "Ɗo yaha",
+    "kinds": {
+      "task": "Golle"
+    },
+    "act": {
+      "open": "Uddit"
+    },
+    "meeting": {
+      "people": "Yimɓe"
+    },
+    "reminder": {
+      "save": "Danndu",
+      "edit": "Wayliu"
+    }
+  },
+  "admin": {
+    "titles": {
+      "business": "Huutortooɓe"
+    },
+    "members": {
+      "roles": {
+        "owner": "Jom",
+        "admin": "Hooreejo",
+        "member": "Tergal"
+      },
+      "team": "Fedde"
+    },
+    "bulk": {
+      "done": "Gasii"
+    }
+  },
+  "project": {
+    "tabs": {
+      "files": "Fiilde",
+      "people": "Yimɓe",
+      "reports": "Rapooruuji"
+    },
+    "add": "Ɓeydu",
+    "del": {
+      "not_started": "Fuɗɗaaki",
+      "in_progress": "Ina wuurtude",
+      "returned": "Rutaama"
+    },
+    "open_item": "Uddit",
+    "work": {
+      "today": "Hannde",
+      "done": "Gasii"
+    },
+    "sheet": {
+      "owner": "Jom",
+      "tasks": "Golle"
+    },
+    "add_deliverable": {
+      "owner": "Jom"
+    },
+    "ctl": {
+      "critical": "Ko hitti",
+      "overdue": "Sahaa ɓennii",
+      "gate_status": {
+        "notStarted": "Fuɗɗaaki"
+      },
+      "close": "Uddu"
+    }
+  },
+  "visitors": {
+    "setup": {
+      "tabs": {
+        "settings": "Teelte"
+      },
+      "desks_title": {
+        "family": "Galle"
+      }
+    },
+    "checkin": {
+      "range": {
+        "today": "Hannde",
+        "yesterday": "Haŋki"
+      },
+      "download": "Aawto"
+    }
+  },
+  "attendance": {
+    "settings": {
+      "tab": "Teelte",
+      "add": "Ɓeydu",
+      "done": "Gasii"
+    }
+  }
+}

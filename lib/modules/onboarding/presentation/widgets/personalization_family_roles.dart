@@ -97,8 +97,8 @@ class _MemberFormState extends State<_MemberForm> {
         runSpacing: 6,
         children: [
           for (final r in HouseholdRole.values)
-            DesignPill(
-              context.tr('workspaces.roles.${r.name}'),
+            TmsChip(
+              label: context.tr('workspaces.roles.${r.name}'),
               selected: r == role,
               onTap: () => setState(() => role = r),
             ),

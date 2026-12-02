@@ -2,28 +2,36 @@ part of '../tasks_screen.dart';
 
 class _TaskFilterSheet extends StatefulWidget {
   const _TaskFilterSheet({
-    required this.priority,
-    required this.project,
-    required this.sort,
+    required this.filters,
     required this.tasks,
+    required this.place,
+    required this.narrow,
   });
-  final int priority, project, sort;
-  final List<PreviewTask> tasks;
+  final TaskFilters filters;
+  final List<TaskItem> tasks;
+  final String Function(TaskItem) place;
+  final List<TaskItem> Function(List<TaskItem>, TaskFilters) narrow;
   @override
   State<_TaskFilterSheet> createState() => _TaskFilterSheetState();
 }
 
 class _TaskFilterSheetState extends State<_TaskFilterSheet> {
-  late int p = widget.priority, j = widget.project, s = widget.sort;
+  late TaskPriority? p = widget.filters.priority;
+  late String? j = widget.filters.place;
+  late int s = widget.filters.sort;
+
+  /// Projects, teams and task types in the loaded tab, with how each reads.
+  late final places = {
+    for (final t in widget.tasks) widget.place(t): taskPlaceText(context, t),
+  };
+
   @override
   Widget build(BuildContext context) {
-    final count = widget.tasks
-        .where(
-          (t) =>
-              (p == 0 || t.priority == _TasksScreenState.priorities[p]) &&
-              (j == 0 || t.project == _TasksScreenState.projects[j]),
-        )
-        .length;
+    final count = widget.narrow(widget.tasks, (
+      priority: p,
+      place: j,
+      sort: s,
+    )).length;
     return SafeArea(
       top: false,
       child: SingleChildScrollView(
@@ -56,8 +64,8 @@ class _TaskFilterSheetState extends State<_TaskFilterSheet> {
                 ),
                 TextButton(
                   onPressed: () => setState(() {
-                    p = 0;
-                    j = 0;
+                    p = null;
+                    j = null;
                     s = 0;
                   }),
                   child: Text(
@@ -67,8 +75,9 @@ class _TaskFilterSheetState extends State<_TaskFilterSheet> {
                 ),
               ],
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 14),
             DesignLabel(context.tr('tasks.sort_by')),
+            const SizedBox(height: 4),
             Container(
               padding: const EdgeInsets.all(4),
               decoration: BoxDecoration(
@@ -107,40 +116,44 @@ class _TaskFilterSheetState extends State<_TaskFilterSheet> {
             ),
             const SizedBox(height: 18),
             DesignLabel(context.tr('common.priority')),
+            const SizedBox(height: 4),
             Wrap(
               spacing: 8,
               runSpacing: 8,
               children: [
-                for (var i = 1; i < 5; i++)
+                for (final (i, priority)
+                    in TaskPriority.values.reversed.indexed)
                   _FilterChoice(
-                    taskPriorityLabel(context, _TasksScreenState.priorities[i]),
-                    selected: p == i,
+                    taskPriorityText(context, priority),
+                    selected: p == priority,
                     dot: [
                       DesignColor.red,
                       const Color(0xfff59562),
                       DesignColor.amber,
                       context.muted,
-                    ][i - 1],
-                    onTap: () => setState(() => p = p == i ? 0 : i),
+                    ][i],
+                    onTap: () =>
+                        setState(() => p = p == priority ? null : priority),
                   ),
               ],
             ),
             const SizedBox(height: 18),
             DesignLabel(context.tr('common.project')),
+            const SizedBox(height: 4),
             Wrap(
               spacing: 8,
               runSpacing: 8,
               children: [
-                for (final i in [0, 3, 4, 1, 2])
+                _FilterChoice(
+                  context.tr('common.all_projects'),
+                  selected: j == null,
+                  onTap: () => setState(() => j = null),
+                ),
+                for (final MapEntry(:key, :value) in places.entries)
                   _FilterChoice(
-                    i == 0
-                        ? context.tr('common.all_projects')
-                        : taskProjectLabel(
-                            context,
-                            _TasksScreenState.projects[i],
-                          ),
-                    selected: j == i,
-                    onTap: () => setState(() => j = i),
+                    value,
+                    selected: j == key,
+                    onTap: () => setState(() => j = key),
                   ),
               ],
             ),
@@ -154,7 +167,11 @@ class _TaskFilterSheetState extends State<_TaskFilterSheet> {
                   ).format(count),
                 },
               ),
-              onPressed: () => Navigator.pop(context, (p, j, s)),
+              onPressed: () => Navigator.pop<TaskFilters>(context, (
+                priority: p,
+                place: j,
+                sort: s,
+              )),
             ),
           ],
         ),
@@ -175,38 +192,11 @@ class _FilterChoice extends StatelessWidget {
   final VoidCallback onTap;
   final Color? dot;
   @override
-  Widget build(BuildContext context) => Material(
-    color: selected ? context.foreground : Colors.transparent,
-    shape: RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(24),
-      side: BorderSide(color: context.outline),
-    ),
-    child: InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(24),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (dot != null) ...[
-              Container(
-                width: 8,
-                height: 8,
-                decoration: BoxDecoration(color: dot, shape: BoxShape.circle),
-              ),
-              const SizedBox(width: 6),
-            ],
-            Text(
-              label,
-              style: TextStyle(
-                fontSize: 13,
-                color: selected ? context.background : context.muted,
-              ),
-            ),
-          ],
-        ),
-      ),
-    ),
+  Widget build(BuildContext context) => TmsChip(
+    label: label,
+    selected: selected,
+    onTap: onTap,
+    color: dot,
+    dot: dot != null,
   );
 }

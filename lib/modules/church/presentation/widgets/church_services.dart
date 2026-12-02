@@ -7,13 +7,31 @@ import '../../../../shared/design/design_widgets.dart';
 import '../../../../shared/kit/kit.dart';
 import '../../../../shared/kit/kit_visuals.dart';
 import '../../../../shared/kit/dated_row.dart';
+import '../../../workspace/domain/local_workspace.dart';
 import '../../application/church_controller.dart';
 import 'church_attendance_sheet.dart';
 
 class ChurchServices extends StatelessWidget {
-  const ChurchServices({super.key, required this.view, required this.actions});
+  const ChurchServices({
+    super.key,
+    required this.view,
+    this.actions,
+    this.saveAttendance,
+    this.header,
+    this.serviceActions,
+  });
   final ChurchView view;
-  final ChurchController actions;
+
+  /// Preview changes; live screens pass [saveAttendance] instead.
+  final ChurchController? actions;
+  final Future<bool> Function(WorkspaceRecord, Map<String, int>)?
+  saveAttendance;
+
+  /// Shown above the list, for example an "Add service" button.
+  final Widget? header;
+
+  /// Edit, roster and delete buttons for a service, when the user manages.
+  final Widget Function(WorkspaceRecord service)? serviceActions;
   @override
   Widget build(BuildContext c) {
     final next = view.nextService;
@@ -31,6 +49,7 @@ class ChurchServices extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 14, 20, 110),
       children: [
+        ?header,
         if (view.services.isEmpty) const SpecialEmpty('services'),
         if (next != null)
           DesignEntrance(
@@ -84,7 +103,14 @@ class ChurchServices extends StatelessWidget {
                     width: double.infinity,
                     height: 44,
                     child: FilledButton(
-                      onPressed: () => showAttendanceSheet(c, next, actions),
+                      onPressed: () => showAttendanceSheet(
+                        c,
+                        next,
+                        (counts) =>
+                            saveAttendance?.call(next, counts) ??
+                            actions?.saveAttendance(next, counts) ??
+                            Future.value(false),
+                      ),
                       style: FilledButton.styleFrom(
                         backgroundColor: specialLight,
                         foregroundColor: DesignColor.ink,
@@ -95,6 +121,13 @@ class ChurchServices extends StatelessWidget {
                       child: Text(c.tr('church.record_attendance')),
                     ),
                   ),
+                  if (serviceActions case final build?)
+                    Theme(
+                      data: Theme.of(c).copyWith(
+                        iconTheme: const IconThemeData(color: specialLight),
+                      ),
+                      child: build(next),
+                    ),
                 ],
               ),
             ),
@@ -125,7 +158,7 @@ class ChurchServices extends StatelessWidget {
                   physics: const NeverScrollableScrollPhysics(),
                   mainAxisSpacing: 8,
                   crossAxisSpacing: 8,
-                  childAspectRatio: .95,
+                  childAspectRatio: .8,
                   children: [
                     for (final [name, role] in serve)
                       Container(
@@ -270,6 +303,7 @@ class ChurchServices extends StatelessWidget {
                     DateFormat.jm(locale).format(s.date!),
                     if (s.notes.isNotEmpty) s.notes,
                   ].join(' · '),
+                  trailing: serviceActions?.call(s),
                 ),
             ],
           ),

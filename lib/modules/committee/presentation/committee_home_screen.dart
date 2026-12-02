@@ -2,12 +2,14 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/config/environment.dart';
 import '../../specials/presentation/special_home_shell.dart';
 import '../../specials/presentation/widgets/special_widgets.dart';
 import '../../workspace/domain/local_workspace.dart';
 import '../../workspace/domain/workspace_kind.dart';
 import '../../../shared/kit/kit.dart';
 import '../application/committee_controller.dart';
+import 'live_committee_screen.dart';
 import 'widgets/committee_minutes.dart';
 import 'widgets/committee_tabs.dart';
 
@@ -23,6 +25,9 @@ class CommitteeHomeScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext c, WidgetRef ref) {
+    if (ref.watch(environmentProvider).isLive) {
+      return LiveCommitteeScreen(workspace: workspace, initial: initial);
+    }
     final args = (workspace.id, initial);
     final tab = ref.watch(committeeControllerProvider(args));
     final actions = ref.read(committeeControllerProvider(args).notifier);

@@ -273,8 +273,12 @@ class RewardCard extends StatelessWidget {
     required this.reward,
     required this.points,
     required this.onGive,
+    this.child = rewardsChild,
   });
   final WorkspaceRecord reward;
+
+  /// Whose points pay for it.
+  final String child;
   final int points;
   final VoidCallback onGive;
   @override
@@ -316,7 +320,7 @@ class RewardCard extends StatelessWidget {
                   can
                       ? c.tr(
                           'rewards.can_have',
-                          namedArgs: {'cost': '$cost', 'name': rewardsChild},
+                          namedArgs: {'cost': '$cost', 'name': child},
                         )
                       : c.tr(
                           'rewards.more_needed',

@@ -21,7 +21,7 @@ import '../../individual/presentation/time_screen.dart';
 import '../../rewards/presentation/rewards_screen.dart';
 import '../../school/presentation/school_screen.dart';
 import '../../shopping/presentation/shopping_screen.dart';
-import '../../tasks/presentation/tasks_screen.dart';
+import '../../individual/presentation/individual_tasks_screen.dart';
 import '../../visitors/presentation/visitors_screen.dart';
 import '../../family/presentation/household_screen.dart';
 import '../domain/local_workspace.dart';
@@ -39,7 +39,9 @@ Widget? sectionScreen(LocalWorkspace workspace, WorkspaceSection section) =>
           workspace: workspace,
           proposals: true,
         ),
-        WorkspaceSection.tasks => const TasksScreen(),
+        WorkspaceSection.tasks => IndividualTasksScreen(
+          workspaceId: workspace.id,
+        ),
         _ => null,
       },
       WorkspaceKind.church => switch (section) {

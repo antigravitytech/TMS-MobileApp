@@ -25,13 +25,56 @@ Widgets render state and send user events to controllers. Controllers call repos
 | Area | Mock mode | Live mode |
 | --- | --- | --- |
 | Authentication | Preview sign-in, demo entry, and local navigation | Signup, sign-in, session restoration, email verification and recovery, password and email changes, and optional Google or Microsoft OAuth |
-| Account and enrollment | Local onboarding and workspace selection | Authenticated Account screen, workspace approval status, and API-backed enrollment for Business, Individual, and Family |
+| Account and enrollment | Local onboarding and workspace selection | Authenticated Account screen, workspace approval status, and API-backed enrollment for Business, Individual, Family, and all six Specials subtypes |
 | Profile setup | Local profile, birthday, and notification preferences | Profile retrieval and edits, photo upload, birthday visibility, and supported notification preferences for an approved workspace |
-| Dashboards and daily tools | Company, Individual, Family, and Specials preview workflows | The router exposes the account and setup flows. Workspace dashboards and daily tools are pending backend integration. |
+| Dashboards and daily tools | Company, Individual, Family, and Specials preview workflows | Approved workspaces open API-backed Home. Business uses the company dashboard cards with its task, review, birthday, report, team and unread data. Personal and community dashboards use their workspace APIs and native cards. The standalone daily tools follow their own integration scope. |
 
 `authentication` owns Splash, Welcome, Sign In, Account, public account links, and session state. Its shared repository contract and Riverpod provider sit next to separate mock and live implementation files. `onboarding` owns workspace selection during signup, personalization, and profile setup. Live onboarding progress is saved locally per account, so Splash can resume an unfinished setup.
 
-Live auth uses `networkCallsRepositoryProvider` for API requests and `TokenUtils` for secure bearer token storage. Public auth requests omit bearer authorization. Splash checks the saved session and clears its token on an unauthorized response for the current session. Sign-out clears the local token, and renewal requires signing in again. The account flow lists server workspaces and polls pending approvals. Workspace-scoped preferences require an approved workspace. Public workspace invite acceptance and public workspace signup links are pending integration.
+Live auth uses `networkCallsRepositoryProvider` for API requests and `TokenUtils` for secure bearer token storage. Public auth requests omit bearer authorization. Splash checks the saved session and clears its token on an unauthorized response for the current session. Sign-out clears the local token, and renewal requires signing in again. The account flow lists server workspaces and polls pending approvals. Home opens the first approved workspace or the one picked in Account. Accounts with no approved workspace stay on the status screen. Workspace-scoped APIs require an approved workspace. The app keeps the signed-in session when workspace access is unavailable. Responses from a previous sign-in cannot expire the current app session. Public workspace invite acceptance and public workspace signup links are pending integration.
+
+## Live dashboards
+
+Home keeps mock data in the preview providers. The live Home repository loads
+workspace context and dashboard sections in parallel through the shared Dio
+stack. Sections that fail can be retried with pull-to-refresh. Home refreshes when a feature page is closed and once a minute while Home
+is visible and the app is active.
+
+- Business Home uses the task, review, birthday, routine, team summary, chat
+  endpoints and the shared notification badge. Dashboard actions submit reports, approve or
+  return tasks, and send birthday wishes through the API. The Home tab bar
+  links to the dashboard lists, conversation summaries, and Account.
+- Individual and Family use the space hub plus their scoped project, task,
+  school, poll, and family endpoints. Church and Event use dedicated dashboard
+  feeds. Alumni, Estate, Committee, and Club use the space hub.
+- The live space snapshot supplies role-specific Home cards and section lists
+  in memory. Family owners and admins can act on reviews, bills, visitors,
+  errands and points from Home, or use Quick add. Family members open Kid Home
+  with assignments and points linked to their account. The local workspace
+  store owns preview records.
+
+## Live notifications
+
+The bell opens the approved workspace’s inbox. The inbox loads paginated
+notifications and supports an unread filter and individual and bulk read
+actions. Home and the inbox share a workspace-scoped unread count that
+refreshes after a read action.
+
+## Calendar and workspace admin
+
+**More → My calendar** is in every workspace. It merges meetings, journal
+reminders, my tasks, reviews, birthdays and, in mock mode, dated workspace
+records into month and week views with a day agenda. Meetings are mock-only
+until the backend has a meetings API, so live mode hides booking and meeting
+requests.
+
+Owners and admins also see a **Workspace** group in More: members and roles,
+routines, the organogram and approval types (Business) and workspace settings.
+Business and Individual also get **Returned to me**, which opens My tasks on
+the Returned filter, and Visitors has a **Front desk** for owners and admins. These pages are
+shared by every workspace kind and use the workspace, people and routine
+APIs in live mode. See [backend integration](backend-integration.md#calendar)
+for the endpoints and gaps.
 
 ## Local workspace previews
 

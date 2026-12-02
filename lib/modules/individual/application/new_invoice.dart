@@ -1,8 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../workspace/application/local_workspaces.dart';
 import '../../workspace/domain/local_workspace.dart';
 import '../../workspace/domain/workspace_kind.dart';
+import '../domain/client_stage.dart';
+import 'individual_space.dart';
 
 /// Creates invoices from the New invoice sheet: picks a client, prices it
 /// from tracked time and numbers it after the last invoice.
@@ -15,12 +16,8 @@ class NewInvoice {
   final Ref _ref;
   final String workspaceId;
 
-  LocalWorkspace? get _space => _ref
-      .read(localWorkspacesProvider)
-      .value
-      ?.workspaces
-      .where((w) => w.id == workspaceId)
-      .firstOrNull;
+  LocalWorkspace? get _space =>
+      _ref.read(individualSpaceProvider(workspaceId)).value;
 
   /// Current clients (not past ones) A–Z, else anyone invoiced before.
   List<String> get clients {
@@ -28,7 +25,7 @@ class NewInvoice {
     if (space == null) return const [];
     final saved = [
       for (final c in space.items(WorkspaceSection.clients))
-        if (c.fields['stage'] != 'past' && c.title.trim().isNotEmpty) c.title,
+        if (c.stage != 'past' && c.title.trim().isNotEmpty) c.title,
     ]..sort();
     if (saved.isNotEmpty) return saved;
     return {
@@ -61,25 +58,21 @@ class NewInvoice {
     if (client.trim().isEmpty || kobo <= 0) return null;
     final number = nextNumber;
     final now = DateTime.now();
-    try {
-      await _ref
-          .read(localWorkspacesProvider.notifier)
-          .saveRecord(
-            workspaceId,
-            WorkspaceRecord(
-              id: '',
-              section: WorkspaceSection.invoices,
-              title: number,
-              person: client,
-              amount: kobo,
-              date: DateTime(now.year, now.month, now.day + 14),
-              points: 0,
-              invoiceLines: [InvoiceLine(number, 1, kobo)],
-            ),
-          );
-      return number;
-    } catch (_) {
-      return null;
-    }
+    // Adds the row, then its one-line document.
+    await _ref
+        .read(individualSpaceProvider(workspaceId).notifier)
+        .createInvoice(
+          WorkspaceRecord(
+            id: '',
+            section: WorkspaceSection.invoices,
+            title: number,
+            person: client,
+            amount: kobo,
+            date: DateTime(now.year, now.month, now.day + 14),
+            points: 0,
+            invoiceLines: [InvoiceLine(number, 1, kobo)],
+          ),
+        );
+    return number;
   }
 }
