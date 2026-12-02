@@ -18,7 +18,9 @@ import '../../../shared/kit/kit.dart';
 import '../../../shared/kit/kit_visuals.dart';
 import '../../workspace/presentation/widgets/workspace_ui.dart';
 import 'widgets/household_message.dart';
+import 'widgets/household_invite_sheet.dart';
 import 'widgets/household_sheets.dart';
+import '../../admin/application/admin_controller.dart';
 
 class HouseholdScreen extends ConsumerWidget {
   const HouseholdScreen({super.key});
@@ -66,7 +68,6 @@ class HouseholdScreen extends ConsumerWidget {
       bottomNavigationBar: const WorkspaceNavigation(
         kind: WorkspaceKind.family,
         active: TmsRoute.more,
-        badges: true,
       ),
       body: SafeArea(
         bottom: false,
@@ -80,15 +81,16 @@ class HouseholdScreen extends ConsumerWidget {
                 namedArgs: {'count': '${people.length}', 'name': space.name},
               ),
               back: context.tr('common.back'),
-              action: KitIconButton(
-                primary: true,
-                icon: TmsIcons.add,
-                tooltip: context.tr('household.add_member'),
-                // Live members join by invite, which Account handles.
-                onPressed: () => live
-                    ? TmsRoute.account.open(context)
-                    : WorkspaceSection.household.open(context),
-              ),
+              // Live members join by email invite; only owners and admins
+              // can send one.
+              action: live && ref.watch(canManageWorkspaceProvider)
+                  ? KitIconButton(
+                      primary: true,
+                      icon: TmsIcons.add,
+                      tooltip: context.tr('household.add_member'),
+                      onPressed: () => showHouseholdInvite(context),
+                    )
+                  : null,
             ),
             Expanded(
               child: ListView(

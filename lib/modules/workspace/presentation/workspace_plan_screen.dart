@@ -178,7 +178,6 @@ class _WorkspaceSections extends ConsumerStatefulWidget {
 class _WorkspaceSectionsState extends _WorkspacePlanActions {
   @override
   Widget build(BuildContext context) {
-    final sections = workspace.kind.sections;
     final items = workspace.items(section).toList();
     if (section.view == WorkspaceView.schedule) {
       items.sort((a, b) => a.date!.compareTo(b.date!));
@@ -272,12 +271,6 @@ class _WorkspaceSectionsState extends _WorkspacePlanActions {
             workspace: workspace,
             section: section,
             select: selectSection,
-          )
-        else
-          WorkspaceSectionRail(
-            sections: sections,
-            selected: section,
-            onChanged: selectSection,
           ),
         if (searching)
           DesignField(

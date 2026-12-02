@@ -37,45 +37,45 @@ _MoreHeader _moreHeader(WidgetRef ref, bool live) {
 }
 
 /// Lists my approved workspaces; picking one opens its Home.
-Future<void> _switchLiveWorkspace(BuildContext context, WidgetRef ref) async {
-  final picked = await designSheet<AccountWorkspace>(
-    context,
-    title: context.tr('more.switch'),
-    builder: (sheet) => Consumer(
-      builder: (sheet, ref, _) {
-        final active = ref.watch(activeLiveWorkspaceProvider)?.id;
-        return ref
-            .watch(accountWorkspacesProvider)
-            .when(
-              loading: () => const Center(child: CircularProgressIndicator()),
-              error: (error, _) => DesignLabel(
-                error is AccountFailure
-                    ? error.type.localizedMessage(sheet)
-                    : sheet.tr('network.errors.unknown'),
-              ),
-              data: (items) => Column(
-                children: [
-                  for (final item in items.where(
-                    (w) => w.approval == 'approved',
-                  ))
-                    DesignTile(
-                      title: item.name,
-                      leading: _Logo(item.name),
-                      trailing: item.id == active
-                          ? const Icon(TmsIcons.check)
-                          : null,
-                      onTap: () => Navigator.pop(sheet, item),
-                    ),
-                ],
-              ),
-            );
-      },
-    ),
-  );
-  if (picked == null || !context.mounted) return;
-  ref.read(liveWorkspaceSelectionProvider.notifier).select(picked);
-  TmsRoute.home.reset(context);
-}
+// Future<void> _switchLiveWorkspace(BuildContext context, WidgetRef ref) async {
+//   final picked = await designSheet<AccountWorkspace>(
+//     context,
+//     title: context.tr('more.switch'),
+//     builder: (sheet) => Consumer(
+//       builder: (sheet, ref, _) {
+//         final active = ref.watch(activeLiveWorkspaceProvider)?.id;
+//         return ref
+//             .watch(accountWorkspacesProvider)
+//             .when(
+//               loading: () => const Center(child: CircularProgressIndicator()),
+//               error: (error, _) => DesignLabel(
+//                 error is AccountFailure
+//                     ? error.type.localizedMessage(sheet)
+//                     : sheet.tr('network.errors.unknown'),
+//               ),
+//               data: (items) => Column(
+//                 children: [
+//                   for (final item in items.where(
+//                     (w) => w.approval == 'approved',
+//                   ))
+//                     DesignTile(
+//                       title: item.name,
+//                       leading: _Logo(item.name),
+//                       trailing: item.id == active
+//                           ? const Icon(TmsIcons.check)
+//                           : null,
+//                       onTap: () => Navigator.pop(sheet, item),
+//                     ),
+//                 ],
+//               ),
+//             );
+//       },
+//     ),
+//   );
+//   if (picked == null || !context.mounted) return;
+//   ref.read(liveWorkspaceSelectionProvider.notifier).select(picked);
+//   TmsRoute.home.reset(context);
+// }
 
 /// Workspaces still waiting for approval, from the list already loaded.
 int pendingWorkspaces(WidgetRef ref) =>

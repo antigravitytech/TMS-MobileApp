@@ -1,3 +1,4 @@
+import 'package:auto_route/auto_route.dart';
 import 'dart:async';
 
 import 'package:easy_localization/easy_localization.dart';
@@ -132,7 +133,6 @@ class _ChoresScreenState extends ConsumerState<ChoresScreen> {
         kind: WorkspaceKind.family,
         active: TmsRoute.workspacePlan,
         section: WorkspaceSection.chores,
-        badges: true,
       ),
       body: Stack(
         children: [
@@ -143,6 +143,10 @@ class _ChoresScreenState extends ConsumerState<ChoresScreen> {
               children: [
                 KitHeader(
                   large: true,
+                  // Opened from More rather than the tab bar.
+                  back: TabsRouterScope.of(c) == null
+                      ? c.tr('common.back')
+                      : null,
                   title: c.tr('chores.title'),
                   subtitle: widget.workspace.name,
                   action: KitIconButton(

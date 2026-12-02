@@ -41,7 +41,6 @@ class BillsScreen extends ConsumerWidget {
       bottomNavigationBar: const WorkspaceNavigation(
         kind: WorkspaceKind.family,
         active: TmsRoute.home,
-        badges: true,
       ),
       body: SafeArea(
         bottom: false,

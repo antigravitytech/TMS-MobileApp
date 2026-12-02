@@ -20,7 +20,19 @@ class DesignTabs extends ConsumerWidget {
     (TmsRoute.more, 'common.more', TmsIcons.more, 0),
   ];
   @override
-  Widget build(BuildContext context, WidgetRef ref) => Material(
+  Widget build(BuildContext context, WidgetRef ref) {
+    // Shared tab screens (Chat, Tasks, More) default to the company bar;
+    // every other workspace type keeps its own bar on those screens.
+    if (identical(items, companyTabs) && onSelect == null) {
+      final kind = ref.watch(activeWorkspaceKindProvider);
+      if (kind != null && kind != WorkspaceKind.business) {
+        return WorkspaceNavigation(kind: kind, active: active);
+      }
+    }
+    return _bar(context, ref);
+  }
+
+  Widget _bar(BuildContext context, WidgetRef ref) => Material(
     color: context.dark ? const Color(0xff12131e) : Colors.white,
     child: SafeArea(
       top: false,

@@ -25,7 +25,6 @@ class FamilyPlansScreen extends ConsumerWidget {
       bottomNavigationBar: const WorkspaceNavigation(
         kind: WorkspaceKind.family,
         active: TmsRoute.home,
-        badges: true,
       ),
       body: SafeArea(
         bottom: false,
@@ -197,7 +196,6 @@ class FamilyPlanTemplate extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.all(16),
                 child: Column(
-                  mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: index == 5
                       ? CrossAxisAlignment.center
                       : CrossAxisAlignment.start,

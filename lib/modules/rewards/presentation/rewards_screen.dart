@@ -50,7 +50,6 @@ class RewardsScreen extends ConsumerWidget {
       bottomNavigationBar: const WorkspaceNavigation(
         kind: WorkspaceKind.family,
         active: TmsRoute.more,
-        badges: true,
       ),
       body: SafeArea(
         bottom: false,

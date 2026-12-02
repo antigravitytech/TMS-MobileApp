@@ -2142,7 +2142,19 @@
     }
   },
   "visitors": {
-    "public": {"scan":"Scan guest code","camera_error":"Camera unavailable. Enter the guest code at the front desk.","host":"Host (optional)","hold":"Ask to wait","custom_minutes":"Custom wait (1–240 minutes)","note":"Message for the guest (optional)","share":"Share via WhatsApp","phone":"Guest phone (optional)","title": "Guest pass", "arrive": "I’m here", "leave": "I’ve left"},
+    "public": {
+      "scan": "Scan guest code",
+      "camera_error": "Camera unavailable. Enter the guest code at the front desk.",
+      "host": "Host (optional)",
+      "hold": "Ask to wait",
+      "custom_minutes": "Custom wait (1–240 minutes)",
+      "note": "Message for the guest (optional)",
+      "share": "Share via WhatsApp",
+      "phone": "Guest phone (optional)",
+      "title": "Guest pass",
+      "arrive": "I’m here",
+      "leave": "I’ve left"
+    },
     "come_in": "Come in",
     "copy_code": "Copy code",
     "create_invite": "Create invite",
@@ -3655,7 +3667,14 @@
       "driver": "Trips and errands; logs fuel and trip times",
       "security": "Shift roster and visitor log"
     },
-    "no_account": "{name} has no app account to message."
+    "no_account": "{name} has no app account to message.",
+    "invite": {
+      "title": "Invite to the space",
+      "name": "Full name",
+      "email": "Email",
+      "send": "Send invite",
+      "sent": "Invite sent to {email}"
+    }
   },
   "school": {
     "title": "School",

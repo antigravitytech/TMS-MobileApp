@@ -148,7 +148,6 @@ class _ShoppingScreenState extends ConsumerState<ShoppingScreen> {
       bottomNavigationBar: WorkspaceNavigation(
         kind: WorkspaceKind.family,
         active: TmsRoute.home,
-        badges: !live,
       ),
       body: SafeArea(
         bottom: false,

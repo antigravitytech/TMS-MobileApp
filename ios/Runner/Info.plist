@@ -2,6 +2,12 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Choose photos to attach to tasks and messages.</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>Save guest passes and images to your photos.</string>
 	<key>NSCameraUsageDescription</key>
 	<string>Scan guest pass QR codes at the front desk.</string>
 	<key>NSFaceIDUsageDescription</key>
@@ -31,7 +37,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>Sabi Pipu Tms</string>
+	<string>Sabi Pipu</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -51,7 +57,7 @@
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Your location confirms you are at a workplace when you clock in or out.</string>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>The microphone lets you speak a search query.</string>
+	<string>Record voice notes and speak search queries.</string>
 	<key>NSSpeechRecognitionUsageDescription</key>
 	<string>Speech recognition turns your spoken search into text.</string>
 	<key>LSRequiresIPhoneOS</key>

@@ -51,6 +51,9 @@ class SchoolController extends ChangeNotifier {
       if (child.isEmpty || i.child.isEmpty || i.child == child) i,
   ];
 
+  /// Work waiting for a parent's check, for every child.
+  int get pendingChecks => _diary?.checks.length ?? 0;
+
   /// Whether there's nothing left to check.
   bool get checked => checks.isEmpty;
 

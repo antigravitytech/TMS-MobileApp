@@ -1,20 +1,23 @@
 part of 'workspace_ui.dart';
 
-class WorkspaceNavigation extends StatelessWidget {
+/// The Individual and Family tab bars. Every screen shows the same live
+/// counts on the Family Chores and School tabs.
+class WorkspaceNavigation extends ConsumerWidget {
   const WorkspaceNavigation({
     super.key,
     required this.kind,
     required this.active,
     this.section,
-    this.badges = false,
   });
   final WorkspaceKind kind;
-  final bool badges;
   final TmsRoute active;
   final WorkspaceSection? section;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final counts = kind == WorkspaceKind.family
+        ? ref.watch(familyNavBadgesProvider)
+        : const <WorkspaceSection, int>{};
     final home = (
       TmsRoute.home,
       'common.home',
@@ -29,10 +32,7 @@ class WorkspaceNavigation extends StatelessWidget {
         WorkspaceSection.time,
         WorkspaceSection.invoices,
       ],
-      WorkspaceKind.family => [
-        WorkspaceSection.chores,
-        WorkspaceSection.school,
-      ],
+      WorkspaceKind.family => WorkspaceKind.familyNavSections,
       _ => <WorkspaceSection>[],
     };
     String label(WorkspaceSection s) => s == WorkspaceSection.time
@@ -43,12 +43,7 @@ class WorkspaceNavigation extends StatelessWidget {
       WorkspaceKind.individual || WorkspaceKind.family => [
         home,
         for (final s in sections)
-          (
-            TmsRoute.workspacePlan,
-            label(s),
-            s.icon,
-            badges ? (s == WorkspaceSection.chores ? 2 : 1) : 0,
-          ),
+          (TmsRoute.workspacePlan, label(s), s.icon, counts[s] ?? 0),
         if (kind == WorkspaceKind.family) chat,
         more,
       ],

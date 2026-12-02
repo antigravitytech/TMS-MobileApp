@@ -21,7 +21,6 @@ import '../data/family_home_view.dart';
 import 'widgets/family_home_input.dart';
 import 'widgets/family_home_metric.dart';
 import 'widgets/family_home_sections.dart';
-import 'widgets/live_family_award.dart';
 import 'widgets/live_family_home_rows.dart';
 import 'widgets/live_family_quick_add.dart';
 
@@ -117,53 +116,50 @@ class LiveFamilyOverview extends ConsumerWidget {
           ),
         const SizedBox(height: 16),
         DesignTitle(context.tr('dashboard.needs_you')),
-        const SizedBox(height: 12),
+        const SizedBox(height: 8),
         _NeedsAttention(view: view, actions: actions, busy: busy, save: _save),
-        const SizedBox(height: 28),
-        DesignTitle(
-          context.tr('family_home.points_rewards'),
-          action: context.tr('workspaces.points_board'),
-          onTap: () => WorkspaceSection.rewards.open(context),
-        ),
+        const SizedBox(height: 24),
+        DesignTitle(context.tr('family_home.coming_up')),
         const SizedBox(height: 12),
-        if (familyUnavailable)
-          DesignLabel(context.tr('home.live_partial'))
-        else if (members.hasValue)
-          FamilyRewardPanel(
-            workspace: workspace,
-            live: true,
-            leader: leader == null
-                ? null
-                : (name: leader.person.title, balance: leader.balance),
-          )
-        else if (members.hasError)
-          OutlinedButton(
-            onPressed: () =>
-                ref.invalidate(familyHomeMembersProvider(workspace.id)),
-            child: Text(context.tr('workspaces.try_again')),
+        if (upcoming.isEmpty)
+          DesignCard(
+            padding: EdgeInsets.symmetric(vertical: 20, horizontal: 16),
+            child: DesignLabel(
+              context.tr('family_home.no_upcoming'),
+              centered: true,
+            ),
           )
         else
-          const Center(child: CircularProgressIndicator()),
-        if (people.isNotEmpty) ...[
-          const SizedBox(height: 10),
-          OutlinedButton(
-            onPressed: busy
-                ? null
-                : () => showFamilyHomeAward(context, data.workspace, people),
-            child: Text(context.tr('family_home.give_points')),
-          ),
-        ],
-        const SizedBox(height: 28),
+          FamilyUpcomingPanel(workspace: workspace.copyWith(records: upcoming)),
+        // if (people.isNotEmpty) ...[
+        //   const SizedBox(height: 10),
+        //   OutlinedButton(
+        //     onPressed: busy
+        //         ? null
+        //         : () => showFamilyHomeAward(context, data.workspace, people),
+        //     child: Text(context.tr('family_home.give_points')),
+        //   ),
+        // ],
+        const SizedBox(height: 16),
         DesignTitle(
           context.tr('family_home.errands_money'),
           action: context.tr('family_home.add_errand'),
           onTap: () => openFamilyQuickAdd(context, FamilyQuickKind.errand),
         ),
-        const SizedBox(height: 12),
+        // const SizedBox(height: 8),
         if (familyUnavailable)
-          DesignLabel(context.tr('home.live_partial'))
+          DesignCard(
+            padding: EdgeInsets.symmetric(vertical: 20),
+            child: DesignLabel(context.tr('home.live_partial'), centered: true),
+          )
         else if (errands.isEmpty)
-          DesignLabel(context.tr('family_home.no_errands'))
+          DesignCard(
+            padding: EdgeInsets.symmetric(vertical: 20),
+            child: DesignLabel(
+              context.tr('family_home.no_errands'),
+              centered: true,
+            ),
+          )
         else
           DesignCard(
             padding: EdgeInsets.zero,
@@ -214,13 +210,33 @@ class LiveFamilyOverview extends ConsumerWidget {
               ],
             ),
           ),
-        const SizedBox(height: 28),
-        DesignTitle(context.tr('family_home.coming_up')),
-        const SizedBox(height: 12),
-        if (upcoming.isEmpty)
-          DesignLabel(context.tr('family_home.no_upcoming'))
+        const SizedBox(height: 24),
+        DesignTitle(
+          context.tr('family_home.points_rewards'),
+          action: context.tr('workspaces.points_board'),
+          onTap: () => WorkspaceSection.rewards.open(context),
+        ),
+        if (familyUnavailable)
+          DesignCard(
+            padding: EdgeInsets.symmetric(vertical: 20, horizontal: 16),
+            child: DesignLabel(context.tr('home.live_partial'), centered: true),
+          )
+        else if (members.hasValue)
+          FamilyRewardPanel(
+            workspace: workspace,
+            live: true,
+            leader: leader == null
+                ? null
+                : (name: leader.person.title, balance: leader.balance),
+          )
+        else if (members.hasError)
+          OutlinedButton(
+            onPressed: () =>
+                ref.invalidate(familyHomeMembersProvider(workspace.id)),
+            child: Text(context.tr('workspaces.try_again')),
+          )
         else
-          FamilyUpcomingPanel(workspace: workspace.copyWith(records: upcoming)),
+          const Center(child: CircularProgressIndicator()),
       ],
     );
   }
@@ -242,11 +258,15 @@ class _NeedsAttention extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (view.attentionCount == 0) {
-      return DesignLabel(
-        context.tr(
-          view.attentionUnavailable
-              ? 'family_home.attention_partial'
-              : 'family_home.all_clear',
+      return DesignCard(
+        padding: const EdgeInsets.symmetric(vertical: 20),
+        child: DesignLabel(
+          context.tr(
+            view.attentionUnavailable
+                ? 'family_home.attention_partial'
+                : 'family_home.all_clear',
+          ),
+          centered: true,
         ),
       );
     }

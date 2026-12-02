@@ -245,7 +245,8 @@ class LiveChatRepository
     final unread = item['unread_count'] as int? ?? 0;
     return ChatRow(
       id: item['id'] as String,
-      kind: kind, online:peer?['presence'] !=null && peer?['presence']!='offline',
+      kind: kind,
+      online: peer?['presence'] != null && peer?['presence'] != 'offline',
       initials: kind == 'channel'
           ? (group?['glyph'] as String? ?? _initials(name))
           : _initials(name),

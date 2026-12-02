@@ -1,71 +1,8 @@
 import 'dart:math' as math;
 
-import '../../../../shared/widgets/tms_chip.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../shared/design/design_tokens.dart';
-import '../../domain/workspace_kind.dart';
-import 'workspace_ui.dart';
-
-class WorkspaceSectionRail extends StatefulWidget {
-  const WorkspaceSectionRail({
-    super.key,
-    required this.sections,
-    required this.selected,
-    required this.onChanged,
-  });
-  final List<WorkspaceSection> sections;
-  final WorkspaceSection selected;
-  final ValueChanged<WorkspaceSection> onChanged;
-  @override
-  State<WorkspaceSectionRail> createState() => _WorkspaceSectionRailState();
-}
-
-class _WorkspaceSectionRailState extends State<WorkspaceSectionRail> {
-  final selectedKey = GlobalKey();
-  @override
-  void initState() {
-    super.initState();
-    _reveal();
-  }
-
-  @override
-  void didUpdateWidget(WorkspaceSectionRail old) {
-    super.didUpdateWidget(old);
-    if (old.selected != widget.selected) _reveal();
-  }
-
-  void _reveal() => WidgetsBinding.instance.addPostFrameCallback((_) {
-    final chip = selectedKey.currentContext;
-    if (chip == null || !mounted) return;
-    Scrollable.of(chip, axis: Axis.horizontal).position.ensureVisible(
-      chip.findRenderObject()!,
-      alignment: .4,
-      duration: DesignMotion.duration(context, DesignMotion.fast),
-      curve: DesignMotion.curve,
-    );
-  });
-
-  @override
-  Widget build(BuildContext context) => SingleChildScrollView(
-    scrollDirection: Axis.horizontal,
-    child: Row(
-      spacing: 8,
-      children: [
-        for (final section in widget.sections)
-          KeyedSubtree(
-            key: section == widget.selected ? selectedKey : ValueKey(section),
-            child: TmsChip(
-              label: section.label(context),
-              selected: section == widget.selected,
-              icon: section.icon,
-              onTap: () => widget.onChanged(section),
-            ),
-          ),
-      ],
-    ),
-  );
-}
 
 class WorkspaceContentTransition extends StatelessWidget {
   const WorkspaceContentTransition({

@@ -4,6 +4,8 @@ import '../../../core/config/environment.dart';
 import '../../../core/services/realtime_service.dart';
 import '../../authentication/application/account_session.dart';
 import '../../calendar/application/calendar_controller.dart';
+import '../../chores/application/chores_controller.dart';
+import '../../school/application/school_controller.dart';
 import '../../calendar/application/calendar_feed.dart';
 import '../../notifications/application/live_notifications.dart';
 import '../../admin/application/admin_controller.dart';
@@ -84,6 +86,13 @@ final realtimeProvider = Provider<RealtimeService?>((ref) {
       ref.invalidate(liveNotificationsProvider);
       final notification = data['notification'];
       final kind = notification is Map ? notification['kind'] : null;
+      // Family work arrives only as notifications; refresh the boards
+      // behind the tab-bar counts.
+      ref.invalidate(choresBoardProvider);
+      final space = notification is Map ? notification['workspace_id'] : null;
+      if (space is String && ref.read(schoolControllerProvider(space).exists)) {
+        unawaited(ref.read(schoolControllerProvider(space)).load());
+      }
       if (ready || kind == 'calendar_meeting') {
         ref.invalidate(calendarFeedProvider);
         ref.invalidate(meetingsProvider);
