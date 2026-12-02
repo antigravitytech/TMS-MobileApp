@@ -10,6 +10,8 @@ import '../../../shared/kit/kit_controls.dart';
 import '../../../shared/widgets/tms_chip.dart';
 import '../../tasks/presentation/tasks_screen.dart' show taskErrorMessage;
 import '../../workspace/presentation/widgets/workspace_ui.dart';
+import '../../../core/config/environment.dart';
+import '../application/calendar_feed.dart';
 import '../application/calendar_controller.dart';
 import '../application/calendar_people.dart';
 import '../data/meetings_repository.dart';
@@ -26,7 +28,8 @@ enum _View { month, week }
 
 /// My calendar: everything with a date on it, from every feature.
 class CalendarScreen extends ConsumerStatefulWidget {
-  const CalendarScreen({super.key});
+  const CalendarScreen({super.key, this.meetingId});
+  final String? meetingId;
   @override
   ConsumerState<CalendarScreen> createState() => _CalendarScreenState();
 }
@@ -38,6 +41,27 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
 
   /// Kinds to show; empty shows them all.
   final _only = <CalendarKind>{};
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.meetingId case final id? when id.isNotEmpty) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          showCalendarDetails(
+            context,
+            CalendarItem(
+              id: id,
+              recordId: id,
+              kind: CalendarKind.meeting,
+              title: '',
+              start: _selected,
+            ),
+          );
+        }
+      });
+    }
+  }
 
   void _move(int step) => setState(() {
     if (_view == _View.month) {
@@ -119,20 +143,25 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final data = ref.watch(calendarItemsProvider);
+    final live = ref.watch(environmentProvider).isLive;
+    final feed = live ? ref.watch(calendarFeedProvider(_focus)) : null;
+    final data = feed == null
+        ? ref.watch(calendarItemsProvider)
+        : (items: feed.value ?? <CalendarItem>[], loading: feed.isLoading);
+    final meetings = ref.watch(meetingsProvider);
     final me = ref.watch(calendarPeopleProvider).value?.me;
     final shown = [
       for (final item in data.items)
         if (_only.isEmpty || _only.contains(item.kind)) item,
     ];
     final requests = [
-      for (final item in data.items)
-        if (item.meeting case final m?
-            when me != null &&
+      for (final m in meetings.value ?? const <Meeting>[])
+        if ((m.canResolve ?? false) ||
+            ((m.canRespond ?? (m.organizer != me)) &&
+                (m.myResponse ?? m.people[me]) == MeetingResponse.pending &&
+                m.proposal == null &&
                 !m.cancelled &&
-                m.organizer != me &&
-                m.people[me] == MeetingResponse.pending &&
-                m.end.isAfter(DateTime.now()))
+                m.end.isAfter(DateTime.now())))
           m,
     ];
     final day = [
@@ -163,12 +192,22 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
         ),
       ],
       children: [
+        if (feed?.error case final error?)
+          DesignLabel(taskErrorMessage(context, error)),
+        if (meetings.error case final error?)
+          DesignLabel(taskErrorMessage(context, error)),
         if (requests.isNotEmpty)
           _Requests(
             meetings: requests,
             onOpen: (m) => showCalendarDetails(
               context,
-              data.items.firstWhere((i) => i.meeting?.id == m.id),
+              CalendarItem(
+                id: m.id,
+                kind: CalendarKind.meeting,
+                title: m.title,
+                start: m.start,
+                meeting: m,
+              ),
             ),
             onAnswer: _answer,
           ),

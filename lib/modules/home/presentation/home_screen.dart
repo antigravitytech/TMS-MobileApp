@@ -39,17 +39,20 @@ import '../../tasks/data/tasks_repository.dart' show taskItemFromJson;
 import '../application/live_home.dart';
 import '../data/live_home_repository.dart';
 import 'live_space_dashboard.dart';
+import 'widgets/report_log_sheet.dart';
 
 import '../../search/presentation/widgets/voice_search_sheet.dart';
 
 import '../../profile/application/profile_controller.dart';
 import '../application/report_week.dart';
+import '../../reports/application/reports_controller.dart';
+import '../../reports/domain/report.dart' show TeamReport;
+import '../../../shared/kit/kit.dart' show kitPerson;
 
 part 'live_home_screen.dart';
 part 'widgets/live_business_home.dart';
 part 'widgets/live_home_navigation.dart';
 part 'widgets/live_dashboard_task.dart';
-part 'widgets/live_report_form.dart';
 part 'widgets/home_overview.dart';
 part 'widgets/home_cards.dart';
 part 'widgets/home_report.dart';
@@ -171,24 +174,7 @@ class HomeScreen extends ConsumerWidget {
                         child: Column(
                           spacing: 10,
                           children: [
-                            if (reviews.isEmpty)
-                              DesignCard(
-                                child: Column(
-                                  children: [
-                                    Text(
-                                      context.tr('home.review_clear'),
-                                      style: const TextStyle(
-                                        fontWeight: FontWeight.w600,
-                                      ),
-                                    ),
-                                    _HomeCaption(
-                                      context.tr(
-                                        'home.review_clear_description',
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
+                            if (reviews.isEmpty) const _ReviewClear(),
                             for (final task in reviews)
                               _ReviewCard(
                                 key: ValueKey(task.id),
@@ -216,7 +202,7 @@ class HomeScreen extends ConsumerWidget {
                         ),
                       ),
                       const SizedBox(height: 12),
-                      const _TeamSummary(),
+                      const _TeamSummary.preview(),
                       if (upcoming != null) ...[
                         const SizedBox(height: DesignSpace.section),
                         _Heading(
@@ -260,5 +246,50 @@ class _HomeFabLocation extends FloatingActionButtonLocation {
         18 -
         math.max(0, (geometry.scaffoldSize.width - 560) / 2),
     geometry.contentBottom - geometry.floatingActionButtonSize.height - 16,
+  );
+}
+
+/// The review queue's empty state, carded like a review so the slot reads
+/// as a place where reviews arrive.
+class _ReviewClear extends StatelessWidget {
+  const _ReviewClear();
+
+  @override
+  Widget build(BuildContext context) => DesignCard(
+    padding: const EdgeInsets.all(16),
+    child: Row(
+      spacing: 14,
+      children: [
+        Container(
+          width: 40,
+          height: 40,
+          decoration: BoxDecoration(
+            color: DesignColor.green.withValues(alpha: .14),
+            shape: BoxShape.circle,
+          ),
+          child: const Icon(
+            TmsIcons.checkCircle,
+            color: DesignColor.green,
+            size: 20,
+          ),
+        ),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: 2,
+            children: [
+              Text(
+                context.tr('home.review_clear'),
+                style: const TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              _HomeCaption(context.tr('home.review_clear_description')),
+            ],
+          ),
+        ),
+      ],
+    ),
   );
 }

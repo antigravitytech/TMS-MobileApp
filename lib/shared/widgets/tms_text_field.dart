@@ -30,7 +30,16 @@ class TmsTextField extends StatefulWidget {
     this.autofocus = false,
     this.minLines,
     this.maxLines = 1,
+    this.markRequired = false,
+    this.fillColor,
   });
+
+  /// Adds a red asterisk after the label.
+  final bool markRequired;
+
+  /// The box's fill; the panel colour by default. Pass the page background
+  /// for a field on a panel-coloured sheet so the box stands out.
+  final Color? fillColor;
 
   final String label;
   final String? hint, initialValue, errorText;
@@ -68,11 +77,22 @@ class _TmsTextFieldState extends State<TmsTextField> {
     );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: DesignSpace.label,
+      spacing: 5,
       children: [
         ExcludeSemantics(
-          child: Text(
-            widget.label,
+          child: Text.rich(
+            TextSpan(
+              text: widget.label,
+              children: [
+                if (widget.markRequired)
+                  TextSpan(
+                    text: ' *',
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.error,
+                    ),
+                  ),
+              ],
+            ),
             style: widget.labelStyle ?? setupLabel(context),
           ),
         ),
@@ -112,7 +132,7 @@ class _TmsTextFieldState extends State<TmsTextField> {
               errorText: widget.errorText,
               isDense: true,
               filled: true,
-              fillColor: context.panel,
+              fillColor: widget.fillColor ?? context.panel,
               constraints: const BoxConstraints(minHeight: 54),
               contentPadding: const EdgeInsets.symmetric(
                 horizontal: 16,

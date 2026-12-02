@@ -1,3 +1,5 @@
+import '../application/realtime.dart';
+import '../../calendar/presentation/widgets/book_meeting_sheet.dart';
 import 'dart:math' as math;
 
 import '../../../shared/kit/kit.dart';
@@ -54,7 +56,7 @@ class ConversationScreen extends ConsumerWidget {
     if (ref.watch(environmentProvider).isLive) {
       final params = context.routeData.queryParams;
       final id = params.getString('conversation', '');
-      final workspaceId = params.getString('workspace', '');
+      final workspaceId = params.getString('workspace',ref.watch(activeLiveWorkspaceProvider)?.id ?? '');
       if (id.isNotEmpty && workspaceId.isNotEmpty) {
         final target = (id: id, workspaceId: workspaceId);
         final detail = conversationDetailProvider(target);

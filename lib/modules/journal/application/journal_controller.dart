@@ -29,6 +29,8 @@ class JournalController extends AsyncNotifier<List<JournalNote>> {
     if (ref.mounted) _set([note, ...?state.value]);
   }
 
+  Future<void> clearReminder(JournalNote note, {required bool dismiss}) =>
+      _replace(() => _repository.clearReminder(note, dismiss: dismiss));
   Future<void> togglePin(JournalNote note) =>
       _replace(() => _repository.pin(note, !note.pinned));
 

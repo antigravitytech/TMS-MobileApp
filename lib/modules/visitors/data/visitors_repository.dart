@@ -35,10 +35,17 @@ abstract class VisitorsRepository {
     String? deskId,
     bool walkIn = false,
     int partySize = 1,
+    String? phone,
+    String? hostId,
   });
 
   /// Admits, holds (for 10 minutes) or declines a waiting guest.
-  Future<VisitPass> answer(VisitPass pass, GuestAnswer answer);
+  Future<VisitPass> answer(
+    VisitPass pass,
+    GuestAnswer answer, {
+    int minutes = 10,
+    String note = '',
+  });
 
   /// The workspace's desks, such as an estate's blocks.
   Future<List<VisitorDesk>> desks();

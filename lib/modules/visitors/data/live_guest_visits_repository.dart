@@ -106,6 +106,7 @@ class LiveGuestVisitsRepository implements GuestVisitsRepository {
       await _network.get<_Json>('/guest-checkin/my-access/$_ws/'),
     );
     return (
+      view: a['can_view'] == true,
       checkout: a['can_checkout'] == true,
       flag: a['can_flag'] == true,
       voidVisit: a['can_void'] == true,

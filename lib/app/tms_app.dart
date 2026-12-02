@@ -1,3 +1,4 @@
+import '../modules/chat/application/realtime.dart';
 import 'package:auto_route/auto_route.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/cupertino.dart' show CupertinoLocalizations;
@@ -8,6 +9,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../l10n/locale_fallbacks.dart';
 import '../modules/settings/application/settings_controller.dart';
 import '../modules/settings/domain/app_language.dart';
+import '../modules/settings/presentation/widgets/biometric_unlock.dart';
 import '../modules/settings/presentation/widgets/english_shortcut.dart';
 import '../router/popup_tracker.dart';
 import '../router/router_config.dart';
@@ -48,6 +50,7 @@ class _LocalizedApp extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    ref.watch(realtimeProvider);
     final router = ref.watch(routerConfigProvider);
     final mode = ref.watch(appThemeModeProvider);
 
@@ -59,8 +62,9 @@ class _LocalizedApp extends ConsumerWidget {
         navigatorObservers: () => [AutoRouteObserver(), PopupTracker()],
       ),
       // A way back to English on every screen while another language is on.
-      builder: (context, child) =>
-          EnglishShortcut(child: child ?? const SizedBox()),
+      builder: (context, child) => BiometricUnlockGate(
+        child: EnglishShortcut(child: child ?? const SizedBox()),
+      ),
       locale: context.locale,
       localizationsDelegates: [
         ...context.localizationDelegates,

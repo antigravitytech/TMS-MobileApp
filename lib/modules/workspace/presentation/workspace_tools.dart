@@ -20,6 +20,32 @@ class WorkspaceTools extends ConsumerWidget {
   const WorkspaceTools({super.key, required this.kind, this.live = false});
   final WorkspaceKind kind;
   final bool live;
+  Future<void> _open(
+    BuildContext context,
+    WidgetRef ref,
+    Object destination,
+  ) async {
+    if (destination is WorkspaceKind) {
+      await saveWorkspaceChange(context, () async {
+        await ref
+            .read(localWorkspacesProvider.notifier)
+            .select(destination.name);
+        if (context.mounted) TmsRoute.home.reset(context);
+      });
+    } else if (destination is WorkspaceSection) {
+      destination.open(context);
+    } else if (live &&
+        kind == WorkspaceKind.family &&
+        destination == TmsRoute.visitors) {
+      WorkspaceSection.visitors.open(context);
+    } else if (destination is TaskStatus) {
+      ref.read(taskStatusRequestProvider.notifier).show(destination);
+      TmsRoute.tasks.open(context);
+    } else if (destination is TmsRoute) {
+      destination.open(context);
+    }
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final groups = [
@@ -51,7 +77,7 @@ class WorkspaceTools extends ConsumerWidget {
       children: [
         for (final (heading, items) in groups) ...[
           Padding(
-            padding: const EdgeInsets.only(top: 14, bottom: 10),
+            padding: const EdgeInsets.only(top: 18, bottom: 10, left: 4),
             child: Text(
               context.tr(heading).toUpperCase(),
               style: TextStyle(
@@ -62,77 +88,21 @@ class WorkspaceTools extends ConsumerWidget {
               ),
             ),
           ),
-          LayoutBuilder(
-            builder: (context, bounds) => Wrap(
-              spacing: 10,
-              runSpacing: 10,
-              children: [
-                for (final (label, icon, color, destination) in items.where(
-                  (tool) =>
-                      !(live &&
-                          kind == WorkspaceKind.family &&
-                          tool.$4 == TmsRoute.kidHome),
-                ))
-                  SizedBox(
-                    width: (bounds.maxWidth - 20) / 3,
-                    child: DesignCard(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 5,
-                        vertical: 12,
-                      ),
-                      onTap: () async {
-                        if (destination is WorkspaceKind) {
-                          await saveWorkspaceChange(context, () async {
-                            await ref
-                                .read(localWorkspacesProvider.notifier)
-                                .select(destination.name);
-                            if (context.mounted) TmsRoute.home.reset(context);
-                          });
-                        } else if (destination is WorkspaceSection) {
-                          destination.open(context);
-                        } else if (live &&
-                            kind == WorkspaceKind.family &&
-                            destination == TmsRoute.visitors) {
-                          WorkspaceSection.visitors.open(context);
-                        } else if (destination is TaskStatus) {
-                          ref
-                              .read(taskStatusRequestProvider.notifier)
-                              .show(destination);
-                          TmsRoute.tasks.open(context);
-                        } else if (destination is TmsRoute) {
-                          destination.open(context);
-                        }
-                      },
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(minHeight: 78),
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          spacing: 10,
-                          children: [
-                            Container(
-                              width: 38,
-                              height: 38,
-                              decoration: BoxDecoration(
-                                color: color.withValues(alpha: .16),
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                              child: Icon(icon, color: color, size: 20),
-                            ),
-                            Text(
-                              context.tr(label),
-                              textAlign: TextAlign.center,
-                              style: const TextStyle(
-                                fontSize: 13,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-              ],
-            ),
+          DesignSection(
+            children: [
+              for (final (label, icon, color, destination) in items.where(
+                (tool) =>
+                    !(live &&
+                        kind == WorkspaceKind.family &&
+                        tool.$4 == TmsRoute.kidHome),
+              ))
+                DesignTile(
+                  title: context.tr(label),
+                  icon: icon,
+                  color: color,
+                  onTap: () => _open(context, ref, destination),
+                ),
+            ],
           ),
         ],
       ],

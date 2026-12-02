@@ -307,22 +307,11 @@ class _LiveDailyReport extends ConsumerWidget {
             onPressed: busy
                 ? null
                 : canLog
-                ? () => _openReportForm(
-                    context,
-                    actions,
-                    routineId,
-                    logDate,
-                    title: logToday
-                        ? context.tr('home.log_todays_report')
-                        : context.tr(
-                            'home.log_report_for_date',
-                            namedArgs: {
-                              'date': DateFormat.yMMMd(
-                                context.locale.toString(),
-                              ).format(logDay),
-                            },
-                          ),
-                  )
+                ? () => showReportLogSheet(context, (
+                    workspace: actions.workspace,
+                    routineId: routineId,
+                    date: logDate,
+                  ))
                 : () => TmsRoute.reports.open(context),
           ),
         ],

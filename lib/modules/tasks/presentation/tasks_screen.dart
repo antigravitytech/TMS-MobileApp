@@ -158,6 +158,12 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
           ),
       actions: [
         DesignIcon(
+          icon: TmsIcons.add,
+          label: context.tr('attendance.settings.add'),
+          onPressed: () => TmsRoute.newTask.open(context),
+        ),
+        const SizedBox(width: 7),
+        DesignIcon(
           icon: TmsIcons.search,
           label: context.tr('common.search'),
           onPressed: () => TmsRoute.search.open(context),

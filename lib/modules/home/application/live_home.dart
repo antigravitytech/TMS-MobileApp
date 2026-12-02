@@ -71,8 +71,18 @@ class LiveHomeActions extends Notifier<bool> {
   Future<bool> submitReport(
     String id,
     String date,
-    Map<String, Object> answers,
-  ) => _run((repository) => repository.submitReport(id, date, answers));
+    Map<String, Object> answers, {
+    List<ReportFile> files = const [],
+    List<String> fileIds = const [],
+  }) => _run(
+    (repository) => repository.submitReport(
+      id,
+      date,
+      answers,
+      files: files,
+      fileIds: fileIds,
+    ),
+  );
 
   /// Review decisions and birthday cards go through the Tasks and Birthdays
   /// repositories, so they behave the same as on those screens.

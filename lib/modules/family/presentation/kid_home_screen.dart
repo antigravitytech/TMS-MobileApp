@@ -7,6 +7,7 @@ import '../../../core/config/environment.dart';
 import '../../../router/tms_routes.dart';
 import '../../../shared/design/design_tokens.dart';
 import '../../../shared/design/design_widgets.dart';
+import '../../../shared/widgets/tms_option_sheet.dart';
 import '../../home/presentation/home_screen.dart';
 import '../application/child_workspace_actions.dart';
 import '../../workspace/application/local_workspaces.dart';
@@ -154,12 +155,20 @@ class _KidHomeState extends ConsumerState<KidHomeScreen> {
                         child: GestureDetector(
                           onTap: kids.length < 2
                               ? null
-                              : () => setState(
-                                  () => selected =
-                                      kids[(kids.indexOf(kid) + 1) %
-                                              kids.length]
-                                          .id,
-                                ),
+                              : () async {
+                                  final pick = await showTmsOptionSheet<String>(
+                                    context,
+                                    title: context.tr('family.switch_child'),
+                                    selected: kid.id,
+                                    options: [
+                                      for (final k in kids)
+                                        (value: k.id, label: k.title),
+                                    ],
+                                  );
+                                  if (pick != null && mounted) {
+                                    setState(() => selected = pick);
+                                  }
+                                },
                           child: AnimatedSwitcher(
                             duration: DesignMotion.fast,
                             child: DesignAvatar(

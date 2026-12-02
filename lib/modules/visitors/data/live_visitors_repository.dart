@@ -78,6 +78,8 @@ class LiveVisitorsRepository implements VisitorsRepository {
     String? deskId,
     bool walkIn = false,
     int partySize = 1,
+    String? phone,
+    String? hostId,
   }) async {
     final ws = _ws;
     final desk = deskId ?? (_desk ??= await _defaultDesk(ws));
@@ -86,6 +88,8 @@ class LiveVisitorsRepository implements VisitorsRepository {
         '/visitor/create-pass/$ws/',
         data: {
           'guest_name': invite.name,
+          if (phone != null && phone.isNotEmpty) 'guest_phone': phone,
+          'host_id': ?hostId,
           'party_size': partySize,
           if (invite.purpose.isNotEmpty) 'purpose': invite.purpose,
           'desk_id': desk,
@@ -110,13 +114,19 @@ class LiveVisitorsRepository implements VisitorsRepository {
   }
 
   @override
-  Future<VisitPass> answer(VisitPass pass, GuestAnswer answer) async {
+  Future<VisitPass> answer(
+    VisitPass pass,
+    GuestAnswer answer, {
+    int minutes = 10,
+    String note = '',
+  }) async {
     final body = _payload(
       await _network.post<_Json>(
         '/visitor/pass-action/$_ws/${Uri.encodeComponent(pass.id)}/',
         data: {
           'action': answer.action,
-          if (answer == GuestAnswer.hold) 'minutes': 10,
+          if (answer == GuestAnswer.hold) 'minutes': minutes,
+          if (note.isNotEmpty) 'note': note,
         },
       ),
     );
@@ -147,6 +157,10 @@ class LiveVisitorsRepository implements VisitorsRepository {
     canAnswer: p['can_answer'] == true,
     canDesk: p['can_desk'] == true,
     desk: p['desk'] is Map ? (p['desk'] as Map)['name'] as String? ?? '' : '',
+    createdBy: p['created_by'] is Map
+        ? p['created_by']['id'] as String? ?? ''
+        : '',
+    phone: p['guest_phone'] as String? ?? '',
     host: _name(p['host']),
     partySize: p['party_size'] as int? ?? 1,
     holdUntil: DateTime.tryParse(p['hold_until'] as String? ?? '')?.toLocal(),

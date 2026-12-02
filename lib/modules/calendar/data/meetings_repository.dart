@@ -1,17 +1,23 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/config/environment.dart';
+import '../../../core/network/network_calls_repository.dart';
 import '../domain/calendar_item.dart';
 import 'live_meetings_repository.dart';
 import 'mock_meetings_repository.dart';
 
 /// Who the calendar is for: my name, the people I can book, and the
 /// workspace the meetings belong to.
-typedef CalendarPeople = ({String scope, String me, List<String> people});
+typedef CalendarPeople = ({
+  String scope,
+  String me,
+  List<String> people,
+  Map<String, String> ids,
+});
 
 final meetingsRepositoryProvider = Provider<MeetingsRepository>(
   (ref) => ref.watch(environmentProvider).isLive
-      ? const LiveMeetingsRepository()
+      ? LiveMeetingsRepository(ref.watch(networkCallsRepositoryProvider))
       : MockMeetingsRepository(),
 );
 
@@ -22,7 +28,11 @@ abstract class MeetingsRepository {
   bool get supported;
 
   Future<List<Meeting>> list(CalendarPeople people);
-  Future<Meeting> book(CalendarPeople people, MeetingDraft draft);
+  Future<Meeting> book(
+    CalendarPeople people,
+    MeetingDraft draft, {
+    String? conversationId,
+  });
 
   /// Answers a meeting I was invited to.
   Future<Meeting> respond(

@@ -110,63 +110,87 @@ class _HomeHeader extends StatelessWidget {
   );
 }
 
+/// "2 of 5 sent today's summary" with the people's stacked faces.
 class _TeamSummary extends StatelessWidget {
-  const _TeamSummary();
+  const _TeamSummary({
+    required this.faces,
+    required this.title,
+    this.caption,
+    this.extra = 0,
+  });
+
+  /// The preview's sample team.
+  const _TeamSummary.preview()
+    : faces = const [('TB', Color(0xff86d6cb)), ('DM', Color(0xffbcd995))],
+      title = null,
+      caption = null,
+      extra = 3;
+
+  /// Initials and fill for up to two people; [extra] counts the rest.
+  final List<(String, Color)> faces;
+  final int extra;
+  final String? title, caption;
+
   @override
-  Widget build(BuildContext context) => DesignCard(
-    padding: const EdgeInsets.all(16),
-    onTap: () => TmsRoute.reports.open(context),
-    child: Row(
-      spacing: 14,
-      children: [
-        SizedBox(
-          width: 66,
-          height: 28,
-          child: Stack(
-            children: [
-              for (final (index, (initial, color)) in const [
-                ('TB', Color(0xff86d6cb)),
-                ('DM', Color(0xffbcd995)),
-                ('+3', Color(0xffb2b6ca)),
-              ].indexed)
-                Positioned(
-                  left: 19.0 * index,
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: context.panel,
+  Widget build(BuildContext context) {
+    final stack = [
+      ...faces.take(2),
+      if (extra > 0) ('+$extra', const Color(0xffb2b6ca)),
+    ];
+    final previewText = title == null;
+    return DesignCard(
+      padding: const EdgeInsets.all(16),
+      onTap: () => TmsRoute.reports.open(context),
+      child: Row(
+        spacing: 14,
+        children: [
+          if (stack.isNotEmpty)
+            SizedBox(
+              width: 28 + 19.0 * (stack.length - 1),
+              height: 28,
+              child: Stack(
+                children: [
+                  for (final (index, (initial, color)) in stack.indexed)
+                    Positioned(
+                      left: 19.0 * index,
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: context.panel,
+                        ),
+                        child: Padding(
+                          padding: const EdgeInsets.all(2),
+                          child: DesignAvatar(initial, size: 24, color: color),
+                        ),
+                      ),
                     ),
-                    child: Padding(
-                      padding: const EdgeInsets.all(2),
-                      child: DesignAvatar(initial, size: 24, color: color),
-                    ),
+                ],
+              ),
+            ),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  previewText ? context.tr('home.team_summary_count') : title!,
+                  style: const TextStyle(
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
-            ],
+                if (previewText || caption != null)
+                  _HomeCaption(
+                    previewText ? context.tr('home.blocker_count') : caption!,
+                    color: _returnColor,
+                  ),
+              ],
+            ),
           ),
-        ),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                context.tr('home.team_summary_count'),
-                style: const TextStyle(
-                  fontSize: 13.5,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              _HomeCaption(
-                context.tr('home.blocker_count'),
-                color: _returnColor,
-              ),
-            ],
-          ),
-        ),
-        Icon(TmsIcons.chevronNext, color: context.muted, size: 16),
-      ],
-    ),
-  );
+          Icon(TmsIcons.chevronNext, color: context.muted, size: 16),
+        ],
+      ),
+    );
+  }
 }
 
 class _ComingUp extends StatelessWidget {

@@ -5,6 +5,7 @@ import 'package:dio/dio.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sabi_pipu_tms/app/tms_app.dart';
 import 'package:sabi_pipu_tms/core/network/api_response.dart';
@@ -90,7 +91,9 @@ void main() {
     await tester.tap(find.text('Files'));
     await tester.pumpAndSettle();
     final attach = find.text('Attach a file');
-    await tester.ensureVisible(attach);
+    // Centre it so the submit toast at the bottom doesn't cover it.
+    await Scrollable.ensureVisible(tester.element(attach), alignment: .5);
+    await tester.pumpAndSettle();
     await tester.runAsync(() async {
       await tester.tap(attach);
       for (var i = 0; i < 50 && transport.filename == null; i++) {

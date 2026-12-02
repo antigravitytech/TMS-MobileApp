@@ -60,6 +60,7 @@ class GuestVisit {
 
 /// What I may do with self check-in visits.
 typedef VisitCapabilities = ({
+  bool view,
   bool checkout,
   bool flag,
   bool voidVisit,

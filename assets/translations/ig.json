@@ -1118,7 +1118,7 @@
     "reviews_mentions": "Nyocha & nkọwapụta",
     "sounds_vibration": "Ụda & ịma jijiji",
     "system": "Sistemụ",
-    "unlock_with_face_id": "Kpọghee site na Face ID",
+    "biometrics": {"title": "Kpọghee site na akara mkpịsị aka ma ọ bụ ihu"},
     "birthday_detail": "{date} · ndị ọrụ ibe na-ahụ ụbọchị na ọnwa",
     "birthday_private": "{date} · naanị gị nwere ike ịhụ ya",
     "birthday_not_set": "Ahazibeghị ya",

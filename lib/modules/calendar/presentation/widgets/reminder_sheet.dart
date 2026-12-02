@@ -12,6 +12,7 @@ import '../../../../shared/widgets/tms_text_field.dart';
 import '../../../journal/application/journal_controller.dart';
 import '../../../journal/domain/note.dart';
 import '../../../tasks/presentation/tasks_screen.dart' show taskErrorMessage;
+import '../../application/calendar_feed.dart';
 import 'calendar_ui.dart';
 
 /// Adds a reminder, or edits [note]'s. Reminders are journal notes.
@@ -122,6 +123,7 @@ class _ReminderFormState extends ConsumerState<_ReminderForm> {
         ));
       }
       if (!mounted) return;
+      ref.invalidate(calendarFeedProvider);
       Navigator.pop(context);
       designToast(context, context.tr('calendar.reminder.saved'));
     } catch (error) {

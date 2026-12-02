@@ -153,12 +153,13 @@ class _ReviewChip extends StatelessWidget {
     this.selected = false,
     this.color,
     this.icon,
+    this.trailingIcon,
     this.onTap,
   });
   final String label;
   final bool selected;
   final Color? color;
-  final IconData? icon;
+  final IconData? icon, trailingIcon;
   final VoidCallback? onTap;
   @override
   Widget build(BuildContext context) => onTap != null
@@ -168,6 +169,7 @@ class _ReviewChip extends StatelessWidget {
           onTap: onTap,
           color: color,
           icon: icon,
+          trailingIcon: trailingIcon,
           dot: icon == null && color != null,
         )
       : Material(

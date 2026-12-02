@@ -16,6 +16,7 @@ class _MeetingDetailsState extends ConsumerState<_MeetingDetails> {
     setState(() => _busy = true);
     try {
       await action();
+      if (mounted) ref.invalidate(meetingDetailProvider(widget.id));
       if (mounted) designToast(context, context.tr(toast));
     } catch (error) {
       if (mounted) designToast(context, taskErrorMessage(context, error));
@@ -79,11 +80,18 @@ class _MeetingDetailsState extends ConsumerState<_MeetingDetails> {
 
   @override
   Widget build(BuildContext context) {
-    final m = ref
-        .watch(meetingsProvider)
-        .value
-        ?.where((m) => m.id == widget.id)
-        .firstOrNull;
+    final live = ref.watch(environmentProvider).isLive;
+    final detail = live ? ref.watch(meetingDetailProvider(widget.id)) : null;
+    if (detail?.error case final error?) {
+      return DesignLabel(taskErrorMessage(context, error));
+    }
+    final m = live
+        ? detail?.value
+        : ref
+              .watch(meetingsProvider)
+              .value
+              ?.where((m) => m.id == widget.id)
+              .firstOrNull;
     final me = ref.watch(calendarPeopleProvider).value?.me;
     if (m == null || me == null) {
       return const Padding(
@@ -91,8 +99,8 @@ class _MeetingDetailsState extends ConsumerState<_MeetingDetails> {
         child: Center(child: CircularProgressIndicator()),
       );
     }
-    final mine = m.organizer == me;
-    final answer = m.people[me];
+    final mine = m.isOrganizer ?? (m.organizer == me);
+    final answer = m.isOrganizer == null ? m.people[me] : m.myResponse;
     final status = m.status;
     final statusColor = switch (status) {
       MeetingStatus.confirmed => DesignColor.green,
@@ -146,7 +154,7 @@ class _MeetingDetailsState extends ConsumerState<_MeetingDetails> {
                   calendarWhen(context, proposal.start, proposal.end),
                 ),
                 if (proposal.note.isNotEmpty) DesignLabel('“${proposal.note}”'),
-                if (mine)
+                if (m.canResolve ?? mine)
                   Row(
                     spacing: 8,
                     children: [
@@ -231,13 +239,32 @@ class _MeetingDetailsState extends ConsumerState<_MeetingDetails> {
               ),
           ],
         ),
+        if (m.conversationId case final conversation?)
+          DesignButton(
+            context.tr('calendar.meeting.open_chat'),
+            icon: TmsIcons.chat,
+            onPressed: () {
+              final router = context.router;
+              Navigator.pop(context);
+              router.pushPath(
+                Uri(
+                  path: TmsRoute.conversation.path,
+                  queryParameters: {
+                    'conversation': conversation,
+                    'workspace':
+                        ref.read(calendarPeopleProvider).value?.scope ?? '',
+                  },
+                ).toString(),
+              );
+            },
+          ),
         if (m.link.isNotEmpty && !m.cancelled)
           DesignButton(
             context.tr('calendar.meeting.join_call'),
             icon: TmsIcons.monitor,
             onPressed: () => BrowserService.open(Uri.parse(m.link)),
           ),
-        if (!m.cancelled && !mine && answer != null) ...[
+        if ((m.canRespond ?? (!m.cancelled && !mine)) && answer != null) ...[
           if (answer == MeetingResponse.pending)
             Row(
               spacing: 10,
@@ -300,7 +327,7 @@ class _MeetingDetailsState extends ConsumerState<_MeetingDetails> {
               onPressed: _busy ? null : () => _suggest(m),
             ),
         ],
-        if (mine && !m.cancelled)
+        if (m.canCancel ?? (mine && !m.cancelled))
           TextButton.icon(
             onPressed: _busy ? null : () => _cancel(m),
             style: TextButton.styleFrom(foregroundColor: DesignColor.red),

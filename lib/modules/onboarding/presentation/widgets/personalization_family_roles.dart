@@ -86,7 +86,7 @@ class _MemberFormState extends State<_MemberForm> {
     crossAxisAlignment: CrossAxisAlignment.stretch,
     spacing: 12,
     children: [
-      DesignField(
+      TmsTextField(
         label: context.tr('workspaces.name'),
         initialValue: name,
         onChanged: (s) => setState(() => name = s.trim()),

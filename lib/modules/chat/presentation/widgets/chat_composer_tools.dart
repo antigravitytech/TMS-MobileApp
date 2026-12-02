@@ -1,6 +1,6 @@
 part of '../conversation_screen.dart';
 
-enum _ComposerAction { attach, task, mention, createTask, poll }
+enum _ComposerAction { attach, task, mention, createTask, poll, meeting }
 
 /// The composer's "+" menu, grouped like the web composer.
 Future<_ComposerAction?> _showComposerMenu(BuildContext context) {
@@ -38,6 +38,12 @@ Future<_ComposerAction?> _showComposerMenu(BuildContext context) {
           _ComposerAction.createTask,
           TmsIcons.taskAdd,
           'chat.create_a_task',
+        ),
+        item(
+          sheet,
+          _ComposerAction.meeting,
+          TmsIcons.calendar,
+          'calendar.book.title',
         ),
         item(sheet, _ComposerAction.poll, TmsIcons.poll, 'chat.new_poll'),
       ],

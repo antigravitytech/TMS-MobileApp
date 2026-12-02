@@ -12,26 +12,32 @@ import '../../../../shared/widgets/tms_form_section.dart';
 import '../../../../shared/widgets/tms_picker_box.dart';
 import '../../../../shared/widgets/tms_text_field.dart';
 import '../../../tasks/presentation/tasks_screen.dart' show taskErrorMessage;
+import '../../../../core/config/environment.dart';
+import '../../application/calendar_feed.dart';
+import '../../data/calendar_reads.dart';
 import '../../application/calendar_controller.dart';
 import '../../application/calendar_people.dart';
 import '../../domain/calendar_item.dart';
 import 'calendar_ui.dart';
 
 part 'meeting_time_sheet.dart';
+part 'booking_submission.dart';
 
 const _lengths = [15, 30, 45, 60];
 
 Future<void> showBookMeetingSheet(
   BuildContext context, {
   required DateTime day,
+  String? conversationId,
 }) => designSheet<void>(
   context,
   title: context.tr('calendar.book.title'),
-  builder: (_) => _BookMeeting(day: day),
+  builder: (_) => _BookMeeting(day: day, conversationId: conversationId),
 );
 
 class _BookMeeting extends ConsumerStatefulWidget {
-  const _BookMeeting({required this.day});
+  const _BookMeeting({required this.day, this.conversationId});
+  final String? conversationId;
   final DateTime day;
   @override
   ConsumerState<_BookMeeting> createState() => _BookMeetingState();
@@ -83,54 +89,7 @@ class _BookMeetingState extends ConsumerState<_BookMeeting> {
     );
   }
 
-  Future<void> _send() async {
-    if (_people.isEmpty) {
-      return designToast(
-        context,
-        context.tr('calendar.book.pick_person_first'),
-      );
-    }
-    final slot = _slot;
-    if (slot == null) {
-      return designToast(context, context.tr('calendar.book.pick_time'));
-    }
-    final title = _title.text.trim();
-    if (title.isEmpty) {
-      return setState(
-        () => _titleError = context.tr('calendar.book.title_hint'),
-      );
-    }
-    setState(() => _busy = true);
-    try {
-      await ref.read(meetingsProvider.notifier).book((
-        people: List.of(_people),
-        title: title,
-        start: slot,
-        end: slot.add(Duration(minutes: _minutes)),
-        link: _link.text.trim(),
-        location: _location.text.trim(),
-        note: _note.text.trim(),
-      ));
-      if (!mounted) return;
-      final toast = _people.length == 1
-          ? context.tr(
-              'calendar.book.sent',
-              namedArgs: {'name': _people.single},
-            )
-          : context.tr(
-              'calendar.book.sent_many',
-              namedArgs: {'count': '${_people.length}'},
-            );
-      Navigator.pop(context);
-      designToast(context, toast);
-    } catch (error) {
-      if (mounted) {
-        setState(() => _busy = false);
-        designToast(context, taskErrorMessage(context, error));
-      }
-    }
-  }
-
+  void _update(VoidCallback change) => setState(change);
   @override
   Widget build(BuildContext context) {
     final people = ref.watch(calendarPeopleProvider);
@@ -146,12 +105,24 @@ class _BookMeetingState extends ConsumerState<_BookMeeting> {
             _people.any((p) => m.organizer == p || m.people.containsKey(p)))
           m,
     ];
-    final slots = freeSlots(
-      _day,
-      Duration(minutes: _minutes),
-      busy,
-      now: DateTime.now(),
-    );
+    final live = ref.watch(environmentProvider).isLive;
+    final availability = live && first != null && !_ownTime
+        ? ref.watch(
+            availabilityProvider((
+              person: first,
+              date: _day,
+              minutes: _minutes,
+            )),
+          )
+        : null;
+    final slots = live
+        ? availability?.value?.slots ?? <DateTime>[]
+        : freeSlots(
+            _day,
+            Duration(minutes: _minutes),
+            busy,
+            now: DateTime.now(),
+          );
     final days = [
       for (var i = 0; i < 14; i++)
         DateUtils.dateOnly(DateTime.now()).add(Duration(days: i)),
@@ -227,7 +198,20 @@ class _BookMeetingState extends ConsumerState<_BookMeeting> {
                   'calendar.book.free_times',
                   namedArgs: {'name': first.split(' ').first},
                 ),
-          helper: _ownTime ? null : _slotHint(context, first, slots),
+          helper: _ownTime
+              ? null
+              : availability?.error != null
+              ? taskErrorMessage(context, availability!.error)
+              : availability?.isLoading == true
+              ? null
+              : _slotHint(
+                  context,
+                  first,
+                  slots,
+                  live
+                      ? availability?.value?.offDay ?? false
+                      : _day.weekday >= DateTime.saturday,
+                ),
           child: _ownTime
               ? TmsPickerBox(
                   icon: TmsIcons.clock,
@@ -244,6 +228,14 @@ class _BookMeetingState extends ConsumerState<_BookMeeting> {
                   spacing: 8,
                   runSpacing: 8,
                   children: [
+                    for (final interval
+                        in availability?.value?.busy ?? const <BusyInterval>[])
+                      DesignLabel(
+                        [
+                          calendarRange(context, interval.start, interval.end),
+                          ?interval.label,
+                        ].join(' · '),
+                      ),
                     if (first != null)
                       for (final s in slots)
                         TmsChip(
@@ -311,9 +303,14 @@ class _BookMeetingState extends ConsumerState<_BookMeeting> {
     );
   }
 
-  String? _slotHint(BuildContext context, String? first, List<DateTime> slots) {
+  String? _slotHint(
+    BuildContext context,
+    String? first,
+    List<DateTime> slots,
+    bool offDay,
+  ) {
     if (first == null) return context.tr('calendar.book.pick_person_first');
-    if (_day.weekday >= DateTime.saturday) {
+    if (offDay) {
       return context.tr(
         'calendar.book.day_off',
         namedArgs: {'name': first.split(' ').first},

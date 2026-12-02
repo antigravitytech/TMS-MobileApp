@@ -19,6 +19,8 @@ import 'widgets/task_labels.dart';
 part 'widgets/task_detail_sections.dart';
 part 'widgets/task_detail_tabs.dart';
 part 'widgets/task_detail_panels.dart';
+part 'widgets/task_comments_sheet.dart';
+part 'widgets/task_comment_list.dart';
 
 class TaskDetailScreen extends ConsumerStatefulWidget {
   const TaskDetailScreen({super.key});
@@ -154,24 +156,10 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
                         ),
                       ),
                       DesignIcon(
-                        icon: TmsIcons.more,
-                        label: context.tr('tasks.more_actions'),
-                        onPressed: () => showModalBottomSheet<void>(
-                          context: context,
-                          backgroundColor: context.panel,
-                          builder: (sheet) => SafeArea(
-                            child: ListTile(
-                              leading: const Icon(TmsIcons.chat),
-                              title: Text(
-                                context.tr('tasks.open_conversation'),
-                              ),
-                              onTap: () {
-                                Navigator.pop(sheet);
-                                openTaskConversation(context, ref, task);
-                              },
-                            ),
-                          ),
-                        ),
+                        icon: TmsIcons.chat,
+                        label: context.tr('tasks.conversation'),
+                        onPressed: () =>
+                            openTaskConversation(context, ref, task),
                       ),
                     ],
                   ),
@@ -265,10 +253,7 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
                         child: KeyedSubtree(
                           key: ValueKey(tab),
                           child: switch (tab) {
-                            1 => _CommentsPanel(
-                              task: task,
-                              controller: comment,
-                            ),
+                            1 => _CommentsList(task),
                             2 => _FilesPanel(task),
                             3 => _DetailsPanel(task),
                             _ => _ActivityPanel(task),
@@ -286,16 +271,7 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
                   ),
                   child: Row(
                     children: [
-                      SizedBox(
-                        width: 52,
-                        height: 52,
-                        child: DesignIcon(
-                          icon: TmsIcons.chat,
-                          label: context.tr('tasks.open_conversation'),
-                          onPressed: () =>
-                              openTaskConversation(context, ref, task),
-                        ),
-                      ),
+                      _CommentsButton(task: task, draft: comment),
                       const SizedBox(width: 10),
                       Expanded(child: _action(task)),
                     ],

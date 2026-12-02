@@ -16,7 +16,8 @@ class _WalkInState extends ConsumerState<_WalkIn> {
   final _name = TextEditingController();
   final _purpose = TextEditingController();
   var _party = 1;
-  String? _desk;
+  String? _desk, _host;
+  String _phone = '';
   String? _error;
   var _busy = false;
 
@@ -29,7 +30,7 @@ class _WalkInState extends ConsumerState<_WalkIn> {
 
   Future<void> _create() async {
     final name = _name.text.trim();
-    if (name.isEmpty) {
+    if (name.length < 2 || name.length > 80 || _phone.length > 20) {
       return setState(() => _error = context.tr('visitors.desk.need_name'));
     }
     setState(() => _busy = true);
@@ -44,6 +45,8 @@ class _WalkInState extends ConsumerState<_WalkIn> {
               purpose: _purpose.text.trim(),
             ),
             deskId: _desk,
+            hostId: _host,
+            phone: _phone.trim(),
             partySize: _party,
           );
       if (!mounted) return;
@@ -69,6 +72,7 @@ class _WalkInState extends ConsumerState<_WalkIn> {
 
   @override
   Widget build(BuildContext context) {
+    final people = ref.watch(routineTargetsProvider).value?.people ?? const [];
     final desks = ref.watch(visitorDesksProvider).value ?? const [];
     final picked =
         _desk ??
@@ -93,6 +97,28 @@ class _WalkInState extends ConsumerState<_WalkIn> {
           hint: context.tr('visitors.desk.purpose_hint'),
           controller: _purpose,
         ),
+        TmsTextField(
+          label: context.tr('visitors.public.phone'),
+          keyboardType: TextInputType.phone,
+          onChanged: (value) => _phone = value,
+        ),
+        if (people.isNotEmpty)
+          TmsFormSection(
+            label: context.tr('visitors.public.host'),
+            child: Wrap(
+              spacing: DesignSpace.label,
+              children: [
+                for (final person in people)
+                  TmsChip(
+                    label: person.$2,
+                    selected: person.$1 == _host,
+                    onTap: () => setState(
+                      () => _host = person.$1 == _host ? null : person.$1,
+                    ),
+                  ),
+              ],
+            ),
+          ),
         TmsFormSection(
           label: context.tr('visitors.desk.party'),
           child: Row(

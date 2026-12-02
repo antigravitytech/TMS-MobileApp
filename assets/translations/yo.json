@@ -1121,7 +1121,7 @@
     "reviews_mentions": "Àyẹ̀wò & ìdárúkọ",
     "sounds_vibration": "Ohùn & gbígbọ̀n",
     "system": "Ètò",
-    "unlock_with_face_id": "Ṣí pẹ̀lú Face ID",
+    "biometrics": {"title": "Ṣí pẹ̀lú ìtẹ̀ka tàbí ojú"},
     "birthday_detail": "{date} · àwọn alábàáṣiṣẹ́ ń rí ọjọ́ àti oṣù",
     "birthday_private": "{date} · ìwọ nìkan ló lè rí i",
     "birthday_not_set": "A kò tíì ṣètò rẹ̀",

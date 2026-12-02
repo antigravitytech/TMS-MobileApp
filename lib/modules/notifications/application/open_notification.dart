@@ -52,6 +52,14 @@ Future<String?> resolveLiveNotification(
   String workspaceId,
   LiveNotification item,
 ) async {
+  if (item.kind == 'calendar_meeting') {
+    return Uri(
+      path: TmsRoute.calendar.path,
+      queryParameters: item.meetingId == null
+          ? null
+          : {'meeting': item.meetingId!},
+    ).toString();
+  }
   if (item.conversationId case final id? when id.isNotEmpty) {
     return Uri(
       path: TmsRoute.conversation.path,

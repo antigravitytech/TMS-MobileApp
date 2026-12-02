@@ -28,6 +28,7 @@ import '../../profile/application/profile_controller.dart';
 import '../../profile/presentation/widgets/presence_labels.dart';
 
 part 'widgets/more_live.dart';
+part 'widgets/more_workspace_tiles.dart';
 
 class MoreScreen extends ConsumerWidget {
   const MoreScreen({super.key});
@@ -38,7 +39,6 @@ class MoreScreen extends ConsumerWidget {
   );
 
   Widget _buildPage(BuildContext context, WidgetRef ref) {
-    // final state = ref.watch(workspacePreviewProvider);
     final live = ref.watch(environmentProvider).isLive;
     final active = live ? ref.watch(activeLiveWorkspaceProvider) : null;
     if (live && active == null) return const AccountScreen();
@@ -228,6 +228,7 @@ class MoreScreen extends ConsumerWidget {
             icon: TmsIcons.smile,
             onTap: () => TmsRoute.kidHome.open(context),
           ),
+        const SizedBox(),
         DesignSection(
           children: [
             // Pending and rejected workspaces, and email verification, are on
@@ -266,87 +267,3 @@ class MoreScreen extends ConsumerWidget {
     );
   }
 }
-
-/// Square workspace logo with initials (`.ws-logo`).
-class _Logo extends StatelessWidget {
-  // ignore: unused_element_parameter
-  const _Logo(this.name, {this.color = DesignColor.teal});
-  final String name;
-  final Color color;
-  @override
-  Widget build(BuildContext context) => Container(
-    width: 36,
-    height: 36,
-    alignment: Alignment.center,
-    decoration: BoxDecoration(
-      color: color,
-      borderRadius: BorderRadius.circular(11),
-    ),
-    child: Text(
-      name
-          .replaceFirst(RegExp(r'^The\s+'), '')
-          .split(RegExp(r'\s+'))
-          .where((w) => w.isNotEmpty)
-          .take(2)
-          .map((w) => w[0].toUpperCase())
-          .join(),
-      style: const TextStyle(
-        fontWeight: FontWeight.w800,
-        fontSize: 13,
-        color: DesignColor.ink,
-      ),
-    ),
-  );
-}
-
-/// Family workspace card: logo, "Family workspace" above the name, Switch.
-// class _FamilyWorkspaceTile extends StatelessWidget {
-//   const _FamilyWorkspaceTile({
-//     required this.name,
-//     required this.label,
-//     required this.color,
-//     required this.onSwitch,
-//   });
-//   final String name, label;
-//   final Color color;
-//   final VoidCallback onSwitch;
-//   @override
-//   Widget build(BuildContext context) => InkWell(
-//     onTap: onSwitch,
-//     child: Padding(
-//       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-//       child: Row(
-//         spacing: 12,
-//         children: [
-//           _Logo(name, color: color),
-//           Expanded(
-//             child: Column(
-//               crossAxisAlignment: CrossAxisAlignment.start,
-//               children: [
-//                 Text(
-//                   label,
-//                   style: TextStyle(fontSize: 12, color: context.muted),
-//                 ),
-//                 Text(
-//                   name,
-//                   style: const TextStyle(
-//                     fontSize: 15,
-//                     fontWeight: FontWeight.w600,
-//                   ),
-//                 ),
-//               ],
-//             ),
-//           ),
-//           Text(
-//             context.tr('more.switch'),
-//             style: TextStyle(
-//               fontSize: 13.5,
-//               fontWeight: FontWeight.w600,
-//               color: context.lavender,
-//             ),
-//           ),
-//         ],
-//       ),
-//     ),
-//   );
-// }

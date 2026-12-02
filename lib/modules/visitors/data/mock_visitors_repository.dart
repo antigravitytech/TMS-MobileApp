@@ -125,10 +125,13 @@ class MockVisitorsRepository implements VisitorsRepository {
     String? deskId,
     bool walkIn = false,
     int partySize = 1,
+    String? phone,
+    String? hostId,
   }) async {
     final pass = VisitPass(
       id: 'mock-${_next++}',
       code: 'K7Q-${_next}M',
+      phone: phone ?? '',
       guest: invite.name,
       purpose: invite.purpose,
       validOn: invite.day,
@@ -142,15 +145,16 @@ class MockVisitorsRepository implements VisitorsRepository {
   }
 
   @override
-  Future<VisitPass> answer(VisitPass pass, GuestAnswer answer) async {
-    final updated = VisitPass(
-      id: pass.id,
-      code: pass.code,
-      guest: pass.guest,
-      purpose: pass.purpose,
-      validOn: pass.validOn,
-      arrivedAt: pass.arrivedAt,
-      canAnswer: pass.canAnswer,
+  Future<VisitPass> answer(
+    VisitPass pass,
+    GuestAnswer answer, {
+    int minutes = 10,
+    String note = '',
+  }) async {
+    final updated = pass.copyWith(
+      holdUntil: () => answer == GuestAnswer.hold
+          ? DateTime.now().add(Duration(minutes: minutes))
+          : null,
       status: switch (answer) {
         GuestAnswer.admit => 'admitted',
         GuestAnswer.hold => 'on_hold',

@@ -1,5 +1,6 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:auto_route/auto_route.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/services/browser_service.dart';
@@ -12,11 +13,17 @@ import '../../../../shared/kit/kit.dart';
 import '../../../../shared/widgets/tms_chip.dart';
 import '../../../../shared/widgets/tms_confirm_dialog.dart';
 import '../../../journal/application/journal_controller.dart';
+import '../../../tasks/data/tasks_repository.dart';
+import '../../../projects/application/project_detail_controller.dart';
+import '../../../journal/domain/note.dart';
+import '../../../journal/data/journal_repository.dart';
 import '../../../tasks/application/tasks_controller.dart';
 import '../../../tasks/presentation/tasks_screen.dart' show taskErrorMessage;
 import '../../../workspace/presentation/widgets/workspace_ui.dart';
 import '../../application/calendar_controller.dart';
 import '../../application/calendar_people.dart';
+import '../../application/calendar_feed.dart';
+import '../../../../core/config/environment.dart';
 import '../../domain/calendar_item.dart';
 import 'calendar_ui.dart';
 import 'book_meeting_sheet.dart';
@@ -35,26 +42,54 @@ Future<void> showCalendarDetails(
       await designSheet<void>(
         context,
         title: '',
-        builder: (_) => _MeetingDetails(id: item.meeting!.id),
+        builder: (_) => _MeetingDetails(id: item.meeting?.id ?? item.recordId!),
       );
     case CalendarKind.reminder:
+      final scope = ProviderScope.containerOf(context, listen: false);
+      JournalNote? note = item.note;
+      if (note == null) {
+        try {
+          note = await scope
+              .read(journalRepositoryProvider)
+              .byId(item.recordId!);
+        } catch (error) {
+          if (context.mounted) {
+            designToast(context, taskErrorMessage(context, error));
+          }
+          return;
+        }
+      }
+      if (!context.mounted) return;
+      final reminder = note;
       final next = await designSheet<_ReminderNext>(
         context,
         title: '',
-        builder: (_) => _ReminderDetails(item: item),
+        builder: (_) => _ReminderDetails(item: item, note: reminder),
       );
       if (!context.mounted) return;
       switch (next) {
         case _ReminderNext.edit:
-          await showReminderSheet(context, day: item.start, note: item.note);
+          await showReminderSheet(context, day: item.start, note: reminder);
         case _ReminderNext.journal:
           TmsRoute.journal.open(context);
         case null:
           break;
       }
+    case CalendarKind.review when item.recordId != null:
     case CalendarKind.task:
       final container = ProviderScope.containerOf(context, listen: false);
-      container.read(openedTaskProvider.notifier).open(item.task!);
+      try {
+        final task =
+            item.task ??
+            await container.read(tasksRepositoryProvider).byId(item.recordId!);
+        if (!context.mounted) return;
+        container.read(openedTaskProvider.notifier).open(task);
+      } catch (error) {
+        if (context.mounted) {
+          designToast(context, taskErrorMessage(context, error));
+        }
+        return;
+      }
       TmsRoute.task.open(context);
     case CalendarKind.review:
       TmsRoute.approvals.open(context);
@@ -65,8 +100,20 @@ Future<void> showCalendarDetails(
       TmsRoute.birthdays.open(context);
     case CalendarKind.plan:
       item.section?.open(context, recordId: item.recordId);
+    case CalendarKind.project:
     case CalendarKind.milestone:
-      TmsRoute.projects.open(context);
+      // A milestone's record is its project; its subtitle is the project name.
+      if (item.recordId case final project?) {
+        ProviderScope.containerOf(context, listen: false)
+            .read(openedProjectProvider.notifier)
+            .open(
+              project,
+              item.kind == CalendarKind.milestone ? item.detail : item.title,
+            );
+        TmsRoute.project.open(context);
+      } else {
+        TmsRoute.projects.open(context);
+      }
     case CalendarKind.clock:
       TmsRoute.attendance.open(context);
     case CalendarKind.holiday:
@@ -119,19 +166,18 @@ class _Heading extends StatelessWidget {
 enum _ReminderNext { edit, journal }
 
 class _ReminderDetails extends ConsumerWidget {
-  const _ReminderDetails({required this.item});
+  const _ReminderDetails({required this.item, required this.note});
+  final JournalNote note;
   final CalendarItem item;
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final note = item.note!;
     Future<void> clear(String toast) async {
       try {
-        await ref.read(journalProvider.notifier).edit(note, (
-          title: note.title,
-          body: note.body,
-          color: note.color,
-          remindAt: null,
-        ));
+        await ref
+            .read(journalProvider.notifier)
+            .clearReminder(note, dismiss: toast == 'calendar.reminder.done');
+        if (!context.mounted) return;
+        ref.invalidate(calendarFeedProvider);
         if (!context.mounted) return;
         Navigator.pop(context);
         designToast(context, context.tr(toast));
@@ -142,7 +188,9 @@ class _ReminderDetails extends ConsumerWidget {
       }
     }
 
-    final passed = item.start.isBefore(DateTime.now());
+    final passed = item.recordId == null
+        ? item.start.isBefore(DateTime.now())
+        : item.status == 'fired';
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 16,

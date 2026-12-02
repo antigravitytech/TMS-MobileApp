@@ -17,6 +17,9 @@ String accountErrorMessage(BuildContext context, AccountFailure error) =>
         'authentication.approval_pending',
       ),
       'workspace_rejected' => context.tr('authentication.approval_rejected'),
+      AccountFailure.emailRegistered => context.tr(
+        'authentication.email_registered',
+      ),
       _ => error.type.localizedMessage(context),
     };
 

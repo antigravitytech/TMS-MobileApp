@@ -179,11 +179,7 @@ class _LiveBusinessHomeState extends ConsumerState<_LiveBusinessHome> {
                               ),
                             ),
                             const SizedBox(height: 12),
-                            if (reviews.isEmpty)
-                              DesignLabel(
-                                context.tr('home.review_clear'),
-                                centered: true,
-                              ),
+                            if (reviews.isEmpty) const _ReviewClear(),
                             for (final (index, task) in reviews.indexed) ...[
                               if (index > 0) const SizedBox(height: 10),
                               _ReviewCard(
@@ -218,22 +214,17 @@ class _LiveBusinessHomeState extends ConsumerState<_LiveBusinessHome> {
                           ],
                           if (team.isNotEmpty) ...[
                             const SizedBox(height: DesignSpace.section),
-                            _Heading(context.tr('home.team_today')),
-                            const SizedBox(height: 12),
-                            DesignCard(
-                              child: Text(
-                                context.tr(
-                                  'home.live_team_submitted',
-                                  namedArgs: {
-                                    'submitted': NumberFormat.decimalPattern(
-                                      context.locale.toString(),
-                                    ).format(submitted),
-                                    'total': NumberFormat.decimalPattern(
-                                      context.locale.toString(),
-                                    ).format(team.length),
-                                  },
-                                ),
+                            _Heading(
+                              context.tr('home.team_today'),
+                              trailing: _HomeLink(
+                                context.tr('home.summaries'),
+                                TmsRoute.reports,
                               ),
+                            ),
+                            const SizedBox(height: 12),
+                            _LiveTeamSummary(
+                              submitted: submitted,
+                              total: team.length,
                             ),
                           ],
                           if (upcoming.isNotEmpty) ...[
@@ -274,5 +265,37 @@ BirthdayPerson? _birthdayPerson(DashboardJson entry) {
     return BirthdayPerson.fromJson(entry);
   } on TypeError {
     return null;
+  }
+}
+
+/// Today's team card. The count comes with Home; names and blockers come
+/// from the Reports team view, so the faces appear once it has loaded.
+class _LiveTeamSummary extends ConsumerWidget {
+  const _LiveTeamSummary({required this.submitted, required this.total});
+  final int submitted, total;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final team = ref.watch(teamReportsProvider).value;
+    final people = [
+      for (final p in team?.people ?? const <TeamReport>[])
+        if (p.name.trim().isNotEmpty) p,
+    ]..sort((a, b) => (b.sent ? 1 : 0).compareTo(a.sent ? 1 : 0));
+    final format = NumberFormat.decimalPattern(context.locale.toString());
+    final blockers = team?.blockers ?? 0;
+    return _TeamSummary(
+      faces: [for (final p in people.take(2)) kitPerson(p.name)],
+      extra: people.length > 2 ? people.length - 2 : 0,
+      title: context.tr(
+        'home.live_team_submitted',
+        namedArgs: {
+          'submitted': format.format(submitted),
+          'total': format.format(total),
+        },
+      ),
+      caption: blockers > 0
+          ? context.plural('home.blockers_raised', blockers)
+          : null,
+    );
   }
 }

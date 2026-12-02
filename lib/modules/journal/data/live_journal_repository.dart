@@ -78,6 +78,28 @@ class LiveJournalRepository implements JournalRepository {
     return _parse(() => _note(body));
   }
 
+  @override
+  Future<JournalNote> byId(String id) async {
+    final data = accountPayload(
+      await _network.get<_Json>('/note/get-note/${Uri.encodeComponent(id)}/'),
+    );
+    return _parse(() => _note(data));
+  }
+
+  @override
+  Future<JournalNote> clearReminder(
+    JournalNote note, {
+    required bool dismiss,
+  }) async {
+    final id = Uri.encodeComponent(note.id);
+    final data = accountPayload(
+      dismiss
+          ? await _network.post<_Json>('/note/dismiss-reminder/$id/')
+          : await _network.delete<_Json>('/note/clear-reminder/$id/'),
+    );
+    return _parse(() => _note(data));
+  }
+
   static JournalNote _note(_Json n) {
     final color = n['color'] as String? ?? 'amber';
     return JournalNote(

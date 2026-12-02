@@ -1,8 +1,8 @@
 import 'package:easy_localization/easy_localization.dart';
+import 'package:sabi_pipu_tms/shared/widgets/tms_text_field.dart';
 import '../../../../shared/widgets/tms_chip.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../workspace/application/workspace_preview.dart';
 import 'personal_setup_controls.dart';
 import '../../../../shared/design/design_tokens.dart';
 import '../../../../shared/design/design_widgets.dart';
@@ -61,9 +61,6 @@ class FamilyPersonalization extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final name = ref.watch(
-      workspacePreviewProvider.select((value) => value.firstName),
-    );
     final crestColor = const [
       DesignColor.teal,
       DesignColor.purple,
@@ -164,10 +161,14 @@ class FamilyPersonalization extends ConsumerWidget {
         _MemberCard(
           head: true,
           children: [
-            DesignAvatar(_initials(name), size: 36, color: DesignColor.teal),
+            DesignAvatar(
+              _initials(context.tr('setup_details.you')),
+              size: 36,
+              color: DesignColor.teal,
+            ),
             Expanded(
               child: Text(
-                context.tr('setup_details.owner', namedArgs: {'name': name}),
+                context.tr('setup_details.you'),
                 style: const TextStyle(
                   fontSize: 15,
                   fontWeight: FontWeight.w700,
@@ -181,7 +182,7 @@ class FamilyPersonalization extends ConsumerWidget {
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Text(
-                context.tr('setup_details.head').toUpperCase(),
+                context.tr('setup_details.owner_badge').toUpperCase(),
                 style: TextStyle(
                   color: context.lavender,
                   fontSize: 11,

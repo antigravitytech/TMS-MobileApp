@@ -203,42 +203,6 @@ class _VisitorHeading extends StatelessWidget {
   );
 }
 
-class _VisitorInput extends StatelessWidget {
-  const _VisitorInput({
-    required this.label,
-    required this.initialValue,
-    required this.onChanged,
-  });
-  final String label, initialValue;
-  final ValueChanged<String> onChanged;
-  @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      Text(label, style: TextStyle(color: context.muted, fontSize: 13)),
-      const SizedBox(height: 4),
-      TextFormField(
-        initialValue: initialValue,
-        onChanged: onChanged,
-        style: const TextStyle(fontSize: 16),
-        decoration: InputDecoration(
-          filled: true,
-          fillColor: context.raised.withValues(alpha: .35),
-          contentPadding: const EdgeInsets.symmetric(
-            horizontal: 16,
-            vertical: 18,
-          ),
-          enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(16),
-            borderSide: BorderSide(color: context.outline),
-          ),
-          border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
-        ),
-      ),
-    ],
-  );
-}
-
 class _VisitorDateField extends StatelessWidget {
   const _VisitorDateField({
     required this.label,
@@ -271,5 +235,59 @@ class _VisitorDateField extends StatelessWidget {
         ),
       ),
     ],
+  );
+}
+
+Future<({int minutes, String note})?> _answerOptions(
+  BuildContext context,
+  GuestAnswer answer,
+) {
+  var minutes = 10;
+  var note = '';
+  final label = switch (answer) {
+    GuestAnswer.admit => 'visitors.come_in',
+    GuestAnswer.hold => 'visitors.public.hold',
+    GuestAnswer.decline => 'visitors.not_today',
+  };
+  return designSheet(
+    context,
+    title: context.tr(label),
+    builder: (sheet) => StatefulBuilder(
+      builder: (context, update) => Column(
+        spacing: DesignSpace.field,
+        children: [
+          if (answer == GuestAnswer.hold) ...[
+            TmsChipRow(
+              children: [
+                for (final m in [10, 20, 30])
+                  TmsChip(
+                    label: '$m',
+                    selected: minutes == m,
+                    onTap: () => update(() => minutes = m),
+                  ),
+              ],
+            ),
+            TmsTextField(
+              label: context.tr('visitors.public.custom_minutes'),
+              keyboardType: TextInputType.number,
+              onChanged: (v) => update(() => minutes = int.tryParse(v) ?? 0),
+            ),
+          ],
+          TmsTextField(
+            label: context.tr('visitors.public.note'),
+            onChanged: (v) => note = v,
+          ),
+          DesignButton(
+            context.tr(label),
+            onPressed: minutes < 1 || minutes > 240
+                ? null
+                : () => Navigator.pop(sheet, (
+                    minutes: minutes,
+                    note: note.trim(),
+                  )),
+          ),
+        ],
+      ),
+    ),
   );
 }

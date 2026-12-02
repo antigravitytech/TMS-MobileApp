@@ -67,6 +67,55 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('review filters open a picker instead of stepping', (
+    tester,
+  ) async {
+    final container = ProviderContainer(
+      overrides: [
+        workspaceRepositoryProvider.overrideWithValue(
+          const LiveWorkspaceRepository(),
+        ),
+      ],
+    );
+    addTearDown(container.dispose);
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: TmsApp(assetLoader: localeLoader),
+      ),
+    );
+    await tester.pump();
+    await container.read(routerConfigProvider).replaceAll([
+      NamedRoute(TmsRoute.approvals.name),
+    ]);
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Oldest first'));
+    await tester.pumpAndSettle();
+    // The sheet lists both orders; nothing changed yet.
+    expect(find.text('Sort reviews'), findsOneWidget);
+    expect(find.text('Newest first'), findsOneWidget);
+    expect(find.text('Oldest first'), findsNWidgets(2));
+    await tester.tap(find.text('Newest first'));
+    await tester.pumpAndSettle();
+    expect(find.text('Sort reviews'), findsNothing);
+    expect(find.text('Newest first'), findsOneWidget);
+    expect(find.text('Oldest first'), findsNothing);
+
+    await tester.tap(find.text('Everyone'));
+    await tester.pumpAndSettle();
+    expect(find.text('Show reviews from'), findsOneWidget);
+    // Dismissing keeps the current choice.
+    await tester.tapAt(const Offset(20, 20));
+    await tester.pumpAndSettle();
+    expect(find.text('Everyone'), findsOneWidget);
+
+    await tester.tap(find.text('All projects'));
+    await tester.pumpAndSettle();
+    expect(find.text('Show reviews in'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('Family school adds homework from the design sheet', (
     tester,
   ) async {

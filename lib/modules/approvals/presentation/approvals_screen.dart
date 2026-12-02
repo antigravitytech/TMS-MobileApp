@@ -3,6 +3,8 @@ import 'dart:math' as math;
 import 'package:easy_localization/easy_localization.dart';
 import '../../../shared/widgets/tms_chip.dart';
 import 'package:flutter/material.dart';
+
+import '../../../shared/widgets/tms_option_sheet.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../router/dashboard_tabs.dart';
@@ -31,6 +33,25 @@ class _ApprovalsScreenState extends ConsumerState<ApprovalsScreen> {
   int person = 0, project = 0;
   double dx = 0;
   void _update(VoidCallback action) => setState(action);
+
+  /// Opens a picker for one of the filter chips' [items].
+  Future<void> _pick(
+    String title,
+    List<String> items,
+    int selected,
+    void Function(int) apply,
+  ) async {
+    final pick = await showTmsOptionSheet<int>(
+      context,
+      title: title,
+      selected: selected,
+      options: [
+        for (final (index, label) in items.indexed)
+          (value: index, label: label),
+      ],
+    );
+    if (pick != null && mounted) setState(() => apply(pick));
+  }
 
   @override
   Widget build(BuildContext context) => DashboardTabRefresh(
@@ -91,43 +112,6 @@ class _ApprovalsScreenState extends ConsumerState<ApprovalsScreen> {
     return DesignPage(
       title: context.tr('approvals.review'),
       tab: TmsRoute.approvals,
-      // actions: [
-      //   DesignIcon(
-      //     icon: TmsIcons.filter,
-      //     label: context.tr('common.sort_and_filter'),
-      //     onPressed: () {
-      //       designSheet<void>(
-      //         context,
-      //         title: context.tr('common.sort_and_filter'),
-      //         builder: (_) => StatefulBuilder(
-      //           builder: (context, update) => Column(
-      //             spacing: 9,
-      //             children: [
-      //               DesignChoices(
-      //                 items: people,
-      //                 selected: person,
-      //                 onChanged: (i) {
-      //                   setState(() => person = i);
-      //                   update(() {});
-      //                 },
-      //                 scroll: false,
-      //               ),
-      //               DesignChoices(
-      //                 items: projects,
-      //                 selected: project,
-      //                 onChanged: (i) {
-      //                   setState(() => project = i);
-      //                   update(() {});
-      //                 },
-      //                 scroll: false,
-      //               ),
-      //             ],
-      //           ),
-      //         ),
-      //       );
-      //     },
-      //   ),
-      // ],
       children: [
         DesignCard(
           padding: const EdgeInsets.all(11),
@@ -194,23 +178,51 @@ class _ApprovalsScreenState extends ConsumerState<ApprovalsScreen> {
             spacing: 8,
             children: [
               _ReviewChip(
-                newest
-                    ? context.tr('approvals.newest_first')
-                    : context.tr('approvals.oldest_first'),
+                context.tr(
+                  newest ? 'approvals.newest_first' : 'approvals.oldest_first',
+                ),
                 selected: true,
-                onTap: () => setState(() => newest = !newest),
+                trailingIcon: TmsIcons.chevronDown,
+                onTap: () async {
+                  final pick = await showTmsOptionSheet<bool>(
+                    context,
+                    title: context.tr('approvals.sort_title'),
+                    selected: newest,
+                    options: [
+                      (
+                        value: false,
+                        label: context.tr('approvals.oldest_first'),
+                      ),
+                      (
+                        value: true,
+                        label: context.tr('approvals.newest_first'),
+                      ),
+                    ],
+                  );
+                  if (pick != null && mounted) setState(() => newest = pick);
+                },
               ),
               _ReviewChip(
                 people[person],
                 selected: person > 0,
-                onTap: () =>
-                    setState(() => person = (person + 1) % people.length),
+                trailingIcon: TmsIcons.chevronDown,
+                onTap: () => _pick(
+                  context.tr('approvals.person_title'),
+                  people,
+                  person,
+                  (i) => person = i,
+                ),
               ),
               _ReviewChip(
                 projects[project],
                 selected: project > 0,
-                onTap: () =>
-                    setState(() => project = (project + 1) % projects.length),
+                trailingIcon: TmsIcons.chevronDown,
+                onTap: () => _pick(
+                  context.tr('approvals.project_title'),
+                  projects,
+                  project,
+                  (i) => project = i,
+                ),
               ),
             ],
           ),

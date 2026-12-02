@@ -10,6 +10,8 @@ class VisitPass {
     this.arrivedAt,
     this.canAnswer = false,
     this.canDesk = false,
+    this.phone = '',
+    this.createdBy = '',
     this.desk = '',
     this.host = '',
     this.partySize = 1,
@@ -18,7 +20,7 @@ class VisitPass {
   final String id, code, guest, purpose;
 
   /// The desk's name and the host's display name, when the server sends them.
-  final String desk, host;
+  final String desk, host, phone, createdBy;
   final int partySize;
 
   /// When an `on_hold` pass turns into `hold_over`.
@@ -65,6 +67,8 @@ class VisitPass {
     arrivedAt: arrivedAt ?? this.arrivedAt,
     canAnswer: canAnswer,
     canDesk: canDesk ?? this.canDesk,
+    phone: phone,
+    createdBy: createdBy,
     desk: desk,
     host: host,
     partySize: partySize,

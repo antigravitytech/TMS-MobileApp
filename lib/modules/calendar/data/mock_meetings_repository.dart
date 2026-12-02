@@ -93,7 +93,11 @@ class MockMeetingsRepository implements MeetingsRepository {
       List.unmodifiable(_store(people));
 
   @override
-  Future<Meeting> book(CalendarPeople people, MeetingDraft draft) async {
+  Future<Meeting> book(
+    CalendarPeople people,
+    MeetingDraft draft, {
+    String? conversationId,
+  }) async {
     final meeting = Meeting(
       id: 'mt-${_next++}',
       title: draft.title,

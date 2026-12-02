@@ -39,6 +39,7 @@ enum TmsRoute {
   journal('/journal'),
   birthdays('/birthdays'),
   visitors('/visitors'),
+  publicPass('/pass/:code'),
   profile('/profile'),
   settings('/settings'),
   language('/settings/language'),

@@ -18,6 +18,8 @@ import '../../workspace/domain/workspace_kind.dart';
 import '../data/meetings_repository.dart';
 import '../domain/calendar_item.dart';
 import 'calendar_people.dart';
+import 'calendar_feed.dart';
+import 'dart:async';
 
 /// Meetings in the open workspace, with the actions people take on them.
 final meetingsProvider =
@@ -34,17 +36,24 @@ class MeetingsController extends AsyncNotifier<List<Meeting>> {
   Future<List<Meeting>> build() async {
     final repository = ref.watch(meetingsRepositoryProvider);
     if (!repository.supported) return const [];
+    if (ref.watch(environmentProvider).isLive) {
+      final timer = Timer(const Duration(seconds: 30), ref.invalidateSelf);
+      ref.onDispose(timer.cancel);
+    }
     final people = await ref.watch(calendarPeopleProvider.future);
     return guardSession(ref, () => repository.list(people));
   }
 
-  Future<Meeting> book(MeetingDraft draft) async {
+  Future<Meeting> book(MeetingDraft draft, {String? conversationId}) async {
     final people = await _people;
     final meeting = await guardSession(
       ref,
-      () => _repository.book(people, draft),
+      () => _repository.book(people, draft, conversationId: conversationId),
     );
-    if (ref.mounted) state = AsyncData([...?state.value, meeting]);
+    if (ref.mounted) {
+      ref.invalidate(calendarFeedProvider);
+      state = AsyncData([...?state.value, meeting]);
+    }
     return meeting;
   }
 
@@ -89,6 +98,7 @@ class MeetingsController extends AsyncNotifier<List<Meeting>> {
   Future<Meeting> _replace(Future<Meeting> Function() write) async {
     final updated = await guardSession(ref, write);
     if (ref.mounted) {
+      ref.invalidate(calendarFeedProvider);
       state = AsyncData([
         for (final m in state.value ?? const <Meeting>[])
           m.id == updated.id ? updated : m,
@@ -236,6 +246,7 @@ final calendarItemsProvider =
               start: m.due,
               allDay: true,
               detail: p.name,
+              recordId: p.id,
             ),
         for (final r in clocks ?? const <AttendanceRecord>[])
           CalendarItem(

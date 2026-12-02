@@ -1,3 +1,4 @@
+import '../modules/visitors/presentation/public_pass_screen.dart';
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -81,6 +82,7 @@ class AppRouter extends RootStackRouter {
 
   final TmsRoute Function()? liveDestination;
   static const _liveRoutes = {
+    TmsRoute.publicPass,
     TmsRoute.splash,
     TmsRoute.welcome,
     TmsRoute.signIn,
@@ -211,6 +213,7 @@ class AppRouter extends RootStackRouter {
     TmsRoute.files: FilesScreen(),
     TmsRoute.journal: JournalScreen(),
     TmsRoute.birthdays: BirthdaysScreen(),
+    TmsRoute.publicPass: PublicPassScreen(),
     TmsRoute.visitors: VisitorsScreen(),
     TmsRoute.profile: ProfileScreen(),
     TmsRoute.settings: SettingsScreen(),
@@ -269,7 +272,9 @@ class AppRouter extends RootStackRouter {
     for (final route in TmsRoute.values.where((route) => !route.isTab))
       AutoRoute.named(
         route.name,
-        (_, data) => route == TmsRoute.search && data.args is String
+        (_, data) => route == TmsRoute.calendar
+            ? CalendarScreen(meetingId: data.queryParams.optString('meeting'))
+            : route == TmsRoute.search && data.args is String
             ? SearchScreen(initialQuery: data.args as String)
             : screens[route]!,
         type: route == TmsRoute.welcome
