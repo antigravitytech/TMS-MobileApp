@@ -48,6 +48,24 @@ profile setup or shows Home for an approved workspace. Account lists the server
 workspaces and polls pending approvals. See [backend coverage](mobile-architecture.md#data-modes-and-backend-coverage)
 for the current routing and storage boundaries.
 
+## Android release signing
+
+Release builds are signed with the upload key named in `android/key.properties`.
+Git ignores that file and every `*.jks` or `*.keystore` file. Copy
+[`android/key.properties.example`](../android/key.properties.example), then set
+`storeFile` to the absolute path of the upload keystore and fill in the passwords.
+Keep the keystore and its passwords in the team vault: losing them blocks updates
+under `com.antigravitygroup.sabi_pipu_tms` until Google resets the upload key.
+
+- `flutter build appbundle --release` builds the bundle for Play.
+  `flutter build apk --release` builds a sideloadable APK.
+- Without `key.properties`, release builds fall back to the debug key so
+  `flutter run --release` still works. Play rejects those builds.
+- To check the signer, run
+  `apksigner verify --print-certs build/app/outputs/flutter-apk/app-release.apk`.
+- In CI, store the keystore (base64) and the passwords as secrets and write
+  `key.properties` before the build.
+
 ## OAuth and account links
 
 For Google and Microsoft, set `OAUTH_REDIRECT_URI` to the exact HTTPS

@@ -55,7 +55,8 @@ Every integrated feature follows the same layers: screen → Riverpod controller
 | Models | `domain/task.dart` | `TaskItem` with typed status, priority, type and the server's permissions. Also people, comments, activity, files, list results, New task options and drafts. |
 | Repository | `data/tasks_repository.dart` with `mock_tasks_repository.dart` and `live_tasks_repository.dart` | `TasksRepository` and `tasksRepositoryProvider`. |
 | Controllers | `application/tasks_controller.dart` | `tasksListProvider(scope)`, `openedTaskProvider` (opened task plus start, submit and complete), `taskActivityProvider`, `taskCommentsProvider`, `taskFilesProvider`, `taskOptionsProvider` and `createTaskProvider`. |
-| Screens | `presentation/tasks_screen.dart`, `task_detail_screen.dart`, `task_forms.dart` and their widgets | Tasks list, task detail and New task. |
+| Screens | `presentation/tasks_screen.dart`, `task_detail_screen.dart`, `task_forms.dart`, `family_task_form.dart` and their widgets | Tasks list, task detail and New task. |
+| New task by workspace | `application/family_task_composer.dart`, `application/individual_task_extras.dart` | `NewTaskScreen` follows the active workspace kind, as the web composer does. **Family:** chore, homework, errand or reminder for one or more people (title gets the kind's emoji; homework is high priority and, with "A parent checks it", carries a note). **Individual:** the owner's own task with no type, assignee or confidentiality; listed emails are invited through `POST /people/bulk-invite/{workspace_id}/` after the task is created, and a new client is added to the Clients space module. **Business and Specials:** the full form; Church titles it "New assignment". |
 
 **Minimal loading:**
 
@@ -79,7 +80,7 @@ Every integrated feature follows the same layers: screen → Riverpod controller
 | Files tab | `GET /task/list-attachments/{task_id}/` |
 | Start / Submit for review / Mark complete | `POST /task/start-task/…`, `POST /task/submit-task/…` `{ "note" }`, `POST /task/complete-task/…` |
 | New task options | `GET /workspace/list-members/{workspace_id}/?status=active`, `GET /project/list-projects/…`, `GET /team/list-teams/…` |
-| Create | `POST /task/create-task/{workspace_id}/` (one assignee). Recurring tasks are sent as `repeat_frequency: weekdays`, `due_time: 17:00`, matching the design's "every weekday by 5:00 pm". |
+| Create | `POST /task/create-task/{workspace_id}/`. Business and Specials send one assignee; Family sends everyone picked in `assignee_ids` with `start_date` today. Recurring tasks are sent as `repeat_frequency: weekdays`, `due_time: 17:00`, matching the design's "every weekday by 5:00 pm". |
 
 **List behaviour:**
 
@@ -100,13 +101,15 @@ Every integrated feature follows the same layers: screen → Riverpod controller
 - **Live lists:** the list query and tab counts.
 - **Live detail:** opening a task makes no request, and each tab makes only its own request.
 - **Live actions:** the comment body and submitting with the server copy.
-- **New task:** options and the create payload.
+- **New task:** options and the create payload, including a Family task for several people with a start date.
+- [`test/modules/tasks/new_task_by_workspace_test.dart`](../test/modules/tasks/new_task_by_workspace_test.dart): Family, Individual and Business each get their own New task form.
 - **Errors:** a broken list response shows an error, never mock data.
 
 ### Not yet integrated
 
 - Reopening a task and changing its due date (`reopen-task`, `change-due-date`) aren't in the mobile design yet. Approve and return are covered under Approvals.
-- These aren't in the mobile design yet: editing, deleting, duplicating, moving or reassigning a task; checklist; watchers; links; access requests; saved views; uploading attachments; inline images; more than one assignee; choosing a recurring schedule; milestones.
+- These aren't in the mobile design yet: editing, deleting, duplicating, moving or reassigning a task; checklist; watchers; links; access requests; saved views; uploading attachments; inline images; more than one assignee outside Family; choosing a recurring schedule; milestones.
+- Picking an existing client on an Individual task only adds a "Client: name" line to the description; the task API has no client field. The web prototype doesn't link it either.
 - The task's chat button and the "⋯ → Open conversation" action still open the mock conversation. In live mode they should call `POST /chat/start-task-conversation/{task_id}/`.
 - Lists load up to 100 tasks per tab; there's no paging beyond that yet.
 - In mock mode the prototype's fixed due labels ("Wed, 25 Nov") are now read as real dates, so a past one shows as overdue.
@@ -1945,12 +1948,12 @@ One shared layer serves four features.
 | --- | --- |
 | Data | `bills/data/bills_repository.dart` with mock and live parts. `load`, `add(BillDraft)` and `pay` each return the whole updated bills list. Live reads the `bills` space module through `projectLiveWorkspace`. |
 | Application | `bills_list.dart` (`billsListProvider`) loads once and replaces its state with the server's reply; writes run one after another. `bills_controller.dart` keeps the summary, the filter and the payment shares, and now reads the list. `add` returns `BillAddOutcome`. |
-| Presentation | `bills_screen.dart` keeps its layout and adds a loading state and a retry button. In live mode the add sheet's due field is a date picker. Due dates from the server are formatted for the locale. |
+| Presentation | `bills_screen.dart` keeps its layout and adds a loading state and a retry button. The Add bill sheet matches the web form: bill and amount (required), already paid (default 0, at most the amount), a due-date picker and a note, with inline errors. Rows show the note after the due date. Due dates from the server are formatted for the locale. |
 
 | Operation | Endpoint |
 | --- | --- |
 | Bills, balances and due dates | `GET /home/get-space/{workspace_id}/` (the `bills` module: `amount`, `paid`, `due`) |
-| Add a bill | `POST /home/space-action/{workspace_id}/` `{ module: bills, action: add, fields: { title, amount, due? } }` |
+| Add a bill | `POST /home/space-action/{workspace_id}/` `{ module: bills, action: add, fields: { title, amount, paid, due?, note? } }` |
 | Record a payment | `POST /home/space-action/{workspace_id}/` `{ module: bills, action: pay, item, amount }` |
 
 **Loading and writes.**
@@ -1988,15 +1991,14 @@ One shared layer serves four features.
 
 | Layer | Code and responsibility |
 | --- | --- |
-| Presentation | `shopping_screen.dart` keeps the store selector, list filters and cart and bought controls. The add form collects optional quantity and category. Each row shows its details and has actions to increase quantity or remove the item after confirmation. |
-| Application | `shopping_controller.dart` owns filter and store selection. `shopping_list.dart` loads records, serializes writes and applies each server response. |
-| Data | `shopping_repository.dart` selects separate mock and live implementations. The live adapter maps `where` to store, `count` to quantity and `group` to category. |
+| Presentation | `shopping_screen.dart` keeps the list filters and cart and bought controls. The header plus opens the Add item sheet (`shopping_add_form.dart`) for a name and an optional note, matching the web form. Each row shows its note, quantity and category, and a delete button removes the item after a confirm dialog. |
+| Application | `shopping_controller.dart` owns the filter and trims the name and note before adding. `shopping_list.dart` loads records, serializes writes and applies each server response. |
+| Data | `shopping_repository.dart` selects separate mock and live implementations. The live adapter maps `where` to the store tag, `count` to quantity, `group` to category and `note` to the row note. New items are sent without a store. |
 
 | Operation | Endpoint |
 | --- | --- |
 | Read list | `GET /home/get-space/{workspace_id}/`, `shopping` module |
-| Add item | `POST /home/space-action/{workspace_id}/`, `action: add`, `module: shopping`, `fields: {title, where?, count?, group?}` |
-| Increase quantity by one | `POST /home/space-action/{workspace_id}/`, `action: count`, `module: shopping`, `item` |
+| Add item | `POST /home/space-action/{workspace_id}/`, `action: add`, `module: shopping`, `fields: {title, note?}` |
 | Remove item | `POST /home/space-action/{workspace_id}/`, `action: remove`, `module: shopping`, `item` |
 | Mark to buy, in cart or bought | `POST /home/space-action/{workspace_id}/`, `action: status`, `module: shopping`, `item`, `status: open / doing / done` |
 
@@ -2023,20 +2025,31 @@ removal in mock mode.
 
 ## Family · Plans
 
-Family Plans keeps the mobile template picker and plan cards. In live mode the
-Family route lists visible workspace projects, loads their milestones and
-progress, and shows their visible project tasks in milestone order. Project
-counts and progress come from the server. The mock repository keeps the local
-template preview and step toggles.
+Family Plans lists plan cards and opens **New family plan** as a full screen
+(`/family/plans/new?workspace=…&template=…`), matching the web form: Simple,
+Intermediate or Advanced; a family template (trip, birthday, term, move,
+festive) or blank; a name, an optional date and who's in. Simple is one
+checklist. Intermediate groups steps in renamable stages, each step with 1–60
+days and an optional owner. Advanced opens the project wizard with the template
+preselected, which saves through `update-plan` like any project. In live mode
+the Family route lists visible workspace projects, loads their milestones and
+progress, and shows their visible project tasks in milestone and due-date order.
+Project counts and progress come from the server. The mock repository keeps
+plans on the device, including the stages, days, owners and budget.
 
 - `GET /workspace/list-members/{workspace_id}/` supplies household members with
-  active accounts. Kept template steps are assigned in order across the selected
-  members. The creator is the project owner. When the creator takes a step,
-  the first other selected member is the alternate reviewer.
-- `POST /project/create-project/{workspace_id}/` creates the plan with a target
-  date 30 days out. Each selected step creates a milestone via
-  `POST /project/create-milestone/{project_id}/` and an assigned project task
-  via `POST /task/create-task/{workspace_id}/`, both due on the target date.
+  active accounts. Steps without an owner are assigned in order across the
+  selected members. The creator is the project owner, step owners join the
+  project as members, and when the creator takes a step the first other person
+  is the alternate reviewer.
+- `POST /project/create-project/{workspace_id}/` creates the plan. Its target
+  date is the chosen date, or else 30 days out (Simple) or the total of the
+  step days (Intermediate). Simple creates one milestone per step via
+  `POST /project/create-milestone/{project_id}/`; Intermediate creates one per
+  stage. Each step becomes an assigned project task via
+  `POST /task/create-task/{workspace_id}/`. Simple tasks are due on the target
+  date; Intermediate tasks are due once the days of the steps before them have
+  passed, capped at the target date.
 - `GET /project/list-projects/{workspace_id}/`,
   `GET /project/get-project/{project_id}/` and
   `GET /task/list-tasks/{workspace_id}/` provide plan and task data. The card
@@ -2052,9 +2065,11 @@ template preview and step toggles.
   the same list.
 - Setup-only household profiles need an active workspace account before they can
   be assigned. A live plan needs another selected member for task review.
-- The prototype’s advanced budget and report options have no Family Plans
-  persistence in this integration. Plan editing and task return with notes are
-  outside this pass.
+- Simple and Intermediate live plans are stored as milestones and tasks, not as
+  a project plan, so the Intermediate budget field is shown only in preview
+  mode. The web writes the budget into the plan with `update-plan`; mobile would
+  need to build the whole plan graph to do the same. Plan editing and task
+  return with notes are outside this pass.
 - Setup recovery needs the project ID. The backend has no documented
   idempotency key for initial project creation if its response is lost.
 

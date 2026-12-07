@@ -16,7 +16,6 @@ import '../domain/workspace_kind.dart';
 import 'widgets/workspace_ui.dart';
 import '../../../shared/design/tms_icons.dart';
 import '../../../core/config/environment.dart';
-import '../../../l10n/network_failure_localization.dart';
 import '../../authentication/application/account_session.dart';
 import '../../authentication/domain/account.dart';
 import '../../authentication/presentation/account_screen.dart';

@@ -5,6 +5,7 @@ import '../../../router/tms_routes.dart';
 import '../../../shared/design/design_tokens.dart';
 import '../../../shared/design/design_widgets.dart';
 import '../../../shared/design/tms_icons.dart';
+import '../../../shared/kit/kit.dart';
 import '../../alumni/domain/alumni_board.dart';
 import '../../alumni/application/alumni_controller.dart';
 import '../../alumni/data/alumni_dues_repository.dart';
@@ -111,7 +112,15 @@ class _LiveSpaceDashboardState extends State<LiveSpaceDashboard> {
           ? IndividualProfileButton(
               '${widget.account.firstName} ${widget.account.lastName}',
             )
+          // Family opens the profile from its name, so search takes this spot.
+          : family
+          ? KitIconButton(
+              icon: TmsIcons.search,
+              tooltip: context.tr('common.search'),
+              onPressed: () => TmsRoute.search.open(context),
+            )
           : null,
+      onIdentityTap: family ? () => TmsRoute.profile.open(context) : null,
       openAccount: individual ? null : () => TmsRoute.profile.open(context),
       navigation: individual || family
           ? WorkspaceNavigation(kind: workspace.kind, active: TmsRoute.home)

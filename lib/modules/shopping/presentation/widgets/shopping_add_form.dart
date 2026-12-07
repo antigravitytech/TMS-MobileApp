@@ -3,145 +3,82 @@ import 'package:flutter/material.dart';
 
 import '../../../../shared/design/design_tokens.dart';
 import '../../../../shared/design/design_widgets.dart';
-import '../../../../shared/design/tms_icons.dart';
-import '../../domain/shopping_item_details.dart';
-import 'shopping_widgets.dart';
+import '../../../../shared/widgets/tms_button.dart';
+import '../../../../shared/widgets/tms_text_field.dart';
 
-class ShoppingAddForm extends StatelessWidget {
-  const ShoppingAddForm({
-    super.key,
-    required this.controller,
-    required this.details,
-    required this.onDetails,
-    required this.onAdd,
-  });
-  final TextEditingController controller;
-  final ShoppingItemDetails details;
-  final VoidCallback onDetails;
-  final VoidCallback? onAdd;
-  @override
-  Widget build(BuildContext c) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    spacing: 6,
-    children: [
-      _input(c),
-      if (details.quantity != null || details.category.isNotEmpty)
-        DesignLabel(shoppingMetadata(c, details.quantity, details.category)),
-    ],
-  );
+/// What the Add item sheet asks for.
+typedef ShoppingDraft = ({String title, String note});
 
-  Widget _input(BuildContext c) => Container(
-    padding: const EdgeInsets.fromLTRB(16, 6, 6, 6),
-    decoration: BoxDecoration(
-      color: c.panel,
-      border: Border.all(color: c.outline),
-      borderRadius: BorderRadius.circular(18),
-    ),
-    child: Row(
-      spacing: 8,
-      children: [
-        Icon(TmsIcons.add, size: 20, color: c.muted),
-        Expanded(
-          child: Semantics(
-            label: c.tr('shopping.new_item'),
-            textField: true,
-            child: TextField(
-              controller: controller,
-              onSubmitted: (_) => onAdd?.call(),
-              textInputAction: TextInputAction.done,
-              style: const TextStyle(fontSize: 15.5),
-              decoration: InputDecoration(
-                isDense: true,
-                filled: false,
-                border: InputBorder.none,
-                enabledBorder: InputBorder.none,
-                focusedBorder: InputBorder.none,
-                hintText: c.tr('shopping.placeholder'),
-                hintStyle: TextStyle(color: c.muted),
-              ),
-            ),
-          ),
-        ),
-        IconButton(
-          tooltip: c.tr('shopping.item_details'),
-          onPressed: onDetails,
-          icon: const Icon(TmsIcons.edit, size: 18),
-          visualDensity: VisualDensity.compact,
-        ),
-        SizedBox(
-          height: 36,
-          child: FilledButton(
-            onPressed: onAdd,
-            style: FilledButton.styleFrom(
-              backgroundColor: DesignColor.purple,
-              foregroundColor: DesignColor.ink,
-              padding: const EdgeInsets.symmetric(horizontal: 14),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(10),
-              ),
-            ),
-            child: Text(
-              c.tr('shopping.add'),
-              style: const TextStyle(fontWeight: FontWeight.w700),
-            ),
-          ),
-        ),
-      ],
-    ),
-  );
-}
-
-Future<ShoppingItemDetails?> editShoppingItemDetails(
-  BuildContext context,
-  ShoppingItemDetails initial,
-) => designSheet<ShoppingItemDetails>(
+/// Opens the Add item sheet. [onSave] runs the request and returns whether it
+/// saved; the sheet closes only when it did.
+Future<void> showShoppingAddSheet(
+  BuildContext context, {
+  required Future<bool> Function(ShoppingDraft draft) onSave,
+}) => designSheet<void>(
   context,
-  title: context.tr('shopping.item_details'),
-  builder: (_) => _ItemDetailsForm(initial: initial),
+  title: context.tr('shopping.add_item'),
+  builder: (_) => _AddItemForm(onSave: onSave),
 );
 
-class _ItemDetailsForm extends StatefulWidget {
-  const _ItemDetailsForm({required this.initial});
-  final ShoppingItemDetails initial;
+class _AddItemForm extends StatefulWidget {
+  const _AddItemForm({required this.onSave});
+  final Future<bool> Function(ShoppingDraft draft) onSave;
 
   @override
-  State<_ItemDetailsForm> createState() => _ItemDetailsFormState();
+  State<_AddItemForm> createState() => _AddItemFormState();
 }
 
-class _ItemDetailsFormState extends State<_ItemDetailsForm> {
-  late String quantity = widget.initial.quantity?.toString() ?? '';
-  late String category = widget.initial.category;
-  bool invalidQuantity = false;
+class _AddItemFormState extends State<_AddItemForm> {
+  late final _title = TextEditingController();
+  final _note = TextEditingController();
+  bool _saving = false;
 
-  void save() {
-    try {
-      Navigator.pop(context, ShoppingItemDetails.fromInput(quantity, category));
-    } on ShoppingInputError {
-      setState(() => invalidQuantity = true);
-    }
+  @override
+  void initState() {
+    super.initState();
+    _title.addListener(() => setState(() {}));
+  }
+
+  @override
+  void dispose() {
+    _title.dispose();
+    _note.dispose();
+    super.dispose();
+  }
+
+  Future<void> _save() async {
+    if (_title.text.trim().isEmpty || _saving) return;
+    setState(() => _saving = true);
+    final saved = await widget.onSave((title: _title.text, note: _note.text));
+    if (!mounted) return;
+    if (saved) return Navigator.pop(context);
+    setState(() => _saving = false);
   }
 
   @override
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
-    spacing: 12,
+    spacing: DesignSpace.field,
     children: [
-      DesignField(
-        label: context.tr('shopping.quantity'),
-        initialValue: quantity,
-        keyboardType: TextInputType.number,
-        onChanged: (value) {
-          quantity = value;
-          if (invalidQuantity) setState(() => invalidQuantity = false);
-        },
+      TmsTextField(
+        label: context.tr('shopping.item'),
+        controller: _title,
+        autofocus: true,
+        markRequired: true,
+        textInputAction: TextInputAction.next,
       ),
-      if (invalidQuantity) DesignLabel(context.tr('shopping.invalid_quantity')),
-      DesignField(
-        label: context.tr('shopping.category'),
-        initialValue: category,
-        onChanged: (value) => category = value,
+      TmsTextField(
+        label: context.tr('shopping.note'),
+        hint: context.tr('shopping.note_hint'),
+        controller: _note,
+        minLines: 2,
+        maxLines: 4,
       ),
-      DesignButton(context.tr('workspaces.save'), onPressed: save),
+      TmsButton(
+        label: context.tr('workspaces.save'),
+        busy: _saving,
+        onPressed: _title.text.trim().isEmpty ? null : _save,
+      ),
     ],
   );
 }

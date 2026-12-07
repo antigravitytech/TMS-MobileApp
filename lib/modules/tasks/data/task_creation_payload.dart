@@ -5,9 +5,11 @@ _Json _taskCreationPayload(TaskDraft draft) => {
   if (draft.description.trim().isNotEmpty)
     'description': draft.description.trim(),
   'type': draft.type.code,
-  'assignee_ids': [draft.assignee.id],
+  'assignee_ids': [for (final person in draft.assignees) person.id],
   'priority': draft.priority.code,
   'visibility': draft.confidential ? 'confidential' : 'public',
+  if (draft.start case final start?)
+    'start_date': DateFormat('yyyy-MM-dd').format(start),
   'due_date': DateFormat('yyyy-MM-dd').format(draft.due),
   if (draft.type == TaskType.project) 'project_id': draft.projectId,
   if (draft.type == TaskType.team) 'team_id': draft.teamId,

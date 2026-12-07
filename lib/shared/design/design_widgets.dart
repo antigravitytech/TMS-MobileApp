@@ -13,6 +13,7 @@ import '../../router/navigation_badges.dart';
 import '../../router/tms_routes.dart';
 import 'design_tokens.dart';
 import 'tms_icons.dart';
+import '../widgets/tms_bottom_sheet.dart';
 
 part 'design_components.dart';
 part 'design_rise.dart';

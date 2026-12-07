@@ -3,6 +3,7 @@ import 'package:auto_route/auto_route.dart';
 import 'package:easy_localization/easy_localization.dart';
 import '../../../shared/widgets/tms_chip.dart';
 import '../../../shared/widgets/tms_form_section.dart';
+import '../../../shared/widgets/tms_text_field.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -12,23 +13,77 @@ import '../../../shared/design/design_tokens.dart';
 import '../../../shared/design/design_widgets.dart';
 import '../../../shared/design/tms_icons.dart';
 import '../../../shared/kit/kit.dart';
+import '../../individual/application/clients_controller.dart';
+import '../../workspace/application/active_workspace_kind.dart';
+import '../../workspace/domain/workspace_kind.dart';
+import '../application/individual_task_extras.dart';
 import '../application/task_draft_attachments.dart';
 import '../application/tasks_controller.dart';
 import '../domain/task.dart';
+import 'family_task_form.dart';
 import 'tasks_screen.dart' show taskErrorMessage;
 import 'widgets/task_labels.dart';
 
+part 'widgets/individual_task_fields.dart';
 part 'widgets/new_task_attachments.dart';
 part 'widgets/new_task_options.dart';
+part 'widgets/new_task_type.dart';
 part 'widgets/new_task_confirmation.dart';
 
-class NewTaskScreen extends ConsumerStatefulWidget {
+/// New task, shaped by the workspace as on the web: Family picks a chore,
+/// homework, errand or reminder for several people; Individual tasks are
+/// the owner's own, with people to invite and a client; Business and
+/// Specials keep the full form.
+class NewTaskScreen extends ConsumerWidget {
   const NewTaskScreen({super.key});
+
   @override
-  ConsumerState<NewTaskScreen> createState() => _NewTaskScreenState();
+  Widget build(BuildContext context, WidgetRef ref) {
+    final kind = ref.watch(activeWorkspaceKindProvider);
+    final title = context.tr(
+      kind == WorkspaceKind.church ? 'tasks.new_assignment' : 'common.new_task',
+    );
+    return switch (ref.watch(taskOptionsProvider)) {
+      AsyncValue(value: final o?) => switch (kind) {
+        WorkspaceKind.family => FamilyTaskForm(options: o),
+        _ => _StandardTaskForm(
+          options: o,
+          title: title,
+          individual: kind == WorkspaceKind.individual,
+        ),
+      },
+      AsyncValue(:final error?) => DesignPage(
+        title: title,
+        children: [
+          DesignLabel(taskErrorMessage(context, error)),
+          DesignButton(
+            context.tr('workspaces.try_again'),
+            onPressed: () => ref.invalidate(taskOptionsProvider),
+          ),
+        ],
+      ),
+      _ => const Scaffold(body: Center(child: CircularProgressIndicator())),
+    };
+  }
 }
 
-class _NewTaskScreenState extends ConsumerState<NewTaskScreen> {
+class _StandardTaskForm extends ConsumerStatefulWidget {
+  const _StandardTaskForm({
+    required this.options,
+    required this.title,
+    required this.individual,
+  });
+  final TaskOptions options;
+  final String title;
+
+  /// The owner's own task: no type, assignee or confidentiality.
+  final bool individual;
+
+  @override
+  ConsumerState<_StandardTaskForm> createState() => _StandardTaskFormState();
+}
+
+class _StandardTaskFormState extends ConsumerState<_StandardTaskForm> {
   final title = TextEditingController();
   final description = TextEditingController();
   TaskType type = TaskType.standalone;
@@ -60,14 +115,27 @@ class _NewTaskScreenState extends ConsumerState<NewTaskScreen> {
     super.dispose();
   }
 
+  TaskPerson _assignee(TaskOptions options) => widget.individual
+      ? options.me
+      : person ?? options.people.firstOrNull ?? options.me;
+
   Future<void> _create(TaskOptions options) async {
-    final assignee = person ?? options.people.firstOrNull ?? options.me;
+    final assignee = _assignee(options);
+    final extras = ref.read(individualTaskExtrasProvider);
+    final client = extras.client.trim();
     setState(() => busy = true);
     try {
       final task = await ref.read(createTaskProvider)(
         TaskDraft(
           title: title.text,
-          description: description.text,
+          description: [
+            description.text.trim(),
+            if (widget.individual && client.isNotEmpty)
+              context.tr(
+                'tasks.individual.client_line',
+                namedArgs: {'name': client},
+              ),
+          ].where((line) => line.isNotEmpty).join('\n\n'),
           type: type,
           assignee: assignee,
           due: due,
@@ -78,6 +146,7 @@ class _NewTaskScreenState extends ConsumerState<NewTaskScreen> {
           attachments: ref.read(attachmentDraft).files,
         ),
       );
+      if (widget.individual && mounted) await _sendInvites(context, ref);
       if (mounted) {
         ref.read(attachmentDraft.notifier).clear();
         setState(() => created = task);
@@ -89,51 +158,12 @@ class _NewTaskScreenState extends ConsumerState<NewTaskScreen> {
     }
   }
 
-  /// Project or team choices for the selected type.
-  List<(String, String)> _places(TaskOptions options) => switch (type) {
-    TaskType.project => options.projects,
-    TaskType.team => options.teams,
-    _ => const [],
-  };
-
-  Future<void> _pickPlace(List<(String, String)> places) async {
-    final chosen = await designSheet<(String, String)>(
-      context,
-      title: taskTypeText(context, type),
-      builder: (sheet) => Column(
-        children: [
-          for (final p in places)
-            ListTile(
-              title: Text(p.$2),
-              trailing: p == place ? const Icon(TmsIcons.check) : null,
-              onTap: () => Navigator.pop(sheet, p),
-            ),
-        ],
-      ),
-    );
-    if (mounted && chosen != null) setState(() => place = chosen);
-  }
-
   @override
   Widget build(BuildContext context) {
-    final options = ref.watch(taskOptionsProvider);
     final created = this.created;
     return Stack(
       children: [
-        switch (options) {
-          AsyncValue(value: final o?) => _form(context, o),
-          AsyncValue(:final error?) => DesignPage(
-            title: context.tr('common.new_task'),
-            children: [
-              DesignLabel(taskErrorMessage(context, error)),
-              DesignButton(
-                context.tr('workspaces.try_again'),
-                onPressed: () => ref.invalidate(taskOptionsProvider),
-              ),
-            ],
-          ),
-          _ => const Scaffold(body: Center(child: CircularProgressIndicator())),
-        },
+        _form(context, widget.options),
         if (created != null)
           Positioned.fill(
             child: _TaskConfirmation(
@@ -155,16 +185,17 @@ class _NewTaskScreenState extends ConsumerState<NewTaskScreen> {
     final picking = ref.watch(attachmentDraft.select((draft) => draft.picking));
     final people = [options.me, ...options.people];
     // Like the design, a colleague is picked until someone else is chosen.
-    final assignee = person ?? options.people.firstOrNull ?? options.me;
-    final places = _places(options);
+    final assignee = _assignee(options);
+    final places = _taskPlaces(type, options);
     final chosenPlace = places.contains(place) ? place : places.firstOrNull;
     final needsPlace =
         (type == TaskType.project || type == TaskType.team) &&
         chosenPlace == null;
     String personLabel(TaskPerson p) =>
         p.id == options.me.id ? context.tr('common.me') : p.firstName;
+    final individual = widget.individual;
     return DesignPage(
-      title: context.tr('common.new_task'),
+      title: widget.title,
       headerTop: 12,
       gap: DesignSpace.section,
       leading: DesignIcon(
@@ -175,10 +206,12 @@ class _NewTaskScreenState extends ConsumerState<NewTaskScreen> {
       footer: created != null
           ? null
           : DesignButton(
-              context.tr(
-                'tasks.create_and_assign',
-                namedArgs: {'person': personLabel(assignee)},
-              ),
+              individual
+                  ? context.tr('tasks.create_task')
+                  : context.tr(
+                      'tasks.create_and_assign',
+                      namedArgs: {'person': personLabel(assignee)},
+                    ),
               onPressed:
                   title.text.trim().isEmpty || busy || picking || needsPlace
                   ? null
@@ -213,67 +246,40 @@ class _NewTaskScreenState extends ConsumerState<NewTaskScreen> {
             ),
           ],
         ),
-        TmsFormSection(
-          label: context.tr('tasks.type'),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: DesignSpace.item,
-            children: [
-              _TaskTypeSwitch(
-                type: type,
-                onChanged: (t) => setState(() {
-                  type = t;
-                  place = null;
-                }),
-              ),
-              if (type != TaskType.standalone)
-                DesignCard(
-                  onTap: places.isEmpty ? null : () => _pickPlace(places),
-                  child: Row(
-                    children: [
-                      Icon(
-                        type == TaskType.recurring
-                            ? TmsIcons.history
-                            : TmsIcons.work,
-                        color: type == TaskType.recurring
-                            ? DesignColor.teal
-                            : context.lavender,
-                        size: 20,
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Text(
-                          type == TaskType.recurring
-                              ? context.tr('tasks.every_weekday_by_5_00_pm')
-                              : chosenPlace?.$2 ??
-                                    context.tr('tasks.none_to_pick'),
-                          style: const TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ),
-                      if (places.length > 1)
-                        Icon(
-                          TmsIcons.chevronNext,
-                          size: 16,
-                          color: context.muted,
-                        ),
-                    ],
-                  ),
+        if (!individual)
+          TmsFormSection(
+            label: context.tr('tasks.type'),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: DesignSpace.item,
+              children: [
+                _TaskTypeSwitch(
+                  type: type,
+                  onChanged: (t) => setState(() {
+                    type = t;
+                    place = null;
+                  }),
                 ),
-            ],
+                if (type != TaskType.standalone)
+                  _TaskPlaceCard(
+                    type: type,
+                    places: places,
+                    chosen: chosenPlace,
+                    onChanged: (p) => setState(() => place = p),
+                  ),
+              ],
+            ),
           ),
-        ),
-        TmsFormSection(
-          label: context.tr('tasks.assign_to'),
-          child: _TaskAssignees(
-            people: people,
-            selected: assignee,
-            label: personLabel,
-            onSelected: (p) => setState(() => person = p),
+        if (!individual)
+          TmsFormSection(
+            label: context.tr('tasks.assign_to'),
+            child: _TaskAssignees(
+              people: people,
+              selected: assignee,
+              label: personLabel,
+              onSelected: (p) => setState(() => person = p),
+            ),
           ),
-        ),
         TmsFormSection(
           label: context.tr('tasks.due'),
           helper: context.tr('tasks.this_becomes_the_original_target_it_never'),
@@ -288,6 +294,10 @@ class _NewTaskScreenState extends ConsumerState<NewTaskScreen> {
             }),
           ),
         ),
+        if (individual)
+          _IndividualTaskFields(
+            workspaceId: ref.watch(activeWorkspaceIdProvider),
+          ),
         TmsFormSection(
           label: context.tr('common.priority'),
           child: Wrap(
@@ -311,7 +321,9 @@ class _NewTaskScreenState extends ConsumerState<NewTaskScreen> {
         ),
         _TaskPrivacy(
           value: confidential,
-          onChanged: (value) => setState(() => confidential = value),
+          onChanged: individual
+              ? null
+              : (value) => setState(() => confidential = value),
           attachments: _NewTaskAttachments(draftKey: _draftKey, enabled: !busy),
         ),
       ],

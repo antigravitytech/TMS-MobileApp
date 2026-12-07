@@ -46,15 +46,21 @@ void main() {
       expect(first.fields['store'], 'Shoprite');
       expect(first.status, WorkspaceStatus.todo);
       final actions = container.read(filters.notifier);
-      actions.store('market');
-      expect(await actions.add('Plantain'), isTrue);
+      expect(
+        await actions.add(
+          'Plantain',
+          details: const ShoppingItemDetails(note: '  Ripe ones '),
+        ),
+        isTrue,
+      );
       expect(transport.writes.first, {
         'action': 'add',
         'module': 'shopping',
-        'fields': {'title': 'Plantain', 'where': 'Market'},
+        'fields': {'title': 'Plantain', 'note': 'Ripe ones'},
       });
       final added = container.read(provider).requireValue.last;
-      expect((added.title, added.fields['store']), ('Plantain', 'Market'));
+      expect((added.title, added.notes), ('Plantain', 'Ripe ones'));
+      expect(added.fields['store'] ?? '', isEmpty);
       await actions.toggleCart(added);
       final inCart = container.read(provider).requireValue.last;
       expect(inCart.status, WorkspaceStatus.inProgress);
@@ -95,46 +101,35 @@ void main() {
     },
   );
 
-  test(
-    'adds quantity and category, increments quantity and removes by ID',
-    () async {
-      container.listen(provider, (_, _) {});
-      container.listen(filters, (_, _) {});
-      await container.read(provider.future);
-      final actions = container.read(filters.notifier);
-      actions.store('anywhere');
-      expect(
-        await actions.add(
-          '  Rice ',
-          details: ShoppingItemDetails.fromInput(' 2 ', ' Dry goods '),
-        ),
-        isTrue,
-      );
-      final rice = container.read(provider).requireValue.last;
-      expect(
-        (rice.title, rice.shoppingQuantity, rice.group),
-        ('Rice', 2, 'Dry goods'),
-      );
-      await actions.incrementQuantity(rice);
-      final updated = container.read(provider).requireValue.last;
-      expect(
-        (updated.shoppingQuantity, updated.group, updated.status),
-        (3, 'Dry goods', WorkspaceStatus.todo),
-      );
-      await actions.remove(updated);
-      expect(container.read(provider).requireValue.single.title, 'Bread');
-      expect(transport.writes, [
-        {
-          'action': 'add',
-          'module': 'shopping',
-          'fields': {'title': 'Rice', 'count': 2, 'group': 'Dry goods'},
-        },
-        {'action': 'count', 'module': 'shopping', 'item': '2'},
-        {'action': 'remove', 'module': 'shopping', 'item': '2'},
-      ]);
-      expect(transport.reads, ['/home/get-space/family/']);
-    },
-  );
+  test('adds quantity and category and removes by ID', () async {
+    container.listen(provider, (_, _) {});
+    container.listen(filters, (_, _) {});
+    await container.read(provider.future);
+    final actions = container.read(filters.notifier);
+    expect(
+      await actions.add(
+        '  Rice ',
+        details: ShoppingItemDetails.fromInput(' 2 ', ' Dry goods '),
+      ),
+      isTrue,
+    );
+    final rice = container.read(provider).requireValue.last;
+    expect(
+      (rice.title, rice.shoppingQuantity, rice.group),
+      ('Rice', 2, 'Dry goods'),
+    );
+    await actions.remove(rice);
+    expect(container.read(provider).requireValue.single.title, 'Bread');
+    expect(transport.writes, [
+      {
+        'action': 'add',
+        'module': 'shopping',
+        'fields': {'title': 'Rice', 'count': 2, 'group': 'Dry goods'},
+      },
+      {'action': 'remove', 'module': 'shopping', 'item': '2'},
+    ]);
+    expect(transport.reads, ['/home/get-space/family/']);
+  });
 
   test('invalid quantities and failed removal leave the list intact', () async {
     container.listen(provider, (_, _) {});
@@ -212,9 +207,6 @@ class _Transport implements NetworkCallsRepository {
       case 'status':
         _rows.firstWhere((row) => row['id'] == body['item'])['status'] =
             body['status'];
-      case 'count':
-        final row = _rows.firstWhere((row) => row['id'] == body['item']);
-        row['count'] = (row['count'] as int? ?? 0) + 1;
       case 'remove':
         if (failRemove) {
           return ApiResponse.error(

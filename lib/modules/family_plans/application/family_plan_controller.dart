@@ -10,9 +10,6 @@ import '../../authentication/domain/account.dart';
 import '../data/family_plans_repository.dart';
 import '../domain/family_plan.dart';
 
-const familyPlanTemplates = ['trip', 'bday', 'term', 'move', 'xmas', 'blank'];
-const familyPlanStepCounts = [9, 8, 8, 7, 7, 3];
-
 final familyPlanControllerProvider = ChangeNotifierProvider.autoDispose
     .family<FamilyPlanController, String>((ref, id) {
       final controller = FamilyPlanController(
@@ -30,9 +27,6 @@ class FamilyPlanController extends ChangeNotifier {
   final FamilyPlansRepository _repository;
   final Ref _ref;
 
-  int template = 0, mode = 0;
-  final members = <String>{};
-  final omitted = <int>{};
   bool busy = false;
   bool _disposed = false;
   FamilyPlans? _data;
@@ -45,32 +39,13 @@ class FamilyPlanController extends ChangeNotifier {
   bool get canOpenBuilder =>
       _data != null && loadError == null && pending == null && !busy;
   bool get isLive => _repository.isLive;
-  bool get needsReviewer =>
-      isLive && !members.any((id) => id != _repository.accountId);
-  int get total => familyPlanStepCounts[template];
-  int get kept => total - omitted.length;
-  bool get canCreate => canOpenBuilder && kept > 0 && !needsReviewer;
 
-  void start(int value) {
-    template = value;
-    omitted.clear();
-    notifyListeners();
-  }
+  /// My member id in live mode; the preview has none.
+  String? get accountId => _repository.accountId;
 
-  void changeMode(int value) {
-    mode = value;
-    notifyListeners();
-  }
-
-  void toggleMember(String id) {
-    if (!members.remove(id)) members.add(id);
-    notifyListeners();
-  }
-
-  void toggleStep(int value) {
-    if (!omitted.remove(value)) omitted.add(value);
-    notifyListeners();
-  }
+  /// Live plans need someone besides me among [people] to review my steps.
+  bool needsReviewer(Iterable<String> people) =>
+      isLive && !people.any((id) => id != accountId);
 
   Future<void> refresh() async {
     if (busy || _disposed) return;
@@ -91,15 +66,6 @@ class FamilyPlanController extends ChangeNotifier {
         () => _repository.load(workspaceId),
       );
       if (_disposed) return;
-      if (_data == null) {
-        const defaults = {'Ada', 'Funmi', 'Ibrahim', 'Tobi'};
-        members.addAll(
-          data.members
-              .where((member) => isLive || defaults.contains(member.id))
-              .map((member) => member.id),
-        );
-      }
-      members.retainAll(data.members.map((member) => member.id));
       _data = data;
       loadError = null;
     } catch (error) {
@@ -107,24 +73,21 @@ class FamilyPlanController extends ChangeNotifier {
     }
   }
 
-  Future<Object?> create(String title, List<String> steps) async {
+  /// Creates [draft]; returns the failure, or null once it's saved.
+  Future<Object?> create(PlanDraft draft) async {
     if (!canOpenBuilder) {
       return const AccountFailure(NetworkFailureType.conflict);
     }
-    if (needsReviewer) return const PlanNeedsReviewer();
-    if (kept == 0 || steps.length != total || title.trim().isEmpty) {
+    final people = {
+      for (final m in draft.members) m.id,
+      for (final s in draft.steps) ?s.owner,
+    };
+    if (needsReviewer(people)) return const PlanNeedsReviewer();
+    if (draft.steps.isEmpty || draft.title.trim().length < 2) {
       return const AccountFailure(NetworkFailureType.validation);
     }
     return _write(
-      () => _repository.create(workspaceId, (
-        title: title.trim(),
-        mode: mode,
-        steps: [
-          for (final (i, step) in steps.indexed)
-            if (!omitted.contains(i)) step,
-        ],
-        members: people.where((member) => members.contains(member.id)).toList(),
-      )),
+      () => _repository.create(workspaceId, draft),
       refreshOnFailure: isLive,
     );
   }

@@ -19,17 +19,32 @@ enum ChoreFilter {
   bool matches(WorkspaceRecord r) => status == null || r.status == status;
 }
 
-/// Due choices in the add sheet, kept as codes and translated in the UI.
-const choreDues = ['today', 'tomorrow', 'week'];
-
 class ChoreDraft {
-  const ChoreDraft({this.who = 'Tobi', this.due = 'today', this.points = 10});
-  final String who, due;
+  const ChoreDraft({
+    this.who = 'Tobi',
+    this.due,
+    this.points = 10,
+    this.note = '',
+  });
+  final String who, note;
+
+  /// The day it's due, or null for today.
+  final DateTime? due;
   final int points;
-  ChoreDraft copyWith({String? who, String? due, int? points}) => ChoreDraft(
+
+  /// The day it's due, from [now].
+  DateTime dueOn(DateTime now) => due ?? DateTime(now.year, now.month, now.day);
+
+  ChoreDraft copyWith({
+    String? who,
+    DateTime? due,
+    int? points,
+    String? note,
+  }) => ChoreDraft(
     who: who ?? this.who,
     due: due ?? this.due,
     points: points ?? this.points,
+    note: note ?? this.note,
   );
 }
 
@@ -100,8 +115,13 @@ class ChoresController extends Notifier<ChoresState> {
     pickWho(people.first.name);
   }
 
-  void pickDue(String due) =>
-      state = state.copyWith(draft: state.draft.copyWith(due: due));
+  /// Sets the day it's due; only the date counts.
+  void pickDue(DateTime due) => state = state.copyWith(
+    draft: state.draft.copyWith(due: DateTime(due.year, due.month, due.day)),
+  );
+
+  void note(String note) =>
+      state = state.copyWith(draft: state.draft.copyWith(note: note));
 
   void stepPoints(int delta) => state = state.copyWith(
     draft: state.draft.copyWith(
@@ -121,8 +141,9 @@ class ChoresController extends Notifier<ChoresState> {
       await _board.add((
         title: title,
         who: who,
-        due: d.due,
+        due: d.dueOn(DateTime.now()),
         points: who.earns ? d.points : 0,
+        note: d.note,
       ));
       if (ref.mounted) state = const ChoresState();
       return ChoreAdded.added;

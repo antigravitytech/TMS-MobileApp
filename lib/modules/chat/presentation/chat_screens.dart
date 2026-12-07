@@ -16,6 +16,7 @@ import '../data/chat_repository.dart';
 import 'widgets/chat_groups_section.dart';
 import 'widgets/chat_widgets.dart';
 import 'widgets/compose_chat.dart';
+import '../../../shared/widgets/tms_bottom_sheet.dart';
 
 export 'conversation_screen.dart';
 
@@ -69,13 +70,9 @@ class _InboxState extends ConsumerState<_Inbox> {
   }
 
   Future<void> compose() async {
-    final result = await showModalBottomSheet<ComposeResult>(
+    final result = await showTmsBottomSheet<ComposeResult>(
       context: context,
-      isScrollControlled: true,
-      backgroundColor: context.panel,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-      ),
+      expand: true,
       builder: (_) => ComposeChat(directory: book),
     );
     if (result == null || !mounted) return;

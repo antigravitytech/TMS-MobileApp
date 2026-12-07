@@ -73,6 +73,12 @@ const _family = <(String, List<_Tool>)>[
         TmsRoute.familyTask,
       ),
       (
+        'more.tools.approvals',
+        TmsIcons.checkCircle,
+        DesignColor.green,
+        TmsRoute.approvals,
+      ),
+      (
         'more.tools.chores',
         TmsIcons.checkSquare,
         DesignColor.amber,

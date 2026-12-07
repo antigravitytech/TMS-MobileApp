@@ -1,9 +1,9 @@
 import 'package:easy_localization/easy_localization.dart';
 import '../../../shared/widgets/tms_chip.dart';
+import '../../../shared/widgets/tms_confirm_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/config/environment.dart';
 import '../../../l10n/network_failure_localization.dart';
 import '../../../router/tms_routes.dart';
 import '../../../shared/design/design_widgets.dart';
@@ -29,8 +29,6 @@ class ShoppingScreen extends ConsumerStatefulWidget {
 }
 
 class _ShoppingScreenState extends ConsumerState<ShoppingScreen> {
-  final _draft = TextEditingController();
-  ShoppingItemDetails _details = const ShoppingItemDetails();
   bool _adding = false;
   final _changing = <String>{};
   String get _id => widget.workspace.id;
@@ -39,39 +37,37 @@ class _ShoppingScreenState extends ConsumerState<ShoppingScreen> {
 
   @override
   void dispose() {
-    _draft.dispose();
     super.dispose();
   }
 
   void _toast(String key, [Map<String, String>? args]) =>
       designToast(context, context.tr(key, namedArgs: args));
 
-  Future<void> _add() async {
-    final name = _draft.text.trim();
-    if (name.isEmpty || _adding) return;
-    final details = _details;
+  /// Saves an item and toasts the outcome. Clears the quick-add bar when it
+  /// still holds the saved name.
+  Future<bool> _submit(String title, {String note = ''}) async {
+    final name = title.trim();
+    if (name.isEmpty || _adding) return false;
     setState(() => _adding = true);
     try {
-      final ok = await _actions.add(name, details: details);
-      if (!mounted) return;
-      if (ok && _draft.text.trim() == name && identical(details, _details)) {
-        _draft.clear();
-        _details = const ShoppingItemDetails();
-      }
+      final ok = await _actions.add(
+        name,
+        details: ShoppingItemDetails(note: note),
+      );
+      if (!mounted) return ok;
       ok
           ? _toast('shopping.added', {'name': name})
           : _toast('workspaces.try_again');
-    } on ShoppingInputError {
-      if (mounted) _toast('shopping.invalid_quantity');
+      return ok;
     } finally {
       if (mounted) setState(() => _adding = false);
     }
   }
 
-  Future<void> _editDetails() async {
-    final details = await editShoppingItemDetails(context, _details);
-    if (mounted && details != null) setState(() => _details = details);
-  }
+  Future<void> _compose() => showShoppingAddSheet(
+    context,
+    onSave: (draft) => _submit(draft.title, note: draft.note),
+  );
 
   Future<void> _bought(WorkspaceRecord item) async {
     final done = await _actions.toggleBought(item);
@@ -86,45 +82,23 @@ class _ShoppingScreenState extends ConsumerState<ShoppingScreen> {
     }
   }
 
-  Future<void> _itemAction(
-    WorkspaceRecord item,
-    ShoppingItemAction action,
-  ) async {
-    if (action == ShoppingItemAction.remove) {
-      final confirmed = await showDialog<bool>(
-        context: context,
-        builder: (dialog) => AlertDialog(
-          title: Text(dialog.tr('shopping.remove_item')),
-          content: Text(
-            dialog.tr(
-              'shopping.remove_prompt',
-              namedArgs: {'name': item.title},
-            ),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(dialog, false),
-              child: Text(dialog.tr('workspaces.cancel')),
-            ),
-            TextButton(
-              onPressed: () => Navigator.pop(dialog, true),
-              child: Text(dialog.tr('workspaces.remove')),
-            ),
-          ],
-        ),
-      );
-      if (confirmed != true) return;
-    }
-    if (!mounted || _changing.contains(item.id)) return;
+  Future<void> _remove(WorkspaceRecord item) async {
+    final confirmed = await showTmsConfirmDialog(
+      context,
+      title: context.tr('shopping.remove_item'),
+      message: context.tr(
+        'shopping.remove_prompt',
+        namedArgs: {'name': item.title},
+      ),
+      confirmLabel: context.tr('workspaces.remove'),
+      icon: TmsIcons.delete,
+      destructive: true,
+    );
+    if (!confirmed || !mounted || _changing.contains(item.id)) return;
     setState(() => _changing.add(item.id));
     try {
-      switch (action) {
-        case ShoppingItemAction.increment:
-          await _actions.incrementQuantity(item);
-        case ShoppingItemAction.remove:
-          await _actions.remove(item);
-          if (mounted) _toast('shopping.removed', {'name': item.title});
-      }
+      await _actions.remove(item);
+      if (mounted) _toast('shopping.removed', {'name': item.title});
     } on AccountFailure catch (error) {
       if (mounted) designToast(context, error.type.localizedMessage(context));
     } catch (_) {
@@ -137,7 +111,6 @@ class _ShoppingScreenState extends ConsumerState<ShoppingScreen> {
   @override
   Widget build(BuildContext c) {
     final state = ref.watch(shoppingControllerProvider(_id));
-    final live = ref.watch(environmentProvider).isLive;
     final provider = shoppingListProvider(_id);
     final list = ref.watch(provider);
     final items = list.value ?? const <WorkspaceRecord>[];
@@ -159,36 +132,11 @@ class _ShoppingScreenState extends ConsumerState<ShoppingScreen> {
               subtitle: c.tr('shopping.subtitle'),
               back: c.tr('shopping.back'),
               action: KitIconButton(
-                icon: TmsIcons.share,
-                tooltip: c.tr('shopping.share'),
-                onPressed: () => _toast(
-                  live ? 'shopping.share_unavailable' : 'shopping.shared',
-                ),
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
-              child: ShoppingAddForm(
-                controller: _draft,
-                details: _details,
-                onDetails: _editDetails,
-                onAdd: list.hasValue && !_adding ? _add : null,
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 10, 20, 0),
-              child: Wrap(
-                spacing: 6,
-                runSpacing: 6,
-                children: [
-                  for (final store in shoppingStores)
-                    TmsChip(
-                      compact: true,
-                      label: c.tr('shopping.stores.$store'),
-                      selected: state.store == store,
-                      onTap: () => _actions.store(store),
-                    ),
-                ],
+                icon: TmsIcons.add,
+                tooltip: c.tr('shopping.add_item'),
+                onPressed: () {
+                  if (list.hasValue) _compose();
+                },
               ),
             ),
             const SizedBox(height: 14),
@@ -251,8 +199,7 @@ class _ShoppingScreenState extends ConsumerState<ShoppingScreen> {
                                   key: ValueKey(item.id),
                                   item: item,
                                   changing: _changing.contains(item.id),
-                                  onAction: (action) =>
-                                      _itemAction(item, action),
+                                  onRemove: () => _remove(item),
                                   onBought: () => _bought(item),
                                   onCart: () => _cart(item),
                                 ),

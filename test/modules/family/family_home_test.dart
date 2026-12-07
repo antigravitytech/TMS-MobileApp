@@ -150,7 +150,12 @@ void main() {
       {
         'module': 'bills',
         'action': 'add',
-        'fields': {'title': 'Electricity', 'amount': '125.50', 'due': dueDay},
+        'fields': {
+          'title': 'Electricity',
+          'amount': '125.50',
+          'paid': '0.00',
+          'due': dueDay,
+        },
       },
       {
         'module': 'shopping',
@@ -268,4 +273,37 @@ void main() {
       expect(find.text('Tomatoes'), findsOneWidget);
     },
   );
+
+  testWidgets('Family Home header opens the profile and search', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(390, 844);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.view.resetPhysicalSize);
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: c,
+        child: TmsApp(assetLoader: catalog),
+      ),
+    );
+    await tester.pump();
+    final router = c.read(routerConfigProvider);
+    await router.replaceAll([NamedRoute(TmsRoute.home.name)]);
+    await tester.pumpAndSettle();
+
+    // Calendar takes School's place beside Add a task, New plan and Shopping.
+    expect(find.text('Calendar'), findsOneWidget);
+    expect(find.byTooltip('Your account'), findsNothing);
+
+    await tester.tap(find.byTooltip('Search'));
+    await tester.pumpAndSettle();
+    expect(router.current.path, TmsRoute.search.path);
+
+    await router.replaceAll([NamedRoute(TmsRoute.home.name)]);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Fixture family'));
+    await tester.pumpAndSettle();
+    expect(router.current.path, TmsRoute.profile.path);
+  });
 }

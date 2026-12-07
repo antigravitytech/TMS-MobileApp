@@ -57,9 +57,11 @@ class MockChoresRepository implements ChoresRepository {
         id: '',
         section: WorkspaceSection.chores,
         title: chore.title,
+        notes: chore.note.trim(),
         person: chore.who.name,
         points: chore.points,
-        fields: {'dueKey': chore.due},
+        date: chore.due,
+        fields: {'dueKey': ?choreDueKey(chore.due, DateTime.now())},
       ),
     );
     return _chores(workspaceId);

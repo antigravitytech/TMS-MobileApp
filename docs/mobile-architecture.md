@@ -18,6 +18,17 @@ The [backend docs](../design/backend/docs/) define API contracts. Use the local 
 
 Widgets render state and send user events to controllers. Controllers call repositories and expose data, loading, and failure states. Repositories use the shared transport and translate payloads to the types their feature needs. Keep feature contracts out of `core/` and put a widget in `shared/` when multiple features use it.
 
+## Route query parameters
+
+AutoRoute shares query parameters across the whole page stack: every push
+overwrites them on each page and every pop clears them. A screen that reads
+`context.routeData.queryParams` while it builds loses its parameters once
+another route has been opened on top, and falls back to its defaults the next
+time it rebuilds. Read query parameters in the route builder in
+[router_config.dart](../lib/router/router_config.dart) and pass them to the
+screen's constructor, as `WorkspacePlanScreen(params:)` and
+`NewFamilyPlanScreen` do, or read them once in `initState`.
+
 ## Data modes and backend coverage
 
 [Development setup](development.md#environment-configuration) explains how to launch with `.env`. `main.dart` reads the build-time values through `AppEnvironment.fromDefines()` and supplies them through `environmentProvider`. The auth, profile setup, and workspace repository providers use this configuration to choose an implementation.

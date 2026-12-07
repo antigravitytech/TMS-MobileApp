@@ -65,24 +65,31 @@ class FamilyHomeScreen extends ConsumerWidget {
                   ),
                   const SizedBox(width: 10),
                   Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          DateFormat.MMMMEEEEd(
-                            context.locale.toString(),
-                          ).format(DateTime.now()),
-                          style: TextStyle(fontSize: 11, color: context.muted),
-                        ),
-                        const SizedBox(height: 3),
-                        Text(
-                          workspace.name,
-                          style: const TextStyle(
-                            fontSize: 17,
-                            fontWeight: FontWeight.w700,
+                    child: GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTap: () => TmsRoute.profile.open(context),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            DateFormat.MMMMEEEEd(
+                              context.locale.toString(),
+                            ).format(DateTime.now()),
+                            style: TextStyle(
+                              fontSize: 11,
+                              color: context.muted,
+                            ),
                           ),
-                        ),
-                      ],
+                          const SizedBox(height: 3),
+                          Text(
+                            workspace.name,
+                            style: const TextStyle(
+                              fontSize: 17,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                   DesignIcon(
@@ -91,13 +98,10 @@ class FamilyHomeScreen extends ConsumerWidget {
                     onPressed: () => TmsRoute.notifications.open(context),
                   ),
                   const SizedBox(width: 12),
-                  GestureDetector(
-                    onTap: () => TmsRoute.household.open(context),
-                    child: const DesignAvatar(
-                      'IM',
-                      color: DesignColor.teal,
-                      size: 40,
-                    ),
+                  DesignIcon(
+                    icon: TmsIcons.search,
+                    label: context.tr('common.search'),
+                    onPressed: () => TmsRoute.search.open(context),
                   ),
                 ],
               ),
@@ -135,10 +139,10 @@ class FamilyHomeScreen extends ConsumerWidget {
                           WorkspaceSection.chores,
                         ),
                         (
-                          'more.tools.school',
-                          TmsIcons.school,
+                          'family_home.calendar',
+                          TmsIcons.calendarMonth,
                           DesignColor.blue,
-                          WorkspaceSection.school,
+                          null,
                         ),
                         (
                           'family_reference.new_plan',
@@ -155,9 +159,12 @@ class FamilyHomeScreen extends ConsumerWidget {
                       ])
                         Expanded(
                           child: GestureDetector(
-                            onTap: () => section == WorkspaceSection.chores
-                                ? TmsRoute.familyTask.open(context)
-                                : section.open(context),
+                            onTap: () => switch (section) {
+                              null => TmsRoute.calendar.open(context),
+                              WorkspaceSection.chores =>
+                                TmsRoute.familyTask.open(context),
+                              final section => section.open(context),
+                            },
                             child: Column(
                               children: [
                                 Container(

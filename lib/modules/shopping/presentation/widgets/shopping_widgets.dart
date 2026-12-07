@@ -9,8 +9,6 @@ import '../../../../shared/kit/kit.dart';
 import '../../../../shared/kit/kit_visuals.dart';
 import '../../domain/shopping_item_details.dart';
 
-enum ShoppingItemAction { increment, remove }
-
 String shoppingMetadata(BuildContext context, int? quantity, String category) =>
     [
       if (quantity != null)
@@ -32,21 +30,20 @@ class ShoppingRow extends StatelessWidget {
     required this.item,
     required this.onBought,
     required this.onCart,
-    required this.onAction,
+    required this.onRemove,
     this.changing = false,
   });
   final WorkspaceRecord item;
-  final VoidCallback onBought, onCart;
-  final ValueChanged<ShoppingItemAction> onAction;
+  final VoidCallback onBought, onCart, onRemove;
   final bool changing;
   @override
   Widget build(BuildContext c) {
     final bought = item.status == WorkspaceStatus.done;
     final inCart = item.status == WorkspaceStatus.inProgress;
     final store = item.fields['store'] ?? '';
-    final meta = item.fields['addedByYou'] == 'true'
-        ? c.tr('shopping.added_meta')
-        : item.notes;
+    final meta = item.notes.isNotEmpty || item.fields['addedByYou'] != 'true'
+        ? item.notes
+        : c.tr('shopping.added_meta');
     final details = shoppingMetadata(c, item.shoppingQuantity, item.group);
     const teal = KitColor.tick;
     return AnimatedContainer(
@@ -139,25 +136,14 @@ class ShoppingRow extends StatelessWidget {
               ),
             ),
           ),
-          PopupMenuButton<ShoppingItemAction>(
+          IconButton(
             tooltip: c.tr(
-              'shopping.item_actions',
+              'shopping.remove_named',
               namedArgs: {'name': item.title},
             ),
-            enabled: !changing,
-            padding: EdgeInsets.zero,
-            icon: const Icon(TmsIcons.more, size: 20),
-            onSelected: onAction,
-            itemBuilder: (context) => [
-              PopupMenuItem(
-                value: ShoppingItemAction.increment,
-                child: Text(context.tr('shopping.increase_quantity')),
-              ),
-              PopupMenuItem(
-                value: ShoppingItemAction.remove,
-                child: Text(context.tr('shopping.remove_item')),
-              ),
-            ],
+            onPressed: changing ? null : onRemove,
+            visualDensity: VisualDensity.compact,
+            icon: Icon(TmsIcons.delete, size: 19, color: c.muted),
           ),
         ],
       ),

@@ -37,18 +37,11 @@ Future<void> _showComments(
   BuildContext context,
   TaskItem task,
   TextEditingController draft,
-) => showModalBottomSheet<void>(
+) => showTmsBottomSheet<void>(
   context: context,
-  isScrollControlled: true,
-  useSafeArea: true,
+  expand: true,
   showDragHandle: true,
-  backgroundColor: context.panel,
-  shape: const RoundedRectangleBorder(
-    borderRadius: BorderRadius.vertical(top: Radius.circular(30)),
-  ),
-  sheetAnimationStyle: MediaQuery.disableAnimationsOf(context)
-      ? AnimationStyle.noAnimation
-      : null,
+  radius: 30,
   builder: (_) => _CommentsSheet(task: task, draft: draft),
 );
 
@@ -119,7 +112,7 @@ class _CommentsSheetState extends ConsumerState<_CommentsSheet> {
     return Padding(
       padding: EdgeInsets.only(bottom: media.viewInsets.bottom),
       child: SizedBox(
-        height: media.size.height * .82,
+        height: double.infinity,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [

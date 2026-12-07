@@ -17,10 +17,14 @@ import '../../tasks/application/tasks_controller.dart';
 import '../../tasks/domain/task.dart';
 import '../../tasks/presentation/tasks_screen.dart' show taskErrorMessage;
 import '../../tasks/presentation/widgets/task_labels.dart';
+import '../../workspace/application/active_workspace_kind.dart';
+import '../../workspace/domain/workspace_kind.dart';
+import '../../workspace/presentation/widgets/workspace_ui.dart';
 import '../application/approvals_controller.dart';
 
 part 'widgets/review_card.dart';
 part 'widgets/review_actions.dart';
+part 'widgets/review_stats.dart';
 
 class ApprovalsScreen extends ConsumerStatefulWidget {
   const ApprovalsScreen({super.key});
@@ -60,16 +64,52 @@ class _ApprovalsScreenState extends ConsumerState<ApprovalsScreen> {
         ref.invalidate(approvalsProvider);
       }
     },
-    child: _buildPage(context),
+    child: Builder(
+      builder: (context) {
+        final page = _buildPage(context);
+        if (ref.watch(activeWorkspaceKindProvider) != WorkspaceKind.family) {
+          return page;
+        }
+        // Family reaches Approvals from More, so Back returns there instead
+        // of leaving the dashboard tabs.
+        // The tabs router would otherwise send the system back to Home.
+        return BackButtonListener(
+          onBackButtonPressed: () async {
+            TmsRoute.more.open(context);
+            return true;
+          },
+          child: page,
+        );
+      },
+    ),
   );
 
   Widget _buildPage(BuildContext context) {
     final async = ref.watch(approvalsProvider);
     final review = async.value;
+    // Family has no projects, and opens Approvals from More with its own bar.
+    final family =
+        ref.watch(activeWorkspaceKindProvider) == WorkspaceKind.family;
+    final navigation = family
+        ? const WorkspaceNavigation(
+            kind: WorkspaceKind.family,
+            active: TmsRoute.more,
+          )
+        : null;
+    final tab = family ? null : TmsRoute.approvals;
+    final leading = family
+        ? DesignIcon(
+            icon: TmsIcons.chevronBack,
+            label: context.tr('common.back'),
+            onPressed: () => TmsRoute.more.open(context),
+          )
+        : null;
     if (review == null) {
       return DesignPage(
         title: context.tr('approvals.review'),
-        tab: TmsRoute.approvals,
+        tab: tab,
+        navigation: navigation,
+        leading: leading,
         children: [
           if (async.hasError) ...[
             DesignEmpty(
@@ -96,7 +136,7 @@ class _ApprovalsScreenState extends ConsumerState<ApprovalsScreen> {
     ];
     final projects = [
       context.tr('common.all_projects'),
-      ...{for (final t in review.tasks) taskPlaceText(context, t)},
+      if (!family) ...{for (final t in review.tasks) taskPlaceText(context, t)},
     ];
     person = person.clamp(0, people.length - 1);
     project = project.clamp(0, projects.length - 1);
@@ -111,67 +151,11 @@ class _ApprovalsScreenState extends ConsumerState<ApprovalsScreen> {
     final task = queue.firstOrNull;
     return DesignPage(
       title: context.tr('approvals.review'),
-      tab: TmsRoute.approvals,
+      tab: tab,
+      navigation: navigation,
+      leading: leading,
       children: [
-        DesignCard(
-          padding: const EdgeInsets.all(11),
-          child: Row(
-            children: [
-              for (final (label, value, color) in [
-                (
-                  context.tr('approvals.waiting'),
-                  '${review.tasks.length}',
-                  context.foreground,
-                ),
-                (
-                  context.tr('approvals.avg_review'),
-                  context.tr(
-                    'approvals.hours',
-                    namedArgs: {
-                      'n':
-                          NumberFormat.decimalPattern(
-                            context.locale.toString(),
-                          ).format(
-                            double.parse(review.avgHours.toStringAsFixed(1)),
-                          ),
-                    },
-                  ),
-                  context.foreground,
-                ),
-                (
-                  context.tr('approvals.approved'),
-                  '${review.approved}',
-                  DesignColor.green,
-                ),
-                (
-                  context.tr('common.returned'),
-                  '${review.returned}',
-                  const Color(0xfff59562),
-                ),
-              ])
-                Expanded(
-                  child: Column(
-                    spacing: 5,
-                    children: [
-                      Text(
-                        value,
-                        style: TextStyle(
-                          fontSize: 22,
-                          color: color,
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                      Text(
-                        label,
-                        textAlign: TextAlign.center,
-                        style: TextStyle(fontSize: 11, color: context.muted),
-                      ),
-                    ],
-                  ),
-                ),
-            ],
-          ),
-        ),
+        _ReviewStats(review: review),
         SingleChildScrollView(
           scrollDirection: Axis.horizontal,
           child: Row(
@@ -213,17 +197,18 @@ class _ApprovalsScreenState extends ConsumerState<ApprovalsScreen> {
                   (i) => person = i,
                 ),
               ),
-              _ReviewChip(
-                projects[project],
-                selected: project > 0,
-                trailingIcon: TmsIcons.chevronDown,
-                onTap: () => _pick(
-                  context.tr('approvals.project_title'),
-                  projects,
-                  project,
-                  (i) => project = i,
+              if (!family)
+                _ReviewChip(
+                  projects[project],
+                  selected: project > 0,
+                  trailingIcon: TmsIcons.chevronDown,
+                  onTap: () => _pick(
+                    context.tr('approvals.project_title'),
+                    projects,
+                    project,
+                    (i) => project = i,
+                  ),
                 ),
-              ),
             ],
           ),
         ),
@@ -318,6 +303,7 @@ class _ApprovalsScreenState extends ConsumerState<ApprovalsScreen> {
                           key: ValueKey(task.id),
                           child: _ReviewCard(
                             task: task,
+                            showPlace: !family,
                             dx: dx,
                             onOpen: () {
                               ref.read(openedTaskProvider.notifier).open(task);

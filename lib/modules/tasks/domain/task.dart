@@ -230,6 +230,8 @@ class TaskDraft {
     required this.due,
     required this.priority,
     required this.confidential,
+    this.coAssignees = const [],
+    this.start,
     this.projectId,
     this.teamId,
     this.attachments = const [],
@@ -237,11 +239,19 @@ class TaskDraft {
   final String title, description;
   final TaskType type;
   final TaskPerson assignee;
+
+  /// Others who each get their own copy of the task.
+  final List<TaskPerson> coAssignees;
   final DateTime due;
+
+  /// The server starts the task today when this is null.
+  final DateTime? start;
   final TaskPriority priority;
   final bool confidential;
   final String? projectId, teamId;
   final List<PickedFile> attachments;
+
+  List<TaskPerson> get assignees => [assignee, ...coAssignees];
 }
 
 /// Submitted work waiting for my review, with the review counters.

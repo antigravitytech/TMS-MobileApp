@@ -70,8 +70,12 @@ class BillRow extends StatelessWidget {
                         fontWeight: FontWeight.w600,
                       ),
                     ),
-                    if (due.isNotEmpty)
-                      Text(due, style: TextStyle(fontSize: 12, color: c.muted)),
+                    if ([due, bill.notes].where((s) => s.isNotEmpty)
+                        case final parts when parts.isNotEmpty)
+                      Text(
+                        parts.join(' · '),
+                        style: TextStyle(fontSize: 12, color: c.muted),
+                      ),
                   ],
                 ),
               ),

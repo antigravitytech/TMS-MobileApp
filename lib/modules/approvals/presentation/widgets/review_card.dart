@@ -25,9 +25,13 @@ class _ReviewCard extends ConsumerWidget {
     required this.task,
     required this.dx,
     required this.onOpen,
+    this.showPlace = true,
   });
   final TaskItem task;
   final double dx;
+
+  /// The task's project or team before its reference; off for Family.
+  final bool showPlace;
   final VoidCallback onOpen;
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -55,7 +59,9 @@ class _ReviewCard extends ConsumerWidget {
                       children: [
                         DesignTitle(person),
                         DesignLabel(
-                          '${taskPlaceText(context, task)} · ${task.reference}',
+                          showPlace
+                              ? '${taskPlaceText(context, task)} · ${task.reference}'
+                              : task.reference,
                         ),
                       ],
                     ),

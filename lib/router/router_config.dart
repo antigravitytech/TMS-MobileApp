@@ -14,6 +14,7 @@ import '../modules/admin/presentation/organogram_screen.dart';
 import '../modules/admin/presentation/routines_screen.dart';
 import '../modules/admin/presentation/workspace_settings_screen.dart';
 import '../modules/approvals/presentation/approvals_screen.dart';
+import '../modules/family_plans/presentation/new_family_plan_screen.dart';
 import '../modules/attendance/presentation/attendance_screen.dart';
 import '../modules/authentication/presentation/account_screen.dart';
 import '../modules/authentication/presentation/sign_in_screen.dart';
@@ -115,6 +116,7 @@ class AppRouter extends RootStackRouter {
                   TmsRoute.home.name,
                   TmsRoute.kidHome.name,
                   TmsRoute.familyTask.name,
+                  TmsRoute.newFamilyPlan.name,
                   TmsRoute.household.name,
                   TmsRoute.notifications.name,
                   TmsRoute.birthdays.name,
@@ -229,6 +231,7 @@ class AppRouter extends RootStackRouter {
     TmsRoute.deleteAccount: DeleteAccountScreen(),
     TmsRoute.household: HouseholdScreen(),
     TmsRoute.familyTask: FamilyTaskScreen(),
+    TmsRoute.newFamilyPlan: NewFamilyPlanScreen(),
     TmsRoute.kidHome: KidHomeScreen(),
     TmsRoute.workspacePlan: WorkspacePlanScreen(),
     TmsRoute.calendar: CalendarScreen(),
@@ -277,6 +280,13 @@ class AppRouter extends RootStackRouter {
         route.name,
         (_, data) => route == TmsRoute.calendar
             ? CalendarScreen(meetingId: data.queryParams.optString('meeting'))
+            : route == TmsRoute.workspacePlan
+            ? WorkspacePlanScreen(params: data.queryParams)
+            : route == TmsRoute.newFamilyPlan
+            ? NewFamilyPlanScreen(
+                workspaceId: data.queryParams.optString('workspace'),
+                template: data.queryParams.optString('template'),
+              )
             : route == TmsRoute.search && data.args is String
             ? SearchScreen(initialQuery: data.args as String)
             : screens[route]!,

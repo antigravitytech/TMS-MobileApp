@@ -15,6 +15,7 @@ import 'tasks_screen.dart' show taskErrorMessage;
 import 'widgets/task_card.dart';
 import 'widgets/task_conversation.dart';
 import 'widgets/task_labels.dart';
+import '../../../shared/widgets/tms_bottom_sheet.dart';
 
 part 'widgets/task_detail_sections.dart';
 part 'widgets/task_detail_tabs.dart';

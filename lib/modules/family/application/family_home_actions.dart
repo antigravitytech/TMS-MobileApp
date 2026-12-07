@@ -140,8 +140,9 @@ class FamilyHomeActions extends Notifier<bool> {
           () => ref.read(choresRepositoryProvider).add(_id, (
             title: title,
             who: who,
-            due: draft.dueCode,
+            due: choreDueDate(draft.dueCode, DateTime.now()),
             points: points,
+            note: '',
           )),
           () => ref.invalidate(choresBoardProvider(_id)),
         );
@@ -181,8 +182,9 @@ class FamilyHomeActions extends Notifier<bool> {
           () => ref.read(billsRepositoryProvider).add(_id, (
             name: title,
             amount: amount,
+            paid: 0,
             due: draft.date,
-            dueText: '',
+            note: '',
           )),
           () => ref.invalidate(billsListProvider(_id)),
         );

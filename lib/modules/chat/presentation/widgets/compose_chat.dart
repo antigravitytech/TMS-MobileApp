@@ -68,7 +68,7 @@ class _ComposeChatState extends ConsumerState<ComposeChat> {
           MediaQuery.viewInsetsOf(context).bottom + 16,
         ),
         child: SizedBox(
-          height: MediaQuery.sizeOf(context).height * .84,
+          height: double.infinity,
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,

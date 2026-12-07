@@ -30,6 +30,7 @@ class SpecialHomeShell<T> extends StatelessWidget {
     this.navigation,
     this.caption,
     this.profileAction,
+    this.onIdentityTap,
   });
   final LocalWorkspace workspace;
   final Color logoColor;
@@ -37,6 +38,9 @@ class SpecialHomeShell<T> extends StatelessWidget {
   final Widget? notificationBell, leading;
   final Widget? quickAdd, navigation, profileAction;
   final String? caption;
+
+  /// Opens something from the logo and workspace name, such as the profile.
+  final VoidCallback? onIdentityTap;
 
   /// Logo text; defaults to the workspace's initials.
   final String? logo;
@@ -72,41 +76,58 @@ class SpecialHomeShell<T> extends StatelessWidget {
                 spacing: 10,
                 children: [
                   ?leading,
-                  Container(
-                    width: 40,
-                    height: 40,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      color: logoColor,
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Text(
-                      logo ?? kitPerson(name).$1,
-                      style: const TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w800,
-                        color: DesignColor.ink,
-                      ),
-                    ),
-                  ),
                   Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          caption ?? workspace.kind.label(c),
-                          style: TextStyle(fontSize: 12, color: c.muted),
+                    child: Semantics(
+                      button: onIdentityTap != null,
+                      child: GestureDetector(
+                        behavior: HitTestBehavior.opaque,
+                        onTap: onIdentityTap,
+                        child: Row(
+                          spacing: 10,
+                          children: [
+                            Container(
+                              width: 40,
+                              height: 40,
+                              alignment: Alignment.center,
+                              decoration: BoxDecoration(
+                                color: logoColor,
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              child: Text(
+                                logo ?? kitPerson(name).$1,
+                                style: const TextStyle(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w800,
+                                  color: DesignColor.ink,
+                                ),
+                              ),
+                            ),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    caption ?? workspace.kind.label(c),
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      color: c.muted,
+                                    ),
+                                  ),
+                                  Text(
+                                    name,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(
+                                      fontSize: 19,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
                         ),
-                        Text(
-                          name,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            fontSize: 19,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ],
+                      ),
                     ),
                   ),
                   ?notificationBell,

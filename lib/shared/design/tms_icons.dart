@@ -52,6 +52,7 @@ abstract final class TmsIcons {
   static const board = Iconsax.kanban_copy;
   static const building = Iconsax.building_4_copy;
   static const calendar = Iconsax.calendar_1_copy;
+  static const calendarMonth = Iconsax.calendar_2_copy;
   static const camera = Iconsax.camera_copy;
   static const card = Iconsax.card_copy;
   static const book = Iconsax.book_copy;

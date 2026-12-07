@@ -268,6 +268,12 @@
       "no_notify": "Only their line manager hears about lateness.",
       "unknown_person": "Former member",
       "no_members": "No active members to choose from."
+    },
+    "family": {
+      "title": "Check-in",
+      "tab": "Family",
+      "board_in": "Family · {n} of {total} in",
+      "no_one": "Nobody in the family to show yet."
     }
   },
   "birthdays": {
@@ -690,7 +696,8 @@
     "urgent": "Urgent",
     "visitors": "Visitors",
     "wedding": "Wedding",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "close": "Close"
   },
   "files": {
     "add_a_file": "Add a file",
@@ -939,7 +946,8 @@
       "together": "Together",
       "members": "Members",
       "calendar": "My calendar",
-      "returned": "Returned to me"
+      "returned": "Returned to me",
+      "approvals": "Approvals"
     },
     "family_workspace": "Family workspace",
     "individual_workspace": "Individual workspace",
@@ -2117,7 +2125,30 @@
       "commented": "{name} commented",
       "attachment_added": "{name} attached a file"
     },
-    "load_more": "Couldn’t load more tasks. Try again"
+    "load_more": "Couldn’t load more tasks. Try again",
+    "new_assignment": "New assignment",
+    "create_task": "Create task",
+    "individual": {
+      "people": "Invite people",
+      "placeholder": "name@email.com, then press Enter",
+      "hint": "They get an email to join and work under you. Give them more access in Settings.",
+      "bad_email": "That doesn't look like an email address",
+      "client": "Client",
+      "new_client": "New client",
+      "client_name": "Client name",
+      "client_email": "Client email (optional)",
+      "client_hint": "Added to your Clients. With an email, they're invited too.",
+      "pick_existing": "Pick existing",
+      "client_line": "Client: {name}",
+      "sent": {
+        "one": "Invite sent",
+        "other": "{} invites sent"
+      },
+      "skipped": {
+        "one": "Couldn't invite {emails}",
+        "other": "Couldn't invite {} people: {emails}"
+      }
+    }
   },
   "teams": {
     "this_week": "This week",
@@ -3635,7 +3666,8 @@
     "input_points": "Enter a whole number of points.",
     "input_quantity": "Enter a whole number greater than zero.",
     "input_due": "Choose today or a later date.",
-    "input_schoolKind": "Choose a school item type."
+    "input_schoolKind": "Choose a school item type.",
+    "calendar": "Calendar"
   },
   "family_reference": {
     "greeting": "Good morning, Ibrahim",
@@ -3758,12 +3790,11 @@
     "mode1": "Intermediate",
     "mode2": "Advanced",
     "mode_detail0": "One checklist. Done in seconds.",
-    "mode_detail1": "Steps with owners and dates.",
-    "mode_detail2": "Stages, a budget and progress reports.",
+    "mode_detail1": "Steps in stages, with who does what and how long.",
+    "mode_detail2": "The full planner: stages, roles, sign-off, risks and budget.",
     "idea": "Pick an idea",
     "members": "Who’s in?",
     "steps": "Steps",
-    "kept": "{count} of {total}",
     "cancel": "Cancel",
     "create": "Create plan",
     "your_plan": "Your plan",
@@ -3787,71 +3818,121 @@
     "action_reopen": "Reopen step",
     "trip": {
       "title": "Family trip",
-      "description": "Plan a family trip day by day: book, pack and go.",
-      "step0": "Pick dates and destination",
-      "step1": "Write the day-by-day plan",
-      "step2": "Book flights or bus",
-      "step3": "Book where we stay",
-      "step4": "Make the packing list",
-      "step5": "Pack the kids’ bags",
-      "step6": "Snacks and medicine",
-      "step7": "Fuel and check the car",
-      "step8": "Travel day"
+      "description": "Plan a family trip day by day: book, pack and go."
     },
     "bday": {
       "title": "Birthday party",
-      "description": "Guests, cake, decorations and the big day.",
-      "step0": "Pick the date and theme",
-      "step1": "Guest list and invites",
-      "step2": "Order the cake",
-      "step3": "Food and drinks",
-      "step4": "Decorations",
-      "step5": "Party packs for the kids",
-      "step6": "The big day",
-      "step7": "Thank-you messages"
+      "description": "Guests, cake, decorations and the big day."
     },
     "term": {
       "title": "New school term",
-      "description": "Fees, books, uniform and a packed bag for resumption.",
-      "step0": "Pay school fees",
-      "step1": "Buy books on the list",
-      "step2": "Uniform and shoes",
-      "step3": "School bag and stationery",
-      "step4": "Fill and sign forms",
-      "step5": "Label everything",
-      "step6": "Pack the bags the night before",
-      "step7": "Resumption day"
+      "description": "Fees, books, uniform and a packed bag for resumption."
     },
     "move": {
       "title": "Moving house",
-      "description": "Sort, pack, move and settle into the new home.",
-      "step0": "Pick the moving date",
-      "step1": "Sort and give away",
-      "step2": "Book the movers",
-      "step3": "Pack room by room",
-      "step4": "Change address at school and bank",
-      "step5": "Moving day",
-      "step6": "Unpack and settle in"
+      "description": "Sort, pack, move and settle into the new home."
     },
     "xmas": {
       "title": "Christmas at home",
-      "description": "Plan the season, buy gifts and travel to the village.",
-      "step0": "Plan the season",
-      "step1": "Gift list",
-      "step2": "Shopping for the season",
-      "step3": "Car service before travel",
-      "step4": "Travel to the village",
-      "step5": "Christmas day",
-      "step6": "Back home"
+      "description": "Plan the season, buy gifts and travel to the village."
     },
     "blank": {
       "title": "Blank plan",
-      "description": "",
-      "step0": "First step",
-      "step1": "Second step",
-      "step2": "Third step"
+      "description": ""
     },
-    "our_plan": "Our plan"
+    "tpl": {
+      "trip": {
+        "stage_0": "Itinerary agreed",
+        "stage_1": "Travel and stay booked",
+        "stage_2": "Bags packed",
+        "stage_3": "Off we go",
+        "step_0": "Pick dates and destination",
+        "step_1": "Write the day-by-day plan",
+        "step_2": "Book flights or bus",
+        "step_3": "Book where we stay",
+        "step_4": "Make the packing list",
+        "step_5": "Pack the kids’ bags",
+        "step_6": "Snacks and medicine",
+        "step_7": "Fuel and check the car",
+        "step_8": "Travel day"
+      },
+      "birthday": {
+        "stage_0": "Guests invited",
+        "stage_1": "Cake and food sorted",
+        "stage_2": "House decorated",
+        "stage_3": "Party day",
+        "step_0": "Guest list",
+        "step_1": "Send invites",
+        "step_2": "Order the cake",
+        "step_3": "Plan small chops and drinks",
+        "step_4": "Buy balloons and decor",
+        "step_5": "Decorate",
+        "step_6": "Party!"
+      },
+      "term": {
+        "stage_0": "School fees paid",
+        "stage_1": "Uniform and books ready",
+        "stage_2": "Ready for resumption",
+        "step_0": "Check the fee list",
+        "step_1": "Pay the fees",
+        "step_2": "Buy books on the list",
+        "step_3": "Uniform and shoes",
+        "step_4": "Label everything",
+        "step_5": "Pack the school bag",
+        "step_6": "Holiday homework done"
+      },
+      "move": {
+        "stage_0": "House sorted",
+        "stage_1": "Boxes packed",
+        "stage_2": "Moving day",
+        "stage_3": "Settled in",
+        "step_0": "Sort room by room",
+        "step_1": "Give away what we don’t need",
+        "step_2": "Get boxes and tape",
+        "step_3": "Pack each room",
+        "step_4": "Book the van",
+        "step_5": "Move",
+        "step_6": "Set up light and water",
+        "step_7": "Unpack the kitchen first"
+      },
+      "festive": {
+        "stage_0": "Holiday plan",
+        "stage_1": "Gifts and clothes",
+        "stage_2": "Trip to the village",
+        "step_0": "Agree the plan with family",
+        "step_1": "Budget for the season",
+        "step_2": "Gift list",
+        "step_3": "Buy clothes and gifts",
+        "step_4": "Food shopping for the trip",
+        "step_5": "Travel home"
+      }
+    },
+    "blank_idea": "Blank",
+    "plan_name": "Plan name",
+    "name_ph": "e.g. Easter trip to Ibadan",
+    "when": "When is it?",
+    "add_step": "Add a step",
+    "add_stage": "Add a stage",
+    "stage": "Stage",
+    "stage_name": "Stage {n}",
+    "days": {
+      "one": "{} day",
+      "other": "{} days"
+    },
+    "fewer_days": "One day less",
+    "more_days": "One day more",
+    "assign": "Who does this?",
+    "unassigned": "Nobody yet",
+    "remove_step": "Remove step",
+    "budget": "Budget (₦, optional)",
+    "open_advanced": "Open the full planner",
+    "advanced_body": "You’ll go through outcome, template, people and dates, and can change every stage and step.",
+    "need_steps": "Keep at least one step",
+    "creating": "Creating…",
+    "created": {
+      "one": "Plan created — 1 step",
+      "other": "Plan created — {} steps"
+    }
   },
   "shopping": {
     "title": "Shopping list",
@@ -3860,30 +3941,20 @@
     "share": "Send list",
     "shared": "List sent to the family chat",
     "share_unavailable": "Sending the shopping list to chat isn’t available yet.",
-    "new_item": "New item",
-    "placeholder": "Add an item, e.g. Garri 2 paint",
-    "add": "Add",
     "added": "Added · {name}",
     "bought_toast": "Bought · {name}",
     "added_meta": "Added by you · just now",
-    "item_details": "Quantity and category",
-    "item_actions": "Actions for {name}",
-    "quantity": "Quantity",
+    "add_item": "Add item",
+    "item": "Item",
+    "note": "Note",
+    "note_hint": "Brand, size or where to buy it",
+    "remove_named": "Remove {name}",
     "quantity_display": "Qty {quantity}",
-    "category": "Category",
-    "invalid_quantity": "Enter a whole number greater than zero.",
-    "increase_quantity": "Increase quantity by one",
     "remove_item": "Remove item",
     "remove_prompt": "Remove “{name}” from the shopping list?",
     "removed": "Removed · {name}",
     "mark_bought": "Bought",
     "mark_cart": "In the cart",
-    "stores": {
-      "mile12": "Mile 12",
-      "shoprite": "Shoprite",
-      "market": "Market",
-      "anywhere": "Anywhere"
-    },
     "filters": {
       "all": "All",
       "buy": "To buy",
@@ -3946,7 +4017,10 @@
     "needs_parent": "Done. A parent gives {name} the {points} points.",
     "needs_account": "Done. {name} needs an app account to earn points.",
     "points_failed": "Done, but {name}’s {points} points weren’t given.",
-    "points_need_account": "{name} has no app account, so can’t earn points."
+    "points_need_account": "{name} has no app account, so can’t earn points.",
+    "pick_date": "Pick a date",
+    "notes": "Notes (optional)",
+    "notes_hint": "Anything they should know"
   },
   "rewards": {
     "title": "Points & rewards",
@@ -4029,11 +4103,16 @@
     "recorded": "{amount} recorded for {name}",
     "name_hint": "e.g. Water vendor",
     "amount_hint": "Amount ₦",
-    "due_hint": "Due",
-    "example_name": "Water vendor",
-    "example_due": "Fri, 27 Nov",
     "added": "Bill added",
-    "need_name_amount": "Add the bill’s name and amount."
+    "need_name": "Add the bill’s name.",
+    "need_amount": "Enter an amount greater than zero.",
+    "invalid_paid": "Enter an amount from zero up to the bill’s amount.",
+    "field_name": "Bill",
+    "field_amount": "Amount (₦)",
+    "field_paid": "Already paid (₦)",
+    "field_due": "Due",
+    "field_note": "Note",
+    "pick_due": "Pick a due date"
   },
   "individual": {
     "greeting": "Good morning, ",
@@ -5998,5 +6077,61 @@
         "member": "Member"
       }
     }
+  },
+  "family_task": {
+    "title": "What needs doing?",
+    "kind": {
+      "chore": "Chore",
+      "homework": "Homework",
+      "errand": "Errand",
+      "reminder": "Reminder"
+    },
+    "ph": {
+      "chore": "e.g. Tidy your room",
+      "homework": "e.g. Maths workbook, page 12",
+      "errand": "e.g. Buy bread on the way home",
+      "reminder": "e.g. Pay the light bill"
+    },
+    "ideas": {
+      "chore_1": "Tidy your room",
+      "chore_2": "Wash the plates",
+      "chore_3": "Sweep the compound",
+      "chore_4": "Take out the bin",
+      "homework_1": "Maths homework",
+      "homework_2": "Reading — 20 minutes",
+      "homework_3": "Spelling practice",
+      "homework_4": "Science project",
+      "errand_1": "Buy bread",
+      "errand_2": "Pick up from school",
+      "errand_3": "Buy fuel",
+      "errand_4": "Collect the parcel",
+      "reminder_1": "Pay the light bill",
+      "reminder_2": "Renew DSTV",
+      "reminder_3": "Call Grandma",
+      "reminder_4": "Book the doctor"
+    },
+    "who": "Who's doing it?",
+    "everyone": "Everyone",
+    "you": "You",
+    "no_one": "Pick at least one person",
+    "when": "When?",
+    "today": "Today",
+    "tomorrow": "Tomorrow",
+    "weekend": "Weekend",
+    "pick": "Pick a day",
+    "check": "A parent checks it when it's done",
+    "check_hint": "They tap Submit when finished; you approve it or send it back.",
+    "create": {
+      "one": "Add for 1 person",
+      "other": "Add for {} people"
+    },
+    "creating": "Adding…",
+    "done": {
+      "one": "Added for {names} 🎉",
+      "other": "Added for {names} 🎉"
+    },
+    "another": "Add another",
+    "homework_note": "Homework — a parent checks it before it counts as done.",
+    "invite_hint": "Not here yet? Invite them from Household members."
   }
 }

@@ -10,7 +10,9 @@ import '../../../shared/kit/kit.dart';
 import '../../admin/application/admin_controller.dart'
     show canManageWorkspaceProvider;
 import '../../tasks/presentation/tasks_screen.dart' show taskErrorMessage;
+import '../../workspace/application/active_workspace_kind.dart';
 import '../../workspace/application/workspace_preview.dart';
+import '../../workspace/domain/workspace_kind.dart';
 import '../application/attendance_controller.dart';
 import '../application/attendance_settings_controller.dart';
 import '../domain/attendance.dart';
@@ -93,9 +95,14 @@ class _AttendanceScreenState extends ConsumerState<AttendanceScreen> {
   @override
   Widget build(BuildContext context) {
     final admin = ref.watch(canManageWorkspaceProvider);
+    // Family workspaces call attendance Check-in, and the team the family.
+    final family =
+        ref.watch(activeWorkspaceKindProvider) == WorkspaceKind.family;
     if (!admin && tab == 3) tab = 0;
     return DesignPage(
-      title: context.tr('common.attendance'),
+      title: context.tr(
+        family ? 'attendance.family.title' : 'common.attendance',
+      ),
       leading: const SizedBox.shrink(),
       actions: [
         DesignIcon(
@@ -105,7 +112,12 @@ class _AttendanceScreenState extends ConsumerState<AttendanceScreen> {
         ),
       ],
       children: [
-        _AttendanceTabs(tab, (i) => setState(() => tab = i), settings: admin),
+        _AttendanceTabs(
+          tab,
+          (i) => setState(() => tab = i),
+          settings: admin,
+          family: family,
+        ),
         if (tab == 0) ...[
           _states(
             ref.watch(attendanceTodayProvider),
@@ -145,7 +157,7 @@ class _AttendanceScreenState extends ConsumerState<AttendanceScreen> {
           _states(
             ref.watch(attendanceBoardProvider),
             attendanceBoardProvider,
-            (board) => _AttendanceTeam(board),
+            (board) => _AttendanceTeam(board, family: family),
           ),
         if (tab == 3) const AttendanceSettingsTab(),
       ],

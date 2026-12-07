@@ -95,6 +95,17 @@ void main() {
     },
   );
 
+  test('a chore can be due on a picked day and carry a note', () async {
+    final chores = await load();
+    chores.pickWho('Tobi Adeyemi');
+    chores.pickDue(DateTime(2027, 1, 15, 18, 30));
+    chores.note('  Use the blue bucket ');
+    expect(await chores.add('Wash the car', 'Example'), ChoreAdded.added);
+    final fields = (transport.writes.single.$2! as Map)['fields'] as Map;
+    expect(fields['due'], '2027-01-15');
+    expect(fields['note'], 'Use the blue bucket');
+  });
+
   test('a setup person gets no points; a live chore needs a name', () async {
     final chores = await load();
     expect(await chores.add('', 'Example'), ChoreAdded.invalid);
@@ -163,9 +174,9 @@ void main() {
     );
   });
 
-  test('due codes map to dates and back', () {
+  test('due dates map to due codes', () {
     final wed = DateTime(2026, 11, 25);
-    expect(choreDueDate('today', wed), DateTime(2026, 11, 25));
+    expect(choreDueKey(DateTime(2026, 11, 25), wed), 'today');
     expect(choreDueDate('tomorrow', wed), DateTime(2026, 11, 26));
     expect(choreDueDate('week', wed), DateTime(2026, 11, 29));
     expect(choreDueKey(DateTime(2026, 11, 26), wed), 'tomorrow');

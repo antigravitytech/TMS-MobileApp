@@ -73,8 +73,10 @@ class LiveBillsRepository implements BillsRepository {
         'fields': {
           'title': draft.name,
           'amount': spaceAmount(draft.amount),
+          'paid': spaceAmount(draft.paid),
           if (draft.due case final due?)
             'due': due.toIso8601String().split('T').first,
+          if (draft.note.isNotEmpty) 'note': draft.note,
         },
       });
 

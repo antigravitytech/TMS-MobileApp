@@ -5,6 +5,7 @@ import '../../../../shared/design/design_tokens.dart';
 import '../../../../shared/design/design_widgets.dart';
 import '../../../workspace/domain/local_workspace.dart';
 import '../../../../shared/kit/kit.dart';
+import '../../../../shared/widgets/tms_bottom_sheet.dart';
 
 Color householdColor(String name) => kitPerson(name).$2;
 
@@ -101,15 +102,7 @@ class HouseholdMemberSheet extends StatelessWidget {
 }
 
 Future<void> showHouseholdTablet(BuildContext context) =>
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: context.panel,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-      ),
-      builder: (_) => const _Tablet(),
-    );
+    showTmsBottomSheet<void>(context: context, builder: (_) => const _Tablet());
 
 class _Tablet extends StatefulWidget {
   const _Tablet();

@@ -114,17 +114,10 @@ Future<T?> designSheet<T>(
   BuildContext context, {
   required String title,
   required WidgetBuilder builder,
-}) => showModalBottomSheet<T>(
+}) => showTmsBottomSheet<T>(
   context: context,
-  isScrollControlled: true,
   showDragHandle: true,
-  backgroundColor: context.panel,
-  shape: const RoundedRectangleBorder(
-    borderRadius: BorderRadius.vertical(top: Radius.circular(30)),
-  ),
-  sheetAnimationStyle: MediaQuery.disableAnimationsOf(context)
-      ? AnimationStyle.noAnimation
-      : null,
+  radius: 30,
   builder: (context) => SafeArea(
     top: false,
     child: Padding(

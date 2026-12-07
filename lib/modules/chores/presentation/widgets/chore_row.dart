@@ -25,9 +25,13 @@ class ChoreRow extends StatelessWidget {
     final done = chore.status == WorkspaceStatus.done;
     final (initials, color) = kitPerson(chore.person);
     final dueKey = chore.fields['dueKey'];
+    final date = chore.date;
     final due = dueKey != null
         ? c.tr('chores.dues.$dueKey')
-        : chore.fields['due'] ?? '';
+        : chore.fields['due'] ??
+              (date == null
+                  ? ''
+                  : DateFormat.MMMd(c.locale.toString()).format(date));
     return GestureDetector(
       onLongPress: done ? null : onStart,
       child: Semantics(
