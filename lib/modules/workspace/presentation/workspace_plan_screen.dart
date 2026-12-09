@@ -1,6 +1,6 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:easy_localization/easy_localization.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/config/environment.dart';
@@ -25,7 +25,7 @@ import '../domain/workspace_kind.dart';
 import 'section_screens.dart';
 import 'widgets/workspace_picker.dart';
 import 'widgets/workspace_dashboard_header.dart';
-import '../../individual/presentation/widgets/new_invoice_sheet.dart';
+import '../../individual/presentation/widgets/web_only_sheet.dart';
 import 'widgets/workspace_invoice_list.dart';
 import 'widgets/workspace_section_rail.dart';
 import 'widgets/workspace_record_form.dart';
@@ -235,7 +235,7 @@ class _WorkspaceSectionsState extends _WorkspacePlanActions {
           section: section,
         ),
         create: () => workspace.kind == WorkspaceKind.individual
-            ? showNewInvoiceSheet(context, workspace.id)
+            ? showInvoicesOnWeb(context)
             : edit(section),
         open: showRecord,
         payment: recordPayment,

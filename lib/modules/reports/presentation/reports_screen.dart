@@ -2,7 +2,7 @@ import 'package:easy_localization/easy_localization.dart';
 import '../../../shared/widgets/tms_chip.dart';
 import '../../../shared/widgets/tms_button.dart';
 import '../../../shared/widgets/tms_form_section.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../router/tms_routes.dart';
@@ -11,6 +11,8 @@ import '../../../shared/design/design_widgets.dart';
 import '../../../shared/design/tms_icons.dart';
 import '../../../shared/kit/kit.dart';
 import '../../tasks/presentation/tasks_screen.dart' show taskErrorMessage;
+import '../../workspace/application/active_workspace_kind.dart';
+import '../../workspace/domain/workspace_kind.dart';
 import '../application/reports_controller.dart';
 import '../domain/report.dart';
 
@@ -52,49 +54,62 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
   };
 
   @override
-  Widget build(BuildContext context) => DesignPage(
-    title: context.tr('common.reports'),
-    actions: [
-      TextButton(
-        onPressed: () => TmsRoute.performance.open(context),
-        child: Text(
-          context.tr('common.performance'),
-          style: TextStyle(
-            color: context.lavender,
-            fontSize: 14,
-            fontWeight: FontWeight.w600,
+  Widget build(BuildContext context) {
+    // Family workspaces read "Family summaries" where business says "Team".
+    final family =
+        ref.watch(activeWorkspaceKindProvider) == WorkspaceKind.family;
+    return DesignPage(
+      title: context.tr('common.reports'),
+      actions: [
+        TextButton(
+          onPressed: () => TmsRoute.performance.open(context),
+          child: Text(
+            context.tr('common.performance'),
+            style: TextStyle(
+              color: context.lavender,
+              fontSize: 14,
+              fontWeight: FontWeight.w600,
+            ),
           ),
         ),
-      ),
-    ],
-    children: [
-      _ReportTabs(tab: tab, onChanged: (i) => setState(() => tab = i)),
-      if (tab == 0)
-        _states(
-          ref.watch(dailyReportProvider),
-          () => ref.invalidate(dailyReportProvider),
-          (report) => switch (report) {
-            null => DesignEmpty(
-              context.tr('common.nothing_here'),
-              context.tr('reports.no_report_due'),
-            ),
-            final r when r.sent => _ReportSent(r),
-            final r => _ReportForm(key: ValueKey(r.routineId), report: r),
-          },
-        )
-      else
-        _states(
-          ref.watch(teamReportsProvider),
-          () => ref.invalidate(teamReportsProvider),
-          (team) => team == null
-              ? DesignEmpty(
-                  context.tr('common.nothing_here'),
-                  context.tr('reports.no_team_summaries_available'),
-                )
-              : _TeamSummaries(team),
+      ],
+      children: [
+        _ReportTabs(
+          tab: tab,
+          family: family,
+          onChanged: (i) => setState(() => tab = i),
         ),
-    ],
-  );
+        if (tab == 0)
+          _states(
+            ref.watch(dailyReportProvider),
+            () => ref.invalidate(dailyReportProvider),
+            (report) => switch (report) {
+              null => DesignEmpty(
+                context.tr('common.nothing_here'),
+                context.tr('reports.no_report_due'),
+              ),
+              final r when r.sent => _ReportSent(r),
+              final r => _ReportForm(key: ValueKey(r.routineId), report: r),
+            },
+          )
+        else
+          _states(
+            ref.watch(teamReportsProvider),
+            () => ref.invalidate(teamReportsProvider),
+            (team) => team == null
+                ? DesignEmpty(
+                    context.tr('common.nothing_here'),
+                    context.tr(
+                      family
+                          ? 'reports.family.no_summaries'
+                          : 'reports.no_team_summaries_available',
+                    ),
+                  )
+                : _TeamSummaries(team, family: family),
+          ),
+      ],
+    );
+  }
 }
 
 /// The "Report sent" view.

@@ -1,13 +1,15 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:easy_localization/easy_localization.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sabi_pipu_tms/modules/workspace/data/workspace_repository.dart';
 import 'package:sabi_pipu_tms/app/tms_app.dart';
 import 'package:sabi_pipu_tms/shared/design/design_widgets.dart';
+import 'package:sabi_pipu_tms/shared/widgets/tms_chip.dart';
 import 'package:sabi_pipu_tms/core/network/api_response.dart';
+import 'package:sabi_pipu_tms/l10n/app_localization_delegates.dart';
 import 'package:sabi_pipu_tms/l10n/network_failure_localization.dart';
 import 'package:sabi_pipu_tms/modules/authentication/presentation/welcome_screen.dart';
 import 'package:sabi_pipu_tms/modules/workspace/application/local_workspaces.dart';
@@ -124,16 +126,19 @@ void main() {
       localeLoader,
       TmsRoute.more,
     );
-    await _tapText(tester, 'Switch');
-    await _tapText(tester, 'Family');
+    await _selectWorkspace(tester, container, 'family');
     await _tapText(tester, 'School');
     await tester.tap(find.byTooltip('Add to school'));
     await tester.pumpAndSettle();
     await tester.enterText(
-      find.widgetWithText(TextField, 'e.g. Science project — volcano model'),
+      find.widgetWithText(TextField, 'e.g. Fractions worksheet, page 14'),
       'Maths worksheet',
     );
-    await _tapText(tester, 'Add');
+    // Close the keyboard as a person would, so the focused title field
+    // stops scrolling the sheet back to its caret.
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pumpAndSettle();
+    await _tapText(tester, 'Save');
     final saved = container
         .read(localWorkspacesProvider)
         .requireValue
@@ -143,46 +148,64 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets(
-    'Individual invoices are created from the sheet and record payments',
-    (tester) async {
-      await _openWorkspaceApp(tester, localeLoader, TmsRoute.more);
-      await _tapText(tester, 'Switch');
-      await _tapText(tester, 'Individual');
-      await _tapText(tester, 'Invoices');
-      await _tapText(tester, 'New invoice');
-      expect(find.text('Create and send'), findsOneWidget);
-      if (find.text('Client name').evaluate().isNotEmpty) {
-        await tester.enterText(
-          find.widgetWithText(TextField, 'Client name'),
-          'Ada Stores',
-        );
-      }
-      await tester.enterText(
-        find.widgetWithText(TextField, 'Amount ₦'),
-        '3000',
-      );
-      await _tapText(tester, 'Create and send');
-      expect(find.text('Outstanding'), findsOneWidget);
-      expect(find.text('₦3,000'), findsWidgets);
-      await _tapText(tester, 'INV-001');
-      await _tapText(tester, 'Record payment');
-      await tester.enterText(
-        find.widgetWithText(TextFormField, 'Amount (NGN)'),
-        '1000',
-      );
-      await _tapText(tester, 'Record payment');
-      expect(find.text('₦2,000'), findsWidgets);
-      expect(tester.takeException(), isNull);
-    },
-  );
+  testWidgets('Individual invoices are made on the web, not in the app', (
+    tester,
+  ) async {
+    final container = await _openWorkspaceApp(
+      tester,
+      localeLoader,
+      TmsRoute.more,
+    );
+    final switching = container
+        .read(localWorkspacesProvider.notifier)
+        .select('individual');
+    await tester.pumpAndSettle();
+    await switching;
+    // Completes only when the page closes, so it isn't awaited.
+    container.read(routerConfigProvider).pushPath('/workspace/plan/invoices');
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('New invoice'));
+    await tester.pumpAndSettle();
+    expect(find.text('Create invoices on the web'), findsOneWidget);
+    await _tapText(tester, 'Got it');
+    expect(find.text('Create invoices on the web'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Individual proposals are made on the web, not in the app', (
+    tester,
+  ) async {
+    final container = await _openWorkspaceApp(
+      tester,
+      localeLoader,
+      TmsRoute.more,
+    );
+    final switching = container
+        .read(localWorkspacesProvider.notifier)
+        .select('individual');
+    await tester.pumpAndSettle();
+    await switching;
+    container
+        .read(routerConfigProvider)
+        .pushPath('/workspace/plan?section=proposals');
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('New proposal'));
+    await tester.pumpAndSettle();
+    expect(find.text('Create proposals on the web'), findsOneWidget);
+    await _tapText(tester, 'Got it');
+    expect(find.text('Create proposals on the web'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
 
   testWidgets('Special event RSVPs update seating and the overview', (
     tester,
   ) async {
-    await _openWorkspaceApp(tester, localeLoader, TmsRoute.more);
-    await _tapText(tester, 'Switch');
-    await _tapText(tester, 'Wedding & event');
+    final container = await _openWorkspaceApp(
+      tester,
+      localeLoader,
+      TmsRoute.home,
+    );
+    await _selectWorkspace(tester, container, 'event');
     await _tapText(tester, 'Guest list');
     expect(find.text('Check-in at the door'), findsOneWidget);
     expect(find.text('Import list'), findsOneWidget);
@@ -250,7 +273,7 @@ void main() {
             builder: (context) => MaterialApp(
               locale: context.locale,
               supportedLocales: context.supportedLocales,
-              localizationsDelegates: context.localizationDelegates,
+              localizationsDelegates: appLocalizationDelegates(context),
               home: Builder(
                 builder: (context) => Scaffold(
                   body: Column(
@@ -597,7 +620,13 @@ void main() {
     await _openWorkspaceApp(tester, localeLoader, TmsRoute.more);
     expect(find.text('Chioma Okafor'), findsOneWidget);
     expect(find.textContaining('In a meeting'), findsOneWidget);
-    expect(find.text('Acme Group'), findsOneWidget);
+    final unread = find.widgetWithText(TmsChip, '6');
+    await tester.scrollUntilVisible(
+      unread,
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(unread, findsOneWidget);
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 5));
   });
@@ -634,6 +663,18 @@ Future<ProviderContainer> _openWorkspaceApp(
   ]);
   await tester.pumpAndSettle();
   return container;
+}
+
+/// Makes [id] the active workspace, as the workspace picker did from More.
+Future<void> _selectWorkspace(
+  WidgetTester tester,
+  ProviderContainer container,
+  String id,
+) async {
+  final switching = container.read(localWorkspacesProvider.notifier).select(id);
+  await tester.pumpAndSettle();
+  await switching;
+  await tester.pumpAndSettle();
 }
 
 Future<void> _tapText(WidgetTester tester, String label) async {

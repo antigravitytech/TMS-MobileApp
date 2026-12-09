@@ -2,8 +2,9 @@ part of '../reports_screen.dart';
 
 /// Submitted work and blockers, with today's roster when available.
 class _TeamSummaries extends StatefulWidget {
-  const _TeamSummaries(this.team);
+  const _TeamSummaries(this.team, {this.family = false});
   final TeamReports team;
+  final bool family;
   @override
   State<_TeamSummaries> createState() => _TeamSummariesState();
 }
@@ -20,7 +21,11 @@ class _TeamSummariesState extends State<_TeamSummaries> {
     final total = team.people.length;
     final date = team.date;
     final title = team.title.isEmpty
-        ? context.tr('reports.team_summaries')
+        ? context.tr(
+            widget.family
+                ? 'reports.family.summaries'
+                : 'reports.team_summaries',
+          )
         : team.title;
     return Column(
       children: [

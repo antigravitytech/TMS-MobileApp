@@ -101,19 +101,99 @@ void main() {
     );
   });
 
-  test('adding sends the kind, title and chosen child', () async {
+  test('adding sends every field of the Add to school form', () async {
     final school = await load();
-    school.select('Tobi Adeyemi');
-    expect(await school.add('buy', ' Cardboard '), isTrue);
+    expect(school.members.map((m) => m.id), ['u-mama', 'u-tobi']);
+    expect(
+      await school.add(
+        SchoolDraft(
+          type: 'event',
+          title: ' Inter-house sports ',
+          child: school.children.single,
+          subject: 'Maths',
+          due: DateTime(2026, 12, 11),
+          time: '08:30',
+          place: ' Main field ',
+          amount: 5000,
+          checker: school.members.first,
+          note: ' Wear house colour ',
+        ),
+      ),
+      SchoolAddOutcome.added,
+    );
+    expect(transport.writes.last.$1, '/school/save-item/fam/');
     expect(transport.writes.last.$2, {
       'id': null,
-      'kind': 'supplies',
-      'title': 'Cardboard',
+      'kind': 'event',
+      'title': 'Inter-house sports',
       'child_id': 'u-tobi',
+      'subject': null,
+      'due': '2026-12-11',
+      'time': '08:30',
+      'place': 'Main field',
+      'amount': null,
+      'checker_id': 'u-mama',
+      'note': 'Wear house colour',
     });
-    expect(school.items.first.title, 'Cardboard');
-    expect(await school.add('hw', '  '), isFalse);
+    final added = school.items.first;
+    expect(
+      (added.title, added.time, added.place, added.checker, added.note),
+      (
+        'Inter-house sports',
+        '08:30',
+        'Main field',
+        'Mama Bisi',
+        'Wear house colour',
+      ),
+    );
   });
+
+  test('fees and homework send their own fields only', () async {
+    final school = await load();
+    await school.add(
+      SchoolDraft(
+        type: 'fees',
+        title: 'Second term fees',
+        due: DateTime(2026, 12, 7),
+        amount: 650000,
+        place: 'Bursary',
+        time: '09:00',
+      ),
+    );
+    expect(transport.writes.last.$2, containsPair('amount', 650000));
+    expect(transport.writes.last.$2, containsPair('place', null));
+    expect(transport.writes.last.$2, containsPair('time', null));
+    expect(transport.writes.last.$2, containsPair('checker_id', null));
+    await school.add(
+      SchoolDraft(type: 'hw', title: 'Fractions', subject: 'Maths', amount: 9),
+    );
+    expect(transport.writes.last.$2, containsPair('kind', 'assignment'));
+    expect(transport.writes.last.$2, containsPair('subject', 'Maths'));
+    expect(transport.writes.last.$2, containsPair('amount', null));
+    expect(transport.writes.last.$2, containsPair('due', null));
+  });
+
+  test(
+    'a title under two characters or a negative fee sends nothing',
+    () async {
+      final school = await load();
+      expect(
+        await school.add(const SchoolDraft(type: 'hw', title: '  ')),
+        SchoolAddOutcome.needTitle,
+      );
+      expect(
+        await school.add(const SchoolDraft(type: 'hw', title: 'A')),
+        SchoolAddOutcome.needTitle,
+      );
+      expect(
+        await school.add(
+          const SchoolDraft(type: 'fees', title: 'Bus fee', amount: -1),
+        ),
+        SchoolAddOutcome.invalidAmount,
+      );
+      expect(transport.writes, isEmpty);
+    },
+  );
 
   test('items I can\'t mark done send nothing', () async {
     final school = await load();
@@ -228,6 +308,12 @@ class _Transport implements NetworkCallsRepository {
               'kind': body['kind'],
               'title': body['title'],
               'child': body['child_id'],
+              'due': body['due'],
+              'time': body['time'],
+              'place': body['place'],
+              'amount': body['amount'],
+              'checker': body['checker_id'],
+              'note': body['note'],
               'status': 'todo',
               'can_mark_done': true,
               'can_check': true,

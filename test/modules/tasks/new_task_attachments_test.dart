@@ -6,7 +6,7 @@ import 'package:dio/dio.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:file_picker/file_picker.dart';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sabi_pipu_tms/app/tms_app.dart';
@@ -150,22 +150,20 @@ void main() {
     ('Photos', FileType.image),
     ('Files', FileType.any),
   ]) {
-    testWidgets(
-      'iOS lets the user choose $label before opening a picker',
-      (tester) async {
-        final router = await openTask(tester);
-        await tapAttach(tester);
-        expect(find.text('Photos'), findsOneWidget);
-        expect(find.text('Files'), findsOneWidget);
-        expect(picker.types, isEmpty);
-        await tester.tap(find.text(label));
-        await tester.pumpAndSettle();
-        expect(picker.types, [type]);
-        expect(router.currentPath, TmsRoute.newTask.path);
-        expect(find.text('notes.txt'), findsOneWidget);
-      },
-      variant: TargetPlatformVariant({TargetPlatform.iOS}),
-    );
+    testWidgets('iOS lets the user choose $label before opening a picker', (
+      tester,
+    ) async {
+      final router = await openTask(tester);
+      await tapAttach(tester);
+      expect(find.text('Photos'), findsOneWidget);
+      expect(find.text('Files'), findsOneWidget);
+      expect(picker.types, isEmpty);
+      await tester.tap(find.text(label));
+      await tester.pumpAndSettle();
+      expect(picker.types, [type]);
+      expect(router.currentPath, TmsRoute.newTask.path);
+      expect(find.text('notes.txt'), findsOneWidget);
+    }, variant: TargetPlatformVariant({TargetPlatform.iOS}));
   }
 }
 

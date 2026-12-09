@@ -62,6 +62,22 @@ class LiveTeamsRepository implements TeamsRepository {
     return [...members.where((m) => m.lead), ...members.where((m) => !m.lead)];
   }
 
+  @override
+  Future<({String id, String name})> create(TeamDraft draft) async {
+    final t = accountPayload(
+      await _network.post<_Json>(
+        '/team/create-team/$_ws/',
+        data: {
+          'name': draft.name,
+          'lead_id': ?draft.lead?.id,
+          'member_ids': [for (final m in draft.members) m.id],
+          'lanes': draft.lanes,
+        },
+      ),
+    );
+    return _parse(() => (id: t['id'] as String, name: t['name'] as String));
+  }
+
   String get _ws {
     final id = workspace?.id;
     if (id == null) throw const AccountFailure(NetworkFailureType.forbidden);

@@ -1,7 +1,7 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:dio/dio.dart';
 import 'package:easy_localization/easy_localization.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sabi_pipu_tms/app/tms_app.dart';
@@ -172,6 +172,13 @@ void main() {
         'kind': 'assignment',
         'title': 'Spelling',
         'child_id': 'child',
+        'subject': null,
+        'due': null,
+        'time': null,
+        'place': null,
+        'amount': null,
+        'checker_id': null,
+        'note': null,
       },
       {
         'title': 'Make a call',

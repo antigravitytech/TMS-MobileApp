@@ -1,4 +1,11 @@
 {
+  "attendance": {
+    "settings": {
+      "tab": "Saitin",
+      "add": "Ngəlam",
+      "done": "Dəmaro"
+    }
+  },
   "chat": {
     "send": "Yikko",
     "labels": {
@@ -58,10 +65,14 @@
     "team": "Kungiya",
     "today": "Kəsasau",
     "tomorrow": "Bərzə",
-    "cancel": "Kasəm"
+    "cancel": "Kasəm",
+    "close": "Kəlam"
   },
   "files": {
     "upload": "Dora"
+  },
+  "report_log": {
+    "today": "Kəsasau"
   },
   "more": {
     "teams": "Kungiya",
@@ -72,7 +83,10 @@
       "reports": "Ripot",
       "home": "Fato",
       "new_task": "Leji gade",
-      "chat": "Kalkal"
+      "chat": "Kalkal",
+      "approvals": "Yardam",
+      "people": "Kam",
+      "tasks": "Leji"
     }
   },
   "navigation": {
@@ -88,6 +102,16 @@
   "profile": {
     "owner": "Mai"
   },
+  "projects": {
+    "wizard": {
+      "close": "Kəlam",
+      "tasks": "Leji",
+      "pv_tasks": "Leji",
+      "pv_owner": "Mai",
+      "back": "Waltə",
+      "next": "Gade"
+    }
+  },
   "reports": {
     "my_team": "Kungiya nyi",
     "this_month": "Kəntəl adə",
@@ -98,16 +122,59 @@
     "cancel": "Kasəm"
   },
   "settings": {
-    "account": "Akawun"
+    "account": "Akawun",
+    "security": {
+      "issue": {
+        "done": "Dəmaro"
+      }
+    },
+    "notices": {
+      "groups": {
+        "people": "Kam"
+      }
+    },
+    "alerts": {
+      "events": {
+        "notifications": "Labar"
+      }
+    }
   },
   "tasks": {
     "my_tasks": "Lejin nyi"
   },
   "teams": {
     "this_week": "Sati adə",
-    "teams": "Kungiya"
+    "teams": "Kungiya",
+    "detail": {
+      "tabs": {
+        "tasks": "Leji",
+        "files": "Fayil"
+      }
+    }
+  },
+  "visitors": {
+    "setup": {
+      "tabs": {
+        "settings": "Saitin"
+      },
+      "desks_title": {
+        "family": "Fato"
+      }
+    },
+    "checkin": {
+      "range": {
+        "today": "Kəsasau",
+        "yesterday": "Bəlin"
+      },
+      "download": "Sauke"
+    }
   },
   "workspaces": {
+    "vocab": {
+      "individual": {
+        "team": "Kam"
+      }
+    },
     "cancel": "Kasəm",
     "edit_record": "Gyara",
     "save": "Ajiye",
@@ -128,6 +195,9 @@
     "confirm_when_today": "Kəsasau",
     "confirm_when_tomorrow": "Bərzə"
   },
+  "setup_details": {
+    "owner_badge": "Mai"
+  },
   "workspace_quick_add": {
     "new_task": "Leji gade"
   },
@@ -143,7 +213,8 @@
     "group_od": "Lokte kərgo",
     "group_wk": "Sati adə",
     "yesterday": "Bəlin",
-    "add_button": "Ngəlam"
+    "tomorrow": "Bərzə",
+    "save": "Ajiye"
   },
   "family_plans": {
     "cancel": "Kasəm",
@@ -153,8 +224,7 @@
     "status_completed": "Dəmaro"
   },
   "shopping": {
-    "back": "Waltə",
-    "add": "Ngəlam"
+    "back": "Waltə"
   },
   "chores": {
     "dues": {
@@ -209,6 +279,14 @@
     "reports": "Ripot",
     "add": "Ngəlam"
   },
+  "member_picker": {
+    "done": "Dəmaro"
+  },
+  "alumni": {
+    "live": {
+      "pledge_members": "Kam"
+    }
+  },
   "estate": {
     "days": {
       "today": "Kəsasau",
@@ -260,6 +338,9 @@
     "titles": {
       "business": "Kam"
     },
+    "edit": {
+      "team": "Kungiya"
+    },
     "members": {
       "roles": {
         "owner": "Mai",
@@ -302,30 +383,18 @@
         "notStarted": "Badiyaro"
       },
       "close": "Kəlam"
-    }
-  },
-  "visitors": {
-    "setup": {
-      "tabs": {
-        "settings": "Saitin"
-      },
-      "desks_title": {
-        "family": "Fato"
-      }
     },
-    "checkin": {
-      "range": {
-        "today": "Kəsasau",
-        "yesterday": "Bəlin"
-      },
-      "download": "Sauke"
+    "members": {
+      "add": "Ngəlam",
+      "add_one": "Ngəlam",
+      "done": "Dəmaro",
+      "role": {
+        "member": "Kam"
+      }
     }
   },
-  "attendance": {
-    "settings": {
-      "tab": "Saitin",
-      "add": "Ngəlam",
-      "done": "Dəmaro"
-    }
+  "family_task": {
+    "today": "Kəsasau",
+    "tomorrow": "Bərzə"
   }
 }

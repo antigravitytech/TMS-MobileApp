@@ -1,7 +1,7 @@
 import 'package:easy_localization/easy_localization.dart';
 import '../../../shared/widgets/tms_chip.dart';
 import '../../../shared/widgets/tms_confirm_dialog.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../l10n/network_failure_localization.dart';

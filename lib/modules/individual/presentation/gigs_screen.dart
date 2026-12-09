@@ -1,5 +1,5 @@
 import 'package:easy_localization/easy_localization.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/config/environment.dart';
@@ -13,22 +13,25 @@ import '../../../shared/kit/kit.dart';
 import '../../../shared/kit/kit_visuals.dart';
 import '../../workspace/presentation/widgets/workspace_ui.dart';
 import '../application/gigs_controller.dart';
+import '../../projects/domain/project_templates.dart';
+import '../../projects/presentation/widgets/new_project_template_card.dart';
+import 'new_gig_screen.dart';
 import 'widgets/gig_card.dart';
 import 'widgets/gig_edit_sheet.dart';
 import 'widgets/project_sharing_sheet.dart';
 
-/// Template icon and tile tint, in catalog order (`null` is the lavender tile).
-const _templates = <(IconData, Color?)>[
-  (TmsIcons.edit, null),
-  (TmsIcons.laptop, DesignColor.blue),
-  (TmsIcons.calendar, DesignColor.teal),
-  (TmsIcons.camera, DesignColor.red),
-  (TmsIcons.barChart, DesignColor.amber),
-  (TmsIcons.shoppingCart, DesignColor.green),
-  (TmsIcons.work, null),
-  (TmsIcons.school, DesignColor.blue),
-  (TmsIcons.chat, DesignColor.teal),
-  (TmsIcons.heart, DesignColor.red),
+/// Template tile tints, in template order (`null` is the lavender tile).
+const _tints = <Color?>[
+  null,
+  DesignColor.blue,
+  DesignColor.teal,
+  DesignColor.red,
+  DesignColor.amber,
+  DesignColor.green,
+  null,
+  DesignColor.blue,
+  DesignColor.teal,
+  DesignColor.red,
 ];
 
 class GigsScreen extends ConsumerWidget {
@@ -41,26 +44,6 @@ class GigsScreen extends ConsumerWidget {
     final load = ref.watch(gigsProvider(workspace.id));
     final gigs = load.value ?? const <WorkspaceRecord>[];
     final actions = ref.read(gigsProvider(workspace.id).notifier);
-    Future<void> start(int i) async {
-      final key = 'studio.gigs.g$i';
-      final name = c.tr('$key.name');
-      final outcome = await actions.start((
-        name: name,
-        description: c.tr('$key.description'),
-        milestones: [for (var j = 0; j < 3; j++) c.tr('$key.m$j')],
-        client: c.tr('individual.new_client'),
-      ));
-      if (!c.mounted) return;
-      designToast(c, switch (outcome) {
-        GigOutcome.saved => c.tr(
-          'studio.gig_started',
-          namedArgs: {'name': name},
-        ),
-        GigOutcome.partial => c.tr('individual.gig.started_partly'),
-        _ => c.tr('workspaces.try_again'),
-      });
-    }
-
     Widget heading(String title, {Widget? trailing}) => Padding(
       padding: const EdgeInsets.fromLTRB(20, 26, 20, 12),
       child: Row(
@@ -95,8 +78,7 @@ class GigsScreen extends ConsumerWidget {
                 primary: true,
                 icon: TmsIcons.add,
                 tooltip: c.tr('workspaces.sections.gigs.add'),
-                onPressed: () =>
-                    designToast(c, c.tr('individual.pick_template')),
+                onPressed: () => openNewGig(c, workspace.id),
               ),
             ),
             Expanded(
@@ -119,7 +101,7 @@ class GigsScreen extends ConsumerWidget {
                         Text(
                           c.tr(
                             'individual.templates',
-                            namedArgs: {'n': '$gigTemplateCount'},
+                            namedArgs: {'n': '${gigTemplates.length}'},
                           ),
                           style: TextStyle(fontSize: 12, color: c.muted),
                         ),
@@ -131,11 +113,18 @@ class GigsScreen extends ConsumerWidget {
                     child: ListView.separated(
                       scrollDirection: Axis.horizontal,
                       padding: const EdgeInsets.symmetric(horizontal: 20),
-                      itemCount: gigTemplateCount,
+                      itemCount: gigTemplates.length,
                       separatorBuilder: (_, _) => const SizedBox(width: 10),
                       itemBuilder: (_, i) => DesignEntrance(
                         order: i,
-                        child: _Template(index: i, onTap: () => start(i)),
+                        child: _Template(
+                          index: i,
+                          onTap: () => openNewGig(
+                            c,
+                            workspace.id,
+                            template: gigTemplates[i].key,
+                          ),
+                        ),
                       ),
                     ),
                   ),
@@ -243,8 +232,9 @@ class _Template extends StatelessWidget {
   final VoidCallback onTap;
   @override
   Widget build(BuildContext c) {
-    final (icon, color) = _templates[index];
-    final key = 'studio.gigs.g$index';
+    final template = gigTemplates[index];
+    final color = _tints[index % _tints.length];
+    final key = 'projects.templates.${template.key}';
     return Material(
       color: c.panel,
       shape: RoundedRectangleBorder(
@@ -261,7 +251,7 @@ class _Template extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             spacing: 8,
             children: [
-              KitTile(icon, color: color, size: 36),
+              KitTile(templateIcon(template.icon), color: color, size: 36),
               Text(
                 c.tr('$key.name'),
                 maxLines: 2,
@@ -272,7 +262,7 @@ class _Template extends StatelessWidget {
                 ),
               ),
               Text(
-                c.tr('$key.description'),
+                c.tr('$key.purpose'),
                 maxLines: 3,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(fontSize: 12, height: 1.4, color: c.muted),

@@ -1,5 +1,5 @@
 import 'package:easy_localization/easy_localization.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../shared/design/design_tokens.dart';
@@ -11,6 +11,7 @@ import '../../../workspace/application/workspace_preview.dart';
 import '../../../workspace/domain/workspace_kind.dart';
 import '../../../../shared/kit/kit_controls.dart';
 import '../../../../shared/kit/kit.dart';
+import '../../../../shared/widgets/tms_stat_grid.dart';
 import '../../../../shared/kit/kit_visuals.dart';
 import '../../application/alumni_controller.dart';
 
@@ -132,6 +133,13 @@ class AlumniCommittees extends ConsumerWidget {
   }
 }
 
+const _activityIcons = [
+  TmsIcons.checkCircle,
+  TmsIcons.clock,
+  TmsIcons.blocked,
+  TmsIcons.email,
+];
+
 class AlumniDirectory extends ConsumerWidget {
   const AlumniDirectory({
     super.key,
@@ -141,6 +149,7 @@ class AlumniDirectory extends ConsumerWidget {
     this.onAdd,
     this.onRemove,
     this.busy = false,
+    this.showAdd = true,
   });
   final AlumniView view;
 
@@ -149,41 +158,30 @@ class AlumniDirectory extends ConsumerWidget {
   final void Function(WorkspaceRecord classmate, int activity)? onActivity;
   final VoidCallback? onAdd;
   final ValueChanged<WorkspaceRecord>? onRemove;
+
+  /// Whether "Add classmate" shows; live hides it from non-admins.
+  final bool showAdd;
   final bool busy;
   @override
   Widget build(BuildContext c, WidgetRef ref) {
-    final tones = [KitColor.done, KitColor.submitted, KitColor.overdue];
+    final tones = [
+      KitColor.done,
+      KitColor.submitted,
+      KitColor.overdue,
+      DesignColor.blue,
+    ];
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 14, 20, 110),
       children: [
         specialIntro(c, 'alumni.directory_intro'),
-        Row(
-          spacing: 8,
-          children: [
+        TmsStatGrid(
+          stats: [
             for (final (i, a) in alumniActivity.indexed)
-              Expanded(
-                child: KitCard(
-                  radius: 20,
-                  padding: const EdgeInsets.all(10),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        '${view.classmates.where((p) => p.activity == i).length}',
-                        style: TextStyle(
-                          fontSize: 20,
-                          fontWeight: FontWeight.w800,
-                          color: tones[i],
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        c.tr('alumni.activity.$a'),
-                        style: TextStyle(fontSize: 11.5, color: c.muted),
-                      ),
-                    ],
-                  ),
-                ),
+              (
+                count: view.classmates.where((p) => p.activity == i).length,
+                label: c.tr('alumni.activity.$a'),
+                icon: _activityIcons[i],
+                color: tones[i],
               ),
           ],
         ),
@@ -221,9 +219,13 @@ class AlumniDirectory extends ConsumerWidget {
                                     fontWeight: FontWeight.w600,
                                   ),
                                 ),
-                                if (p.notes.isNotEmpty)
+                                if ([
+                                      p.notes,
+                                      p.group,
+                                    ].where((t) => t.isNotEmpty).join(' · ')
+                                    case final about when about.isNotEmpty)
                                   Text(
-                                    p.notes,
+                                    about,
                                     style: TextStyle(
                                       fontSize: 12,
                                       color: c.muted,
@@ -242,7 +244,7 @@ class AlumniDirectory extends ConsumerWidget {
                       ),
                       const SizedBox(height: 10),
                       KitSegment<int>(
-                        values: const [0, 1, 2],
+                        values: const [0, 1, 2, 3],
                         selected: p.activity,
                         label: (i) =>
                             c.tr('alumni.activity.${alumniActivity[i]}'),
@@ -258,19 +260,20 @@ class AlumniDirectory extends ConsumerWidget {
             ],
           ),
         const SizedBox(height: 12),
-        DesignButton(
-          c.tr('alumni.add_classmate'),
-          secondary: true,
-          onPressed: busy
-              ? null
-              : onAdd ??
-                    () => addSpecialRecord(
-                      c,
-                      ref,
-                      view.space,
-                      WorkspaceSection.directory,
-                    ),
-        ),
+        if (showAdd)
+          DesignButton(
+            c.tr('alumni.add_classmate'),
+            secondary: true,
+            onPressed: busy
+                ? null
+                : onAdd ??
+                      () => addSpecialRecord(
+                        c,
+                        ref,
+                        view.space,
+                        WorkspaceSection.directory,
+                      ),
+          ),
       ],
     );
   }

@@ -389,7 +389,7 @@ Each change reloads the plan, so new members show up in its people pickers. Mock
 
 ### Mock mode
 
-`MockTeamsRepository` returns the design's Tech Team and Compliance. Tech Team's members sit in Frontend, Backend, UX and QA lanes, and lane moves are kept for the session. Its Tasks tab shows the preview's open tasks, so they open in the task page. It makes no network requests.
+`MockTeamsRepository` returns the design's Tech Team and Compliance, captioned with the open preview workspace's name. Teams created in the preview are added for the session with their lead, members and lanes. Tech Team's members sit in Frontend, Backend, UX and QA lanes, and lane moves are kept for the session. Its Tasks tab shows the preview's open tasks, so they open in the task page. It makes no network requests.
 
 ### Live mode
 
@@ -397,24 +397,28 @@ Each change reloads the plan, so new members show up in its people pickers. Mock
 |---|---|
 | Team cards | `GET /team/list-teams/{workspace_id}/?page_size=100` (`stats.weekly_progress`, `member_preview`) |
 | Team page | `GET /team/get-team/{team_id}/` (members with `role`, `in_progress_tasks` and `lane`, `lanes`, `stats`) |
+| New team (owner or admin; **+** on the list) | `POST /team/create-team/{workspace_id}/` `{ "name", "lead_id"?, "member_ids", "lanes" }`, then the list reloads and the new team's page opens |
 | Move someone to a lane (lead, owner or admin) | `PATCH /team/set-member-lane/{team_id}/{membership_id}/` `{ "lane_id" }`; `null` for none |
 | Tasks tab | `GET /task/list-tasks/{workspace_id}/?scope=all&team_id=…&status=not_started&status=in_progress&status=submitted&status=returned&sort_by=due` |
 | Routines tab | `GET /routine/list-routines/{workspace_id}/?team_id=…` (`completion_rate`, `active`) |
 | Files tab | `GET /file/list-files/{workspace_id}/?team_id=…`; tapping a file opens its task |
 | Message a member | `ChatRepository.start` → `POST /chat/start-dm/{workspace_id}/` |
 
+- **New team:** the sheet follows the web's dialog: a name (required), a lead (defaults to me), members, and lanes typed one at a time (Enter adds one; repeats are dropped). The lead and members come from the workspace's active members in a searchable `TmsMemberPicker`.
+- **More:** live Specials now get their own More tools (before, they fell back to Business's). Specials label Projects, Teams and Attendance in their own words (Performance keeps its name on More, as in the web sidebar; its page title still uses the workspace's word), and the admin group uses their Users title (Exco & roles for alumni). Live mode hides the preview's workspace switchers and any section the backend doesn't serve.
+- **Titles:** non-Business workspaces use the web's `space:vocab` words. Alumni, for example, shows Alumni & committees, Events & projects, Volunteer activity and Meeting attendance (see `workspaces.vocab` in `en.json` and `workspace_vocab.dart`).
 - **Workload:** green up to 1 task in progress, amber at 2, red at 3 or more, as on the web.
 - **Who manages:** workspace owners and admins, and the team lead.
 - **Routing:** `teams` and `team` are on the live router allowlist.
 
 ### Tests
 
-[`teams_test.dart`](../test/modules/teams/teams_test.dart) and [`team_detail_test.dart`](../test/modules/teams/team_detail_test.dart) cover the list, the preview team's lanes and saved lane moves, the live `get-team` mapping, lane saves with rollback, and the tab queries. A widget test in `test/widget_test.dart` opens a team, moves a member to another lane and switches tabs.
+[`teams_test.dart`](../test/modules/teams/teams_test.dart) and [`team_detail_test.dart`](../test/modules/teams/team_detail_test.dart) cover the list, New team validation, creating a team in the preview and the live `create-team` body, the preview team's lanes and saved lane moves, the live `get-team` mapping, lane saves with rollback, and the tab queries. A widget test in `test/widget_test.dart` opens a team, moves a member to another lane and switches tabs. [`alumni_people_flow_test.dart`](../test/modules/teams/alumni_people_flow_test.dart) checks the alumni page titles against Business, runs New team (name check, a lane, the new team's page), and runs Exco & roles' Edit details (first-name check, clearing the manager, the Unmapped count).
 
 ### Not yet integrated
 
 - **Job titles:** `get-team` doesn't include them, so live member cards show names only. The web reads them from the people list.
-- **Managing teams:** creating, editing or deleting teams, adding or removing members, and creating lanes are still web-only.
+- **Managing teams:** editing or deleting a team, adding or removing members afterwards, and creating lanes on an existing team are still web-only.
 - **Paging:** teams, members and each tab load up to 100 items.
 
 ## Attendance
@@ -755,7 +759,9 @@ More shows a **Workspace** group to owners and admins: Members & roles (not in I
 | Screen action | Endpoint |
 |---|---|
 | My role (shows the Workspace group) | `GET /workspace/my-role/{workspace_id}/` |
-| Members | `GET /workspace/list-members/{workspace_id}/?page_size=100`, then `GET /workspace/list-invites/{workspace_id}/` (skipped when not allowed) |
+| Members | `GET /workspace/list-members/{workspace_id}/?page_size=100`, then `GET /people/list-people/{workspace_id}/?page_size=100` for each member's job title, phone, location, `team` and `reports_to` (skipped if it fails), then `GET /workspace/list-invites/{workspace_id}/` (skipped when not allowed) |
+| Edit details (owner or admin) | `PUT /people/update-person/{workspace_id}/{user_id}/` `{ "first_name", "last_name", "job_title", "phone", "location", "team_id", "reports_to_id" }`; `null` clears phone, location, team or manager. The work email can't change. |
+| Unmapped filter | Active members who aren't admins and have no `reports_to`, worked out on the device (the web's rule) |
 | Invite | `POST /workspace/invite-member/{workspace_id}/` `{ "email", "role", "first_name"?, "last_name"?, "job_title"? }` |
 | Admin access | `PATCH /workspace/update-member-role/{workspace_id}/{membership_id}/` `{ "role" }`, or `PATCH /workspace/update-invite/…` for an invite |
 | Deactivate / reactivate | `PATCH /workspace/update-member-status/{workspace_id}/{membership_id}/` `{ "status": "suspended" \| "active" }` |
@@ -778,12 +784,13 @@ More shows a **Workspace** group to owners and admins: Members & roles (not in I
 | CSV upload | `POST /people/bulk-upload/{workspace_id}/` as multipart `file`. The sheet lists invited and skipped rows with the reason. |
 | CSV template | `GET /people/get-bulk-upload-template/{workspace_id}/` as bytes, saved through `MediaService.saveDocument` |
 
+- **Edit details:** the member sheet's **Edit details** opens the web drawer's fields. Team is a dropdown of the workspace's teams; Reports to is a single-choice `TmsMemberPicker` without the person themselves. Admins can edit their own details. The sheet shows phone and location, and warns "Not set" for an unmapped member.
 - **Permissions:** members see their role, can't open the sheets' actions, and see settings read-only. Nobody can change their own access, and admins can't change an owner's.
 - **Routing:** `members`, `routines`, `approvalTypes` and `workspaceSettings` are on the live router allowlist.
 
 ### Tests
 
-[`test/modules/admin/admin_test.dart`](../test/modules/admin/admin_test.dart) covers invite and routine validation, the mock's per-workspace edits, routine logs, the live member list with invites, the member action endpoints and bodies, the routine payload, and the settings payload.
+[`test/modules/admin/admin_test.dart`](../test/modules/admin/admin_test.dart) covers invite and routine validation, profile validation and the unmapped rule, the mock's per-workspace edits and profile saves, filling members from the people directory, the `update-person` body and reply mapping, routine logs, the live member list with invites, the member action endpoints and bodies, the routine payload, and the settings payload.
 
 [`test/modules/admin/workspace_identity_test.dart`](../test/modules/admin/workspace_identity_test.dart) covers renaming and the logo upload, live and mock, and the name and image-type checks.
 
@@ -793,7 +800,9 @@ More shows a **Workspace** group to owners and admins: Members & roles (not in I
 
 ### Not yet integrated
 
-- **People:** editing reporting lines (the organogram is read-only), team and manager on invite, and handing over work on deactivation.
+- **People:** team and manager on invite, and handing over work on deactivation. Reporting lines change from Edit details; the organogram stays read-only.
+- **`location`:** `update-person` and `list-people` don't document `location`. The app sends and reads it as the web does, and the backend may ignore it.
+- **Preview teams:** in mock mode the Team dropdown lists only teams named on the seeded members, so alumni and other Specials previews show just No team.
 - **Workspace:** the away-after-minutes default.
 - **Routines:** logging opens and the CSV export.
 - **Paging:** members, invites and routines load up to 100 each.
@@ -1150,18 +1159,22 @@ section's integration notes for its API coverage.
 - `application/gigs_controller.dart`
 - `presentation/gigs_screen.dart`
 - `presentation/widgets/gig_edit_sheet.dart`
+- `application/new_gig.dart`, `presentation/new_gig_screen.dart` and `widgets/new_gig_stages.dart` (New gig)
 
 | Layer | Role |
 |---|---|
 | `GigsRepository` | `gigs`, `start(GigDraft)`, `save(gig, GigEdit)` and `toggleMilestone`. `gigFromJson` maps a project and its milestones to the gig record the card already renders, including each milestone's ID (`mid{i}`). |
 | `gigsProvider(workspaceId)` | Async controller that lists the running gigs, newest first. `start`, `save`, `recover` and `toggleMilestone` return a `GigOutcome` (`saved`, `partial`, `invalid`, `failed` or `fromTasks`) and replace only the changed gig. |
 | Partial saves | `GigPartlySaved` carries the gig as the server now holds it. Milestones that still need adding are kept in the gig's `missing` field (`missingMilestones`, `withMissingMilestones`). |
+| `create(GigPlan)` | Creates a gig from New gig. `GigPartlySaved.planSaved` is false when the plan didn't save, which returns `GigOutcome.planMissing`. |
+| `newGigProvider(workspaceId)` | The New gig form: a gig template or Blank, name, what will be delivered, start and end dates (today and +14 days), people, and stages of tasks (1–60 days each, a stage can be a milestone). `plan()` turns the stages into the web's plan with `buildPlan`: each stage with tasks is a deliverable after the one before, marked stages are milestones, and the end date dates the last one. Create needs a name of 2+ characters, at least one task and an end on or after the start, as on the web. |
 | Screen | Same layout, plus two additions. There is a loading state and a retry card when the first load fails. Each card gains an edit button (Gig details) and, when milestones are missing, a notice with Retry. |
 
 **Minimal loading:**
 
 - **List:** one projects request, then one milestones request per gig, all in parallel.
 - **Starting a gig:** builds the new gig from the create responses and adds it to the top, with no reload.
+- **New gig:** opens full screen at `/gigs/new?workspace=…&template=…` from a template card, the header's add button and the Home quick add's Start a gig. It replaces the old one-tap template start.
 - **Editing:** sends only the fields and milestones that changed, then makes one `get-project` read so the card shows exactly what was saved.
 
 ### Mock mode
@@ -1176,7 +1189,8 @@ Editing rewrites the stored gig. Milestones keep their ticks by name, and new on
 |---|---|
 | Running gigs | `GET /project/list-projects/{workspace_id}/?mine=true&page_size=100` |
 | Each gig's milestones | `GET /project/list-milestones/{project_id}/?page_size=100` |
-| Start from a template | `POST /project/create-project/{workspace_id}/` `{ name, description, health: on_track, start_date: today, target_date: +21 days }` |
+| New gig | `POST /project/create-project/{workspace_id}/` `{ name, description, owner_id, member_ids, health: on_track, visibility: public, approval_policy: pm, color, start_date, target_date: end date }`, then `PUT /project/update-plan/{project_id}/` `{ base_version: 1, plan }`, then `POST /project/create-milestone/{project_id}/` for each milestone `{ name, due_date, position }` |
+| Start from a template (no longer reachable from the app) | `POST /project/create-project/{workspace_id}/` `{ name, description, health: on_track, start_date: today, target_date: +21 days }` |
 | Template milestones | `POST /project/create-milestone/{project_id}/` ×3, `{ name, due_date: +3/+10/+21 days, position }` |
 | Edit details | `PUT /project/update-project/{project_id}/` with only the changed `name`, `description` (null clears it) and `health` (`on_track` or `at_risk`) |
 | Remove a milestone | `DELETE /project/delete-milestone/{project_id}/{milestone_id}/` |
@@ -1217,7 +1231,9 @@ Editing rewrites the stored gig. Milestones keep their ticks by name, and new on
   - the list requests;
   - start order, payloads and no reload;
   - milestone taps make no request;
-  - a failed start.
+  - a failed start;
+  - New gig's project, plan and milestone payloads in order, and a failed plan still showing the gig.
+- [`test/modules/individual/new_gig_test.dart`](../test/modules/individual/new_gig_test.dart): template and blank stages, task days, the create rules, and the plan built from the stages.
 - [`test/modules/individual/gig_editing_test.dart`](../test/modules/individual/gig_editing_test.dart):
   - a partial start, and Retry adding only the missing milestones at the right positions;
   - edits sending only what changed, then one read;
@@ -1233,6 +1249,9 @@ Editing rewrites the stored gig. Milestones keep their ticks by name, and new on
 - **Off track:** the sheet offers On track and At risk. A server `off_track` shows as At risk, and stays unchanged unless health is edited.
 - **Dates and members:** project start and target dates, members and the alternate PM aren't edited from the sheet. Project access stays in the share sheet.
 - **Finished gigs:** projects have no done status, so every listed project shows as running.
+- **Plan and milestones:** the docs don't say whether a saved plan's milestones appear in `list-milestones`, which the gig card reads, so New gig also creates them as milestone rows. If the server turns out to mirror plan milestones, drop those calls to avoid duplicates.
+- **Invited people:** inviting from New gig opens the workspace invite sheet. Invitees are still pending, so they can't be added to the gig until they join (the picker lists active members).
+- **Failed plan:** when `update-plan` fails, the gig still exists without its stages and tasks. Mobile reports it but has no retry; the server builds a Simple plan when the plan is first opened.
 
 ## Individual: Time
 
@@ -1246,7 +1265,7 @@ Time is the first section on the shared space layer:
 
 - **Reading:** `timeSummaryProvider` is now worked out from `individualSpaceProvider` by `timeSummaryOf(space)`.
 - **Logging:** the focus timer saves through `individualSpaceProvider(...).add`.
-- **Manual entries:** the header's add button opens a Log time sheet. It collects what the time was for, the client or Admin, the time spent (15 minutes to 4 hours), the day and billable. `TimeActions.log` saves it.
+- **Manual entries:** the header's add button and the Logged heading's Log time button (which replaced Bill it) open a Log time sheet that matches the web dialog: task, client (typed, with Active clients and Admin as quick picks), date, hours (decimal, default 1) and Billable. Task and client are required, and hours must be over 0 and at most 24. `TimeActions.log` saves it.
 - **Deleting:** tapping a logged entry opens its details. Delete entry, after a confirmation, calls `TimeActions.remove`.
 - **Screen:** shows a loading state, or a retry button if the space fails to load. The layout is otherwise unchanged.
 
@@ -1261,7 +1280,7 @@ Entries, clients and the rate come from the on-device store, as before. Billable
 | Action | Endpoint |
 |---|---|
 | Entries, clients, rate | `GET /home/get-space/{workspace_id}/` (the `time` module with its `rate`, and the `clients` module) |
-| Stop the timer / log by hand | `POST /home/space-action/{workspace_id}/` `{ action: add, module: time, fields: { title, client, date, hours, billable } }` |
+| Stop the timer / log by hand | `POST /home/space-action/{workspace_id}/` `{ action: add, module: time, fields: { title, client, date, hours, billable } }`, the same fields the web's Log time dialog sends |
 | Delete an entry | `POST /home/space-action/{workspace_id}/` `{ action: remove, module: time, item }` |
 
 - **Timer entries:**
@@ -1311,6 +1330,8 @@ Entries, clients and the rate come from the on-device store, as before. Billable
 | `workspace/presentation/widgets/live_invoice_preview.dart` | Loads the live document for preview. The New invoice sheet and invoice details offer recovery when a draft is pending. |
 
 The Invoices list is the generic section screen (`WorkspaceInvoiceList`). It keeps its layout.
+
+- **Creating on mobile is blocked.** New invoice (the list's add and empty-state buttons, and the quick add) opens `showInvoicesOnWeb` (`widgets/web_only_sheet.dart`), which says to create invoices on the web. Opening invoices, previews and recording payments still work. The New invoice sheet and its endpoints below are kept for when creation returns to the app.
 
 - **Reading:** a live Individual workspace's section screen renders the loaded `individualSpaceProvider` space, not the local store.
 - **Writing:** saves go through `WorkspaceWriter`. In mock mode that's the local store. In a live Individual workspace it's `IndividualSpace`, which refuses changes the API can't make with `WorkspaceChangeUnavailable` ("This change can't be saved to your workspace yet.").
@@ -1550,18 +1571,68 @@ reject transport calls.
   or remove a saved client record. Removing project access only revokes
   access to that project. Editing saved email and phone details requires a
   client contact update API.
-- **Invites.** The mobile form invites one client email at a time. Bulk
-  invites, setting and displaying `expires_on`, displaying `invited_at`,
-  and inviting someone with the `member` share role are pending.
+- **Invites.** The Clients form invites one client email at a time; the
+  Collaborators page sends several emails and the `member` role (see
+  below). Setting and displaying `expires_on` and displaying `invited_at`
+  are pending.
 - **Client-facing access.** The app manages access to the project. Opening a
   project from a share link and the recipient's view of the shared progress,
   timeline, files, invoices and comments are pending. Mobile can change the
   link access level. The sharing API returns a token, and the contract does
   not specify a public project URL for mobile to copy.
-- **Task sharing.** The backend also supports sharing a task. This
-  integration uses the project resource type.
+- **Task sharing.** Clients use the project resource type. Tasks are
+  shared from the Collaborators page.
+
+## Individual · Collaborators
+
+More → People → Collaborators opens the web's Collaborators page
+(`TmsRoute.collaborators`, `/collaborators`).
+
+| Layer | Code and responsibility |
+| --- | --- |
+| Presentation | `collaborators_screen.dart` has the header (Share a project or task, Invite people, and four counts that filter), search, filter chips, and the Team member and Client cards shown when nobody is there yet. `widgets/collaborator_card.dart` shows each person with Chat, Assign task, their access list, and a client's "What they see" switches. `widgets/collaborator_invite.dart` is Invite people. `widgets/collaborator_sheets.dart` holds the share picker and Assign task. `widgets/invite_email_field.dart` turns typed or pasted addresses into chips. `showShareAccess` in `project_sharing_sheet.dart` is the web's Share dialog for a project or a task. |
+| Application | `collaborators_controller.dart` loads the people, sends invites, changes levels, removes access, sets what a client sees, starts a chat and assigns a task. Each change reloads the list and the Clients directory. `project_sharing_controller.dart` keys access by project or task (`ShareTarget`) and adds `inviteMembers` for the Share dialog. |
+| Data | The sharing repository adds `people` and `tasks`, and `access` and `update` take the resource type. |
+
+| Operation | Endpoint |
+| --- | --- |
+| List people | `GET /share/list-collaborators/{workspace_id}/`, every entry with its `access` (`entry_id`, `resource_type`, `resource_id`, `resource_name`, `level`) and `client_can` |
+| Invite a team member | `POST /share/update-access/project/{project_id}/`, `{action: invite, emails, role: member, level, message?}` |
+| Invite a client | The same endpoint with `role: client`, `client_can` and `level: comment` when the client may comment, otherwise `view`, as the web does |
+| Change a level or remove | `POST /share/update-access/{type}/{id}/`, `set_level` or `remove` with the row's `entry_id` |
+| What a client sees | `set_client` with `client_can`, sent to each item shared with the client |
+| Share a project or task | `GET /project/list-projects/{workspace_id}/` and `GET /task/list-tasks/{workspace_id}/?page_size=50`, then `GET /share/get-access/{type}/{id}/` |
+| Share dialog invite | `POST /share/update-access/{type}/{id}/`, `{action: invite, emails, level, message?}`, leaving out emails that already have access |
+| Chat | `POST /chat/start-dm/{workspace_id}/`, then Conversation |
+| Assign task | `POST /task/create-task/{workspace_id}/` assigned to the person, on the first project shared with them (otherwise standalone) |
+
+**Rules.** Chat and Assign task stay off until the person has joined. A
+client's level follows what they see, so their access rows have no level
+picker. Removing access asks first.
+
+**Mock mode.** The sharing repository returns no people, projects or tasks,
+so the page shows the Team member and Client cards and the invite form says
+to create a project first. Sending needs live mode.
+
+**Tests.** [Collaborators fixtures](../test/modules/individual/collaborators_test.dart)
+cover the people list, both invite payloads, input errors, level, removal
+and `set_client` writes, task access URLs, and the Share dialog's invite.
+[Widget coverage](../test/modules/individual/project_sharing_widget_test.dart)
+opens the page, shows a client's switches and invites a team member.
+
+**Not yet integrated**
+
+- **Assign task** asks for a title and due date. The web opens its full New
+  task form with the person and project filled in.
+- **Resend** for a pending person is in each item's Share dialog, not on
+  the card.
+- **Copy link.** The Share dialog sets the link level but cannot copy a link,
+  because the contract has no public project or task URL for mobile.
+- **Grid and list views.** The phone always shows cards.
 
 ## Individual · Proposals
+
+**Creating on mobile is paused.** New proposal (the Proposals tab's add button and the quick add) opens `showProposalsOnWeb` in `individual/presentation/widgets/web_only_sheet.dart`, which says to create proposals on the web. Existing proposals still open in the editor and move through their stages. The editor and the create endpoint below are kept for when creation returns to the app.
 
 | Layer | Code and responsibility |
 | --- | --- |
@@ -1633,7 +1704,6 @@ exercise formatting, preview and editing margins.
 | List tasks and tab counts | `GET /task/list-tasks/{workspace_id}/?page=1&page_size=20` and `GET /task/get-summary/{workspace_id}/` in parallel |
 | Next page of a tab | `GET /task/list-tasks/{workspace_id}/?page={n}&page_size=20` only |
 | Task conversation | `POST /chat/start-task-conversation/{task_id}/`, then Conversation with the returned row |
-| Pending workspaces count on More | `accountWorkspacesProvider` (already loaded for the switcher) |
 | Start a gig from Home | `POST /project/create-project/` and `create-milestone` ×3, as on the Gigs screen |
 | Create task | `POST /task/create-task/{workspace_id}/` |
 | Resolve quick entry targets | `GET /workspace/list-members/{workspace_id}/` for an assignee token and `GET /project/list-projects/{workspace_id}/` for a project token |
@@ -1643,7 +1713,7 @@ modules. The Home Add field sends a self-assigned task directly when it has
 no project or assignee tokens. Ambiguous or missing matches keep the draft.
 A successful self-assigned entry appears in Coming up using the returned task.
 Task details and actions reuse the shared Tasks integration. Home shortcuts for
-New invoice, New proposal and Add client open their server-backed forms.
+Add client opens its server-backed form; New invoice and New proposal say to use the web.
 
 **Task conversations.** The chat button and the "Open conversation" menu item on
 Task detail call `openTaskConversation` (`tasks/presentation/widgets/task_conversation.dart`).
@@ -1661,7 +1731,7 @@ Task detail call `openTaskConversation` (`tasks/presentation/widgets/task_conver
 - Status and sort filters apply to the pages loaded so far.
 - In mock mode everything fits on one page.
 
-**More.** In live mode, More has an "Account & workspaces" row that opens Account. That's where pending and rejected workspaces and email verification live. The row shows how many workspaces are waiting for approval, from the list already loaded for the switcher, so it makes no extra request.
+**More.** More no longer has an "Account & workspaces" row in any workspace, because the web design has none. Account, with pending and rejected workspaces and email verification, still opens from the Specials home screens and from Home's error state. For Individual, More's People group has Birthdays and Collaborators, and the admin group lists Guests (`TmsRoute.members`, titled by `admin.titles.individual`).
 
 **Home shortcuts.**
 - "Start a gig" in the quick-add menu opens a template picker. It starts the gig from Home (with partial-milestone recovery) and then opens Gigs.
@@ -2275,84 +2345,109 @@ Alumni Home, Dues & pledges and Quick add's **Record dues** action use the
 `dues` module from `GET /home/get-space/{workspace_id}/`. Home and the ledger
 use the module target when supplied and otherwise sum the dues amounts.
 
+**Add pledge** follows the web form: one or more workspace members (from
+`GET /workspace/list-members/{workspace_id}/?status=active`), the amount
+pledged, what's already paid, an optional due date and a note. Each picked
+member gets their own row, written one after another; if a multi-member save
+fails part-way, the ledger reloads so the rows already written show.
+
 | Operation | Request to `POST /home/space-action/{workspace_id}/` |
 | --- | --- |
-| Add a pledge | `module: dues`, `action: add`, with `fields.title` (member name) and `fields.amount` |
+| Add a pledge | `module: dues`, `action: add`, with `fields.title` (member name), `fields.member` (user ID), `fields.amount`, `fields.paid`, and optional `fields.due` (`yyyy-MM-dd`) and `fields.note` |
 | Record a payment | `module: dues`, `action: pay`, with the row ID in `item` and the payment in `amount` |
 | Remove a pledge | `module: dues`, `action: remove`, with the row ID in `item` after confirmation |
 
-Amounts are stored in kobo in the app and sent as decimal naira strings.
-The ledger records full or half payments against the outstanding balance.
-The API stores the aggregate paid amount. Payment methods and transaction
-history need separate backend support. Before a payment or removal, the app
-checks the current row. A failed request refreshes the balance before the user
-can retry. Successful writes update the ledger and refresh Home.
+Amounts are stored in kobo in the app and sent as decimal naira strings. What's
+already paid can't exceed the pledge. Rows show "Due {date} · note", in red
+once overdue. The ledger records full or half payments against the
+outstanding balance. The API stores the aggregate paid amount. Payment methods
+and transaction history need separate backend support. Before a payment or
+removal, the app checks the current row. A failed request refreshes the
+balance before the user can retry. Successful writes update the ledger and
+refresh Home.
 
-## Specials · Alumni notices and poll
+**Differs from the web**
+
+- The web sends a comma-separated `members` list on one `add`; the app sends
+  the documented single `member` per row instead.
+
+## Specials · Alumni notices and polls
 
 The live Alumni screen has Dues, Poll and Notices tabs. Home shows the dues and
 poll cards, and Quick add offers **Record dues**, **New poll** and **Post
-notice**. All three read `GET /home/get-space/{workspace_id}/`; a missing
-`notices` or `poll` module shows as empty.
+notice**.
 
-| Operation | Request to `POST /home/space-action/{workspace_id}/` |
+| Operation | Request |
 | --- | --- |
-| Post a notice | `module: notices`, `action: add`, with the text in `fields.title` |
-| Start the class poll | `module: poll`, `action: add`, with the question in `fields.title` and the options comma-separated in `fields.options` |
-| Cast or change a vote | `module: poll`, `action: vote`, with the zero-based `option` |
+| Post a notice | `POST /home/space-action/{workspace_id}/`, `module: notices`, `action: add`, with the text in `fields.title` |
+| Remove a notice | `POST /home/space-action/{workspace_id}/`, `module: notices`, `action: remove`, with `item` after confirmation |
+| List polls | `GET /poll/list-polls/{workspace_id}/` |
+| Create a poll | `POST /poll/create-poll/{workspace_id}/` with `question`, `options[]`, `multiple`, `conversation_id` (group or channel, optional) and `closes_on` (`yyyy-MM-dd`, optional) |
+| Vote or change a vote | `POST /poll/vote-poll/{poll_id}/` with `option_ids[]` |
+| Close or reopen | `POST /poll/close-poll/{poll_id}/` (owner) |
+| Delete | `DELETE /poll/delete-poll/{poll_id}/` (owner, after confirmation); an empty 204 counts as success |
 
-A poll needs two to eight distinct options without commas, because the API
-splits the option list on commas. Before creating a poll the app reloads the
-space and refuses if another member has already started one, then shows that
-poll. A vote is checked against the loaded question and option labels, and
-re-voting the same option sends nothing. Vote counts include the caller's
-vote, and `voted` marks the caller's choice. Notices show read counts when the
-server supplies `read` and `of`.
+Polls now use the workspace Poll API, as the web Poll page does, instead of the
+Space `poll` module. The shared board (`lib/modules/polls/`) has All, Needs my
+vote and Mine filters, multiple choice, share-to-chat, a closing date,
+turnout, hidden results (`votes: null`) and the owner's response list. A poll
+needs a question of at least three characters and 2–10 distinct options.
+Home's Alumni poll card reads the newest `/poll/` poll. Notices show read
+counts when the server supplies `read` and `of`.
 
 **Not yet integrated**
 
-- Closing, replacing or keeping a history of class polls has no documented
-  workflow in the Space poll module.
+- The web Overview still reads the Space `poll` module, so a class poll
+  started on the web Overview before this change doesn't appear on mobile.
 
 ## Specials · Alumni committees and directory
 
 The live Alumni screen adds Committees and Directory tabs, and Home shows the
-committee and classmate counts. Quick add offers **Add classmate**.
+committee and classmate counts. **Add classmate** (Quick add and the
+Directory tab) opens the workspace's **Add users** sheet, the same one as Exco
+& roles: one person, several at once, a CSV file or the signup link. It sends
+`POST /workspace/invite-member/{workspace_id}/` with `email`, `role`, and
+optional `first_name`, `last_name` and `job_title`. Only owners and admins
+(`GET /workspace/my-role/{workspace_id}/`) see it.
 
 The `committees` board is parsed separately from the shared projection so
 cards keep their column. Cards come from each column's `items` in order, which
 is the index `remove_card` uses. When a column omits `items`, the module rows
 with a matching `column_id` are used. Leads and members are workspace user IDs
 from `GET /workspace/list-members/{workspace_id}/?status=active` and show as
-names.
+names. The lead, committee members and pledge members are picked with the
+shared `TmsMemberPicker`, a searchable sheet like the web's `MemberPicker`,
+which shows each member's `job_title` (or email) under their name.
 
 | Operation | Request to `POST /home/space-action/{workspace_id}/` |
 | --- | --- |
-| Add a committee | `module: committees`, `action: add`, with the name in `fields.title` |
+| Add a committee | `module: committees`, `action: add`, with `fields.title`, optional `fields.lead` (user ID) and `fields.members` (comma-separated user IDs), as the web sends |
+| Add a to-do | `module: committees`, `action: add`, with `fields.title` and `fields.column` (the committee **name**, as the web sends) |
 | Set lead and members | `module: committees`, `action: members`, with `column`, `lead` (user ID or null) and `user_ids`; the lead is always included |
 | Remove a card | `module: committees`, `action: remove_card`, with `column` and the card's zero-based `index` |
 | Remove a committee | `module: committees`, `action: remove_column`, with `column` after confirmation |
-| Add a classmate | `module: directory`, `action: add`, with the name in `fields.title` |
 | Set activity | `module: directory`, `action: status`, with `item` and `yes` (active), `maybe` (occasional) or `no` (inactive) |
 | Remove a classmate | `module: directory`, `action: remove`, with `item` after confirmation |
 
-Before each board or directory change, the app reloads the space and confirms
-the committee, card or classmate is unchanged. A card is removed only if the
-same title is still at its index, so a reordered column never loses the wrong
-card. A failed change refreshes the screen. Rows with an `invited` or missing
-status count as active.
+If the server's new committee lacks the lead or members that were sent, the
+app follows up with the `members` action. Before each board or directory
+change, the app reloads the space and confirms the committee, card or
+classmate is unchanged. A card is removed only if the same title is still at
+its index, so a reordered column never loses the wrong card. A failed change
+refreshes the screen. The directory counts Active, Occasional, Inactive and
+Invited separately; an `invited` or `pending` row is Invited and a missing
+status counts as Active.
 
-A directory entry is not an account. Adding a classmate creates a people row
-only; inviting someone to the app goes through the workspace invite flow.
 
 **Not yet integrated**
 
-- Adding a card to a committee. The Space docs list `add` for both columns
-  and cards but don't name the field that targets a column, so the app sends
-  only column adds and points to the web app for to-dos.
+- The `fields.column` and committee `lead`/`members` fields follow the web
+  client; the Space docs don't name them yet.
 - Ticking a card done. Board cards have no documented status.
-- Inviting a classmate to the app. The mobile app has no workspace invite flow
-  yet (`POST /workspace/invite-member/{workspace_id}/`).
+- Listing invited members in the Directory. The Directory reads the Space
+  `directory` module, and the docs don't say whether an invite adds a row
+  there, so a new invitee shows under Exco & roles but may not appear in the
+  Directory until the backend links the two.
 
 ## Specials · Estate levies, issues, notices and poll
 
@@ -2377,7 +2472,7 @@ Amounts are stored in kobo and sent as decimal naira strings. Before a
 payment, a stage change or a removal, the app reloads the space and confirms
 the row is unchanged; a payment also requires the same paid amount and a
 value within the outstanding balance. A refused or failed change refreshes the
-screen. Polls follow the Alumni rules: two to eight distinct options without
+screen. The Space poll needs two to eight distinct options without
 commas, and one poll per estate.
 
 **Not yet integrated**

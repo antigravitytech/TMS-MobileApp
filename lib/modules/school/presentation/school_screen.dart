@@ -1,6 +1,6 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:easy_localization/easy_localization.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../shared/design/design_tokens.dart';
 import '../../../shared/design/design_widgets.dart';
@@ -12,6 +12,8 @@ import '../../../router/tms_routes.dart';
 import '../application/school_controller.dart';
 import '../data/school_items.dart';
 import '../../../shared/kit/kit.dart';
+import 'widgets/school_stats.dart';
+import 'widgets/school_review.dart';
 import 'widgets/school_widgets.dart';
 import 'widgets/school_add_sheet.dart';
 
@@ -152,56 +154,11 @@ class SchoolScreen extends ConsumerWidget {
                 child: ListView(
                   padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
                   children: [
-                    Row(
-                      spacing: 8,
-                      children: [
-                        for (var i = 0; i < 4; i++)
-                          Expanded(
-                            child: Container(
-                              constraints: const BoxConstraints(minHeight: 100),
-                              padding: const EdgeInsets.all(10),
-                              decoration: BoxDecoration(
-                                color: c.panel,
-                                border: Border.all(color: c.outline),
-                                borderRadius: BorderRadius.circular(20),
-                              ),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    '${[open.where((r) => r.type == 'hw').length, d.checks.length, open.where((r) => r.group == 'od').length, open.where((r) => r.group == 'wk').length][i]}',
-                                    style: TextStyle(
-                                      fontSize: 23,
-                                      fontWeight: FontWeight.w700,
-                                      color: [
-                                        c.foreground,
-                                        c.lavender,
-                                        DesignColor.red,
-                                        DesignColor.amber,
-                                      ][i],
-                                    ),
-                                  ),
-                                  const SizedBox(height: 4),
-                                  Text(
-                                    c.tr(
-                                      [
-                                        'school.assignments',
-                                        'school.waiting',
-                                        'school.overdue',
-                                        'school.this_week',
-                                      ][i],
-                                    ),
-                                    style: TextStyle(
-                                      fontSize: 10,
-                                      height: 1.3,
-                                      color: c.muted,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                      ],
+                    SchoolStats(
+                      open: open.where((r) => r.type == 'hw').length,
+                      waiting: d.checks.length,
+                      overdue: open.where((r) => r.group == 'od').length,
+                      thisWeek: open.where((r) => r.group == 'wk').length,
                     ),
                     const SizedBox(height: 14),
                     for (final check in d.checks) ...[

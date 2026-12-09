@@ -109,3 +109,30 @@ final teamFilesProvider = FutureProvider.autoDispose
           guardSession(ref, () => ref.watch(teamsRepositoryProvider).files(id)),
       retry: (_, _) => null,
     );
+
+/// "New team": checks the draft, creates the team and refreshes the list.
+/// The state is whether a save is running.
+final newTeamProvider = NotifierProvider.autoDispose<NewTeamController, bool>(
+  NewTeamController.new,
+);
+
+class NewTeamController extends Notifier<bool> {
+  @override
+  bool build() => false;
+
+  Future<({String id, String name})> create(TeamDraft input) async {
+    final draft = validTeamDraft(input);
+    if (state) throw StateError('A team is already being created.');
+    state = true;
+    try {
+      final made = await guardSession(
+        ref,
+        () => ref.read(teamsRepositoryProvider).create(draft),
+      );
+      ref.invalidate(teamsProvider);
+      return made;
+    } finally {
+      if (ref.mounted) state = false;
+    }
+  }
+}

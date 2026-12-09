@@ -38,7 +38,12 @@
     "outstanding": "Outstanding",
     "billed": "of {amount} billed",
     "none": "No invoices match this filter.",
-    "not_paid": "Not paid"
+    "not_paid": "Not paid",
+    "on_web": {
+      "title": "Create invoices on the web",
+      "body": "New invoices are made in Sabi Pipu on the web for now. You can still open your invoices and record payments here.",
+      "ok": "Got it"
+    }
   },
   "building": {
     "title": "Building your space…",
@@ -925,8 +930,6 @@
       "for_parents": "For parents",
       "points": "Points",
       "kid_view": "Kid view",
-      "routines": "Routines",
-      "how_we_re_doing": "How we’re doing",
       "my_business": "My business",
       "clients": "Clients",
       "invoices": "Invoices",
@@ -947,7 +950,12 @@
       "members": "Members",
       "calendar": "My calendar",
       "returned": "Returned to me",
-      "approvals": "Approvals"
+      "approvals": "Approvals",
+      "events_projects": "Events & projects",
+      "meeting_attendance": "Meeting attendance",
+      "people": "People",
+      "alumni_committees": "Alumni & committees",
+      "tasks": "Tasks"
     },
     "family_workspace": "Family workspace",
     "individual_workspace": "Individual workspace",
@@ -1648,7 +1656,18 @@
     "whats_the_move": "What's the\nmove?",
     "whats_the_move_for_user": "What's the\nmove, {name}?"
   },
+  "performance": {
+    "family": {
+      "title": "How everyone is doing",
+      "points_board": "Points board",
+      "board_row": "{rank}. {name}, {points} points"
+    }
+  },
   "reports": {
+    "family": {
+      "summaries": "Family summaries",
+      "no_summaries": "There are no family summaries to show yet."
+    },
     "compared_with_previous": "{period} · vs previous period",
     "completed_vs_returned": "Completed vs returned",
     "im_blocked": "I'm blocked",
@@ -2195,7 +2214,25 @@
         "review_rounds": "Avg review rounds"
       },
       "open_dashboard": "Open full dashboard"
-    }
+    },
+    "new": {
+      "title": "New team",
+      "description": "The lead approves team tasks. Lanes group members on the team page.",
+      "name": "Team name",
+      "name_hint": "e.g. Platform",
+      "name_required": "Give the team a name.",
+      "lead": "Lead",
+      "choose_lead": "Choose a lead",
+      "members": "Members",
+      "add_members": "Add members",
+      "lanes": "Lanes",
+      "add_lane": "Add a lane",
+      "lanes_hint": "Press Enter to add, e.g. Frontend, Backend, QA.",
+      "remove_lane": "Tap to remove {name}",
+      "create": "Create team",
+      "created": "Team '{name}' created"
+    },
+    "empty_create": "Create a team to group people and give them lanes."
   },
   "visitors": {
     "public": {
@@ -2538,6 +2575,64 @@
     "your_teams_rhythm": "Your team's rhythm,"
   },
   "workspaces": {
+    "vocab": {
+      "individual": {
+        "team": "People",
+        "people": "Collaborators",
+        "perf": "My performance",
+        "projects": "Gigs",
+        "attendance": "Work log"
+      },
+      "family": {
+        "team": "Household",
+        "people": "Household members",
+        "perf": "How everyone is doing",
+        "projects": "Family plans",
+        "attendance": "Check-in"
+      },
+      "church": {
+        "team": "My unit",
+        "people": "Members & units",
+        "perf": "Unit activity",
+        "projects": "Programmes",
+        "attendance": "Service check-in"
+      },
+      "alumni": {
+        "team": "My committee",
+        "people": "Alumni & committees",
+        "perf": "Volunteer activity",
+        "projects": "Events & projects",
+        "attendance": "Meeting attendance"
+      },
+      "estate": {
+        "team": "Exco",
+        "people": "Residents",
+        "perf": "Exco activity",
+        "projects": "Estate projects",
+        "attendance": "Shift attendance"
+      },
+      "event": {
+        "team": "Planning team",
+        "people": "Planning team",
+        "perf": "Team activity",
+        "projects": "Plans",
+        "attendance": "Crew check-in"
+      },
+      "committee": {
+        "team": "Members",
+        "people": "Committee members",
+        "perf": "Member activity",
+        "projects": "Committee projects",
+        "attendance": "Meeting attendance"
+      },
+      "club": {
+        "team": "Officials",
+        "people": "Members",
+        "perf": "Member activity",
+        "projects": "Club projects",
+        "attendance": "Meeting attendance"
+      }
+    },
     "add_line": "Add line item",
     "amount_ngn": "Amount (NGN)",
     "assigned_to": "Assigned to",
@@ -3358,79 +3453,6 @@
     "focus_session": "Focus session",
     "start_gig": "Start a gig",
     "running": "Running",
-    "gig_started": "{name} gig started",
-    "gigs": {
-      "g0": {
-        "name": "Logo & brand identity",
-        "description": "Brief, concepts and a final brand pack.",
-        "m0": "Brief",
-        "m1": "Concepts",
-        "m2": "Brand pack"
-      },
-      "g1": {
-        "name": "Website build",
-        "description": "Sitemap, design sign-off, build and launch.",
-        "m0": "Sitemap",
-        "m1": "Design sign-off",
-        "m2": "Launch"
-      },
-      "g2": {
-        "name": "Monthly retainer",
-        "description": "A month of work, a report and the invoice.",
-        "m0": "Plan",
-        "m1": "Report",
-        "m2": "Invoice"
-      },
-      "g3": {
-        "name": "Photo or video shoot",
-        "description": "Plan, shoot day, edits and delivery.",
-        "m0": "Plan",
-        "m1": "Shoot day",
-        "m2": "Delivery"
-      },
-      "g4": {
-        "name": "Consulting engagement",
-        "description": "Discovery, recommendations, presentation.",
-        "m0": "Discovery",
-        "m1": "Recommendations",
-        "m2": "Presentation"
-      },
-      "g5": {
-        "name": "Catering job",
-        "description": "Menu, cooking and serving an event.",
-        "m0": "Menu",
-        "m1": "Cook",
-        "m2": "Serve"
-      },
-      "g6": {
-        "name": "Tailoring order",
-        "description": "Measure, sew, fit and deliver an outfit.",
-        "m0": "Measure",
-        "m1": "Fitting",
-        "m2": "Deliver"
-      },
-      "g7": {
-        "name": "Private tutoring",
-        "description": "Lessons for a month with a progress report.",
-        "m0": "Lessons",
-        "m1": "Mid-month check",
-        "m2": "Report"
-      },
-      "g8": {
-        "name": "Social media management",
-        "description": "A month of posts with a results report.",
-        "m0": "Calendar",
-        "m1": "Posts",
-        "m2": "Results"
-      },
-      "g9": {
-        "name": "Make-up booking",
-        "description": "Booking, trial and the big day.",
-        "m0": "Booking",
-        "m1": "Trial",
-        "m2": "The big day"
-      }
-    },
     "received": "Received"
   },
   "setup_specials": {
@@ -3597,7 +3619,7 @@
     "alumni_heading": "What’s new with\nthe class?",
     "record_dues": "Record dues",
     "new_poll": "New poll",
-    "committee_todo": "Committee to-do",
+    "committees": "Committees",
     "add_classmate": "Add classmate",
     "estate_heading": "What’s up\non the estate?",
     "new_gate_pass": "New gate pass",
@@ -3737,8 +3759,8 @@
     "title": "School",
     "intro": "Homework, tests, PTA, forms and fees, and who checks each one.",
     "add": "Add to school",
-    "assignments": "Assign-\nments open",
-    "waiting": "Waiting for\nyour check",
+    "assignments": "Assignments open",
+    "waiting": "Waiting for your check",
     "overdue": "Overdue",
     "this_week": "This week",
     "group_od": "Overdue",
@@ -3770,15 +3792,102 @@
     "nov30": "Mon, 30 Nov",
     "dec4": "Fri, 4 Dec · 8:00 am",
     "dec7": "Mon, 7 Dec · ₦650,000",
-    "add_hint": "e.g. Science project — volcano model",
-    "add_for": "For {name} · you’ll check it when it’s done",
-    "add_button": "Add",
-    "default_title": "Science project — volcano model",
+    "field_title": "What is it?",
+    "ph_hw": "e.g. Fractions worksheet, page 14",
+    "ph_test": "e.g. Maths test — chapters 4 and 5",
+    "ph_pta": "e.g. PTA meeting",
+    "ph_event": "e.g. Inter-house sports",
+    "ph_form": "e.g. Excursion consent form",
+    "ph_fees": "e.g. Second term fees",
+    "ph_buy": "e.g. Cardboard for the craft project",
+    "ph_report": "e.g. First term report card",
+    "ideas": {
+      "hw": {
+        "0": "Homework",
+        "1": "Reading — 20 minutes",
+        "2": "Project work",
+        "3": "Holiday assignment"
+      },
+      "test": {
+        "0": "Weekly test",
+        "1": "Mid-term test",
+        "2": "Exams",
+        "3": "Common Entrance practice"
+      },
+      "pta": {
+        "0": "PTA meeting",
+        "1": "Open day",
+        "2": "Meet the class teacher"
+      },
+      "event": {
+        "0": "Inter-house sports",
+        "1": "Excursion",
+        "2": "Cultural day",
+        "3": "End of term party",
+        "4": "Graduation"
+      },
+      "form": {
+        "0": "Excursion consent form",
+        "1": "Medical form",
+        "2": "Lesson registration"
+      },
+      "fees": {
+        "0": "School fees",
+        "1": "Lesson fees",
+        "2": "Excursion fee",
+        "3": "Bus fee"
+      },
+      "buy": {
+        "0": "Textbooks",
+        "1": "Uniform",
+        "2": "Craft materials",
+        "3": "Costume for cultural day"
+      },
+      "report": {
+        "0": "Report card",
+        "1": "Test results",
+        "2": "Teacher’s note"
+      }
+    },
+    "field_for": "For",
+    "whole_family": "The whole family",
+    "field_subject": "Subject",
+    "subjects": {
+      "0": "Maths",
+      "1": "English",
+      "2": "Basic Science",
+      "3": "Social Studies",
+      "4": "Yoruba",
+      "5": "Igbo",
+      "6": "Hausa",
+      "7": "French",
+      "8": "CRS / IRS",
+      "9": "Computer",
+      "10": "Other"
+    },
+    "field_due": "Due",
+    "field_date": "Date",
+    "tomorrow": "Tomorrow",
+    "next_week": "Next week",
+    "pick_date": "Pick a date",
+    "field_time": "Time",
+    "time_hint": "Add a time",
+    "field_place": "Where",
+    "place_hint": "e.g. School hall",
+    "field_amount": "Amount (₦)",
+    "invalid_amount": "Enter an amount of zero or more.",
+    "field_checker": "Who checks it?",
+    "no_checker": "No check needed",
+    "checker_hint": "They confirm it’s really done. Leave it as no check if no one needs to.",
+    "checked_by": "{name} checks",
+    "field_note": "Note",
+    "save": "Save",
+    "saved": "Added to school",
     "need_title": "Say what the item is.",
     "redo_note_label": "Note for the child (optional)",
     "redo_note_hint": "What to fix",
     "send_back": "Send it back",
-    "type_report": "Report"
+    "type_report": "Report card"
   },
   "family_plans": {
     "title": "Family plans",
@@ -4166,7 +4275,6 @@
     "invite_title": "Invite your team and clients",
     "invite_body": "Clients see only what you allow: progress, files, invoices and the timeline.",
     "new_client": "New client",
-    "pick_template": "Pick a template, or start blank",
     "templates": "{n} templates",
     "running": "Running",
     "on_track": "On track",
@@ -4191,7 +4299,6 @@
     "at_rate": "at {rate}/h",
     "by_client": "This week by client",
     "logged_heading": "Logged",
-    "bill_it": "Bill it",
     "yesterday": "Yesterday",
     "clients_sub": "Who you work for, and where each one stands",
     "client_role": "Role",
@@ -4316,13 +4423,16 @@
     "time_entry": {
       "what": "What did you work on?",
       "client": "Client",
-      "duration": "Time spent",
-      "date": "Day",
-      "save": "Log time",
+      "date": "Date",
       "need_title": "Say what the time was for.",
       "invalid": "Log up to 24 hours on today or an earlier day.",
       "delete": "Delete entry",
-      "deleted": "Entry deleted"
+      "deleted": "Entry deleted",
+      "task": "Task",
+      "hours": "Hours",
+      "need_client": "Say who the time was for.",
+      "bad_hours": "Enter hours between 0 and 24.",
+      "admin_not_billable": "Admin time isn’t billed."
     },
     "gig": {
       "details": "Gig details",
@@ -4343,6 +4453,152 @@
         "other": "{} milestones weren’t saved"
       },
       "retry": "Retry"
+    },
+    "new_gig": {
+      "title": "New gig",
+      "template": "Template",
+      "blank": "Blank",
+      "name": "Gig name",
+      "brief": "What you’ll deliver",
+      "outcome_hint": "e.g. Final logo pack delivered and approved by the client",
+      "start": "Start date",
+      "end": "End date",
+      "bad_dates": "The end date must be on or after the start date.",
+      "people": "People on this gig",
+      "people_hint_short": "Add people or invite someone",
+      "people_hint": "Pick collaborators you already work with, or invite someone new by email.",
+      "stages": "Stages and tasks",
+      "stage": "Stage name",
+      "task": "Task",
+      "stage_name": "Stage {n}",
+      "milestone": "Milestone",
+      "milestone_hint": "Mark this stage as a milestone: finishing it is a key moment for the client.",
+      "remove_stage": "Remove stage",
+      "remove_task": "Remove task",
+      "add_stage": "Add stage",
+      "add_task": "Add a task",
+      "summary": {
+        "one": "{} task · {stages}",
+        "other": "{} tasks · {stages}"
+      },
+      "stage_count": {
+        "one": "{} stage",
+        "other": "{} stages"
+      },
+      "create": "Create gig",
+      "creating": "Creating…",
+      "need_tasks": "Add at least one task",
+      "created": "Gig “{name}” created",
+      "plan_missing": "Gig created, but its stages and tasks didn’t save."
+    },
+    "proposals_on_web": {
+      "title": "Create proposals on the web",
+      "body": "New proposals are made in Sabi Pipu on the web for now. You can still open your proposals and move them through their stages here.",
+      "ok": "Got it"
+    },
+    "collaborators": {
+      "title": "Collaborators",
+      "kicker": "Work together",
+      "subtitle": "Everyone you work with: teammates on your projects and the clients you work for. Chat, assign work and decide what each person can see.",
+      "share": "Share",
+      "invite_people": "Invite people",
+      "search": "Search people or projects",
+      "no_match": "Nobody matches.",
+      "stats": {
+        "all": "People",
+        "member": "Team",
+        "client": "Clients",
+        "pending": "Pending"
+      },
+      "filter": {
+        "all": "All",
+        "member": "Team",
+        "client": "Clients",
+        "pending": "Pending"
+      },
+      "not_joined": "Hasn't joined yet",
+      "share_title": "Share “{name}”",
+      "share_project_hint": "Invite people to this project and choose what they can do.",
+      "share_task_hint": "Invite people to this task and choose what they can do.",
+      "only_you": "Only you have access so far.",
+      "emails": "Email addresses",
+      "emails_hint": "Add people by email",
+      "remove_email": "Remove {email}",
+      "add_email": "Add at least one email address",
+      "message": "Message",
+      "message_hint": "Add a message (optional)",
+      "sent": {
+        "one": "Invite sent",
+        "other": "{} invites sent"
+      },
+      "removed": "Access removed",
+      "remove_prompt": "Remove {name}’s access to “{item}”?",
+      "level_hints": {
+        "view": "See everything, change nothing",
+        "comment": "View, comment and react",
+        "edit": "Change details, tasks and files"
+      },
+      "card": {
+        "chat": "Chat",
+        "assign": "Assign task",
+        "not_yet": "Available once they accept the invite",
+        "access": "Access",
+        "sees": "What they see"
+      },
+      "client": {
+        "progress": "Work progress",
+        "progress_hint": "Deliverables, what is done and what is next",
+        "timeline": "Timeline",
+        "timeline_hint": "Milestones and time left on the project",
+        "files": "Documents and files",
+        "files_hint": "Files you share on the project",
+        "invoices": "Invoices",
+        "invoices_hint": "Invoices for this project and what is paid",
+        "comment": "Comment",
+        "comment_hint": "Comment on work and reply to updates"
+      },
+      "invite": {
+        "who_sub": "Who are you bringing in?",
+        "member": "Team member",
+        "member_hint": "Someone you work with. They get tasks, chat with you and work on the project at the level you choose.",
+        "client": "Client",
+        "client_hint": "Someone you work for. They follow progress, files, invoices and the timeline, and can comment.",
+        "member_title": "Invite a team member",
+        "member_sub": "They join the project and can be assigned tasks.",
+        "client_title": "Invite a client",
+        "client_sub": "They see only what you switch on below. You can change it any time.",
+        "project": "Project",
+        "no_projects": "Create a project first, then invite people to it.",
+        "need_project": "Pick a project",
+        "can_do": "What they can do",
+        "client_sees": "What the client can see",
+        "client_note": "Clients never see other clients, your private notes or tasks they are not part of.",
+        "back": "Back",
+        "send_client": "Invite client",
+        "sent_member": {
+          "one": "Invite sent",
+          "other": "{} invites sent"
+        },
+        "sent_client": {
+          "one": "Client invited",
+          "other": "{} clients invited"
+        }
+      },
+      "pick": {
+        "title": "What do you want to share?",
+        "hint": "Choose a project or a task.",
+        "search": "Search projects and tasks",
+        "project": "Project",
+        "task": "Task",
+        "none": "Nothing matches."
+      },
+      "assign": {
+        "title": "Assign a task to {name}",
+        "task": "Task",
+        "due": "Due date",
+        "on_project": "It goes on {project}.",
+        "done": "Task assigned to {name}"
+      }
     }
   },
   "church": {
@@ -4547,22 +4803,35 @@
     "done_toast": "Done · {title}",
     "add": "Add",
     "item_added": "Added · {title}",
-    "reply_toast": "{reply} · {meeting}"
+    "reply_toast": "{reply} · {meeting}",
+    "due_on": "Due {date}"
+  },
+  "member_picker": {
+    "pick_one": "Pick someone",
+    "pick_many": "Pick members",
+    "search": "Search members",
+    "none": "No one matches “{q}”",
+    "empty": "No members yet",
+    "empty_body": "Invite people to the workspace and pick them here.",
+    "invite": "Invite someone new",
+    "you": "You",
+    "selected": {
+      "one": "{} selected",
+      "other": "{} selected"
+    },
+    "clear": "Clear",
+    "done": "Done",
+    "more": "+{n} more"
   },
   "alumni": {
     "live": {
-      "member_name": "Member name",
-      "pledge_amount": "Pledge amount (₦)",
-      "member_required": "Enter the member’s name.",
+      "pledge_amount": "Pledged (₦)",
       "amount_required": "Enter a pledge greater than zero, with up to two decimal places.",
       "pledge_changed": "The dues record changed. Check the updated entry before trying again.",
       "payment_check_balance": "Check the updated balance before recording another payment.",
       "remove_confirm": "Remove the dues record for {name}, including its recorded payment total?",
       "notices_intro": "Announcements for the whole class, with read counts when the server shares them.",
       "notice_required": "Write the notice before posting.",
-      "poll_question": "Question",
-      "question_required": "Enter the poll question.",
-      "existing_poll": "This class already has a poll. Vote on it from the Poll tab.",
       "add_committee": "+ Add committee",
       "committee_name": "Committee name",
       "committee_required": "Enter the committee name.",
@@ -4570,13 +4839,28 @@
       "remove_committee_confirm": "Remove {name} and all of its cards?",
       "remove_card": "Remove card",
       "edit_members": "Lead & members",
-      "members_hint": "Tick the members. Tap the star to make someone the lead.",
-      "cards_on_web": "Add committee to-dos from the web app for now.",
-      "add_classmate": "Add classmate",
-      "classmate_name": "Classmate's name",
-      "classmate_required": "Enter the classmate's name.",
-      "classmate_note": "This adds them to the class directory only. It doesn't invite them to the app.",
-      "remove_classmate_confirm": "Remove {name} from the class directory?"
+      "remove_classmate_confirm": "Remove {name} from the class directory?",
+      "add_pledge": "Add pledge",
+      "pledge_members": "Member",
+      "members_pick": "Pick one or more. Each gets their own pledge.",
+      "members_required": "Pick at least one member.",
+      "already_paid": "Already paid (₦)",
+      "paid_invalid": "Enter what’s already paid, from zero up to the pledge.",
+      "due": "Due",
+      "no_due": "No due date",
+      "clear_due": "Clear the due date",
+      "note": "Note",
+      "pledge_saved": "Pledge saved",
+      "new_committee": "Add committee",
+      "lead": "Lead",
+      "members": "Members",
+      "add_todo": "Add a to-do",
+      "no_todos": "Nothing to do yet",
+      "todo": "To-do",
+      "todo_hint": "What needs doing?",
+      "todo_required": "Write the to-do.",
+      "poll_intro": "Ask the class and see the results live.",
+      "remove_notice_confirm": "Remove this notice for everyone?"
     },
     "tabs": {
       "overview": "Overview",
@@ -4623,7 +4907,8 @@
     "activity": {
       "active": "Active",
       "occasional": "Occasional",
-      "inactive": "Inactive"
+      "inactive": "Inactive",
+      "invited": "Invited"
     },
     "add_classmate": "+ Add classmate"
   },
@@ -5322,13 +5607,33 @@
     "titles": {
       "business": "Users",
       "family": "Members & roles",
-      "individual": "Members & roles",
+      "individual": "Guests",
       "event": "Planners & roles",
       "church": "Workers & roles",
       "alumni": "Exco & roles",
       "estate": "Exco & roles",
       "committee": "Exco & roles",
       "club": "Exco & roles"
+    },
+    "edit": {
+      "title": "Edit details",
+      "first_name": "First name",
+      "first_name_required": "Enter a first name.",
+      "last_name": "Last name",
+      "email": "Work email",
+      "phone": "Phone",
+      "phone_hint": "+234 800 000 0000",
+      "job_title": "Job title",
+      "job_title_hint": "e.g. Treasurer",
+      "location": "Location",
+      "location_hint": "e.g. Lagos",
+      "team": "Team",
+      "no_team": "No team",
+      "reports_to": "Reports to",
+      "reports_to_help": "Approves their non-project tasks.",
+      "no_manager": "Not set",
+      "save": "Save changes",
+      "saved": "Profile saved."
     },
     "members": {
       "subtitle": {
@@ -5343,6 +5648,7 @@
         "active": "Active",
         "invited": "Invited",
         "admins": "Admins",
+        "unmapped": "Unmapped",
         "deactivated": "Deactivated"
       },
       "status": {
@@ -6133,5 +6439,57 @@
     "another": "Add another",
     "homework_note": "Homework — a parent checks it before it counts as done.",
     "invite_hint": "Not here yet? Invite them from Household members."
+  },
+  "polls": {
+    "poll": "Poll",
+    "by": "by {name}",
+    "by_you": "by you",
+    "closed": "Closed",
+    "pick_more": "Pick one or more",
+    "vote": "Vote",
+    "voted": "Vote saved",
+    "turnout": "{a} of {b} voted",
+    "your_vote": "Your vote is in",
+    "change": "Change my vote",
+    "private_you": "Only you see the results. Members see their own vote.",
+    "private": "Only {name} sees the results.",
+    "posted_in": "In {chat}",
+    "responses": "Responses · {n}",
+    "hide_responses": "Hide responses",
+    "no_responses": "No one has voted yet.",
+    "close": "Close poll",
+    "reopen": "Reopen",
+    "closed_toast": "Poll closed",
+    "reopened": "Poll reopened",
+    "delete": "Delete poll",
+    "delete_body": "The poll and its votes are removed, including from the chat.",
+    "deleted": "Poll deleted",
+    "new": "New poll",
+    "create": "Create poll",
+    "created": "Poll created",
+    "created_in": "Poll posted in {chat}",
+    "chat_hint": "Members can vote right in the chat. Votes there and here are the same.",
+    "question": "Question",
+    "question_hint": "What should we decide?",
+    "question_required": "Write a question of at least three characters.",
+    "options": "Options",
+    "options_required": "Add two to ten different options.",
+    "option": "Option {n}",
+    "add_option": "Add option",
+    "remove_option": "Remove option",
+    "multiple": "Let people pick more than one",
+    "share_to": "Post it in a chat",
+    "no_chat": "Don’t post in a chat",
+    "closes": "Closes on",
+    "no_close": "Stays open until you close it",
+    "pick_date": "Pick a date",
+    "clear_date": "Clear the closing date",
+    "filters": {
+      "all": "All",
+      "vote": "Needs your vote",
+      "mine": "Mine"
+    },
+    "empty": "No polls yet",
+    "empty_body": "Ask the group a question. Post it in a group chat so everyone can vote from there."
   }
 }

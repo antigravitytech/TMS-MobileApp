@@ -52,6 +52,8 @@ enum TmsRoute {
   deleteAccount('/settings/delete-account'),
   familyTask('/family/task/new'),
   newFamilyPlan('/family/plans/new'),
+  newGig('/gigs/new'),
+  collaborators('/collaborators'),
   household('/family/household'),
   kidHome('/family/kid'),
   workspacePlan('/workspace/plan'),

@@ -6,6 +6,8 @@ import 'live_dashboard_data.dart';
 
 export 'live_workspace_sections.dart';
 
+part 'live_space_polls.dart';
+
 LocalWorkspace projectLiveWorkspace(LiveHomeData data) {
   final workspace = data.workspace;
   final kindName = workspace.kind == 'specials'
@@ -82,21 +84,13 @@ LocalWorkspace projectLiveWorkspace(LiveHomeData data) {
     for (final row in dashboardRows(family['rewards'])) {
       _add(records, WorkspaceSection.rewards, row);
     }
-    for (final poll in data.rows('polls')) {
-      final title = dashboardText(poll['question']);
-      if (poll['id'] is! String || title.isEmpty) continue;
-      records.add(
-        WorkspaceRecord(
-          id: poll['id'] as String,
-          section: WorkspaceSection.poll,
-          title: title,
-          options: dashboardRows(poll['options'])
-              .map((option) => dashboardText(option['label']))
-              .where((label) => label.isNotEmpty)
-              .toList(),
-        ),
-      );
-    }
+    _addPolls(records, data);
+  }
+  // Alumni polls live on `/poll/`; newest last, so the overview's latest
+  // poll is the board's newest.
+  if (kind == WorkspaceKind.alumni && !data.failed.contains('polls')) {
+    records.removeWhere((record) => record.section == WorkspaceSection.poll);
+    _addPolls(records, data, newestLast: true);
   }
 
   final church = data.object('church');
@@ -218,7 +212,8 @@ void _add(
           row['description'],
           dashboardText(
             row['notes'],
-            section == WorkspaceSection.clients
+            section == WorkspaceSection.clients ||
+                    section == WorkspaceSection.directory
                 ? dashboardText(row['role'])
                 : '',
           ),

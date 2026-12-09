@@ -69,6 +69,84 @@ class _InviteClientState extends ConsumerState<_InviteClient> {
   }
 }
 
+/// The web share dialog's invite: emails, a level and an optional message.
+Future<void> _showInvitePeople(BuildContext context, ProjectAccessKey key) =>
+    designSheet<void>(
+      context,
+      title: context.tr('individual.collaborators.invite_people'),
+      builder: (_) => _InvitePeople(accessKey: key),
+    );
+
+class _InvitePeople extends ConsumerStatefulWidget {
+  const _InvitePeople({required this.accessKey});
+  final ProjectAccessKey accessKey;
+
+  @override
+  ConsumerState<_InvitePeople> createState() => _InvitePeopleState();
+}
+
+class _InvitePeopleState extends ConsumerState<_InvitePeople> {
+  List<String> emails = const [];
+  String typed = '', message = '';
+  ShareLevel level = ShareLevel.edit;
+
+  @override
+  Widget build(BuildContext context) {
+    final provider = projectSharingProvider(widget.accessKey);
+    final state = ref.watch(provider).value;
+    final editable = state?.canManage == true && state?.saving == false;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 12,
+      children: [
+        InviteEmailField(
+          label: context.tr('individual.collaborators.emails'),
+          onChanged: (list, text) {
+            emails = list;
+            typed = text;
+          },
+        ),
+        _AccessLevelPicker(
+          label: context.tr('individual.sharing.access_level'),
+          level: level,
+          allowNone: false,
+          onChanged: editable ? (value) => setState(() => level = value) : null,
+        ),
+        DesignField(
+          label: context.tr('individual.collaborators.message'),
+          onChanged: (value) => message = value,
+        ),
+        DesignButton(
+          context.tr('individual.sharing.send_invite'),
+          onPressed: editable
+              ? () async {
+                  try {
+                    final sent = await ref
+                        .read(provider.notifier)
+                        .inviteMembers(
+                          [...emails, typed],
+                          level,
+                          message: message,
+                        );
+                    if (!context.mounted) return;
+                    designToast(
+                      context,
+                      context.plural('individual.collaborators.sent', sent),
+                    );
+                    Navigator.pop(context);
+                  } on Exception catch (error) {
+                    if (context.mounted) {
+                      designToast(context, _sharingError(context, error));
+                    }
+                  }
+                }
+              : null,
+        ),
+      ],
+    );
+  }
+}
+
 Future<void> _showEntry(
   BuildContext context,
   ProjectAccessKey key,
@@ -129,7 +207,7 @@ class _EditAccessEntryState extends ConsumerState<_EditAccessEntry> {
           ),
         if (draft != null)
           DesignButton(
-            context.tr('common.save'),
+            context.tr('workspaces.save'),
             onPressed: editable
                 ? () => _sharingAction(context, () async {
                     await controller.setPermissions(entry, permissions);
@@ -165,29 +243,18 @@ class _EditAccessEntryState extends ConsumerState<_EditAccessEntry> {
     ProjectSharingController controller,
     ProjectAccessEntry entry,
   ) async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (dialog) => AlertDialog(
-        title: Text(dialog.tr('individual.sharing.remove_access')),
-        content: Text(
-          dialog.tr(
-            'individual.sharing.remove_prompt',
-            namedArgs: {'name': entry.name},
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialog, false),
-            child: Text(dialog.tr('workspaces.cancel')),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(dialog, true),
-            child: Text(dialog.tr('workspaces.remove')),
-          ),
-        ],
+    final confirmed = await showTmsConfirmDialog(
+      context,
+      title: context.tr('individual.sharing.remove_access'),
+      message: context.tr(
+        'individual.sharing.remove_prompt',
+        namedArgs: {'name': entry.name},
       ),
+      confirmLabel: context.tr('workspaces.remove'),
+      icon: TmsIcons.delete,
+      destructive: true,
     );
-    if (confirmed == true && mounted) {
+    if (confirmed && mounted) {
       await _sharingAction(
         context,
         () => controller.remove(entry),

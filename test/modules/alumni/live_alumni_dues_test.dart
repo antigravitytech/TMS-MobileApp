@@ -1,6 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:easy_localization/easy_localization.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sabi_pipu_tms/app/tms_app.dart';
@@ -10,6 +10,10 @@ import 'package:sabi_pipu_tms/core/network/network_calls_repository.dart';
 import 'package:sabi_pipu_tms/modules/alumni/application/alumni_controller.dart';
 import 'package:sabi_pipu_tms/modules/alumni/application/alumni_dues.dart';
 import 'package:sabi_pipu_tms/modules/alumni/data/alumni_dues_repository.dart';
+import 'package:sabi_pipu_tms/modules/alumni/domain/alumni_board.dart';
+import 'package:sabi_pipu_tms/modules/polls/application/polls_controller.dart';
+import 'package:sabi_pipu_tms/modules/polls/domain/poll.dart';
+import 'package:sabi_pipu_tms/shared/widgets/tms_button.dart';
 import 'package:sabi_pipu_tms/modules/authentication/application/account_session.dart';
 import 'package:sabi_pipu_tms/modules/authentication/data/auth_repository.dart';
 import 'package:sabi_pipu_tms/modules/authentication/domain/account.dart';
@@ -70,15 +74,72 @@ void main() {
     container.read(accountSessionProvider.notifier).update(_member);
   });
 
+  const ada = (id: 'u-ada', name: 'Ada Okafor', detail: '');
+  const tunde = (id: 'u-tunde', name: 'Tunde Okafor', detail: '');
+
+  Future<AlumniDuesController> ready() async {
+    container.listen(accountWorkspacesProvider, (_, _) {});
+    await container.read(accountWorkspacesProvider.future);
+    container.listen(provider, (_, _) {});
+    await container.read(provider.future);
+    return container.read(provider.notifier);
+  }
+
+  test('a pledge sends every web field, one row per member', () async {
+    final controller = await ready();
+    expect(
+      () => parseAlumniPledge(amount: '0', paid: ''),
+      throwsA(AlumniDuesInputError.amount),
+    );
+    expect(
+      () => parseAlumniPledge(amount: '100', paid: '150'),
+      throwsA(AlumniDuesInputError.paid),
+    );
+    final pledge = parseAlumniPledge(
+      amount: '100.50',
+      paid: '20',
+      due: DateTime(2027, 1, 2),
+      note: ' Before the reunion ',
+    );
+    await expectLater(
+      controller.add(const [], pledge),
+      throwsA(AlumniDuesInputError.members),
+    );
+    await controller.add(const [ada, tunde, ada], pledge);
+    expect(transport.writes, [
+      for (final member in [ada, tunde])
+        {
+          'module': 'dues',
+          'action': 'add',
+          'fields': {
+            'title': member.name,
+            'member': member.id,
+            'amount': '100.50',
+            'paid': '20.00',
+            'due': '2027-01-02',
+            'note': 'Before the reunion',
+          },
+        },
+    ]);
+    final rows = container
+        .read(provider)
+        .requireValue
+        .snapshot
+        .workspace
+        .items(WorkspaceSection.dues);
+    expect(rows.map((r) => r.title), ['Ada Okafor', 'Tunde Okafor']);
+    expect(rows.first.paid, 2000);
+    expect(rows.first.notes, 'Before the reunion');
+    expect(rows.first.date, DateTime(2027, 1, 2));
+  });
+
   test(
     'reloads after a lost payment response and rejects stale payment and removal',
     () async {
-      container.listen(accountWorkspacesProvider, (_, _) {});
-      await container.read(accountWorkspacesProvider.future);
-      container.listen(provider, (_, _) {});
-      await container.read(provider.future);
-      final controller = container.read(provider.notifier);
-      await controller.add('Ada', '100.50');
+      final controller = await ready();
+      await controller.add(const [
+        ada,
+      ], parseAlumniPledge(amount: '100.50', paid: ''));
 
       final quote = container
           .read(provider)
@@ -110,78 +171,100 @@ void main() {
     },
   );
 
+  test('posts and removes notices', () async {
+    final controller = await ready();
+    await expectLater(
+      controller.postNotice('  '),
+      throwsA(AlumniDuesInputError.notice),
+    );
+    await controller.postNotice(' Reunion dues close Friday ');
+    expect(transport.writes.last, {
+      'module': 'notices',
+      'action': 'add',
+      'fields': {'title': 'Reunion dues close Friday'},
+    });
+    final notice = container
+        .read(provider)
+        .requireValue
+        .snapshot
+        .workspace
+        .items(WorkspaceSection.notices)
+        .single;
+    await controller.removeNotice(notice);
+    expect(transport.writes.last, {
+      'module': 'notices',
+      'action': 'remove',
+      'item': notice.id,
+    });
+    expect(transport.notices, isEmpty);
+  });
+
+  test('polls use the /poll/ API with every web field', () async {
+    container.listen(pollsProvider(_alumni.id), (_, _) {});
+    await container.read(pollsProvider(_alumni.id).future);
+    final polls = container.read(pollsProvider(_alumni.id).notifier);
+    PollDraft draft(String question, List<String> options) => (
+      question: question,
+      options: options,
+      multiple: true,
+      conversationId: 'chat-class',
+      closesOn: DateTime(2027, 1, 1),
+    );
+    await expectLater(
+      polls.create(draft('Hi', ['A', 'B'])),
+      throwsA(PollInputError.question),
+    );
+    for (final options in [
+      ['Only one', ' '],
+      ['Yes', 'yes'],
+      [for (var i = 0; i < 11; i++) 'Option $i'],
+    ]) {
+      await expectLater(
+        polls.create(draft('Venue?', options)),
+        throwsA(PollInputError.options),
+      );
+    }
+    await polls.create(draft(' Reunion venue? ', ['Lagos', ' ', 'Abuja']));
+    expect(_write(transport.pollWrites.single), [
+      '/poll/create-poll/alumni/',
+      {
+        'question': 'Reunion venue?',
+        'options': ['Lagos', 'Abuja'],
+        'multiple': true,
+        'conversation_id': 'chat-class',
+        'closes_on': '2027-01-01',
+      },
+    ]);
+    var poll = container.read(pollsProvider(_alumni.id)).requireValue.single;
+    expect(poll.question, 'Reunion venue?');
+    expect(poll.owner, isTrue);
+
+    await polls.vote(poll, {poll.options.last.id});
+    expect(_write(transport.pollWrites.last), [
+      '/poll/vote-poll/poll-1/',
+      {
+        'option_ids': ['poll-1-1'],
+      },
+    ]);
+    poll = container.read(pollsProvider(_alumni.id)).requireValue.single;
+    expect(poll.myVotes, {'poll-1-1'});
+    expect(poll.options.last.votes, 1);
+
+    await polls.close(poll);
+    expect(
+      container.read(pollsProvider(_alumni.id)).requireValue.single.closed,
+      isTrue,
+    );
+    await polls.delete(poll);
+    expect(transport.pollWrites.last.$1, '/poll/delete-poll/poll-1/');
+    expect(container.read(pollsProvider(_alumni.id)).requireValue, isEmpty);
+  });
+
   test(
-    'validates notices and polls, blocks a second poll and changes a vote',
+    'committees take a lead, members and to-dos; directory takes details',
     () async {
-      container.listen(accountWorkspacesProvider, (_, _) {});
-      await container.read(accountWorkspacesProvider.future);
-      container.listen(provider, (_, _) {});
-      await container.read(provider.future);
-      final controller = container.read(provider.notifier);
-
-      await expectLater(
-        controller.postNotice('  '),
-        throwsA(AlumniDuesInputError.notice),
-      );
-      await controller.postNotice(' Reunion dues close Friday ');
-      expect(transport.writes.last, {
-        'module': 'notices',
-        'action': 'add',
-        'fields': {'title': 'Reunion dues close Friday'},
-      });
-
-      for (final options in ['Only one', 'Yes\nyes', 'Lagos, Ikeja\nAbuja']) {
-        await expectLater(
-          controller.createPoll('Venue?', options),
-          throwsA(AlumniDuesInputError.options),
-        );
-      }
-      await expectLater(
-        controller.createPoll(' ', 'Yes\nNo'),
-        throwsA(AlumniDuesInputError.question),
-      );
-
-      transport.pollAppearsBeforeCreate = true;
-      await expectLater(
-        controller.createPoll('Venue?', 'Lagos\nAbuja'),
-        throwsA(AlumniDuesInputError.existingPoll),
-      );
-      expect(transport.writes.where((w) => w['module'] == 'poll'), isEmpty);
-      final poll = container
-          .read(provider)
-          .requireValue
-          .snapshot
-          .workspace
-          .items(WorkspaceSection.poll)
-          .single;
-      expect(poll.title, 'Reunion venue?');
-
-      await controller.vote(poll, 1);
-      await controller.vote(poll, 1);
-      await controller.vote(poll, 0);
-      expect(
-        transport.writes
-            .where((w) => w['module'] == 'poll')
-            .map((w) => w['option']),
-        [1, 0],
-      );
-      expect(transport.votes, [3, 1]);
-      await expectLater(
-        controller.vote(poll, 5),
-        throwsA(isA<AccountFailure>()),
-      );
-    },
-  );
-
-  test(
-    'keeps cards in their columns and checks committee and directory changes',
-    () async {
-      container.listen(accountWorkspacesProvider, (_, _) {});
-      await container.read(accountWorkspacesProvider.future);
-      container.listen(provider, (_, _) {});
-      await container.read(provider.future);
-      final controller = container.read(provider.notifier);
-      List<dynamic> board() =>
+      final controller = await ready();
+      List<AlumniCommittee> board() =>
           container.read(provider).requireValue.snapshot.committees;
 
       final events = board().first;
@@ -209,6 +292,21 @@ void main() {
       });
       expect(board().first.cards.map((c) => c.title), ['Print banners']);
 
+      await expectLater(
+        controller.addTodo(board().first, ' '),
+        throwsA(AlumniDuesInputError.todo),
+      );
+      await controller.addTodo(board().first, ' Book caterer ');
+      expect(transport.writes.last, {
+        'module': 'committees',
+        'action': 'add',
+        'fields': {'title': 'Book caterer', 'column': 'Events'},
+      });
+      expect(board().first.cards.map((c) => c.title), [
+        'Print banners',
+        'Book caterer',
+      ]);
+
       await controller.setCommitteeMembers(board().last, 'u-tunde', ['u-ada']);
       expect(transport.writes.last, {
         'module': 'committees',
@@ -221,11 +319,45 @@ void main() {
         controller.addCommittee('  '),
         throwsA(AlumniDuesInputError.committee),
       );
-      await controller.addCommittee('Reunion');
+      // The fixture keeps only the name, so the lead and members follow.
+      await controller.addCommittee(
+        'Reunion',
+        lead: 'u-ada',
+        members: ['u-tunde'],
+      );
+      final writes = transport.writes.reversed.take(2).toList().reversed;
+      expect(writes, [
+        {
+          'module': 'committees',
+          'action': 'add',
+          'fields': {
+            'title': 'Reunion',
+            'lead': 'u-ada',
+            'members': 'u-ada,u-tunde',
+          },
+        },
+        {
+          'module': 'committees',
+          'action': 'members',
+          'column': board().last.id,
+          'lead': 'u-ada',
+          'user_ids': ['u-ada', 'u-tunde'],
+        },
+      ]);
+      expect(board().last.lead, 'u-ada');
       await controller.removeCommittee(board().last);
       expect(transport.columns.map((c) => c['name']), ['Events', 'Welfare']);
 
-      await controller.addClassmate(' Chidi ');
+      // Classmates join through the workspace invite; the directory keeps
+      // their activity.
+      transport.directory.add({
+        'id': 'person-chidi',
+        'name': 'Chidi',
+        'role': 'Banker · Lagos',
+        'group': 'Exco',
+        'status': 'invited',
+      });
+      await container.refresh(provider.future);
       WorkspaceRecord chidi() => container
           .read(provider)
           .requireValue
@@ -234,7 +366,9 @@ void main() {
           .items(WorkspaceSection.directory)
           .single;
       expect(chidi().title, 'Chidi');
-      expect(chidi().activity, 0);
+      expect(chidi().notes, 'Banker · Lagos');
+      expect(chidi().group, 'Exco');
+      expect(chidi().activity, 3);
       await controller.setActivity(chidi(), AlumniActivity.occasional);
       expect(transport.writes.last['status'], 'maybe');
       expect(chidi().activity, 1);
@@ -280,19 +414,50 @@ void main() {
         await tester.pumpAndSettle();
       }
 
+      // Home, and every alumni tab after it, keeps Family's header (bell,
+      // search, the name opening the profile) and the alumni tab bar.
+      void expectAlumniChrome() {
+        for (final label in ['My tasks', 'Chat', 'Review', 'More']) {
+          expect(find.text(label), findsOneWidget);
+        }
+        expect(find.byTooltip('Search'), findsOneWidget);
+        expect(find.byTooltip('Notifications'), findsOneWidget);
+        expect(find.byTooltip('Back'), findsNothing);
+      }
+
       await tap(splash);
       expect(find.textContaining('Dues of ₦250'), findsOneWidget);
+      expectAlumniChrome();
       expect(find.text('Committees · 3 to-dos'), findsOneWidget);
       await tap(find.byTooltip('Quick add'));
       await tap(find.text('Record dues'));
       expect(find.text('Target ₦250'), findsOneWidget);
+      expectAlumniChrome();
       await tap(find.text('+ Add pledge'));
+      expect(find.text('Already paid (₦)'), findsOneWidget);
+      expect(find.text('No due date'), findsOneWidget);
+      final save = find.widgetWithText(TmsButton, 'Save');
+      await tap(save);
+      expect(find.text('Pick at least one member.'), findsOneWidget);
+      expect(transport.writes, isEmpty);
+      // Members are picked from a searchable sheet, not chips.
+      await tap(find.text('Pick members'));
+      expect(find.text('Treasurer'), findsOneWidget);
+      await tester.enterText(find.byType(TextField).last, 'tun');
+      await tester.pumpAndSettle();
+      expect(find.text('Ada Okafor'), findsNothing);
+      await tester.enterText(find.byType(TextField).last, 'treas');
+      await tester.pumpAndSettle();
+      await tap(find.text('Ada Okafor'));
+      expect(find.text('1 selected'), findsOneWidget);
+      await tap(find.text('Done'));
+      expect(find.text('Ada'), findsOneWidget);
       final fields = find.byType(TextField);
-      await tester.enterText(fields.first, ' Ada ');
-      await tester.enterText(fields.last, '100.50');
+      await tester.enterText(fields.at(0), '100.50');
+      await tester.enterText(fields.at(1), '');
+      await tester.enterText(fields.at(2), 'Promised at the meeting');
       FocusManager.instance.primaryFocus?.unfocus();
       await tester.pumpAndSettle();
-      final save = find.widgetWithText(FilledButton, 'Save');
       transport.rejectNext = true;
       await tap(save);
       expect(find.text('100.50'), findsOneWidget);
@@ -304,8 +469,15 @@ void main() {
       expect(transport.writes.last, {
         'module': 'dues',
         'action': 'add',
-        'fields': {'title': 'Ada', 'amount': '100.50'},
+        'fields': {
+          'title': 'Ada Okafor',
+          'member': 'u-ada',
+          'amount': '100.50',
+          'paid': '0.00',
+          'note': 'Promised at the meeting',
+        },
       });
+      expect(find.text('Promised at the meeting'), findsOneWidget);
 
       await tap(find.text('Record payment'));
       await tap(find.text('Half ₦50.25'));
@@ -322,7 +494,7 @@ void main() {
       await tap(find.text('Cancel'));
       expect(transport.dues, hasLength(1));
       await tap(remove);
-      await tap(find.widgetWithText(FilledButton, 'Remove'));
+      await tap(find.text('Remove').last);
       expect(transport.writes.last['action'], 'remove');
       expect(transport.dues, isEmpty);
 
@@ -332,20 +504,50 @@ void main() {
       expect(transport.notices.single['title'], 'Dues close Friday');
       expect(find.text('Dues close Friday'), findsOneWidget);
 
+      final notice = find.byTooltip('Remove');
+      await tap(notice);
+      await tap(find.text('Remove').last);
+      expect(transport.notices, isEmpty);
+
       await tap(find.text('Poll'));
+      expect(find.text('No polls yet'), findsOneWidget);
       await tap(find.byTooltip('Quick add'));
-      await tap(find.text('New poll'));
+      for (final action in [
+        'Record dues',
+        'New poll',
+        'Post notice',
+        'Committees',
+        'Add classmate',
+        'New task',
+      ]) {
+        expect(find.text(action), findsWidgets);
+      }
+      await tap(find.text('New poll').last);
+      // The chat field always shows, defaulting to not posting anywhere.
+      expect(find.text('Post it in a chat'), findsOneWidget);
+      expect(find.text('Don’t post in a chat'), findsOneWidget);
       final pollFields = find.byType(TextField);
-      await tester.enterText(pollFields.first, 'Reunion venue?');
-      await tester.enterText(pollFields.last, 'Lagos\nAbuja');
-      await tap(find.widgetWithText(FilledButton, 'Save'));
-      expect(transport.question, 'Reunion venue?');
-      await tap(find.text('Abuja'));
-      expect(transport.writes.last, {
-        'module': 'poll',
-        'action': 'vote',
-        'option': 1,
+      await tester.enterText(pollFields.at(0), 'Reunion venue?');
+      await tester.enterText(pollFields.at(1), 'Lagos');
+      await tester.enterText(pollFields.at(2), 'Abuja');
+      FocusManager.instance.primaryFocus?.unfocus();
+      await tester.pumpAndSettle();
+      await tap(find.text('Create poll'));
+      expect(transport.pollWrites.single.$2, {
+        'question': 'Reunion venue?',
+        'options': ['Lagos', 'Abuja'],
+        'multiple': false,
+        'conversation_id': null,
+        'closes_on': null,
       });
+      await tap(find.text('Abuja'));
+      expect(_write(transport.pollWrites.last), [
+        '/poll/vote-poll/poll-1/',
+        {
+          'option_ids': ['poll-1-1'],
+        },
+      ]);
+      expect(find.textContaining('Your vote is in'), findsOneWidget);
 
       await tap(find.text('Committees'));
       final events = find.ancestor(
@@ -367,35 +569,76 @@ void main() {
         findsOneWidget,
       );
       expect(find.text('Lead: Ada Okafor · 1 member'), findsOneWidget);
+      await tap(find.text('Add a to-do').first);
+      await tester.enterText(find.byType(TextField).last, 'Print banners');
+      await tap(find.widgetWithText(TmsButton, 'Save'));
+      expect(transport.writes.last['fields'], {
+        'title': 'Print banners',
+        'column': 'Events',
+      });
+      expect(
+        find.descendant(of: events, matching: find.text('Print banners')),
+        findsOneWidget,
+      );
+      await tap(find.text('Lead & members').last);
+      await tap(find.text('Pick a lead'));
+      await tap(find.text('Tunde Okafor'));
+      expect(find.text('Tunde Okafor'), findsOneWidget);
+      await tap(find.widgetWithText(TmsButton, 'Save'));
+      expect(transport.writes.last, {
+        'module': 'committees',
+        'action': 'members',
+        'column': 'col-welfare',
+        'lead': 'u-tunde',
+        'user_ids': ['u-tunde'],
+      });
 
       await tap(find.text('Directory'));
       await tap(find.text('+ Add classmate'));
-      expect(
-        find.text(
-          "This adds them to the class directory only. It doesn't invite "
-          'them to the app.',
-        ),
-        findsOneWidget,
-      );
-      await tester.enterText(find.byType(TextField).last, 'Chidi');
-      await tap(find.widgetWithText(FilledButton, 'Save'));
-      expect(transport.directory.single['name'], 'Chidi');
-      expect(find.text('Chidi'), findsOneWidget);
+      // Adding a classmate invites them, in the workspace's Add users sheet.
+      expect(find.text('Add users'), findsOneWidget);
+      expect(find.text('Work email'), findsOneWidget);
+      expect(find.text('Add & send invite'), findsOneWidget);
+      await tester.tapAt(const Offset(20, 20));
+      await tester.pumpAndSettle();
 
-      await tap(find.byTooltip('Back'));
+      expectAlumniChrome();
+      await tap(find.text('Overview'));
       expect(find.textContaining('Dues of ₦250'), findsOneWidget);
       expect(find.textContaining('Abuja leads'), findsOneWidget);
+
+      // More lists the alumni tools in the class's own words, not the
+      // Business ones, and none of the preview workspace switchers.
+      await tap(find.text('More'));
+      for (final label in [
+        'Dues & pledges',
+        'Events & projects',
+        'Meeting attendance',
+        'Performance',
+        'Alumni & committees',
+        'Exco & roles',
+      ]) {
+        expect(find.text(label), findsOneWidget, reason: label);
+      }
+      for (final label in ['Teams', 'Attendance', 'Users']) {
+        expect(find.text(label), findsNothing, reason: label);
+      }
     },
   );
 }
+
+/// A recorded `/poll/` write as a list, so its body compares deeply.
+List<Object?> _write((String, Object?) write) => [write.$1, write.$2];
 
 class _DuesTransport implements NetworkCallsRepository {
   bool rejectNext = false;
   bool losePaymentResponse = false;
   final writes = <Map<String, dynamic>>[];
+  final pollWrites = <(String, Object?)>[];
   final dues = <Map<String, dynamic>>[];
   final notices = <Map<String, dynamic>>[];
   final directory = <Map<String, dynamic>>[];
+  final polls = <Map<String, dynamic>>[];
   final columns = <Map<String, dynamic>>[
     {
       'id': 'col-events',
@@ -424,13 +667,6 @@ class _DuesTransport implements NetworkCallsRepository {
           'column_id': column['id'],
         },
   ];
-  String? question;
-  List<String> options = [];
-  List<int> votes = [];
-  int? voted;
-
-  /// Simulates another member starting a poll between load and create.
-  bool pollAppearsBeforeCreate = false;
 
   Map<String, dynamic> get _space => {
     'modules': [
@@ -438,18 +674,12 @@ class _DuesTransport implements NetworkCallsRepository {
       {'key': 'notices', 'items': notices},
       {'key': 'committees', 'items': _cards, 'columns': columns},
       {'key': 'directory', 'items': directory},
-      {
-        'key': 'poll',
-        'items': const [],
-        'question': question,
-        'options': [
-          for (final (i, label) in options.indexed)
-            {'label': label, 'votes': votes[i]},
-        ],
-        'voted': voted,
-      },
+      {'key': 'poll', 'items': const [], 'question': null, 'options': []},
     ],
   };
+
+  Map<String, dynamic> _poll(String id) =>
+      polls.singleWhere((poll) => poll['id'] == id);
 
   @override
   Future<ApiResponse<T>> get<T>(
@@ -462,15 +692,11 @@ class _DuesTransport implements NetworkCallsRepository {
     ProgressCallback? onReceiveProgress,
   }) async {
     expectSync(withToken, isTrue);
-    if (path == '/home/get-space/alumni/' && pollAppearsBeforeCreate) {
-      pollAppearsBeforeCreate = false;
-      question = 'Reunion venue?';
-      options = ['Lagos', 'Abuja'];
-      votes = [2, 1];
-    }
     final payload = switch (path) {
       '/home/get-space/alumni/' => _space,
+      '/poll/list-polls/alumni/' => {'items': polls, 'total_pages': 1},
       '/notification/get-unread-count/alumni/' => {'unread': 0},
+      '/workspace/my-role/alumni/' => {'role': 'owner'},
       '/workspace/list-members/alumni/' => {
         'items': [
           for (final (id, first) in [('u-ada', 'Ada'), ('u-tunde', 'Tunde')])
@@ -478,6 +704,7 @@ class _DuesTransport implements NetworkCallsRepository {
               'id': 'm-$id',
               'user': {'id': id, 'first_name': first, 'last_name': 'Okafor'},
               'status': 'active',
+              if (id == 'u-ada') 'job_title': 'Treasurer',
             },
         ],
         'total_pages': 1,
@@ -485,6 +712,63 @@ class _DuesTransport implements NetworkCallsRepository {
       _ => <String, dynamic>{},
     };
     return ApiResponse.success(payload as T);
+  }
+
+  @override
+  Future<ApiResponse<T>> delete<T>(
+    String path, {
+    Object? data,
+    Map<String, dynamic>? queryParameters,
+    bool withToken = true,
+    CancelToken? cancelToken,
+    bool logResponse = false,
+  }) async {
+    pollWrites.add((path, null));
+    polls.removeWhere((poll) => path == '/poll/delete-poll/${poll['id']}/');
+    return ApiResponse.success(null as T);
+  }
+
+  /// `/poll/`: create, vote and close, answering with the poll.
+  ApiResponse<T> _pollAction<T>(String path, Object? data) {
+    pollWrites.add((path, data));
+    final body = data as Map<String, dynamic>?;
+    if (path == '/poll/create-poll/alumni/') {
+      final id = 'poll-${polls.length + 1}';
+      polls.insert(0, {
+        'id': id,
+        'question': body!['question'],
+        'options': [
+          for (final (i, label) in (body['options'] as List).indexed)
+            {'id': '$id-$i', 'label': label, 'votes': 0},
+        ],
+        'multiple': body['multiple'],
+        'closes_on': body['closes_on'],
+        'closed': false,
+        'my_votes': <String>[],
+        'voters': 0,
+        'audience': 2,
+        'is_owner': true,
+        'created_by': {'id': 'member', 'first_name': 'Fixture'},
+      });
+      return ApiResponse.success(polls.first as T);
+    }
+    final id = path.split('/')[3];
+    final poll = _poll(id);
+    if (path.startsWith('/poll/vote-poll/')) {
+      final picked = (body!['option_ids'] as List).cast<String>();
+      for (final option in (poll['options'] as List).cast<Map>()) {
+        final mine = (poll['my_votes'] as List).contains(option['id']);
+        option['votes'] =
+            (option['votes'] as int) -
+            (mine ? 1 : 0) +
+            (picked.contains(option['id']) ? 1 : 0);
+      }
+      if ((poll['my_votes'] as List).isEmpty) poll['voters'] += 1;
+      poll['my_votes'] = picked;
+    } else {
+      poll['closed'] = !(poll['closed'] as bool);
+    }
+    return ApiResponse.success(poll as T);
   }
 
   @override
@@ -499,8 +783,9 @@ class _DuesTransport implements NetworkCallsRepository {
     ProgressCallback? onReceiveProgress,
     ResponseType? responseType,
   }) async {
-    expectSync(path, '/home/space-action/alumni/');
     expectSync(withToken, isTrue);
+    if (path.startsWith('/poll/')) return _pollAction(path, data);
+    expectSync(path, '/home/space-action/alumni/');
     final request = data as Map<String, dynamic>;
     writes.add(request);
     if (rejectNext) {
@@ -511,21 +796,30 @@ class _DuesTransport implements NetworkCallsRepository {
       );
     }
     final module = request['module'];
+    final fields = request['fields'] as Map<String, dynamic>? ?? const {};
     if (module == 'notices') {
-      notices.add({
-        'id': 'notice-${writes.length}',
-        ...request['fields'] as Map<String, dynamic>,
-        'date': '2026-11-27',
-      });
+      if (request['action'] == 'remove') {
+        notices.removeWhere((n) => n['id'] == request['item']);
+      } else {
+        notices.add({
+          'id': 'notice-${writes.length}',
+          ...fields,
+          'date': '2026-11-27',
+        });
+      }
       return ApiResponse.success(_space as T);
     }
     if (module == 'committees') {
       switch (request['action']) {
+        case 'add' when fields['column'] != null:
+          (columns.singleWhere((c) => c['name'] == fields['column'])['items']
+                  as List)
+              .add(fields['title']);
         case 'add':
-          final title = (request['fields'] as Map)['title'];
+          // Keeps only the name, as a server that ignores lead and members.
           columns.add({
             'id': 'col-${writes.length}',
-            'name': title,
+            'name': fields['title'],
             'lead': null,
             'members': [],
             'items': [],
@@ -547,12 +841,6 @@ class _DuesTransport implements NetworkCallsRepository {
     }
     if (module == 'directory') {
       switch (request['action']) {
-        case 'add':
-          directory.add({
-            'id': 'person-${writes.length}',
-            'name': (request['fields'] as Map)['title'],
-            'status': 'invited',
-          });
         case 'status':
           directory.singleWhere((p) => p['id'] == request['item'])['status'] =
               request['status'];
@@ -561,27 +849,9 @@ class _DuesTransport implements NetworkCallsRepository {
       }
       return ApiResponse.success(_space as T);
     }
-    if (module == 'poll') {
-      if (request['action'] == 'add') {
-        final fields = request['fields'] as Map<String, dynamic>;
-        question = fields['title'] as String;
-        options = (fields['options'] as String).split(', ');
-        votes = List.filled(options.length, 0);
-      } else {
-        final option = request['option'] as int;
-        if (voted case final previous?) votes[previous]--;
-        votes[option]++;
-        voted = option;
-      }
-      return ApiResponse.success(_space as T);
-    }
     switch (request['action']) {
       case 'add':
-        dues.add({
-          'id': 'due-${writes.length}',
-          ...request['fields'] as Map<String, dynamic>,
-          'paid': '0.00',
-        });
+        dues.add({'id': 'due-${writes.length}', 'paid': '0.00', ...fields});
       case 'pay':
         final due = dues.singleWhere((row) => row['id'] == request['item']);
         final total =

@@ -1,7 +1,7 @@
 import '../../domain/event_seating.dart';
 import 'package:easy_localization/easy_localization.dart';
 import '../../../../shared/widgets/tms_chip.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../../shared/design/design_widgets.dart';
 import '../../domain/local_workspace.dart';

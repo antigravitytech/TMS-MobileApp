@@ -81,6 +81,16 @@ class MembersController extends AsyncNotifier<List<WorkspaceMember>> {
     }
   }
 
+  /// Saves [member]'s profile after [validPersonEdit], which throws
+  /// [PersonEditError] for a missing first name.
+  Future<WorkspaceMember> updatePerson(
+    WorkspaceMember member,
+    PersonEdit edit,
+  ) {
+    final valid = validPersonEdit(edit);
+    return _replace(() => _repository.updatePerson(member, valid));
+  }
+
   Future<void> resend(WorkspaceMember invite) =>
       guardSession(ref, () => _repository.resendInvite(invite));
 
@@ -176,6 +186,12 @@ final routineLogsProvider = FutureProvider.autoDispose
       ),
       retry: (_, _) => null,
     );
+
+/// The workspace's teams, to move a member between.
+final memberTeamsProvider = FutureProvider.autoDispose<List<RoutineTarget>>(
+  (ref) => guardSession(ref, ref.watch(adminRepositoryProvider).teams),
+  retry: (_, _) => null,
+);
 
 /// Teams and people a routine can be for.
 final routineTargetsProvider =

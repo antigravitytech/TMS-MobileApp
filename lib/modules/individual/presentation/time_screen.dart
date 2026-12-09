@@ -1,5 +1,5 @@
 import 'package:easy_localization/easy_localization.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../router/tms_routes.dart';
@@ -200,16 +200,18 @@ class TimeScreen extends ConsumerWidget {
                     ),
                     heading(
                       c.tr('individual.logged_heading'),
-                      trailing: GestureDetector(
-                        onTap: () => WorkspaceSection.invoices.open(c),
-                        child: Text(
-                          c.tr('individual.bill_it'),
-                          style: TextStyle(
+                      trailing: TextButton(
+                        onPressed: () =>
+                            showLogTimeSheet(c, actions, sum.clients),
+                        style: TextButton.styleFrom(
+                          foregroundColor: c.lavender,
+                          visualDensity: VisualDensity.compact,
+                          textStyle: Theme.of(c).textTheme.labelLarge?.copyWith(
                             fontSize: 13.5,
                             fontWeight: FontWeight.w500,
-                            color: c.lavender,
                           ),
                         ),
+                        child: Text(c.tr('workspaces.sections.time.add')),
                       ),
                     ),
                     if (sum.entries.isEmpty)
@@ -309,11 +311,13 @@ class _Entry extends StatelessWidget {
                 ),
               ),
             ),
-            SizedBox(
-              width: 40,
+            ConstrainedBox(
+              constraints: const BoxConstraints(minWidth: 40),
               child: Text(
                 timeHours(c, entry.duration),
                 textAlign: TextAlign.end,
+                maxLines: 1,
+                softWrap: false,
                 style: const TextStyle(
                   fontSize: 15,
                   fontWeight: FontWeight.w600,

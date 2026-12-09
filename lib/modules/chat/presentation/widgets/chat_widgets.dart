@@ -1,5 +1,5 @@
 import 'package:easy_localization/easy_localization.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../../../shared/design/design_tokens.dart';
 import '../../../authentication/domain/account.dart';
 import '../../../authentication/presentation/widgets/account_action_form.dart';

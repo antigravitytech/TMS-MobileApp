@@ -139,3 +139,38 @@ class TeamDirectory {
   final String workspace;
   final List<TeamItem> teams;
 }
+
+/// Someone picked for a new team: their user id and name.
+typedef TeamPerson = ({String id, String name});
+
+/// "New team", as on the web: a name, the lead (who approves team tasks),
+/// members, and lanes such as Frontend or QA.
+typedef TeamDraft = ({
+  String name,
+  TeamPerson? lead,
+  List<TeamPerson> members,
+  List<String> lanes,
+});
+
+/// Why a new team can't be saved yet.
+enum TeamInputError implements Exception { name }
+
+/// The draft as it is sent: a trimmed name, and lanes trimmed, without
+/// blanks or repeats. Throws [TeamInputError.name] without a name.
+TeamDraft validTeamDraft(TeamDraft draft) {
+  final name = draft.name.trim();
+  if (name.isEmpty) throw TeamInputError.name;
+  final lanes = <String>[];
+  for (final lane in draft.lanes.map((l) => l.trim())) {
+    if (lane.isNotEmpty &&
+        !lanes.any((l) => l.toLowerCase() == lane.toLowerCase())) {
+      lanes.add(lane);
+    }
+  }
+  return (
+    name: name,
+    lead: draft.lead,
+    members: {for (final m in draft.members) m.id: m}.values.toList(),
+    lanes: lanes,
+  );
+}

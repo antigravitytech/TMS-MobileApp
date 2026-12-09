@@ -282,15 +282,30 @@
       "other": "{} files don enter {task}"
     }
   },
+  "report_log": {
+    "due_line": "{day} · e due by {time}",
+    "catch_up": "Dis one na catch-up: dem go mark am say e log late.",
+    "image": "picture",
+    "attach_optional": "Attach files (if you like)",
+    "uploading": "E dey upload…",
+    "remove": "Remove {name}",
+    "of_five": "{n} out of 5",
+    "required": "You must answer dis one.",
+    "log_late": "Log am late",
+    "logged": "Report don log",
+    "logged_late": "Logged late for {date}"
+  },
   "home": {
     "live_empty": "Nothing dey here yet",
     "live_partial": "Some part of the dashboard no gree load. Pull am down try again.",
     "live_wish_sent": "Birthday wish don go",
     "live_approved": "Task don approve",
     "live_returned": "Task don return",
-    "live_report_required": "Put answer",
-    "live_report_number": "Put number",
     "live_due_by": "E due by {time}",
+    "report_frequency_daily": "Every day",
+    "report_frequency_weekdays": "Work days",
+    "report_frequency_weekly": "Every week",
+    "report_frequency_monthly": "Every month",
     "live_team_submitted": "{submitted} out of {total} don send today summary",
     "live_hours_logged": "Hours wey dem log",
     "wish_person": "Wish {name}",
@@ -325,11 +340,7 @@
     "sent_today": "Dem send am today",
     "tech_team_4_in": "Tech Team · 4 don enter",
     "view_all": "See all",
-    "view_daily_report": "See daily report",
-    "report_frequency_daily": "Every day",
-    "report_frequency_weekdays": "Work days",
-    "report_frequency_weekly": "Every week",
-    "report_frequency_monthly": "Every month"
+    "view_daily_report": "See daily report"
   },
   "journal": {
     "new_notes_will_appear_in_your_journal": "New notes go show for your journal.",
@@ -352,12 +363,12 @@
       "chores": "House work",
       "household": "Your house",
       "kid_view": "Pikin view",
-      "how_we_re_doing": "How we dey do",
       "clients": "Customers",
       "collaborators": "People wey you dey work with",
       "chat": "chat",
       "alumni": "Old students",
-      "returned": "Dem return am give me"
+      "returned": "Dem return am give me",
+      "tasks": "work"
     },
     "alumni_workspace": "Old students workspace",
     "pending_workspaces": {
@@ -403,6 +414,7 @@
     "daily_report_due_at_5_00_pm": "Daily report go due by 5:00 pm",
     "its_tundes_birthday": "Na Tunde birthday",
     "mark_all_read": "Mark all as read",
+    "unread": "You never read",
     "unread_count": {
       "one": "{count} notification wey you never read",
       "other": "{count} notifications wey you never read"
@@ -413,8 +425,7 @@
     "send_a_card_1h": "Send card · 1h",
     "tunde_mentioned_you": "Tunde mention you",
     "unread_only": "Only di ones wey you never read",
-    "youre_all_caught_up": "You don clear everything",
-    "unread": "You never read"
+    "youre_all_caught_up": "You don clear everything"
   },
   "authentication": {
     "add_workspace": "Add workspace",
@@ -557,11 +568,19 @@
     "load_failed": "Projects no gree load",
     "empty": "Create project to gather tasks, milestones and people together.",
     "no_milestone": "No milestone dey come",
-    "promised_forecast": "Dem promise {due} · e fit land {forecast}"
-  },
-  "quick_create": {
-    "whats_the_move": "Wetin be the\nmove?",
-    "whats_the_move_for_user": "Wetin be the\nmove, {name}?"
+    "promised_forecast": "Dem promise {due} · e fit land {forecast}",
+    "wizard": {
+      "steps": {
+        "preview": "Try am"
+      },
+      "choose_person": "Choose person",
+      "untitled": "No name",
+      "tasks": "work",
+      "add_task": "Add work",
+      "pv_tasks": "work",
+      "pv_days": "Work days",
+      "back": "Go back"
+    }
   },
   "reports": {
     "compared_with_previous": "{period} · compare am with last time",
@@ -625,20 +644,83 @@
       "reviews_mentions": "Sharp sharp"
     },
     "appearance": "How e dey look",
-    "changes_are_available_when_this_app_is": "You fit change am when this app don connect to your workspace.",
-    "preview_preference": "Preview settings",
     "quiet_hours": "Quiet time",
-    "sounds_vibration": "Sound & vibration",
+    "biometrics": {
+      "unlocking": "E dey confirm…"
+    },
     "birthday_detail": "{date} · work padi dem go see day and month",
     "birthday_private": "{date} · na only you fit see am",
     "birthday_not_set": "Dem never set am",
-    "email_change_sent": "Check your new email for confirm link.",
-    "password_changed": "Password don change. Sign in again."
+    "saving": "E dey save…",
+    "profile": {
+      "photo": "Profile picture",
+      "upload_photo": "Upload picture",
+      "change_photo": "Change picture",
+      "phone": "Phone (if you like)",
+      "saved": "Profile don save"
+    },
+    "birthday": {
+      "who_sees": "Who go see am",
+      "colleagues_hint": "Dem go remind dem for di day and dem go see di date — like 9 November. No year, and no age.",
+      "nobody_hint": "Nobody go announce your birthday and no reminder go go out.",
+      "saved_public": "E don save. We go tell di workspace for di day 🎂",
+      "saved_private": "E don save. Your birthday go remain secret.",
+      "removed": "Birthday don comot"
+    },
+    "security": {
+      "signed_out": "We go sign you out everywhere and you go sign in again.",
+      "current_password": "Password wey you dey use now",
+      "update_password": "Change password",
+      "issue": {
+        "needCurrent": "Put di password wey you dey use now",
+        "tooShort": "Use at least 8 letters",
+        "tooLong": "Use 128 letters or less",
+        "done": "Don finish"
+      },
+      "password_updated": "Password don change. Sign in with di new one.",
+      "currently": "Na {email} now."
+    },
+    "notices": {
+      "events": {
+        "assigned": "Dem give me work",
+        "submitted": "Dem submit work make I check",
+        "returned": "Dem return my work",
+        "approved": "Dem approve my work",
+        "date": "Due date change",
+        "mention": "Person mention me or comment for work wey I dey follow",
+        "chat": "New chat message",
+        "access": "Access request for secret work",
+        "invite": "Dem accept or ask for invite",
+        "routine": "Routine report don due or dem check am"
+      },
+      "in_app": "Inside app",
+      "channel": "{event}: {channel}",
+      "digest_heading": "Daily summary",
+      "digest_time_hint": "E go send for dis time based on di workspace time zone."
+    },
+    "alerts": {
+      "title": "Sound & alerts",
+      "play_sounds": "Play sound",
+      "play_sounds_hint": "On or off all alert sound one time.",
+      "which_events": "Which tins go make sound",
+      "play_sound_of": "Play di {name} sound",
+      "events": {
+        "messages": "New chat message",
+        "messages_hint": "Soft two-note sound when person write you.",
+        "mentions_hint": "Brighter sound when person @mention you.",
+        "notifications_hint": "Small bell for work wey dem give you, review, return and reminder.",
+        "tasks": "Approval and finish",
+        "tasks_hint": "Short celebration sound when dem approve your work.",
+        "reminders_hint": "Alarm wey go dey ring until you snooze or dismiss di note.",
+        "birthdays_hint": "Short celebration sound when e be colleague birthday."
+      }
+    }
   },
   "tasks": {
     "assign_to": "Give am to",
     "assigned_notice": "We don tell {person}. The task go due {due}.",
     "assignee": "Who go do am",
+    "remove_attachment": "Remove {name}",
     "confidential": "Secret",
     "create_and_assign": "Create & give {person}",
     "days_overdue": {
@@ -662,6 +744,7 @@
     "view_task": "See task",
     "view_workspace_files": "See workspace files",
     "submit_explanation": "We go ask Ibrahim to approve or return am.",
+    "waiting_for_review": "E dey wait make dem check am",
     "sent_to_assigner": "E don go to Ibrahim for review",
     "waiting_for_assigner": "We dey wait for Ibrahim",
     "never_changes": "E no dey change",
@@ -706,8 +789,7 @@
       "attachment_added": "{name} attach file"
     },
     "load_more": "More tasks no gree load. Try again",
-    "remove_attachment": "Remove {name}",
-    "waiting_for_review": "E dey wait make dem check am"
+    "create_task": "Create work"
   },
   "teams": {
     "this_week": "Dis week",
@@ -719,7 +801,38 @@
     },
     "this_week_progress_complete": "This week · {progress}% don finish",
     "workspace_count": "{count} teams for {workspace}",
-    "empty": "No team yet. Owners and admins fit create one for web."
+    "empty": "No team yet. Owners and admins fit create one for web.",
+    "detail": {
+      "other": "Others",
+      "lane_for": "Lane for {name}",
+      "message": "Message {name}",
+      "workload": "How work full",
+      "in_progress": "{count} dey go on",
+      "tabs": {
+        "tasks": "work",
+        "metrics": "Numbers"
+      },
+      "no_tasks": "No open team work wey you fit see.",
+      "no_routines": "Dis team never get routine.",
+      "no_files": "No files yet. Files wey dem attach to team work go show here.",
+      "active": "E dey active",
+      "paused": "E pause",
+      "completion": "How e don finish",
+      "metric": {
+        "completed_month": "Don finish dis month",
+        "first_time": "Correct first time",
+        "review_rounds": "Average review rounds"
+      }
+    },
+    "new": {
+      "description": "Na lead dey approve team work. Lanes dey group members for di team page.",
+      "name_hint": "like Platform",
+      "choose_lead": "Choose lead",
+      "add_lane": "Add lane",
+      "lanes_hint": "Press Enter to add, like Frontend, Backend, QA.",
+      "created": "Team '{name}' don create"
+    },
+    "empty_create": "Create team make you group people and give dem lanes."
   },
   "visitors": {
     "come_in": "Make e enter",
@@ -1349,39 +1462,6 @@
     "tracking": "We dey track for {client}",
     "start_hint": "Tap play make tracking start",
     "running": "E dey run",
-    "gig_started": "{name} gig don start",
-    "gigs": {
-      "g0": {
-        "description": "Brief, ideas and final brand pack."
-      },
-      "g1": {
-        "description": "Sitemap, design approval, build and launch."
-      },
-      "g2": {
-        "description": "One month work, report and invoice."
-      },
-      "g3": {
-        "description": "Plan, shoot day, edit and delivery."
-      },
-      "g4": {
-        "description": "Research, advice, presentation."
-      },
-      "g5": {
-        "name": "Catering work",
-        "description": "Menu, cooking and serving for event."
-      },
-      "g6": {
-        "name": "Tailor work",
-        "description": "Measure, sew, fit and deliver cloth."
-      },
-      "g7": {
-        "name": "Lesson teacher",
-        "description": "One month lessons with progress report."
-      },
-      "g8": {
-        "description": "One month posts with results report."
-      }
-    },
     "received": "E don enter"
   },
   "setup_specials": {
@@ -1433,7 +1513,6 @@
     "countdown": "You go get countdown and:",
     "clients_info": "We go set your work up with Client project and Invoice tracker templates. Customers wey you invite go see only their project, the approvals and files, and every approval get time on am.",
     "solo_info": "We go set your work up for your own tasks and plans. You fit invite people later.",
-    "head": "Oga for house",
     "role_guide": "Wetin each member fit do",
     "roles": {
       "coHead": "Everything, plus money and staff",
@@ -1535,7 +1614,10 @@
       "cook": "Their own work and errands; dey write money wey dem spend",
       "driver": "Trips and errands; dey write fuel and trip time"
     },
-    "no_account": "{name} no get app account wey you fit message."
+    "no_account": "{name} no get app account wey you fit message.",
+    "invite": {
+      "sent": "Invite don go {email}"
+    }
   },
   "school": {
     "intro": "Homework, tests, PTA, forms and fees, and who go check each one.",
@@ -1554,8 +1636,11 @@
     "updated": "School item don update",
     "redo_note": "Do the last five again, make e neat.",
     "yesterday": "Yẹ́stadé",
-    "add_hint": "like Science project — volcano model",
-    "add_for": "For {name} · you go check am when e finish",
+    "subjects": {
+      "10": "Others"
+    },
+    "field_due": "E due",
+    "tomorrow": "Tumọ́ro",
     "need_title": "Talk wetin the thing be.",
     "redo_note_label": "Note for the pikin (if you like)",
     "redo_note_hint": "Wetin to fix",
@@ -1567,7 +1652,6 @@
     "mode_detail0": "One checklist. E finish sharp sharp.",
     "mode_detail1": "Steps with who go do am and dates.",
     "members": "Who dey inside?",
-    "kept": "{count} out of {total}",
     "done_count": "{done}/{total} don finish",
     "load_error": "Family plans no gree load.",
     "save_error": "We no fit save the change. Try again.",
@@ -1583,56 +1667,42 @@
     "action_submit": "Submit make dem check",
     "action_reopen": "Open step again",
     "trip": {
-      "description": "Plan family trip day by day: book, pack and go.",
-      "step0": "Pick dates and where we dey go",
-      "step2": "Book flight or bus",
-      "step3": "Book where we go stay",
-      "step4": "Make packing list",
-      "step5": "Pack the pikin dem bags",
-      "step6": "Small chop and medicine",
-      "step7": "Buy fuel and check the motor"
+      "description": "Plan family trip day by day: book, pack and go."
     },
     "bday": {
-      "description": "Guests, cake, decoration and the big day.",
-      "step0": "Pick date and theme",
-      "step5": "Party packs for the pikin dem"
+      "description": "Guests, cake, decoration and the big day."
     },
     "term": {
-      "description": "Fees, books, uniform and bag wey don pack for resumption.",
-      "step1": "Buy the books wey dey list",
-      "step5": "Write name for everything"
+      "description": "Fees, books, uniform and bag wey don pack for resumption."
     },
     "move": {
       "title": "Packing house",
-      "description": "Arrange, pack, move and settle for the new house.",
-      "step0": "Pick moving date",
-      "step1": "Arrange and dash people some things",
-      "step4": "Change address for school and bank",
-      "step6": "Unpack and settle down"
+      "description": "Arrange, pack, move and settle for the new house."
     },
     "xmas": {
       "title": "Christmas for house",
-      "description": "Plan the season, buy gifts and travel go village.",
-      "step3": "Service the motor before travel",
-      "step4": "Travel go village",
-      "step6": "Come back house"
+      "description": "Plan the season, buy gifts and travel go village."
     },
     "blank": {
       "title": "Empty plan"
-    }
+    },
+    "tpl": {
+      "move": {
+        "step_5": "move"
+      }
+    },
+    "add_step": "Add step",
+    "creating": "E dey create…"
   },
   "shopping": {
     "subtitle": "One list for everybody for house",
     "back": "Go back",
     "shared": "List don go family chat",
     "share_unavailable": "You no fit send shopping list to chat yet.",
-    "placeholder": "Add item, like Garri 2 paint",
     "added": "E don add · {name}",
     "bought_toast": "E don buy · {name}",
     "added_meta": "Na you add am · just now",
-    "item_actions": "Actions for {name}",
-    "invalid_quantity": "Put correct number wey pass zero.",
-    "increase_quantity": "Add one more",
+    "remove_named": "Remove {name}",
     "remove_item": "Comot item",
     "remove_prompt": "Make we comot “{name}” from shopping list?",
     "removed": "E don comot · {name}",
@@ -1737,9 +1807,8 @@
     "record_amount": "Write {amount}",
     "recorded": "{amount} don write for {name}",
     "name_hint": "like Water vendor",
-    "due_hint": "E due",
     "added": "Bill don add",
-    "need_name_amount": "Add the bill name and how much."
+    "field_due": "E due"
   },
   "individual": {
     "quick_hint": "Add task… try “fri !high #brand”",
@@ -1776,7 +1845,6 @@
     "invite_title": "Invite your team and customers",
     "invite_body": "Customers go see only wetin you allow: progress, files, invoices and timeline.",
     "new_client": "New customer",
-    "pick_template": "Pick template, or start empty",
     "on_track": "E dey go well",
     "next_promise": "Next promise: {step} · {promised} → e fit land {forecast}",
     "accepted": "Delivery wey dem accept",
@@ -1790,7 +1858,6 @@
     "not_billable": "You no fit bill am",
     "by_client": "This week by customer",
     "logged_heading": "E don log",
-    "bill_it": "Bill am",
     "yesterday": "Yẹ́stadé",
     "clients_sub": "Who you dey work for, and where each one reach",
     "sharing": {
@@ -1868,10 +1935,10 @@
     "time_entry": {
       "what": "Wetin you work on?",
       "client": "Customer",
-      "duration": "Time wey you spend",
       "need_title": "Talk wetin the time be for.",
       "invalid": "Log up to 24 hours for today or before.",
-      "deleted": "Entry don delete"
+      "deleted": "Entry don delete",
+      "task": "Work"
     },
     "gig": {
       "remove_milestone": "Comot milestone",
@@ -1884,6 +1951,10 @@
         "other": "{} milestones no save"
       },
       "retry": "Try again"
+    },
+    "new_gig": {
+      "task": "Work",
+      "creating": "E dey create…"
     }
   },
   "church": {
@@ -1976,9 +2047,17 @@
     "payment_saved": "{amount} don write for {name}",
     "mark_done": "Mark am done",
     "done_toast": "E don finish · {title}",
-    "item_added": "E don add · {title}"
+    "item_added": "E don add · {title}",
+    "due_on": "E due {date}"
+  },
+  "member_picker": {
+    "done": "Don finish"
   },
   "alumni": {
+    "live": {
+      "due": "E due",
+      "todo_hint": "Wetin need to happen?"
+    },
     "chip": "Old students",
     "intro": "Dues, committees and polls for your set, plus directory of classmates.",
     "kpi": {
@@ -2005,7 +2084,8 @@
     "activity": {
       "active": "E dey active",
       "occasional": "Once once",
-      "inactive": "E no dey active"
+      "inactive": "E no dey active",
+      "invited": "Dem invite am"
     }
   },
   "estate": {
@@ -2049,83 +2129,6 @@
     }
   },
   "event": {
-    "live": {
-      "changed": "Dis record don change. Check di new plan before you try again.",
-      "table_add": "Add table",
-      "table_edit": "Edit table",
-      "table_remove": "Comot table",
-      "table_remove_confirm": "Make we comot {name} from di floor plan?",
-      "table_name": "Table name",
-      "table_seats": "Seats",
-      "table_shape": "Table shape",
-      "table_x": "Position from left (%)",
-      "table_y": "Position from top (%)",
-      "table_name_required": "Put table name.",
-      "table_seats_required": "Put number of seats wey pass zero.",
-      "table_position_invalid": "Put position from 0 to 100.",
-      "table_occupied": "Comot everybody from dis table before you remove am.",
-      "unseat": "Comot di seat assignment",
-      "vendor_add": "Add vendor",
-      "vendor_details": "Vendor details",
-      "vendor_name": "Vendor name",
-      "vendor_category": "Category",
-      "vendor_status": "Status",
-      "vendor_contact_name": "Contact name",
-      "vendor_phone": "Phone number",
-      "vendor_email": "Email address",
-      "vendor_quote": "Price wey dem give (₦)",
-      "vendor_due": "Next day to pay",
-      "vendor_clear_due": "Comot date",
-      "vendor_arrival_time": "Time wey dem go land (HH:MM)",
-      "vendor_notes": "Notes if you want",
-      "vendor_rating": "Rating (1–5)",
-      "vendor_history": "Payments wey dem don record",
-      "vendor_payment_amount": "How much dem pay (₦)",
-      "vendor_remove": "Comot vendor",
-      "vendor_remove_confirm": "Make we comot {name} and di payments wey dem don record for dis event?",
-      "vendor_name_required": "Put di vendor name.",
-      "vendor_quote_invalid": "Put price from zero up, with up to two digits after di decimal point.",
-      "vendor_rating_invalid": "Put rating from 1 to 5.",
-      "vendor_option_invalid": "Choose vendor category and status.",
-      "vendor_payment_invalid": "Put amount wey pass zero and no pass wetin remain to pay.",
-      "programme_finish": "Finish programme",
-      "programme_retime": "Change programme start time",
-      "programme_actions": "Wetin you wan do for dis item",
-      "programme_title": "Item title",
-      "programme_segment": "Part of di programme",
-      "programme_start": "Start time (HH:MM)",
-      "programme_duration": "How many minutes",
-      "programme_location": "Where e go happen",
-      "programme_owner": "Who go handle am",
-      "programme_vendor": "Vendor",
-      "programme_no_vendor": "No vendor",
-      "programme_current_vendor": "Current vendor",
-      "programme_notes": "Notes",
-      "programme_remove_confirm": "Make we comot “{title}” from di programme?",
-      "programme_title_required": "Put title for dis programme item.",
-      "programme_time_invalid": "Put time for 24-hour format, like 14:30.",
-      "programme_duration_invalid": "Put whole number of minutes from zero up.",
-      "programme_status": {
-        "pending": "Never start",
-        "live": "E dey happen",
-        "done": "Don finish"
-      },
-      "programme_action": {
-        "edit": "Edit programme item",
-        "up": "Move am up",
-        "down": "Move am down",
-        "pending": "Mark am as never start",
-        "live": "Start dis item",
-        "done": "Mark am as done",
-        "remove": "Comot programme item"
-      }
-    },
-    "parts": {
-      "before": "Before",
-      "ceremony": "Ceremony",
-      "reception": "Reception",
-      "after": "After"
-    },
     "hosted_by": "Na {hosts} dey host",
     "guest_page": "Visitor page",
     "seats_confirmed": "Seats wey don confirm",
@@ -2170,28 +2173,105 @@
     "vendor_stages": {
       "enquiry": "Dem ask",
       "quoted": "Dem give price",
-      "booked": "Dem don book am",
       "paid": "Dem don pay everything",
-      "cancelled": "Dem don cancel am"
+      "cancelled": "Dem don cancel am",
+      "booked": "Dem don book am"
     },
     "vendor_categories": {
-      "venue": "Venue",
+      "other": "Other",
       "catering": "Food",
-      "decor": "Decoration",
-      "photo": "Photography",
       "music": "Music",
+      "transport": "Transport",
+      "beauty": "Beauty",
       "mc": "MC",
       "cake": "Cake",
-      "attire": "Clothes",
-      "beauty": "Beauty",
-      "transport": "Transport",
       "security": "Security",
-      "other": "Other"
+      "venue": "Venue",
+      "decor": "Decoration",
+      "attire": "Clothes",
+      "photo": "Photography"
     },
     "paid_full": "Dem don pay everything",
     "no_quote": "No price yet",
     "vendor_paid": "{amount} don go to {name}",
-    "up_next": "Next: {name}"
+    "up_next": "Next: {name}",
+    "live": {
+      "programme_status": {
+        "done": "Don finish",
+        "pending": "Never start",
+        "live": "E dey happen"
+      },
+      "programme_start": "Start time (HH:MM)",
+      "vendor_phone": "Phone number",
+      "programme_vendor": "Vendor",
+      "table_name": "Table name",
+      "vendor_remove_confirm": "Make we comot {name} and di payments wey dem don record for dis event?",
+      "vendor_email": "Email address",
+      "programme_no_vendor": "No vendor",
+      "programme_action": {
+        "pending": "Mark am as never start",
+        "done": "Mark am as done",
+        "up": "Move am up",
+        "live": "Start dis item",
+        "edit": "Edit programme item",
+        "down": "Move am down",
+        "remove": "Comot programme item"
+      },
+      "vendor_notes": "Notes if you want",
+      "table_add": "Add table",
+      "programme_owner": "Who go handle am",
+      "vendor_add": "Add vendor",
+      "table_edit": "Edit table",
+      "vendor_details": "Vendor details",
+      "table_occupied": "Comot everybody from dis table before you remove am.",
+      "vendor_payment_invalid": "Put amount wey pass zero and no pass wetin remain to pay.",
+      "vendor_name_required": "Put di vendor name.",
+      "table_x": "Position from left (%)",
+      "changed": "Dis record don change. Check di new plan before you try again.",
+      "programme_title_required": "Put title for dis programme item.",
+      "vendor_rating_invalid": "Put rating from 1 to 5.",
+      "table_seats": "Seats",
+      "vendor_rating": "Rating (1–5)",
+      "unseat": "Comot di seat assignment",
+      "table_position_invalid": "Put position from 0 to 100.",
+      "table_remove": "Comot table",
+      "programme_current_vendor": "Current vendor",
+      "vendor_clear_due": "Comot date",
+      "vendor_history": "Payments wey dem don record",
+      "programme_time_invalid": "Put time for 24-hour format, like 14:30.",
+      "programme_duration_invalid": "Put whole number of minutes from zero up.",
+      "vendor_category": "Category",
+      "vendor_name": "Vendor name",
+      "vendor_contact_name": "Contact name",
+      "table_name_required": "Put table name.",
+      "vendor_option_invalid": "Choose vendor category and status.",
+      "programme_notes": "Notes",
+      "programme_location": "Where e go happen",
+      "programme_retime": "Change programme start time",
+      "programme_remove_confirm": "Make we comot “{title}” from di programme?",
+      "programme_actions": "Wetin you wan do for dis item",
+      "vendor_payment_amount": "How much dem pay (₦)",
+      "vendor_status": "Status",
+      "vendor_quote": "Price wey dem give (₦)",
+      "programme_duration": "How many minutes",
+      "vendor_arrival_time": "Time wey dem go land (HH:MM)",
+      "programme_segment": "Part of di programme",
+      "table_remove_confirm": "Make we comot {name} from di floor plan?",
+      "table_shape": "Table shape",
+      "table_seats_required": "Put number of seats wey pass zero.",
+      "vendor_remove": "Comot vendor",
+      "programme_title": "Item title",
+      "vendor_due": "Next day to pay",
+      "table_y": "Position from top (%)",
+      "programme_finish": "Finish programme",
+      "vendor_quote_invalid": "Put price from zero up, with up to two digits after di decimal point."
+    },
+    "parts": {
+      "reception": "Reception",
+      "after": "After",
+      "before": "Before",
+      "ceremony": "Ceremony"
+    }
   },
   "committee": {
     "term_ends": "Tenure end",
@@ -2265,6 +2345,9 @@
       "pidgin": "Naija Pidgin"
     }
   },
+  "password_reset": {
+    "back_to_sign_in": "Go back to sign in"
+  },
   "calendar": {
     "kinds": {
       "task": "work"
@@ -2283,12 +2366,18 @@
     }
   },
   "admin": {
+    "edit": {
+      "last_name": "Surname",
+      "reports_to": "Dey report to",
+      "no_manager": "Dem never set am"
+    },
     "members": {
       "search": "Find name or email",
       "no_users": "No user match.",
       "filters": {
         "active": "E dey active",
         "invited": "Dem invite am",
+        "unmapped": "No map",
         "deactivated": "Dem deactivate am"
       },
       "status": {
@@ -2444,9 +2533,24 @@
       "change_status": {
         "approved": "approve"
       }
+    },
+    "members": {
+      "search": "Find people",
+      "done": "Don finish",
+      "remove_name": "Remove {name}"
     }
   },
-  "password_reset": {
-    "back_to_sign_in": "Go back to sign in"
+  "family_task": {
+    "title": "Wetin need to happen?",
+    "everyone": "Everybody",
+    "tomorrow": "Tumọ́ro"
+  },
+  "polls": {
+    "closed": "E don close",
+    "reopen": "Open am again"
+  },
+  "quick_create": {
+    "whats_the_move": "Wetin be the\nmove?",
+    "whats_the_move_for_user": "Wetin be the\nmove, {name}?"
   }
 }

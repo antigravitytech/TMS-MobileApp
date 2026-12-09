@@ -37,15 +37,7 @@ class MockSchoolRepository implements SchoolRepository {
       for (final record in space.records.where(
         (r) => r.fields['schoolAdded'] == 'true',
       ))
-        SchoolItem(
-          record.id,
-          record.group,
-          record.title,
-          record.person,
-          'school.nov27',
-          'wk',
-          done: record.status == WorkspaceStatus.done,
-        ),
+        _added(record),
     ];
     final review = space.records
         .where((r) => r.id.endsWith('fractions'))
@@ -67,6 +59,37 @@ class MockSchoolRepository implements SchoolRepository {
               .firstOrNull
               ?.title ??
           space.name,
+      members: [for (final m in household) (name: m.title, id: null)],
+    );
+  }
+
+  /// An item added in the preview, with the fields the sheet collected.
+  static SchoolItem _added(WorkspaceRecord record) {
+    final f = record.fields;
+    final due = record.date;
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final done = record.status == WorkspaceStatus.done;
+    return SchoolItem(
+      record.id,
+      record.group,
+      record.title,
+      record.person,
+      due == null ? 'school.nov27' : '',
+      switch (due) {
+        final d? when !done && d.isBefore(today) => 'od',
+        final d? when d.difference(today).inDays >= 7 => 'later',
+        _ => 'wk',
+      },
+      subject: f['subject'] ?? '',
+      note: record.notes,
+      done: done,
+      due: due,
+      keyed: due == null,
+      time: f['time'] ?? '',
+      place: f['place'] ?? '',
+      amount: num.tryParse(f['amount'] ?? ''),
+      checker: f['checker'] ?? '',
     );
   }
 
@@ -79,17 +102,23 @@ class MockSchoolRepository implements SchoolRepository {
     final saved = (await _space(workspaceId)).records
         .where((r) => r.fields['schoolId'] == item.id || r.id == item.id)
         .firstOrNull;
+    final status = done ? WorkspaceStatus.done : WorkspaceStatus.todo;
     await _store.saveRecord(
       workspaceId,
-      WorkspaceRecord(
-        id: saved?.id ?? '',
-        section: WorkspaceSection.school,
-        title: item.title,
-        points: saved?.points ?? 0,
-        person: item.child,
-        status: done ? WorkspaceStatus.done : WorkspaceStatus.todo,
-        fields: {...?(saved?.fields), 'schoolId': item.id},
-      ),
+      // Keep what the item was saved with; only its status changes.
+      saved?.copyWith(
+            status: status,
+            fields: {...saved.fields, 'schoolId': item.id},
+          ) ??
+          WorkspaceRecord(
+            id: '',
+            section: WorkspaceSection.school,
+            title: item.title,
+            points: 0,
+            person: item.child,
+            status: status,
+            fields: {'schoolId': item.id},
+          ),
     );
     return item.copyWith(done: done, check: SchoolCheck.none);
   }
@@ -135,26 +164,29 @@ class MockSchoolRepository implements SchoolRepository {
   }
 
   @override
-  Future<SchoolItem> add(
-    String workspaceId,
-    String type,
-    String title,
-    SchoolChild? child,
-  ) async {
-    final person = child?.name ?? 'Tobi';
+  Future<SchoolItem> add(String workspaceId, SchoolDraft draft) async {
+    final d = draft.normalized();
     await _store.saveRecord(
       workspaceId,
       WorkspaceRecord(
         id: '',
         section: WorkspaceSection.school,
-        title: title,
+        title: d.title,
         points: 0,
-        person: person,
-        group: type,
-        fields: {'schoolAdded': 'true'},
+        person: d.child?.name ?? '',
+        group: d.type,
+        date: d.due,
+        notes: d.note,
+        fields: {
+          'schoolAdded': 'true',
+          if (d.subject.isNotEmpty) 'subject': d.subject,
+          'time': ?d.time,
+          if (d.place.isNotEmpty) 'place': d.place,
+          if (d.amount case final amount?) 'amount': '$amount',
+          'checker': ?d.checker?.name,
+        },
       ),
     );
-    final id = (await _space(workspaceId)).records.last.id;
-    return SchoolItem(id, type, title, person, 'school.nov27', 'wk');
+    return _added((await _space(workspaceId)).records.last);
   }
 }

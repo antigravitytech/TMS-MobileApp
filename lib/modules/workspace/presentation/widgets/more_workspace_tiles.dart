@@ -32,6 +32,8 @@ class _Logo extends StatelessWidget {
 }
 
 /// Family workspace card: logo, "Family workspace" above the name, Switch.
+// Kept for the workspace switcher, which is hidden on More for now.
+// ignore: unused_element
 class _FamilyWorkspaceTile extends StatelessWidget {
   const _FamilyWorkspaceTile({
     required this.name,

@@ -11,12 +11,13 @@ import 'admin_repository.dart';
 
 part 'live_routines.dart';
 part 'live_onboarding.dart';
+part 'live_people.dart';
 
 typedef _Json = Map<String, dynamic>;
 
 /// People, roles and settings over `/workspace`, routines over `/routine`.
 class LiveAdminRepository
-    with _LiveRoutines, _LiveOnboarding
+    with _LiveRoutines, _LiveOnboarding, _LivePeople
     implements AdminRepository {
   LiveAdminRepository(this._network, {this.workspace, this.me, this.download});
 
@@ -90,7 +91,9 @@ class LiveAdminRepository
     final body = await _get<Object>('/workspace/list-members/$_ws/', {
       'page_size': 100,
     });
-    final members = _parse(() => [for (final m in _rows(body)) _member(m)]);
+    final members = await _withProfiles(
+      _parse(() => [for (final m in _rows(body)) _member(m)]),
+    );
     // Only owners and admins can read invites.
     final invites = await _network.get<Object>(
       '/workspace/list-invites/$_ws/',

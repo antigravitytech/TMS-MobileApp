@@ -9,6 +9,7 @@ import 'package:sabi_pipu_tms/modules/authentication/domain/account.dart';
 import 'package:sabi_pipu_tms/modules/home/application/live_home.dart';
 import 'package:sabi_pipu_tms/modules/teams/application/teams_controller.dart';
 import 'package:sabi_pipu_tms/modules/teams/data/teams_repository.dart';
+import 'package:sabi_pipu_tms/modules/teams/domain/team.dart';
 
 void main() {
   test('mock teams load without the network', () async {
@@ -25,6 +26,44 @@ void main() {
     final members = await c.read(teamMembersProvider(d.teams.first).future);
     expect(members.first.lead, isTrue);
     expect(members.length, d.teams.first.memberCount);
+  });
+
+  test('a new team needs a name; lanes and members are tidied', () {
+    expect(
+      () => validTeamDraft((name: ' ', lead: null, members: [], lanes: [])),
+      throwsA(TeamInputError.name),
+    );
+    const ada = (id: 'ada', name: 'Ada');
+    final draft = validTeamDraft((
+      name: ' Welfare ',
+      lead: null,
+      members: [ada, ada],
+      lanes: [' Events ', 'events', '', 'Fundraising'],
+    ));
+    expect(draft.name, 'Welfare');
+    expect(draft.members, [ada]);
+    expect(draft.lanes, ['Events', 'Fundraising']);
+  });
+
+  test('a mock team is listed and opens with its lead and lanes', () async {
+    final c = ProviderContainer.test();
+    final sub = c.listen(newTeamProvider, (_, _) {});
+    addTearDown(sub.close);
+    final made = await c.read(newTeamProvider.notifier).create((
+      name: 'Welfare',
+      lead: (id: 'ada', name: 'Ada Obi'),
+      members: [(id: 'bola', name: 'Bola Ade')],
+      lanes: ['Visits'],
+    ));
+    expect(made.name, 'Welfare');
+    final d = await c.read(teamsProvider.future);
+    final team = d.teams.firstWhere((t) => t.id == made.id);
+    expect((team.lead, team.memberCount), ('Ada Obi', 2));
+    final members = await c.read(teamMembersProvider(team).future);
+    expect(members.map((m) => (m.name, m.lead)), [
+      ('Ada Obi', true),
+      ('Bola Ade', false),
+    ]);
   });
 
   test('live teams list once; members load per opened team', () async {
@@ -73,6 +112,21 @@ void main() {
       ('Chioma Okafor', true, 1),
       ('Tunde Bakare', false, 3),
     ]);
+
+    final made = await c.read(newTeamProvider.notifier).create((
+      name: ' Welfare ',
+      lead: (id: 'chioma', name: 'Chioma Okafor'),
+      members: [(id: 'tunde', name: 'Tunde Bakare')],
+      lanes: ['Visits', 'visits'],
+    ));
+    expect(made, (id: 't2', name: 'Welfare'));
+    expect(transport.writes.single.$1, '/team/create-team/ws/');
+    expect(transport.writes.single.$2, {
+      'name': 'Welfare',
+      'lead_id': 'chioma',
+      'member_ids': ['tunde'],
+      'lanes': ['Visits'],
+    });
   });
 }
 
@@ -84,6 +138,23 @@ Map<String, dynamic> _user(String id, String first, String last) => {
 
 class _Transport implements NetworkCallsRepository {
   final reads = <String>[];
+  final writes = <(String, Object?)>[];
+
+  @override
+  Future<ApiResponse<T>> post<T>(
+    String path, {
+    Object? data,
+    Map<String, dynamic>? queryParameters,
+    bool withToken = true,
+    CancelToken? cancelToken,
+    bool logResponse = false,
+    void Function(int, int)? onSendProgress,
+    void Function(int, int)? onReceiveProgress,
+    ResponseType? responseType,
+  }) async {
+    writes.add((path, data));
+    return ApiResponse<T>.success({'id': 't2', 'name': 'Welfare'} as T);
+  }
 
   @override
   Future<ApiResponse<T>> get<T>(

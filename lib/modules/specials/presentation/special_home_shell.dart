@@ -1,10 +1,11 @@
 import 'package:easy_localization/easy_localization.dart';
 import '../../../shared/widgets/tms_chip.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../router/tms_routes.dart';
 import '../../../shared/design/design_tokens.dart';
 import '../../../shared/design/tms_icons.dart';
+import '../../notifications/presentation/widgets/live_notification_bell.dart';
 import '../../workspace/domain/local_workspace.dart';
 import '../../../shared/kit/kit.dart';
 import '../../workspace/presentation/widgets/workspace_quick_add.dart';
@@ -140,24 +141,7 @@ class SpecialHomeShell<T> extends StatelessWidget {
                       onPressed: openAccount!,
                     )
                   else
-                    Stack(
-                      clipBehavior: Clip.none,
-                      children: [
-                        KitIconButton(
-                          icon: TmsIcons.notifications,
-                          tooltip: c.tr('common.notifications'),
-                          onPressed: () => TmsRoute.notifications.open(c),
-                        ),
-                        const Positioned(
-                          right: 10,
-                          top: 10,
-                          child: CircleAvatar(
-                            radius: 4,
-                            backgroundColor: DesignColor.red,
-                          ),
-                        ),
-                      ],
-                    ),
+                    LiveNotificationBell(workspaceId: workspace.id),
                 ],
               ),
             ),
@@ -183,4 +167,16 @@ class SpecialHomeShell<T> extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Search in the header, where Family and Alumni keep it beside the bell.
+class SpecialSearchButton extends StatelessWidget {
+  const SpecialSearchButton({super.key});
+
+  @override
+  Widget build(BuildContext context) => KitIconButton(
+    icon: TmsIcons.search,
+    tooltip: context.tr('common.search'),
+    onPressed: () => TmsRoute.search.open(context),
+  );
 }

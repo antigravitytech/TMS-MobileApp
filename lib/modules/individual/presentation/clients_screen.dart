@@ -1,6 +1,6 @@
 import 'package:easy_localization/easy_localization.dart';
 import '../../../shared/widgets/tms_chip.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/config/environment.dart';
@@ -23,6 +23,7 @@ import 'widgets/client_detail_sheet.dart';
 import 'widgets/client_widgets.dart';
 import 'widgets/live_client_form.dart';
 import 'widgets/live_proposal_sheet.dart';
+import 'widgets/web_only_sheet.dart';
 import 'widgets/project_sharing_sheet.dart';
 
 /// Clients and Proposals, switched with a segment as in the prototype.
@@ -80,6 +81,11 @@ class ClientsScreen extends ConsumerWidget {
     }
 
     Future<void> edit([WorkspaceRecord? record]) async {
+      // New proposals are made on the web for now; existing ones still open.
+      if (record == null && section == WorkspaceSection.proposals) {
+        await showProposalsOnWeb(c);
+        return;
+      }
       if (live && section == WorkspaceSection.proposals) {
         await showLiveProposal(c, workspace.id, record: record);
         return;

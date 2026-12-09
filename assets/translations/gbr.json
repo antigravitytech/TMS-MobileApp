@@ -1,4 +1,11 @@
 {
+  "attendance": {
+    "settings": {
+      "tab": "Saitin",
+      "add": "Za",
+      "done": "A mi"
+    }
+  },
   "chat": {
     "send": "Na",
     "labels": {
@@ -58,10 +65,14 @@
     "team": "Kpanshi",
     "today": "Wuyi",
     "tomorrow": "Ebe",
-    "cancel": "Bwo"
+    "cancel": "Bwo",
+    "close": "Gbo"
   },
   "files": {
     "upload": "Dora"
+  },
+  "report_log": {
+    "today": "Wuyi"
   },
   "more": {
     "teams": "Kpanshi",
@@ -72,7 +83,10 @@
       "reports": "Ripoti",
       "home": "Sukwo",
       "new_task": "Tunu sho",
-      "chat": "Yeye"
+      "chat": "Yeye",
+      "approvals": "Yarda",
+      "people": "Gbagyi",
+      "tasks": "Tunu"
     }
   },
   "navigation": {
@@ -88,6 +102,16 @@
   "profile": {
     "owner": "Nyi"
   },
+  "projects": {
+    "wizard": {
+      "close": "Gbo",
+      "tasks": "Tunu",
+      "pv_tasks": "Tunu",
+      "pv_owner": "Nyi",
+      "back": "Yewu",
+      "next": "Bwo ye"
+    }
+  },
   "reports": {
     "my_team": "Kpanshi mi",
     "this_month": "Ewe wu",
@@ -98,16 +122,59 @@
     "cancel": "Bwo"
   },
   "settings": {
-    "account": "Akaunt"
+    "account": "Akaunt",
+    "security": {
+      "issue": {
+        "done": "A mi"
+      }
+    },
+    "notices": {
+      "groups": {
+        "people": "Gbagyi"
+      }
+    },
+    "alerts": {
+      "events": {
+        "notifications": "Labari"
+      }
+    }
   },
   "tasks": {
     "my_tasks": "Tunu mi"
   },
   "teams": {
     "this_week": "Sati wu",
-    "teams": "Kpanshi"
+    "teams": "Kpanshi",
+    "detail": {
+      "tabs": {
+        "tasks": "Tunu",
+        "files": "Fayil"
+      }
+    }
+  },
+  "visitors": {
+    "setup": {
+      "tabs": {
+        "settings": "Saitin"
+      },
+      "desks_title": {
+        "family": "Sukwo"
+      }
+    },
+    "checkin": {
+      "range": {
+        "today": "Wuyi",
+        "yesterday": "Ekye"
+      },
+      "download": "Sauke"
+    }
   },
   "workspaces": {
+    "vocab": {
+      "individual": {
+        "team": "Gbagyi"
+      }
+    },
     "cancel": "Bwo",
     "edit_record": "Gyara",
     "save": "Kpe",
@@ -128,6 +195,9 @@
     "confirm_when_today": "Wuyi",
     "confirm_when_tomorrow": "Ebe"
   },
+  "setup_details": {
+    "owner_badge": "Nyi"
+  },
   "workspace_quick_add": {
     "new_task": "Tunu sho"
   },
@@ -143,7 +213,8 @@
     "group_od": "Dyi shewu",
     "group_wk": "Sati wu",
     "yesterday": "Ekye",
-    "add_button": "Za"
+    "tomorrow": "Ebe",
+    "save": "Kpe"
   },
   "family_plans": {
     "cancel": "Bwo",
@@ -153,8 +224,7 @@
     "status_completed": "A mi"
   },
   "shopping": {
-    "back": "Yewu",
-    "add": "Za"
+    "back": "Yewu"
   },
   "chores": {
     "dues": {
@@ -209,6 +279,14 @@
     "reports": "Ripoti",
     "add": "Za"
   },
+  "member_picker": {
+    "done": "A mi"
+  },
+  "alumni": {
+    "live": {
+      "pledge_members": "Gbagyi kpanshi"
+    }
+  },
   "estate": {
     "days": {
       "today": "Wuyi",
@@ -260,6 +338,9 @@
     "titles": {
       "business": "Gbagyi"
     },
+    "edit": {
+      "team": "Kpanshi"
+    },
     "members": {
       "roles": {
         "owner": "Nyi",
@@ -302,30 +383,18 @@
         "notStarted": "A ka shi"
       },
       "close": "Gbo"
-    }
-  },
-  "visitors": {
-    "setup": {
-      "tabs": {
-        "settings": "Saitin"
-      },
-      "desks_title": {
-        "family": "Sukwo"
-      }
     },
-    "checkin": {
-      "range": {
-        "today": "Wuyi",
-        "yesterday": "Ekye"
-      },
-      "download": "Sauke"
+    "members": {
+      "add": "Za",
+      "add_one": "Za",
+      "done": "A mi",
+      "role": {
+        "member": "Gbagyi kpanshi"
+      }
     }
   },
-  "attendance": {
-    "settings": {
-      "tab": "Saitin",
-      "add": "Za",
-      "done": "A mi"
-    }
+  "family_task": {
+    "today": "Wuyi",
+    "tomorrow": "Ebe"
   }
 }

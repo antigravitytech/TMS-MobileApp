@@ -8,12 +8,34 @@ import 'package:sabi_pipu_tms/modules/authentication/domain/account.dart';
 import 'package:sabi_pipu_tms/modules/home/application/live_home.dart';
 import 'package:sabi_pipu_tms/modules/individual/application/gigs_controller.dart';
 import 'package:sabi_pipu_tms/modules/individual/data/gigs_repository.dart';
+import 'package:sabi_pipu_tms/modules/projects/domain/project.dart';
 
 const _draft = (
   name: 'Logo design',
   description: 'A new mark',
   milestones: ['Brief', 'Concepts', 'Final files'],
   client: 'New client',
+);
+
+final GigPlan _plan = (
+  project: NewProjectRequest(
+    name: 'Logo design',
+    description: 'Final logo pack',
+    ownerId: 'me',
+    memberIds: const ['u2'],
+    start: DateTime(2026, 12, 7),
+    target: DateTime(2026, 12, 21),
+    plan: const {
+      'tasks': [
+        {'id': 't1', 'title': 'Moodboard'},
+      ],
+    },
+    approvalPolicy: 'pm',
+  ),
+  milestones: [
+    (id: null, name: 'Concepts', due: DateTime(2026, 12, 10)),
+    (id: null, name: 'Handover', due: DateTime(2026, 12, 21)),
+  ],
 );
 
 void main() {
@@ -106,6 +128,63 @@ void main() {
       expect(transport.reads.length, 2);
     });
 
+    test(
+      'a new gig creates the project, saves its plan, then milestones',
+      () async {
+        final sub = c.listen(gigsProvider('ws'), (_, _) {});
+        addTearDown(sub.close);
+        await c.read(gigsProvider('ws').future);
+        final outcome = await c.read(gigsProvider('ws').notifier).create(_plan);
+        expect(outcome, GigOutcome.saved);
+        expect(transport.writes.map((w) => w.$1), [
+          '/project/create-project/ws/',
+          '/project/update-plan/new/',
+          '/project/create-milestone/new/',
+          '/project/create-milestone/new/',
+        ]);
+        final project = transport.writes.first.$2! as Map;
+        expect(project['approval_policy'], 'pm');
+        expect(project['owner_id'], 'me');
+        expect(project['member_ids'], ['u2']);
+        expect(project['description'], 'Final logo pack');
+        expect(
+          (project['start_date'], project['target_date']),
+          ('2026-12-07', '2026-12-21'),
+        );
+        final plan = transport.writes[1].$2! as Map;
+        expect(plan['base_version'], 1);
+        expect((plan['plan'] as Map)['project_id'], 'new');
+        expect((plan['plan'] as Map)['draft'], isFalse);
+        expect((plan['plan'] as Map)['tasks'], hasLength(1));
+        final last = transport.writes.last.$2! as Map;
+        expect(
+          (last['name'], last['due_date'], last['position']),
+          ('Handover', '2026-12-21', 1),
+        );
+        final gigs = c.read(gigsProvider('ws')).requireValue;
+        expect(gigs.first.title, 'Logo design');
+        expect(gigs.first.milestones, ['Concepts', 'Handover']);
+      },
+    );
+
+    test('a new gig whose plan fails still shows, and says so', () async {
+      transport.failPlan = true;
+      final sub = c.listen(gigsProvider('ws'), (_, _) {});
+      addTearDown(sub.close);
+      await c.read(gigsProvider('ws').future);
+      final outcome = await c.read(gigsProvider('ws').notifier).create(_plan);
+      expect(outcome, GigOutcome.planMissing);
+      // The milestones are still added, so the card can show them.
+      expect(transport.writes.where((w) => w.$1.contains('milestone')), [
+        isA<(String, Object?)>(),
+        isA<(String, Object?)>(),
+      ]);
+      expect(
+        c.read(gigsProvider('ws')).requireValue.first.title,
+        'Logo design',
+      );
+    });
+
     test('milestones can\'t be ticked by hand', () async {
       final sub = c.listen(gigsProvider('ws'), (_, _) {});
       addTearDown(sub.close);
@@ -134,7 +213,7 @@ void main() {
 class _Transport implements NetworkCallsRepository {
   final reads = <String, Map<String, dynamic>?>{};
   final writes = <(String, Object?)>[];
-  bool failWrites = false;
+  bool failWrites = false, failPlan = false;
 
   @override
   Future<ApiResponse<T>> get<T>(
@@ -185,6 +264,27 @@ class _Transport implements NetworkCallsRepository {
         ? {'id': 'new', 'name': fields['name'], 'health': 'on_track'}
         : {...fields};
     return ApiResponse<T>.success(body as T);
+  }
+
+  @override
+  Future<ApiResponse<T>> put<T>(
+    String path, {
+    Object? data,
+    Map<String, dynamic>? queryParameters,
+    bool withToken = true,
+    CancelToken? cancelToken,
+    bool logResponse = false,
+    void Function(int, int)? onSendProgress,
+    void Function(int, int)? onReceiveProgress,
+  }) async {
+    if (failWrites || failPlan) {
+      return ApiResponse<T>.error(
+        'boom',
+        failureType: NetworkFailureType.server,
+      );
+    }
+    writes.add((path, data));
+    return ApiResponse<T>.success(<String, dynamic>{} as T);
   }
 
   @override

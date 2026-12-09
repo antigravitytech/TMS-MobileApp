@@ -1,5 +1,5 @@
 import 'package:pdf/widgets.dart' show Barcode, BarcodeBar;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Paints [data] as a black QR code filling the canvas.
 class QrPainter extends CustomPainter {

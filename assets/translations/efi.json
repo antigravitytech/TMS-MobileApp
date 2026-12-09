@@ -1,4 +1,11 @@
 {
+  "attendance": {
+    "settings": {
+      "tab": "Saitin",
+      "add": "Dian",
+      "done": "Okụre"
+    }
+  },
   "chat": {
     "send": "Nọ",
     "labels": {
@@ -58,10 +65,14 @@
     "team": "Otu",
     "today": "Mfịn",
     "tomorrow": "Mkpong",
-    "cancel": "Tre"
+    "cancel": "Tre",
+    "close": "Bọp"
   },
   "files": {
     "upload": "Dọn"
+  },
+  "report_log": {
+    "today": "Mfịn"
   },
   "more": {
     "teams": "Otu",
@@ -72,7 +83,10 @@
       "reports": "Ripot",
       "home": "Ufọk",
       "new_task": "Obufa utom",
-      "chat": "Nneme"
+      "chat": "Nneme",
+      "approvals": "Unyịme",
+      "people": "Owo",
+      "tasks": "Utom"
     }
   },
   "navigation": {
@@ -88,6 +102,16 @@
   "profile": {
     "owner": "Andinyene"
   },
+  "projects": {
+    "wizard": {
+      "close": "Bọp",
+      "tasks": "Utom",
+      "pv_tasks": "Utom",
+      "pv_owner": "Andinyene",
+      "back": "Fiak",
+      "next": "Ke iso"
+    }
+  },
   "reports": {
     "my_team": "Otu mi",
     "this_month": "Ọfiọn emi",
@@ -98,16 +122,59 @@
     "cancel": "Tre"
   },
   "settings": {
-    "account": "Akaunt"
+    "account": "Akaunt",
+    "security": {
+      "issue": {
+        "done": "Okụre"
+      }
+    },
+    "notices": {
+      "groups": {
+        "people": "Owo"
+      }
+    },
+    "alerts": {
+      "events": {
+        "notifications": "Etop"
+      }
+    }
   },
   "tasks": {
     "my_tasks": "Utom mi"
   },
   "teams": {
     "this_week": "Urua emi",
-    "teams": "Otu"
+    "teams": "Otu",
+    "detail": {
+      "tabs": {
+        "tasks": "Utom",
+        "files": "Fayil"
+      }
+    }
+  },
+  "visitors": {
+    "setup": {
+      "tabs": {
+        "settings": "Saitin"
+      },
+      "desks_title": {
+        "family": "Ufọk"
+      }
+    },
+    "checkin": {
+      "range": {
+        "today": "Mfịn",
+        "yesterday": "Mkpọñ"
+      },
+      "download": "Bọ"
+    }
   },
   "workspaces": {
+    "vocab": {
+      "individual": {
+        "team": "Owo"
+      }
+    },
     "cancel": "Tre",
     "edit_record": "Nam ọfọn",
     "save": "Nịm",
@@ -128,6 +195,9 @@
     "confirm_when_today": "Mfịn",
     "confirm_when_tomorrow": "Mkpong"
   },
+  "setup_details": {
+    "owner_badge": "Andinyene"
+  },
   "workspace_quick_add": {
     "new_task": "Obufa utom"
   },
@@ -143,7 +213,8 @@
     "group_od": "Ini ama ebe",
     "group_wk": "Urua emi",
     "yesterday": "Mkpọñ",
-    "add_button": "Dian"
+    "tomorrow": "Mkpong",
+    "save": "Nịm"
   },
   "family_plans": {
     "cancel": "Tre",
@@ -153,8 +224,7 @@
     "status_completed": "Okụre"
   },
   "shopping": {
-    "back": "Fiak",
-    "add": "Dian"
+    "back": "Fiak"
   },
   "chores": {
     "dues": {
@@ -209,6 +279,14 @@
     "reports": "Ripot",
     "add": "Dian"
   },
+  "member_picker": {
+    "done": "Okụre"
+  },
+  "alumni": {
+    "live": {
+      "pledge_members": "Andibuana"
+    }
+  },
   "estate": {
     "days": {
       "today": "Mfịn",
@@ -260,6 +338,9 @@
     "titles": {
       "business": "Mbon"
     },
+    "edit": {
+      "team": "Otu"
+    },
     "members": {
       "roles": {
         "owner": "Andinyene",
@@ -302,30 +383,18 @@
         "notStarted": "Ibọrọke"
       },
       "close": "Bọp"
-    }
-  },
-  "visitors": {
-    "setup": {
-      "tabs": {
-        "settings": "Saitin"
-      },
-      "desks_title": {
-        "family": "Ufọk"
-      }
     },
-    "checkin": {
-      "range": {
-        "today": "Mfịn",
-        "yesterday": "Mkpọñ"
-      },
-      "download": "Bọ"
+    "members": {
+      "add": "Dian",
+      "add_one": "Dian",
+      "done": "Okụre",
+      "role": {
+        "member": "Andibuana"
+      }
     }
   },
-  "attendance": {
-    "settings": {
-      "tab": "Saitin",
-      "add": "Dian",
-      "done": "Okụre"
-    }
+  "family_task": {
+    "today": "Mfịn",
+    "tomorrow": "Mkpong"
   }
 }

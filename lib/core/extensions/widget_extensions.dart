@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 extension XBorder on Widget {
   ///Add a border around the widget its called on, defaults to [AppColors.kPrimary] if not color is specified

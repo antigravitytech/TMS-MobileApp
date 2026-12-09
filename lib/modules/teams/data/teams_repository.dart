@@ -5,6 +5,7 @@ import '../../../core/network/api_response.dart';
 import '../../../core/network/network_calls_repository.dart';
 import '../../authentication/domain/account.dart';
 import '../../home/application/live_home.dart';
+import '../../workspace/application/local_workspaces.dart';
 import '../../workspace/application/workspace_preview.dart';
 import '../../tasks/data/tasks_repository.dart';
 import '../../tasks/domain/task.dart';
@@ -18,6 +19,10 @@ final teamsRepositoryProvider = Provider<TeamsRepository>((ref) {
     return MockTeamsRepository(
       ref.read(workspacePreviewProvider),
       ref.read(tasksRepositoryProvider),
+      // The open preview workspace's own name, such as an alumni group.
+      workspace: ref.watch(
+        localWorkspacesProvider.select((w) => w.value?.active?.name),
+      ),
     );
   }
   return LiveTeamsRepository(
@@ -42,4 +47,7 @@ abstract class TeamsRepository {
   Future<List<TaskItem>> tasks(String teamId);
   Future<List<TeamRoutine>> routines(String teamId);
   Future<List<TeamFile>> files(String teamId);
+
+  /// Creates a team; owners and admins only. Answers with its id and name.
+  Future<({String id, String name})> create(TeamDraft draft);
 }

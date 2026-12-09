@@ -1,7 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:auto_route/auto_route.dart';
 import 'package:easy_localization/easy_localization.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -126,13 +126,9 @@ void main() {
 
     await tester.tap(find.text('More'));
     await tester.pumpAndSettle();
-    final accountLink = find.text('Account & workspaces');
-    await tester.scrollUntilVisible(
-      accountLink,
-      240,
-      scrollable: find.byType(Scrollable).first,
-    );
-    await tester.tap(accountLink);
+    // More has no Account & workspaces tile; the web design has none.
+    expect(find.text('Account & workspaces'), findsNothing);
+    router.push(NamedRoute(TmsRoute.account.name)).ignore();
     await tester.pumpAndSettle();
     expect(find.byType(AccountScreen), findsOneWidget);
     expect(find.text('Fixture Event'), findsOneWidget);

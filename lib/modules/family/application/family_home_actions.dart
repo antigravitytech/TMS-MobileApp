@@ -155,9 +155,12 @@ class FamilyHomeActions extends Notifier<bool> {
               .read(schoolRepositoryProvider)
               .add(
                 _id,
-                draft.schoolKind,
-                title,
-                person == null ? null : (name: person.title, id: user),
+                SchoolDraft(
+                  type: draft.schoolKind,
+                  title: title,
+                  child: person == null ? null : (name: person.title, id: user),
+                  due: draft.date,
+                ),
               ),
           () => ref.invalidate(schoolControllerProvider(_id)),
         );

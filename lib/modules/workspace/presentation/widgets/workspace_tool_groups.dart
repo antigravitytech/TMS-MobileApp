@@ -126,6 +126,18 @@ const _family = <(String, List<_Tool>)>[
         TmsRoute.attendance,
       ),
       (
+        'more.tools.reports',
+        TmsIcons.report,
+        DesignColor.teal,
+        TmsRoute.reports,
+      ),
+      (
+        'more.tools.performance',
+        TmsIcons.insights,
+        DesignColor.amber,
+        TmsRoute.performance,
+      ),
+      (
         'more.tools.visitors',
         TmsIcons.badge,
         DesignColor.amber,
@@ -167,98 +179,6 @@ const _family = <(String, List<_Tool>)>[
         DesignColor.amber,
         TmsRoute.kidHome,
       ),
-      (
-        'more.tools.routines',
-        TmsIcons.report,
-        DesignColor.green,
-        TmsRoute.reports,
-      ),
-      (
-        'more.tools.how_we_re_doing',
-        TmsIcons.trophy,
-        DesignColor.purple,
-        WorkspaceSection.rewards,
-      ),
-    ],
-  ),
-];
-const _individual = <(String, List<_Tool>)>[
-  (
-    'more.tools.my_business',
-    [
-      (
-        'more.tools.clients',
-        TmsIcons.people,
-        DesignColor.blue,
-        WorkspaceSection.clients,
-      ),
-      (
-        'more.tools.invoices',
-        TmsIcons.receipt,
-        DesignColor.green,
-        WorkspaceSection.invoices,
-      ),
-      (
-        'more.tools.time',
-        TmsIcons.timer,
-        DesignColor.amber,
-        WorkspaceSection.time,
-      ),
-      (
-        'more.tools.proposals',
-        TmsIcons.file,
-        DesignColor.purple,
-        WorkspaceSection.proposals,
-      ),
-      (
-        'more.tools.gigs',
-        TmsIcons.work,
-        DesignColor.teal,
-        WorkspaceSection.gigs,
-      ),
-      (
-        'more.tools.collaborators',
-        TmsIcons.groups,
-        DesignColor.rose,
-        TmsRoute.teams,
-      ),
-    ],
-  ),
-  (
-    'more.tools.my_work',
-    [
-      ('more.tools.chat', TmsIcons.chat, DesignColor.purple, TmsRoute.chat),
-      (
-        'more.tools.work_log',
-        TmsIcons.clock,
-        DesignColor.green,
-        TmsRoute.attendance,
-      ),
-      (
-        'more.tools.reports',
-        TmsIcons.report,
-        DesignColor.teal,
-        TmsRoute.reports,
-      ),
-      (
-        'more.tools.performance',
-        TmsIcons.insights,
-        DesignColor.amber,
-        TmsRoute.performance,
-      ),
-      (
-        'more.tools.calendar',
-        TmsIcons.calendar,
-        DesignColor.teal,
-        TmsRoute.calendar,
-      ),
-      (
-        'more.tools.journal',
-        TmsIcons.note,
-        DesignColor.purple,
-        TmsRoute.journal,
-      ),
-      ('more.tools.files', TmsIcons.folder, DesignColor.blue, TmsRoute.files),
     ],
   ),
 ];

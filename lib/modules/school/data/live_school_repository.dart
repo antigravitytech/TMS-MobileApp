@@ -57,11 +57,19 @@ class LiveSchoolRepository implements SchoolRepository {
               id: m['user']['id'] as String,
             ),
       ];
-      _names = {for (final c in children) c.id!: c.name};
       final head = people
           .where((m) => m['role'] == 'owner')
           .map((m) => _schoolPersonName(m['user'] as _Json))
           .firstOrNull;
+      final everyone = <SchoolChild>[
+        for (final m in people)
+          if (m['user'] is _Json)
+            (
+              name: _schoolPersonName(m['user'] as _Json),
+              id: m['user']['id'] as String,
+            ),
+      ];
+      _names = {for (final m in everyone) m.id!: m.name};
       final diary = [for (final i in _rows(accountPayload(items))) _item(i)];
       return SchoolDiary(
         items: diary,
@@ -71,6 +79,7 @@ class LiveSchoolRepository implements SchoolRepository {
         ],
         children: children,
         head: head ?? space.name,
+        members: everyone,
       );
     });
   }
@@ -108,21 +117,25 @@ class LiveSchoolRepository implements SchoolRepository {
   }) => _action(workspaceId, item, approve ? 'check' : 'redo', note);
 
   @override
-  Future<SchoolItem> add(
-    String workspaceId,
-    String type,
-    String title,
-    SchoolChild? child,
-  ) async {
+  Future<SchoolItem> add(String workspaceId, SchoolDraft draft) async {
     final space = _family(workspaceId);
+    final d = draft.normalized();
+    String? text(String value) => value.isEmpty ? null : value;
     final body = accountPayload(
       await _network.post<_Json>(
         _path('school/save-item', space),
         data: {
           'id': null,
-          'kind': kinds[type] ?? 'assignment',
-          'title': title,
-          'child_id': child?.id,
+          'kind': kinds[d.type] ?? 'assignment',
+          'title': d.title,
+          'child_id': d.child?.id,
+          'subject': text(d.subject),
+          'due': d.due?.toIso8601String().split('T').first,
+          'time': d.time,
+          'place': text(d.place),
+          'amount': d.amount,
+          'checker_id': d.checker?.id,
+          'note': text(d.note),
         },
       ),
     );
@@ -195,7 +208,25 @@ SchoolItem schoolItemFromJson(
     keyed: false,
     canMarkDone: i['can_mark_done'] as bool? ?? false,
     canCheck: i['can_check'] as bool? ?? false,
+    time: _schoolTime(i['time']),
+    place: i['place'] as String? ?? '',
+    amount: switch (i['amount']) {
+      final num n => n,
+      final String s => num.tryParse(s),
+      _ => null,
+    },
+    checker: switch (i['checker']) {
+      final _Json c => _schoolPersonName(c),
+      final String id => names[id] ?? '',
+      _ => '',
+    },
   );
+}
+
+/// `HH:mm` from the API's `HH:mm[:ss]` time, or empty.
+String _schoolTime(Object? value) {
+  if (value is! String || value.length < 5) return '';
+  return value.substring(0, 5);
 }
 
 String _schoolPersonName(_Json user) => [

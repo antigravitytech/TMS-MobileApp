@@ -1,5 +1,5 @@
 import 'package:easy_localization/easy_localization.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../shared/design/design_tokens.dart';
@@ -19,6 +19,7 @@ class SpecialNotices extends ConsumerWidget {
     this.members = 0,
     this.composer,
     this.intro = 'specials.notices_intro',
+    this.onRemove,
   });
   final String workspaceId;
 
@@ -27,6 +28,9 @@ class SpecialNotices extends ConsumerWidget {
   final int members;
   final Widget? composer;
   final String intro;
+
+  /// Removes a notice; shows a delete button on each when given.
+  final ValueChanged<WorkspaceRecord>? onRemove;
   @override
   Widget build(BuildContext c, WidgetRef ref) {
     final live = composer != null;
@@ -71,12 +75,25 @@ class SpecialNotices extends ConsumerWidget {
                           color: DesignColor.amber,
                           size: 34,
                         ),
-                        if (n.date case final date?)
-                          Text(
-                            DateFormat.MMMEd(
-                              c.locale.toString(),
-                            ).add_jm().format(date),
+                        Expanded(
+                          child: Text(
+                            switch (n.date) {
+                              final date? => DateFormat.MMMEd(
+                                c.locale.toString(),
+                              ).add_jm().format(date),
+                              null => '',
+                            },
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                             style: TextStyle(fontSize: 12, color: c.muted),
+                          ),
+                        ),
+                        if (onRemove case final remove?)
+                          IconButton(
+                            tooltip: c.tr('workspaces.remove'),
+                            visualDensity: VisualDensity.compact,
+                            icon: const Icon(TmsIcons.delete, size: 17),
+                            onPressed: () => remove(n),
                           ),
                       ],
                     ),

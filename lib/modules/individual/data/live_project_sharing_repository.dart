@@ -55,6 +55,58 @@ class LiveProjectSharingRepository implements ProjectSharingRepository {
   }
 
   @override
+  Future<List<Collaborator>> people(String workspaceId) async {
+    final body = accountPayload(
+      await _network.get<List<dynamic>>(
+        '/share/list-collaborators/${_workspace(workspaceId)}/',
+      ),
+    );
+    return _parse(
+      () => List.unmodifiable([
+        for (final person in body.cast<_Json>())
+          Collaborator(
+            email: _required(person['email']),
+            user: _user(person['user']),
+            pending: _pending(person['status']),
+            isClient: person['role'] == 'client',
+            permissions: _permissions(person['client_can']),
+            access: List.unmodifiable([
+              for (final edge
+                  in (person['access'] as List? ?? const []).cast<_Json>())
+                (
+                  entryId: _required(edge['entry_id']),
+                  item: (
+                    type: ShareTarget.values.byName(
+                      _required(edge['resource_type']),
+                    ),
+                    id: _required(edge['resource_id']),
+                    name: _required(edge['resource_name']),
+                  ),
+                  level: ShareLevel.values.byName(_required(edge['level'])),
+                ),
+            ]),
+          ),
+      ]),
+    );
+  }
+
+  @override
+  Future<List<ShareProject>> tasks(String workspaceId) async {
+    final body = accountPayload(
+      await _network.get<_Json>(
+        '/task/list-tasks/${_workspace(workspaceId)}/',
+        queryParameters: {'page_size': 50},
+      ),
+    );
+    return _parse(
+      () => List.unmodifiable([
+        for (final task in (body['items'] as List).cast<_Json>())
+          (id: _required(task['id']), name: _required(task['title'])),
+      ]),
+    );
+  }
+
+  @override
   Future<List<ShareProject>> projects(String workspaceId) async {
     final path = '/project/list-projects/${_workspace(workspaceId)}/';
     final projects = <ShareProject>[];
@@ -90,34 +142,44 @@ class LiveProjectSharingRepository implements ProjectSharingRepository {
   }
 
   @override
-  Future<ProjectAccess> access(String workspaceId, String projectId) async {
+  Future<ProjectAccess> access(
+    String workspaceId,
+    String projectId, {
+    ShareTarget type = ShareTarget.project,
+  }) async {
     _workspace(workspaceId);
     final body = accountPayload(
       await _network.get<_Json>(
-        '/share/get-access/project/${Uri.encodeComponent(projectId)}/',
+        '/share/get-access/${type.name}/${Uri.encodeComponent(projectId)}/',
       ),
     );
-    return _parse(() => _access(body, projectId));
+    return _parse(() => _access(body, projectId, type));
   }
 
   @override
   Future<ProjectAccess> update(
     String workspaceId,
     String projectId,
-    Map<String, Object?> change,
-  ) async {
+    Map<String, Object?> change, {
+    ShareTarget type = ShareTarget.project,
+  }) async {
     _workspace(workspaceId);
     final body = accountPayload(
       await _network.post<_Json>(
-        '/share/update-access/project/${Uri.encodeComponent(projectId)}/',
+        '/share/update-access/${type.name}/${Uri.encodeComponent(projectId)}/',
         data: change,
       ),
     );
-    return _parse(() => _access(body, projectId));
+    return _parse(() => _access(body, projectId, type));
   }
 
-  static ProjectAccess _access(_Json data, String projectId) {
-    if (data['resource_type'] != 'project' ||
+  static Set<ClientPermission> _permissions(Object? codes) => Set.unmodifiable([
+    for (final permission in (codes as List? ?? const []))
+      ClientPermission.values.byName(_required(permission)),
+  ]);
+
+  static ProjectAccess _access(_Json data, String projectId, ShareTarget type) {
+    if (data['resource_type'] != type.name ||
         data['resource_id'] != projectId) {
       throw const FormatException();
     }
@@ -134,11 +196,7 @@ class LiveProjectSharingRepository implements ProjectSharingRepository {
             level: ShareLevel.values.byName(_required(person['level'])),
             pending: _pending(person['status']),
             isClient: person['role'] == 'client',
-            permissions: Set.unmodifiable([
-              for (final permission
-                  in (person['client_can'] as List? ?? const []))
-                ClientPermission.values.byName(_required(permission)),
-            ]),
+            permissions: _permissions(person['client_can']),
           ),
       ]),
     );

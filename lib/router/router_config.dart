@@ -1,6 +1,6 @@
 import '../modules/visitors/presentation/public_pass_screen.dart';
 import 'package:auto_route/auto_route.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/config/environment.dart';
@@ -15,6 +15,7 @@ import '../modules/admin/presentation/routines_screen.dart';
 import '../modules/admin/presentation/workspace_settings_screen.dart';
 import '../modules/approvals/presentation/approvals_screen.dart';
 import '../modules/family_plans/presentation/new_family_plan_screen.dart';
+import '../modules/individual/presentation/new_gig_screen.dart';
 import '../modules/attendance/presentation/attendance_screen.dart';
 import '../modules/authentication/presentation/account_screen.dart';
 import '../modules/authentication/presentation/sign_in_screen.dart';
@@ -22,6 +23,7 @@ import '../modules/authentication/presentation/welcome_screen.dart';
 import '../modules/authentication/presentation/forgot_password_screen.dart';
 import '../modules/authentication/presentation/reset_password_screen.dart';
 import '../modules/birthdays/presentation/birthdays_screen.dart';
+import '../modules/individual/presentation/collaborators_screen.dart';
 import '../modules/calendar/presentation/calendar_screen.dart';
 import '../modules/chat/presentation/chat_screens.dart';
 import '../modules/files/presentation/files_screen.dart';
@@ -117,6 +119,8 @@ class AppRouter extends RootStackRouter {
                   TmsRoute.kidHome.name,
                   TmsRoute.familyTask.name,
                   TmsRoute.newFamilyPlan.name,
+                  TmsRoute.newGig.name,
+                  TmsRoute.collaborators.name,
                   TmsRoute.household.name,
                   TmsRoute.notifications.name,
                   TmsRoute.birthdays.name,
@@ -232,6 +236,8 @@ class AppRouter extends RootStackRouter {
     TmsRoute.household: HouseholdScreen(),
     TmsRoute.familyTask: FamilyTaskScreen(),
     TmsRoute.newFamilyPlan: NewFamilyPlanScreen(),
+    TmsRoute.newGig: NewGigScreen(),
+    TmsRoute.collaborators: CollaboratorsScreen(),
     TmsRoute.kidHome: KidHomeScreen(),
     TmsRoute.workspacePlan: WorkspacePlanScreen(),
     TmsRoute.calendar: CalendarScreen(),
@@ -284,6 +290,11 @@ class AppRouter extends RootStackRouter {
             ? WorkspacePlanScreen(params: data.queryParams)
             : route == TmsRoute.newFamilyPlan
             ? NewFamilyPlanScreen(
+                workspaceId: data.queryParams.optString('workspace'),
+                template: data.queryParams.optString('template'),
+              )
+            : route == TmsRoute.newGig
+            ? NewGigScreen(
                 workspaceId: data.queryParams.optString('workspace'),
                 template: data.queryParams.optString('template'),
               )

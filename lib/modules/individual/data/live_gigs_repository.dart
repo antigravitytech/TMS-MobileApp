@@ -76,19 +76,36 @@ class LiveGigsRepository implements GigsRepository {
         },
       ),
     );
-    final id = Uri.encodeComponent(project['id'] as String);
+    final (created, missing) = await _addMilestones(project['id'] as String, [
+      for (final (i, name) in draft.milestones.indexed)
+        (
+          id: null,
+          name: name,
+          due: today.add(Duration(days: gigMilestoneOffsets[i])),
+        ),
+    ]);
+    final gig = _parse(() => gigFromJson(project, created));
+    if (missing.isEmpty) return gig;
+    throw GigPartlySaved(withMissingMilestones(gig, missing));
+  }
+
+  /// Creates [milestones] on a new project in order. After one fails, the
+  /// rest are kept to add later.
+  Future<(List<_Json>, List<GigMilestone>)> _addMilestones(
+    String projectId,
+    List<GigMilestone> milestones,
+  ) async {
+    final id = Uri.encodeComponent(projectId);
     final created = <_Json>[];
     final missing = <GigMilestone>[];
-    for (final (i, name) in draft.milestones.indexed) {
-      final due = today.add(Duration(days: gigMilestoneOffsets[i]));
-      // After one fails, the rest are kept to add later, in order.
+    for (final (i, m) in milestones.indexed) {
       if (missing.isEmpty) {
         try {
           created.add(
             accountPayload(
               await _network.post<_Json>(
                 '/project/create-milestone/$id/',
-                data: {'name': name, 'due_date': _day(due), 'position': i},
+                data: {'name': m.name, 'due_date': _day(m.due), 'position': i},
               ),
             ),
           );
@@ -97,11 +114,42 @@ class LiveGigsRepository implements GigsRepository {
           if (error.type == NetworkFailureType.unauthorized) rethrow;
         }
       }
-      missing.add((id: null, name: name, due: due));
+      missing.add(m);
     }
+    return (created, missing);
+  }
+
+  /// Creates the project, saves its plan as the web does, then adds the
+  /// milestones the gig card reads.
+  @override
+  Future<WorkspaceRecord> create(String workspaceId, GigPlan plan) async {
+    final ws = _ws(workspaceId);
+    final project = accountPayload(
+      await _network.post<_Json>(
+        '/project/create-project/$ws/',
+        data: newProjectJson(plan.project),
+      ),
+    );
+    final projectId = _parse(() => project['id'] as String);
+    var planSaved = true;
+    try {
+      accountPayload(
+        await _network.put<_Json>(
+          '/project/update-plan/${Uri.encodeComponent(projectId)}/',
+          data: newPlanJson(plan.project, projectId),
+        ),
+      );
+    } on AccountFailure catch (error) {
+      if (error.type == NetworkFailureType.unauthorized) rethrow;
+      planSaved = false;
+    }
+    final (created, missing) = await _addMilestones(projectId, plan.milestones);
     final gig = _parse(() => gigFromJson(project, created));
-    if (missing.isEmpty) return gig;
-    throw GigPartlySaved(withMissingMilestones(gig, missing));
+    if (planSaved && missing.isEmpty) return gig;
+    throw GigPartlySaved(
+      withMissingMilestones(gig, missing),
+      planSaved: planSaved,
+    );
   }
 
   @override

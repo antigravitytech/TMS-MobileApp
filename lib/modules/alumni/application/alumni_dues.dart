@@ -5,22 +5,9 @@ import '../../authentication/application/account_session.dart';
 import '../../authentication/domain/account.dart';
 import '../../home/application/live_home.dart';
 import '../../workspace/domain/local_workspace.dart';
-import '../../workspace/domain/workspace_amount.dart';
 import '../../workspace/domain/workspace_kind.dart';
 import '../data/alumni_dues_repository.dart';
 import '../domain/alumni_board.dart';
-
-enum AlumniDuesInputError implements Exception {
-  name,
-  amount,
-  changed,
-  notice,
-  question,
-  options,
-  existingPoll,
-  committee,
-  classmate,
-}
 
 typedef AlumniDuesState = ({AlumniDuesSnapshot snapshot, bool saving});
 
@@ -53,12 +40,31 @@ class AlumniDuesController extends AsyncNotifier<AlumniDuesState> {
     return (snapshot: snapshot, saving: false);
   }
 
-  Future<void> add(String name, String amount) async {
-    final member = name.trim();
-    if (member.isEmpty) throw AlumniDuesInputError.name;
-    final kobo = parseWorkspaceAmount(amount);
-    if (kobo == null || kobo <= 0) throw AlumniDuesInputError.amount;
-    await _write((repo) => repo.add(workspaceId, member, kobo));
+  /// Adds [pledge] for each of [members], one row each, as the web does.
+  Future<void> add(List<AlumniMember> members, AlumniPledge pledge) async {
+    if (members.isEmpty) throw AlumniDuesInputError.members;
+    await _write((repo) async {
+      AlumniDuesSnapshot? last;
+      for (final member in {for (final m in members) m.id: m}.values) {
+        last = await repo.add(workspaceId, member, pledge);
+      }
+      return last!;
+    }, reconcileOnFailure: members.length > 1);
+  }
+
+  /// Reads the "Add pledge" form, members first as they come first on it.
+  Future<void> addPledge(
+    List<AlumniMember> members, {
+    required String amount,
+    required String paid,
+    DateTime? due,
+    String note = '',
+  }) async {
+    if (members.isEmpty) throw AlumniDuesInputError.members;
+    await add(
+      members,
+      parseAlumniPledge(amount: amount, paid: paid, due: due, note: note),
+    );
   }
 
   Future<void> pay(WorkspaceRecord quote, int kobo) =>
@@ -78,59 +84,52 @@ class AlumniDuesController extends AsyncNotifier<AlumniDuesState> {
     await _write((repo) => repo.postNotice(workspaceId, text));
   }
 
-  /// Starts the class poll. [optionLines] holds one option per line; the
-  /// API takes them comma-separated, so options may not contain commas.
-  Future<void> createPoll(String input, String optionLines) async {
-    final question = input.trim();
-    if (question.isEmpty) throw AlumniDuesInputError.question;
-    final options = [
-      for (final line in optionLines.split('\n'))
-        if (line.trim().isNotEmpty) line.trim(),
-    ];
-    final distinct = {for (final option in options) option.toLowerCase()};
-    if (options.length < 2 ||
-        options.length > 8 ||
-        distinct.length != options.length ||
-        options.any((option) => option.contains(','))) {
-      throw AlumniDuesInputError.options;
-    }
+  Future<void> removeNotice(WorkspaceRecord notice) =>
+      _withLatest((repo, latest) {
+        final row = latest.workspace
+            .items(WorkspaceSection.notices)
+            .where((r) => r.id == notice.id)
+            .firstOrNull;
+        if (row == null) throw AlumniDuesInputError.changed;
+        return repo.removeNotice(workspaceId, notice.id);
+      });
+
+  /// Adds a committee with its [lead] and [members]. If the server keeps
+  /// only the name, the lead and members are set on the new column.
+  Future<void> addCommittee(
+    String input, {
+    String? lead,
+    List<String> members = const [],
+  }) async {
+    final name = input.trim();
+    if (name.isEmpty) throw AlumniDuesInputError.committee;
+    final ids = {?lead, ...members}.toList();
     await _write((repo) async {
-      final latest = await guardSession(ref, () => repo.load(workspaceId));
-      if (!ref.mounted ||
-          ref.read(activeLiveWorkspaceProvider)?.id != workspaceId) {
-        throw const AccountFailure(NetworkFailureType.cancelled);
-      }
-      // The failure reload then shows the poll someone else started.
-      if (latest.workspace.items(WorkspaceSection.poll).isNotEmpty) {
-        throw AlumniDuesInputError.existingPoll;
-      }
-      return repo.createPoll(workspaceId, question, options);
+      final added = await repo.addCommittee(
+        workspaceId,
+        name,
+        lead: lead,
+        members: ids,
+      );
+      final column = added.committees.where((c) => c.name == name).lastOrNull;
+      if (column == null || ids.isEmpty) return added;
+      final kept =
+          (lead == null || column.lead == lead) &&
+          ids.every(column.memberIds.contains);
+      return kept
+          ? added
+          : repo.setCommitteeMembers(workspaceId, column.id, lead, ids);
     }, reconcileOnFailure: true);
   }
 
-  /// Casts or changes the caller's vote on [poll], if it is still current.
-  Future<void> vote(WorkspaceRecord poll, int option) => _write((repo) async {
-    final current = state.requireValue.snapshot;
-    final live = current.workspace
-        .items(WorkspaceSection.poll)
-        .where((row) => row.id == poll.id)
-        .firstOrNull;
-    if (live == null ||
-        live.title != poll.title ||
-        option < 0 ||
-        option >= live.options.length ||
-        option >= poll.options.length ||
-        live.options[option] != poll.options[option]) {
-      throw const AccountFailure(NetworkFailureType.conflict);
-    }
-    if (live.vote == option) return current;
-    return repo.vote(workspaceId, option);
-  });
-
-  Future<void> addCommittee(String input) async {
-    final name = input.trim();
-    if (name.isEmpty) throw AlumniDuesInputError.committee;
-    await _write((repo) => repo.addCommittee(workspaceId, name));
+  /// Adds a to-do card to [committee].
+  Future<void> addTodo(AlumniCommittee committee, String input) async {
+    final title = input.trim();
+    if (title.isEmpty) throw AlumniDuesInputError.todo;
+    await _withLatest((repo, latest) {
+      final column = _column(latest, committee);
+      return repo.addTodo(workspaceId, column.name, title);
+    });
   }
 
   /// Replaces [committee]'s lead and members; [lead] must be a member.
@@ -164,12 +163,6 @@ class AlumniDuesController extends AsyncNotifier<AlumniDuesState> {
         _column(latest, committee);
         return repo.removeCommittee(workspaceId, committee.id);
       });
-
-  Future<void> addClassmate(String input) async {
-    final name = input.trim();
-    if (name.isEmpty) throw AlumniDuesInputError.classmate;
-    await _write((repo) => repo.addClassmate(workspaceId, name));
-  }
 
   Future<void> setActivity(
     WorkspaceRecord classmate,

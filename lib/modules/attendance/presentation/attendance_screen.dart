@@ -1,6 +1,7 @@
 import 'package:easy_localization/easy_localization.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../workspace/presentation/widgets/workspace_vocab.dart';
 import 'package:flutter_riverpod/misc.dart' show ProviderOrFamily;
 
 import '../../../shared/design/design_tokens.dart';
@@ -100,8 +101,12 @@ class _AttendanceScreenState extends ConsumerState<AttendanceScreen> {
         ref.watch(activeWorkspaceKindProvider) == WorkspaceKind.family;
     if (!admin && tab == 3) tab = 0;
     return DesignPage(
-      title: context.tr(
-        family ? 'attendance.family.title' : 'common.attendance',
+      // Each kind names attendance in its own words ("Meeting attendance").
+      title: workspaceWord(
+        context,
+        ref.watch(activeWorkspaceKindProvider),
+        WorkspaceWord.attendance,
+        'common.attendance',
       ),
       leading: const SizedBox.shrink(),
       actions: [

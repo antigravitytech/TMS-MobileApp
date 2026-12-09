@@ -7,8 +7,13 @@ import 'package:sabi_pipu_tms/core/network/network_calls_repository.dart';
 import 'package:sabi_pipu_tms/modules/authentication/application/account_session.dart';
 import 'package:sabi_pipu_tms/modules/authentication/domain/account.dart';
 import 'package:sabi_pipu_tms/modules/home/application/live_home.dart';
+import 'package:sabi_pipu_tms/modules/individual/domain/project_sharing.dart';
 
-const sharingKey = (workspaceId: 'solo', projectId: 'project-1');
+const sharingKey = (
+  workspaceId: 'solo',
+  projectId: 'project-1',
+  type: ShareTarget.project,
+);
 const sharingUser = 'user-client';
 
 ProviderContainer sharingContainer(SharingTransport transport) {
@@ -66,10 +71,14 @@ class SharingTransport implements NetworkCallsRepository {
     'last_name': 'Client',
   };
 
-  Map<String, Object?> access() => {
-    'resource_type': 'project',
-    'resource_id': malformedAccess ? 'other-project' : 'project-1',
-    'resource_name': 'Website',
+  Map<String, Object?> access({bool task = false}) => {
+    'resource_type': task ? 'task' : 'project',
+    'resource_id': malformedAccess
+        ? 'other-project'
+        : task
+        ? 'task-1'
+        : 'project-1',
+    'resource_name': task ? 'Logo draft' : 'Website',
     'owner': {'id': owner},
     'link_level': linkLevel,
     'people': entries,
@@ -81,6 +90,7 @@ class SharingTransport implements NetworkCallsRepository {
         ...entry,
         'access': [
           {
+            'entry_id': entry['id'],
             'resource_type': 'project',
             'resource_id': 'project-1',
             'resource_name': 'Website',
@@ -176,7 +186,8 @@ class SharingTransport implements NetworkCallsRepository {
             as T,
       );
     }
-    expect(path, '/share/update-access/project/project-1/');
+    final task = path == '/share/update-access/task/task-1/';
+    if (!task) expect(path, '/share/update-access/project/project-1/');
     final change = data as Map<String, Object?>;
     final entry = entries
         .where((p) => p['id'] == change['entry_id'])
@@ -184,8 +195,8 @@ class SharingTransport implements NetworkCallsRepository {
     switch (change['action']) {
       case 'invite':
         entries.add({
-          'id': 'entry-2',
-          'email': (change['emails'] as List).single,
+          'id': 'entry-${entries.length + 1}',
+          'email': (change['emails'] as List).first,
           'user': null,
           'status': 'pending',
           'role': change['role'],
@@ -205,7 +216,7 @@ class SharingTransport implements NetworkCallsRepository {
       default:
         fail('Unexpected sharing action');
     }
-    return ApiResponse<T>.success(access() as T);
+    return ApiResponse<T>.success(access(task: task) as T);
   }
 
   @override

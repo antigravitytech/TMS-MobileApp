@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:easy_localization/easy_localization.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../shared/design/design_tokens.dart';
@@ -264,11 +264,13 @@ class TimeClientBar extends StatelessWidget {
             color: const Color(0xff2bb3a3),
           ),
         ),
-        SizedBox(
-          width: 40,
+        ConstrainedBox(
+          constraints: const BoxConstraints(minWidth: 40),
           child: Text(
             timeHours(c, minutes),
             textAlign: TextAlign.end,
+            maxLines: 1,
+            softWrap: false,
             style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700),
           ),
         ),

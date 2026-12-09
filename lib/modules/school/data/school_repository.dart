@@ -8,7 +8,10 @@ import '../../home/application/live_home.dart';
 import '../../workspace/application/local_workspaces.dart';
 import '../../workspace/domain/local_workspace.dart';
 import '../../workspace/domain/workspace_kind.dart';
+import '../domain/school_draft.dart';
 import 'school_items.dart';
+
+export '../domain/school_draft.dart';
 
 part 'live_school_repository.dart';
 part 'mock_school_repository.dart';
@@ -28,9 +31,6 @@ final schoolRepositoryProvider = Provider<SchoolRepository>((ref) {
   );
 });
 
-/// A child the diary can be filtered by and items assigned to.
-typedef SchoolChild = ({String name, String? id});
-
 /// The school diary: items, work waiting for a parent's check, the
 /// children, and who heads the house.
 class SchoolDiary {
@@ -39,6 +39,7 @@ class SchoolDiary {
     required this.children,
     this.checks = const [],
     this.head = '',
+    this.members = const [],
   });
   final List<SchoolItem> items;
 
@@ -48,6 +49,9 @@ class SchoolDiary {
 
   /// Whose initials stand for "Everyone".
   final String head;
+
+  /// Everyone in the family, for "Who checks it?".
+  final List<SchoolChild> members;
 
   /// [item] as saved: replaced in place, or added first. It leaves the
   /// checks once it's no longer waiting for one.
@@ -68,6 +72,7 @@ class SchoolDiary {
       ],
       children: children,
       head: head,
+      members: members,
     );
   }
 }
@@ -86,11 +91,6 @@ abstract interface class SchoolRepository {
     String note = '',
   });
 
-  /// Adds an item of [type] for [child] (null for the whole family).
-  Future<SchoolItem> add(
-    String workspaceId,
-    String type,
-    String title,
-    SchoolChild? child,
-  );
+  /// Saves a new item from the Add to school form.
+  Future<SchoolItem> add(String workspaceId, SchoolDraft draft);
 }

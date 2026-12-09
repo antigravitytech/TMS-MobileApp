@@ -2,6 +2,13 @@
   "approvals": {
     "just_now": "jooni jooni"
   },
+  "attendance": {
+    "settings": {
+      "tab": "Teelte",
+      "add": "Ɓeydu",
+      "done": "Gasii"
+    }
+  },
   "chat": {
     "send": "Neldu",
     "labels": {
@@ -61,10 +68,14 @@
     "team": "Fedde",
     "today": "Hannde",
     "tomorrow": "Jaŋngo",
-    "cancel": "Haaytu"
+    "cancel": "Haaytu",
+    "close": "Uddu"
   },
   "files": {
     "upload": "Yollu"
+  },
+  "report_log": {
+    "today": "Hannde"
   },
   "home": {
     "live_modules": {
@@ -80,7 +91,10 @@
       "reports": "Rapooruuji",
       "home": "Galle",
       "new_task": "Golle keso",
-      "chat": "Haala"
+      "chat": "Haala",
+      "approvals": "Jaɓɓi",
+      "people": "Yimɓe",
+      "tasks": "Golle"
     }
   },
   "navigation": {
@@ -98,6 +112,16 @@
     "owner": "Jom",
     "admin": "Hooreejo"
   },
+  "projects": {
+    "wizard": {
+      "close": "Uddu",
+      "tasks": "Golle",
+      "pv_tasks": "Golle",
+      "pv_owner": "Jom",
+      "back": "Rutto",
+      "next": "Ɗo yaha"
+    }
+  },
   "reports": {
     "my_team": "Fedde am",
     "this_month": "Lewru ndee",
@@ -108,7 +132,22 @@
     "cancel": "Haaytu"
   },
   "settings": {
-    "account": "Konte"
+    "account": "Konte",
+    "security": {
+      "issue": {
+        "done": "Gasii"
+      }
+    },
+    "notices": {
+      "groups": {
+        "people": "Yimɓe"
+      }
+    },
+    "alerts": {
+      "events": {
+        "notifications": "Kabaruuji"
+      }
+    }
   },
   "tasks": {
     "just_now": "jooni jooni",
@@ -116,9 +155,37 @@
   },
   "teams": {
     "this_week": "Yontere ndee",
-    "teams": "Fedde"
+    "teams": "Fedde",
+    "detail": {
+      "tabs": {
+        "tasks": "Golle",
+        "files": "Fiilde"
+      }
+    }
+  },
+  "visitors": {
+    "setup": {
+      "tabs": {
+        "settings": "Teelte"
+      },
+      "desks_title": {
+        "family": "Galle"
+      }
+    },
+    "checkin": {
+      "range": {
+        "today": "Hannde",
+        "yesterday": "Haŋki"
+      },
+      "download": "Aawto"
+    }
   },
   "workspaces": {
+    "vocab": {
+      "individual": {
+        "team": "Yimɓe"
+      }
+    },
     "cancel": "Haaytu",
     "edit_record": "Wayliu",
     "save": "Danndu",
@@ -142,6 +209,9 @@
   "studio": {
     "admin": "Hooreejo"
   },
+  "setup_details": {
+    "owner_badge": "Jom"
+  },
   "workspace_quick_add": {
     "new_task": "Golle keso"
   },
@@ -157,7 +227,8 @@
     "group_od": "Sahaa ɓennii",
     "group_wk": "Yontere ndee",
     "yesterday": "Haŋki",
-    "add_button": "Ɓeydu"
+    "tomorrow": "Jaŋngo",
+    "save": "Danndu"
   },
   "family_plans": {
     "cancel": "Haaytu",
@@ -167,8 +238,7 @@
     "status_completed": "Gasii"
   },
   "shopping": {
-    "back": "Rutto",
-    "add": "Ɓeydu"
+    "back": "Rutto"
   },
   "chores": {
     "dues": {
@@ -223,6 +293,14 @@
     "reports": "Rapooruuji",
     "add": "Ɓeydu"
   },
+  "member_picker": {
+    "done": "Gasii"
+  },
+  "alumni": {
+    "live": {
+      "pledge_members": "Tergal"
+    }
+  },
   "estate": {
     "days": {
       "today": "Hannde",
@@ -274,6 +352,9 @@
     "titles": {
       "business": "Huutortooɓe"
     },
+    "edit": {
+      "team": "Fedde"
+    },
     "members": {
       "roles": {
         "owner": "Jom",
@@ -317,30 +398,18 @@
         "notStarted": "Fuɗɗaaki"
       },
       "close": "Uddu"
-    }
-  },
-  "visitors": {
-    "setup": {
-      "tabs": {
-        "settings": "Teelte"
-      },
-      "desks_title": {
-        "family": "Galle"
-      }
     },
-    "checkin": {
-      "range": {
-        "today": "Hannde",
-        "yesterday": "Haŋki"
-      },
-      "download": "Aawto"
+    "members": {
+      "add": "Ɓeydu",
+      "add_one": "Ɓeydu",
+      "done": "Gasii",
+      "role": {
+        "member": "Tergal"
+      }
     }
   },
-  "attendance": {
-    "settings": {
-      "tab": "Teelte",
-      "add": "Ɓeydu",
-      "done": "Gasii"
-    }
+  "family_task": {
+    "today": "Hannde",
+    "tomorrow": "Jaŋngo"
   }
 }

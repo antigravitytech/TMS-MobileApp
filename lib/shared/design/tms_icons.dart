@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -67,6 +67,7 @@ abstract final class TmsIcons {
   static const chevronNext = Iconsax.arrow_right_3_copy;
   static const chevronUp = Iconsax.arrow_up_2_copy;
   static const circle = Iconsax.record_copy;
+  static const square = Iconsax.stop_copy;
   static const city = Iconsax.buildings_2_copy;
   static const clock = Iconsax.clock_copy;
   static const alarm = Iconsax.alarm_copy;
@@ -101,10 +102,12 @@ abstract final class TmsIcons {
   static const locate = Iconsax.gps_copy;
   static const location = Iconsax.location_copy;
   static const lock = Iconsax.lock_1_copy;
+  static const lockOpen = Iconsax.unlock_copy;
   static const key = Iconsax.key_copy;
   static const info = Iconsax.info_circle_copy;
   static const volume = Iconsax.volume_high_copy;
   static const volumeOff = Iconsax.volume_slash_copy;
+  static const volumeLow = Iconsax.volume_low_copy;
   static const playOutline = Iconsax.play_copy;
   static const blocked = Iconsax.forbidden_2_copy;
   // Iconsax has no vibration glyph.

@@ -1,0 +1,281 @@
+import 'package:auto_route/auto_route.dart';
+import 'package:easy_localization/easy_localization.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../router/tms_routes.dart';
+import '../../../shared/design/design_tokens.dart';
+import '../../../shared/design/design_widgets.dart';
+import '../../../shared/design/tms_icons.dart';
+import '../../../shared/widgets/tms_button.dart';
+import '../../../shared/widgets/tms_chip.dart';
+import '../../../shared/widgets/tms_form_section.dart';
+import '../../../shared/widgets/tms_member_picker.dart';
+import '../../../shared/widgets/tms_picker_box.dart';
+import '../../../shared/widgets/tms_text_field.dart';
+import '../../admin/application/admin_controller.dart';
+import '../../admin/presentation/widgets/invite_sheet.dart';
+import '../../projects/application/new_project_controller.dart';
+import '../../projects/domain/project_templates.dart';
+import '../../projects/presentation/widgets/new_project_template_card.dart';
+import '../../tasks/application/individual_task_extras.dart';
+import '../application/gigs_controller.dart';
+import '../application/new_gig.dart';
+import 'widgets/gig_edit_sheet.dart' show gigOutcomeText;
+
+part 'widgets/new_gig_stages.dart';
+
+/// Opens New gig for [workspaceId], starting from [template] when given.
+void openNewGig(BuildContext context, String workspaceId, {String? template}) =>
+    context.router.pushPath(
+      Uri(
+        path: TmsRoute.newGig.path,
+        queryParameters: {'workspace': workspaceId, 'template': ?template},
+      ).toString(),
+    );
+
+/// The web's New gig form, full screen: a gig template or blank, the name
+/// and what will be delivered, start and end dates, the people on it, and
+/// stages of tasks. Creating it adds the gig to the top of Gigs.
+class NewGigScreen extends ConsumerStatefulWidget {
+  const NewGigScreen({super.key, this.workspaceId, this.template});
+
+  /// The Individual workspace; the active one when null.
+  final String? workspaceId;
+
+  /// The gig template key to start from; blank when null.
+  final String? template;
+
+  @override
+  ConsumerState<NewGigScreen> createState() => _NewGigScreenState();
+}
+
+class _NewGigScreenState extends ConsumerState<NewGigScreen> {
+  final _name = TextEditingController();
+  final _outcome = TextEditingController();
+  late final String _id =
+      widget.workspaceId ?? ref.read(activeWorkspaceIdProvider) ?? '';
+
+  NewGigController get _form => ref.read(newGigProvider(_id).notifier);
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _pick(widget.template);
+    });
+  }
+
+  @override
+  void dispose() {
+    _name.dispose();
+    _outcome.dispose();
+    super.dispose();
+  }
+
+  String _stageName(int n) =>
+      context.tr('individual.new_gig.stage_name', namedArgs: {'n': '$n'});
+
+  void _pick(String? key) {
+    final text = key == null
+        ? null
+        : (
+            name: context.tr('projects.templates.$key.name'),
+            purpose: context.tr('projects.templates.$key.purpose'),
+          );
+    _form.pick(key, text, _stageName(1));
+    for (final (field, value) in [
+      (_name, text?.name ?? ''),
+      (_outcome, text?.purpose ?? ''),
+    ]) {
+      field.value = TextEditingValue(
+        text: value,
+        selection: TextSelection.collapsed(offset: value.length),
+      );
+    }
+  }
+
+  Future<void> _pickDate(DateTime current, ValueChanged<DateTime> set) async {
+    final now = DateTime.now();
+    final chosen = await showDatePicker(
+      context: context,
+      initialDate: current,
+      firstDate: DateTime(now.year - 1),
+      lastDate: DateTime(now.year + 5),
+      switchToInputEntryModeIcon: const Icon(TmsIcons.keyboard),
+      switchToCalendarEntryModeIcon: const Icon(TmsIcons.calendar),
+    );
+    if (mounted && chosen != null) set(chosen);
+  }
+
+  Future<void> _invite() async {
+    await showInviteSheet(context);
+    if (mounted) ref.invalidate(projectPeopleProvider);
+  }
+
+  Future<void> _create() async {
+    FocusScope.of(context).unfocus();
+    final state = ref.read(newGigProvider(_id));
+    final name = state.name.trim();
+    final template = state.template;
+    final outcome = await _form.create(
+      stageName: _stageName,
+      templateName: template == null
+          ? ''
+          : context.tr('projects.templates.$template.name'),
+    );
+    if (!mounted) return;
+    designToast(context, switch (outcome) {
+      GigOutcome.saved => context.tr(
+        'individual.new_gig.created',
+        namedArgs: {'name': name},
+      ),
+      GigOutcome.partial => context.tr('individual.gig.started_partly'),
+      _ => gigOutcomeText(context, outcome),
+    });
+    if (outcome != GigOutcome.failed && outcome != GigOutcome.invalid) {
+      context.router.maybePop();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final state = ref.watch(newGigProvider(_id));
+    final form = _form;
+    final day = DateFormat.yMMMd(context.locale.toLanguageTag());
+    final people = ref.watch(projectPeopleProvider);
+    final me = form.me;
+    return DesignPage(
+      title: context.tr('individual.new_gig.title'),
+      headerTop: 12,
+      gap: DesignSpace.section,
+      leading: DesignIcon(
+        icon: TmsIcons.close,
+        label: context.tr('common.back'),
+        onPressed: () => context.router.maybePop(),
+      ),
+      footer: Row(
+        spacing: 10,
+        children: [
+          Expanded(
+            child: TmsButton(
+              label: context.tr('workspaces.cancel'),
+              outlined: true,
+              onPressed: () => context.router.maybePop(),
+            ),
+          ),
+          Expanded(
+            flex: 2,
+            child: TmsButton(
+              label: context.tr(
+                state.taskCount == 0
+                    ? 'individual.new_gig.need_tasks'
+                    : 'individual.new_gig.create',
+              ),
+              busy: state.busy,
+              busyLabel: context.tr('individual.new_gig.creating'),
+              onPressed: state.ready ? _create : null,
+            ),
+          ),
+        ],
+      ),
+      children: [
+        TmsFormSection(
+          label: context.tr('individual.new_gig.template'),
+          child: Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final t in [...gigTemplates, null])
+                TmsChip(
+                  label: t == null
+                      ? context.tr('individual.new_gig.blank')
+                      : context.tr('projects.templates.${t.key}.name'),
+                  icon: t == null ? TmsIcons.file : templateIcon(t.icon),
+                  selected: state.template == t?.key,
+                  onTap: () => _pick(t?.key),
+                ),
+            ],
+          ),
+        ),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: DesignSpace.label,
+          children: [
+            TmsTextField(
+              label: context.tr('individual.new_gig.name'),
+              hideLabel: true,
+              controller: _name,
+              hint: context.tr('individual.new_gig.name'),
+              textInputAction: TextInputAction.next,
+              onChanged: form.setName,
+            ),
+            TmsTextField(
+              label: context.tr('individual.new_gig.brief'),
+              hideLabel: true,
+              controller: _outcome,
+              hint: context.tr('individual.new_gig.outcome_hint'),
+              minLines: 2,
+              maxLines: 4,
+              onChanged: form.setOutcome,
+            ),
+          ],
+        ),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: DesignSpace.label,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: DesignSpace.item,
+              children: [
+                for (final (label, date, set) in [
+                  ('individual.new_gig.start', state.start, form.setStart),
+                  ('individual.new_gig.end', state.end, form.setEnd),
+                ])
+                  Expanded(
+                    child: TmsFormSection(
+                      label: context.tr(label),
+                      child: TmsPickerBox(
+                        icon: TmsIcons.calendar,
+                        text: day.format(date),
+                        onTap: () => _pickDate(date, set),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+            if (state.badDates)
+              Semantics(
+                liveRegion: true,
+                child: Text(
+                  context.tr('individual.new_gig.bad_dates'),
+                  style: const TextStyle(fontSize: 12, color: DesignColor.rose),
+                ),
+              ),
+          ],
+        ),
+        TmsFormSection(
+          label: context.tr('individual.new_gig.people'),
+          helper: context.tr('individual.new_gig.people_hint'),
+          child: switch (people) {
+            AsyncValue(value: final list?) => TmsMemberPicker(
+              title: context.tr('individual.new_gig.people'),
+              placeholder: context.tr('individual.new_gig.people_hint_short'),
+              people: list,
+              selected: state.people,
+              meId: me,
+              onChanged: form.setPeople,
+              onInvite: ref.watch(canManageWorkspaceProvider) ? _invite : null,
+            ),
+            AsyncValue(hasError: true) => DesignLabel(
+              context.tr('projects.wizard.people_failed'),
+            ),
+            _ => const LinearProgressIndicator(),
+          },
+        ),
+        _GigStages(state: state, form: form, stageName: _stageName),
+      ],
+    );
+  }
+}

@@ -1,11 +1,10 @@
 import 'package:easy_localization/easy_localization.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../router/tms_routes.dart';
 import '../../../shared/design/design_tokens.dart';
 import '../../../shared/design/design_widgets.dart';
 import '../../../shared/design/tms_icons.dart';
-import '../../../shared/kit/kit.dart';
 import '../../alumni/domain/alumni_board.dart';
 import '../../alumni/application/alumni_controller.dart';
 import '../../alumni/data/alumni_dues_repository.dart';
@@ -108,21 +107,16 @@ class _LiveSpaceDashboardState extends State<LiveSpaceDashboard> {
               context.locale.toString(),
             ).format(DateTime.now())
           : null,
-      profileAction: individual
-          ? IndividualProfileButton(
-              '${widget.account.firstName} ${widget.account.lastName}',
-            )
-          // Family opens the profile from its name, so search takes this spot.
-          : family
-          ? KitIconButton(
-              icon: TmsIcons.search,
-              tooltip: context.tr('common.search'),
-              onPressed: () => TmsRoute.search.open(context),
-            )
+      // Individual, Family and Alumni open the profile from the logo and
+      // name, so search takes the profile's spot.
+      profileAction: individual || family || alumni
+          ? const SpecialSearchButton()
           : null,
-      onIdentityTap: family ? () => TmsRoute.profile.open(context) : null,
+      onIdentityTap: individual || family || alumni
+          ? () => TmsRoute.profile.open(context)
+          : null,
       openAccount: individual ? null : () => TmsRoute.profile.open(context),
-      navigation: individual || family
+      navigation: individual || family || alumni
           ? WorkspaceNavigation(kind: workspace.kind, active: TmsRoute.home)
           : null,
       quickAdd: individual

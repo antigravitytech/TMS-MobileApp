@@ -1,9 +1,7 @@
 import 'package:easy_localization/easy_localization.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
-import '../../../../router/tms_routes.dart';
 import '../../../../shared/design/design_tokens.dart';
-import '../../../../shared/design/design_widgets.dart';
 import '../../../../shared/kit/kit.dart';
 
 class IndividualKpiGrid extends StatelessWidget {
@@ -73,56 +71,6 @@ class IndividualLogo extends StatelessWidget {
         fontSize: 13,
         fontWeight: FontWeight.w800,
         color: DesignColor.ink,
-      ),
-    ),
-  );
-}
-
-class IndividualProfileButton extends StatelessWidget {
-  const IndividualProfileButton(this.name, {super.key});
-
-  final String name;
-
-  @override
-  Widget build(BuildContext context) => Tooltip(
-    message: context.tr('home.my_profile'),
-    child: InkWell(
-      onTap: () => TmsRoute.profile.open(context),
-      borderRadius: BorderRadius.circular(22),
-      child: _IndividualOnlineAvatar(name),
-    ),
-  );
-}
-
-class _IndividualOnlineAvatar extends StatelessWidget {
-  const _IndividualOnlineAvatar(this.name);
-  final String name;
-  @override
-  Widget build(BuildContext c) => SizedBox.square(
-    dimension: 44,
-    child: Center(
-      child: Stack(
-        clipBehavior: Clip.none,
-        children: [
-          DesignAvatar(
-            kitPerson(name).$1,
-            size: 40,
-            color: individualHeaderColor,
-          ),
-          Positioned(
-            right: -1,
-            bottom: -1,
-            child: Container(
-              width: 12,
-              height: 12,
-              decoration: BoxDecoration(
-                color: KitColor.done,
-                shape: BoxShape.circle,
-                border: Border.all(color: c.background, width: 2.5),
-              ),
-            ),
-          ),
-        ],
       ),
     ),
   );

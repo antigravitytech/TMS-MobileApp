@@ -77,15 +77,6 @@ _MoreHeader _moreHeader(WidgetRef ref, bool live) {
 //   TmsRoute.home.reset(context);
 // }
 
-/// Workspaces still waiting for approval, from the list already loaded.
-int pendingWorkspaces(WidgetRef ref) =>
-    ref
-        .watch(accountWorkspacesProvider)
-        .value
-        ?.where((w) => w.approval == 'pending')
-        .length ??
-    0;
-
 FamilyHomeRole? _moreFamilyRole(WidgetRef ref, AccountWorkspace workspace) =>
     ref.watch(
       liveHomeProvider(workspace).select((home) {

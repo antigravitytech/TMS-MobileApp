@@ -126,6 +126,30 @@ class MockAdminRepository with _MockOnboarding implements AdminRepository {
   Future<void> resendInvite(WorkspaceMember invite) async {}
 
   @override
+  Future<WorkspaceMember> updatePerson(
+    WorkspaceMember member,
+    PersonEdit edit,
+  ) async {
+    final manager = _data.members
+        .where((m) => m.personId == edit.reportsToId)
+        .firstOrNull;
+    return _update(
+      member,
+      (m) => m.copyWith(
+        name: '${edit.firstName} ${edit.lastName}'.trim(),
+        jobTitle: edit.jobTitle,
+        phone: edit.phone,
+        location: edit.location,
+        // Preview teams are named by their id.
+        team: edit.teamId ?? '',
+        teamId: edit.teamId ?? '',
+        reportsTo: manager?.name ?? '',
+        reportsToId: manager?.personId ?? '',
+      ),
+    );
+  }
+
+  @override
   Future<List<Routine>> routines() async => List.of(_data.routines);
 
   @override
