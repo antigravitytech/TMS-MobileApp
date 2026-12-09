@@ -7,7 +7,7 @@ import '../../../../shared/design/design_widgets.dart';
 import '../../../../shared/design/tms_icons.dart';
 import '../../../workspace/domain/local_workspace.dart';
 import '../../../specials/presentation/widgets/special_widgets.dart';
-import '../../../workspace/application/workspace_preview.dart';
+import '../../../authentication/application/current_name.dart';
 import '../../../workspace/domain/workspace_kind.dart';
 import '../../../../shared/kit/kit_controls.dart';
 import '../../../../shared/kit/kit.dart';
@@ -25,7 +25,7 @@ class AlumniCommittees extends ConsumerWidget {
   final AlumniController actions;
   @override
   Widget build(BuildContext c, WidgetRef ref) {
-    final me = ref.watch(workspacePreviewProvider).firstName;
+    final me = ref.watch(currentNameProvider).first;
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 14, 20, 110),
       children: [

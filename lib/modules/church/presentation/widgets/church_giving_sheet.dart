@@ -53,7 +53,7 @@ class _GivingFormState extends ConsumerState<_GivingForm> {
       Navigator.pop(context);
       return;
     }
-    final preview = ref.read(workspacePreviewProvider);
+    final me = ref.read(currentNameProvider);
     final naira = int.tryParse(_amount.text.replaceAll(RegExp('[^0-9]'), ''));
     final kobo = (naira == null || naira == 0 ? 20000 : naira) * 100;
     final messenger = ScaffoldMessenger.of(context);
@@ -67,7 +67,7 @@ class _GivingFormState extends ConsumerState<_GivingForm> {
       fund,
       kobo: kobo,
       method: method,
-      giver: anonymous ? '' : '${preview.firstName} ${preview.lastName}',
+      giver: anonymous ? '' : me.full,
     );
     if (!mounted) return;
     navigator.pop();

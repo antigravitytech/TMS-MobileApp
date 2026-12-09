@@ -12,7 +12,7 @@ import '../../admin/application/admin_controller.dart'
     show canManageWorkspaceProvider;
 import '../../tasks/presentation/tasks_screen.dart' show taskErrorMessage;
 import '../../workspace/application/active_workspace_kind.dart';
-import '../../workspace/application/workspace_preview.dart';
+import '../../authentication/application/current_name.dart';
 import '../../workspace/domain/workspace_kind.dart';
 import '../application/attendance_controller.dart';
 import '../application/attendance_settings_controller.dart';
