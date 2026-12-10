@@ -70,7 +70,9 @@ class ThemePreference extends Notifier<ThemeMode?> {
   }
 }
 
-final settingsActionsProvider = Provider.autoDispose(SettingsActions.new);
+/// Kept alive: screens only read it, and a save keeps using its ref after
+/// the request returns, which an auto-disposed provider would have lost.
+final settingsActionsProvider = Provider(SettingsActions.new);
 
 /// Saves account-level changes made on the settings page.
 class SettingsActions {

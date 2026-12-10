@@ -92,6 +92,9 @@ class AccountFailure implements Exception {
   /// Sign-up found an account for the email that the password doesn't open.
   static const emailRegistered = 'email_registered';
 
+  /// Sign-in was refused: no account for the email, or the wrong password.
+  static const invalidCredentials = 'invalid_credentials';
+
   /// Sign-in was refused because no workspace is approved yet.
   bool get awaitingApproval => code == 'workspace_pending_approval';
 

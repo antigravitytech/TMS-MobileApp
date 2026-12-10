@@ -17,6 +17,7 @@ import '../domain/task.dart';
 part 'live_tasks_repository.dart';
 part 'mock_tasks_repository.dart';
 part 'task_creation_payload.dart';
+part 'task_json.dart';
 
 enum TaskOption { people, projects, teams }
 
@@ -43,6 +44,15 @@ abstract class TasksRepository {
   /// One task by id, for screens that only know its id.
   Future<TaskItem> byId(String id);
 
+  /// The task a project plan row created, for rows saved without its id:
+  /// the same title for the same person in the same project. Null when
+  /// there is none.
+  Future<TaskItem?> planTask({
+    required String projectId,
+    required String title,
+    required String owner,
+  });
+
   /// A task's tabs, each loaded only when its tab is shown.
   Future<List<TaskActivity>> activity(TaskItem task);
   Future<List<TaskComment>> comments(TaskItem task);
@@ -52,14 +62,26 @@ abstract class TasksRepository {
   Future<TaskItem> start(TaskItem task);
   Future<TaskItem> submit(TaskItem task, String note);
   Future<TaskItem> complete(TaskItem task);
-  Future<TaskComment> comment(TaskItem task, String body);
+
+  /// Posts a comment. [mentions] are user ids tagged with `@`; they're
+  /// told even when they don't watch the task.
+  Future<TaskComment> comment(
+    TaskItem task,
+    String body, {
+    List<String> mentions = const [],
+  });
 
   /// Submitted tasks I approve, and how reviews are going.
   Future<ReviewQueue> approvals();
 
   /// The assignee's note on their latest submission.
   Future<String> submissionNote(TaskItem task);
-  Future<void> approve(TaskItem task);
+
+  /// What the reviewer said needs to change when they last returned it.
+  Future<String> returnNote(TaskItem task);
+
+  /// Approves the task; [comment] is the reviewer's closing word.
+  Future<void> approve(TaskItem task, {String comment = ''});
 
   /// Sends the task back; [note] says what needs to change.
   Future<void> returnTask(TaskItem task, String note);

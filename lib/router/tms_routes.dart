@@ -47,6 +47,7 @@ enum TmsRoute {
   securitySettings('/settings/security'),
   birthdaySettings('/settings/birthday'),
   notificationSettings('/settings/notifications'),
+  whatsappSettings('/settings/whatsapp'),
   alertSettings('/settings/sounds'),
   blockedPeople('/settings/blocked'),
   deleteAccount('/settings/delete-account'),

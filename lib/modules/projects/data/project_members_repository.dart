@@ -48,6 +48,13 @@ abstract class ProjectMembersRepository {
   /// Removes a membership. The PM and alternate PM can't be removed.
   Future<void> remove(String projectId, ProjectMember member);
 
+  /// Gives [member] the project role [role] and returns the membership.
+  Future<ProjectMember> setRole(
+    String projectId,
+    ProjectMember member,
+    String role,
+  );
+
   /// Active workspace members, me included, for picking owners and roles.
   Future<List<ProjectCandidate>> workspacePeople();
 }

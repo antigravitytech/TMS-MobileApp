@@ -107,7 +107,6 @@ class _LiveBusinessHomeState extends ConsumerState<_LiveBusinessHome> {
                               due: dashboardCount(mine['due_today']),
                               overdue: dashboardCount(mine['overdue']),
                               reviews: dashboardCount(review['waiting']),
-                              preview: false,
                               birthday:
                                   birthdayId == null ||
                                       birthdayId == _dismissedBirthday
@@ -205,10 +204,23 @@ class _LiveBusinessHomeState extends ConsumerState<_LiveBusinessHome> {
                                       },
                                 onApprove: busy || task['id'] is! String
                                     ? null
-                                    : () => _action(
-                                        actions.approve(taskItemFromJson(task)),
-                                        'home.live_approved',
-                                      ),
+                                    : () async {
+                                        final item = taskItemFromJson(task);
+                                        final comment = await confirmApproval(
+                                          context,
+                                          item,
+                                        );
+                                        if (comment != null &&
+                                            context.mounted) {
+                                          await _action(
+                                            actions.approve(
+                                              item,
+                                              comment: comment,
+                                            ),
+                                            'home.live_approved',
+                                          );
+                                        }
+                                      },
                               ),
                             ],
                           ],

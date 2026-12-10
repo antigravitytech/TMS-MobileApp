@@ -70,9 +70,38 @@ String projectDay(BuildContext context, DateTime day) =>
     DateFormat('d MMM y', context.locale.toString()).format(day);
 
 /// Shows a failed change; a conflict means the plan was reloaded.
-void projectError(BuildContext context, Object error) => designToast(
-  context,
-  error is AccountFailure && error.type == NetworkFailureType.conflict
-      ? context.tr('project.conflict')
-      : taskErrorMessage(context, error),
-);
+void projectError(BuildContext context, Object error) =>
+    designToast(context, projectErrorText(context, error));
+
+/// What went wrong with a change, for a toast or an inline message.
+String projectErrorText(BuildContext context, Object error) =>
+    error is AccountFailure && error.type == NetworkFailureType.conflict
+    ? context.tr('project.conflict')
+    : taskErrorMessage(context, error);
+
+/// Asks which mode the project should run in, with [current] ticked.
+Future<String?> _pickMode(BuildContext context, String current) =>
+    designSheet<String>(
+      context,
+      title: context.tr('project.mode.title'),
+      builder: (sheet) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 12,
+        children: [
+          DesignLabel(context.tr('project.mode.body')),
+          DesignSection(
+            children: [
+              for (final m in const ['Simple', 'Intermediate', 'Advanced'])
+                DesignTile(
+                  title: context.tr('project.mode.$m'),
+                  subtitle: context.tr('project.mode.${m}_hint'),
+                  trailing: m == current
+                      ? const Icon(TmsIcons.check, color: DesignColor.purple)
+                      : null,
+                  onTap: () => Navigator.pop(sheet, m),
+                ),
+            ],
+          ),
+        ],
+      ),
+    );

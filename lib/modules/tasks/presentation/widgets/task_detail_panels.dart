@@ -114,6 +114,7 @@ Future<bool?> _confirmTaskSubmission(
   String name,
 ) {
   final args = {'name': name};
+  String? error;
   return designSheet<bool>(
     context,
     title: context.tr('tasks.submit_for_review'),
@@ -130,28 +131,42 @@ Future<bool?> _confirmTaskSubmission(
           style: TextStyle(color: context.muted),
         ),
         const SizedBox(height: 16),
-        Text(
-          context.tr(
-            name.isEmpty
-                ? 'tasks.note_for_reviewer'
-                : 'tasks.note_for_reviewer_named',
-            namedArgs: args,
+        // The server needs a note, so an empty one is caught here, on the
+        // field, instead of coming back as a general error.
+        StatefulBuilder(
+          builder: (context, refresh) => Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: 20,
+            children: [
+              TmsTextField(
+                label: context.tr(
+                  name.isEmpty
+                      ? 'tasks.note_for_reviewer'
+                      : 'tasks.note_for_reviewer_named',
+                  namedArgs: args,
+                ),
+                hint: context.tr('tasks.submit_note_hint'),
+                controller: noteController,
+                maxLines: 3,
+                errorText: error,
+                onChanged: (_) {
+                  if (error != null) refresh(() => error = null);
+                },
+              ),
+              TmsButton(
+                label: context.tr('tasks.submit'),
+                onPressed: () {
+                  if (noteController.text.trim().isEmpty) {
+                    refresh(
+                      () => error = context.tr('tasks.submit_note_needed'),
+                    );
+                    return;
+                  }
+                  Navigator.pop(sheet, true);
+                },
+              ),
+            ],
           ),
-        ),
-        const SizedBox(height: 7),
-        TextField(
-          controller: noteController,
-          maxLines: 3,
-          decoration: InputDecoration(
-            filled: true,
-            fillColor: context.raised,
-            border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
-          ),
-        ),
-        const SizedBox(height: 20),
-        DesignButton(
-          context.tr('tasks.submit'),
-          onPressed: () => Navigator.pop(sheet, true),
         ),
       ],
     ),

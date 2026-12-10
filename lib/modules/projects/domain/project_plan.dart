@@ -48,6 +48,8 @@ class Deliverable {
     this.evidence = const [],
     this.history = const [],
     this.budget,
+    this.submittedBy,
+    this.submittedAt,
   });
 
   /// [owner], [reviewer] and [acceptedBy] are person ids.
@@ -62,6 +64,10 @@ class Deliverable {
   /// The deliverable's share of the budget, in naira, for earned value.
   final double? budget;
 
+  /// Who sent it for review (a person id) and when.
+  final String? submittedBy;
+  final DateTime? submittedAt;
+
   Deliverable copyWith({
     DeliverableState? state,
     int? version,
@@ -70,6 +76,8 @@ class Deliverable {
     String? returnReason,
     List<PlanNote>? evidence,
     List<PlanNote>? history,
+    String? submittedBy,
+    DateTime? submittedAt,
   }) => Deliverable(
     id: id,
     name: name,
@@ -85,6 +93,8 @@ class Deliverable {
     evidence: evidence ?? this.evidence,
     history: history ?? this.history,
     budget: budget,
+    submittedBy: submittedBy ?? this.submittedBy,
+    submittedAt: submittedAt ?? this.submittedAt,
   );
 }
 
@@ -100,9 +110,14 @@ class PlanTask {
     this.effort,
     this.deps = const [],
     this.blocker = '',
+    this.taskId,
   });
 
   final String id, title, deliverable, owner;
+
+  /// The real task this plan row created, which task screens open by id.
+  /// Rows saved before plans kept it have none.
+  final String? taskId;
   final DateTime start;
 
   /// Hours of work, spread over the task's working days.
@@ -131,6 +146,7 @@ class PlanTask {
     effort: effort,
     deps: deps,
     blocker: blocker,
+    taskId: taskId,
   );
   bool get open =>
       state != PlanTaskState.done && state != PlanTaskState.cancelled;

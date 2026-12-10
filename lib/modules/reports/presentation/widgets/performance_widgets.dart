@@ -77,7 +77,7 @@ const _metricLabels = {
   'on_time_rate': 'on_time_rate',
   'first_time_right_rate': 'first_time_right',
   'average_rounds': 'rework_rounds',
-  'recurring_compliance': 'daily_reports',
+  'recurring_compliance': 'recurring_compliance',
   'on_time_streak': 'on_time_streak',
   'punctuality': 'punctuality',
 };

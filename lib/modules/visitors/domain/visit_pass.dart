@@ -112,3 +112,7 @@ class VisitorRefused implements Exception {
   @override
   String toString() => detail;
 }
+
+/// The next half-hour slot after [now], which may fall on tomorrow.
+DateTime nextVisitSlot(DateTime now) =>
+    DateTime(now.year, now.month, now.day, now.hour, now.minute < 30 ? 30 : 60);

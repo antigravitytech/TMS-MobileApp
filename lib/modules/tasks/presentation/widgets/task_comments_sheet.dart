@@ -59,6 +59,9 @@ class _CommentsSheetState extends ConsumerState<_CommentsSheet> {
   final _scroll = ScrollController();
   bool _sending = false;
 
+  /// People picked from the `@` list, so the comment can tag them.
+  final _picked = <TaskPerson>[];
+
   @override
   void initState() {
     super.initState();
@@ -90,8 +93,11 @@ class _CommentsSheetState extends ConsumerState<_CommentsSheet> {
     if (text.isEmpty || _sending) return;
     setState(() => _sending = true);
     try {
-      await ref.read(taskCommentsProvider(widget.task).notifier).add(text);
+      await ref
+          .read(taskCommentsProvider(widget.task).notifier)
+          .add(text, mentions: mentionedIds(text, _picked));
       widget.draft.clear();
+      _picked.clear();
       _toLatest(animate: true);
     } catch (error) {
       if (mounted) designToast(context, taskErrorMessage(context, error));
@@ -173,6 +179,25 @@ class _CommentsSheetState extends ConsumerState<_CommentsSheet> {
                 ],
               ),
             ),
+            if (widget.task.permissions.canComment)
+              ListenableBuilder(
+                listenable: widget.draft,
+                builder: (context, _) {
+                  final at = mentionAt(widget.draft.value);
+                  if (at == null) return const SizedBox.shrink();
+                  return _MentionPanel(
+                    query: at.query,
+                    onPick: (person) {
+                      widget.draft.value = insertMention(
+                        widget.draft.value,
+                        at,
+                        person,
+                      );
+                      _picked.add(person);
+                    },
+                  );
+                },
+              ),
             if (widget.task.permissions.canComment)
               _Composer(
                 controller: widget.draft,

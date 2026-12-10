@@ -11,6 +11,7 @@ import 'package:sabi_pipu_tms/core/network/network_calls_repository.dart';
 import 'package:sabi_pipu_tms/modules/authentication/application/account_session.dart';
 import 'package:sabi_pipu_tms/modules/authentication/domain/account.dart';
 import 'package:sabi_pipu_tms/modules/home/application/live_home.dart';
+import 'package:sabi_pipu_tms/modules/home/presentation/widgets/report_log_sheet.dart';
 import 'package:sabi_pipu_tms/modules/reports/application/reports_controller.dart';
 import 'package:sabi_pipu_tms/modules/reports/data/reports_repository.dart';
 import 'package:sabi_pipu_tms/modules/reports/domain/report.dart';
@@ -63,10 +64,12 @@ void main() {
       catalog = await EnglishCatalog.preload();
     });
 
-    Future<void> openReport(
-      WidgetTester tester, {
-      bool use24Hour = false,
-    }) async {
+    Future<void> openReport(WidgetTester tester) async {
+      // Tall enough that the whole form, its button included, is on screen.
+      tester.view
+        ..physicalSize = const Size(800, 2000)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
       await tester.pumpWidget(
         UncontrolledProviderScope(
           container: c,
@@ -79,12 +82,6 @@ void main() {
                 locale: context.locale,
                 localizationsDelegates: context.localizationDelegates,
                 supportedLocales: context.supportedLocales,
-                builder: (context, child) => MediaQuery(
-                  data: MediaQuery.of(
-                    context,
-                  ).copyWith(alwaysUse24HourFormat: use24Hour),
-                  child: child!,
-                ),
                 home: const ReportsScreen(),
               ),
             ),
@@ -168,7 +165,7 @@ void main() {
           ..dueTime = '17:00:00';
         await openReport(tester);
         expect(find.text('Due 5:00 PM (workspace time)'), findsOneWidget);
-        await tester.enterText(find.byType(TextField), 'Shipped it');
+        await tester.enterText(find.byType(TextField).first, 'Shipped it');
         await tester.pump();
         expect(find.text(message), findsOneWidget);
         expect(
@@ -180,23 +177,26 @@ void main() {
       });
     }
 
-    testWidgets(
-      'shows the deadline in 24-hour time and explains missing answers',
-      (tester) async {
-        await openReport(tester, use24Hour: true);
-        expect(find.text('Due 17:00 (workspace time)'), findsOneWidget);
-        final hint = find.text(
-          'Answer all required questions to send your report.',
-        );
-        final send = find.widgetWithText(TmsButton, 'Send report');
-        expect(hint, findsOneWidget);
-        expect(tester.widget<TmsButton>(send).onPressed, isNull);
-        await tester.enterText(find.byType(TextField), 'Shipped it');
-        await tester.pump();
-        expect(hint, findsNothing);
-        expect(tester.widget<TmsButton>(send).onPressed, isNotNull);
-      },
-    );
+    testWidgets('a report that can be sent uses Home\'s report form', (
+      tester,
+    ) async {
+      await openReport(tester);
+      expect(find.byType(ReportLogPanel), findsOneWidget);
+      // Every question is its own input, blockers included.
+      expect(
+        find.textContaining('What did you finish today?', findRichText: true),
+        findsOneWidget,
+      );
+      expect(find.text('Blockers'), findsOneWidget);
+      final send = find.byType(TmsButton);
+      await tester.tap(send);
+      await tester.pumpAndSettle();
+      expect(find.text('This one is required.'), findsOneWidget);
+      await tester.enterText(find.byType(TextField).first, 'Shipped it');
+      await tester.tap(send);
+      await tester.pumpAndSettle();
+      expect(transport.write?.$1, '/routine/submit-log/r1/');
+    });
 
     test('the team joins status with summaries', () async {
       final team = (await c.read(reportsRepositoryProvider).team())!;
@@ -264,6 +264,8 @@ class _Transport implements NetworkCallsRepository {
         },
       ],
       '/routine/get-routine/r1/' => {
+        'title': 'Daily Status Update',
+        'due_time': dueTime,
         'fields': [
           {
             'id': 'f1',

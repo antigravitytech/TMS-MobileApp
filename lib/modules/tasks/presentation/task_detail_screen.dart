@@ -9,6 +9,9 @@ import '../../../shared/design/design_widgets.dart';
 import '../../../shared/design/tms_icons.dart';
 import '../../../shared/kit/kit.dart';
 import '../application/task_attachment_controller.dart';
+import '../../../core/services/browser_service.dart';
+import '../application/task_mentions.dart';
+import '../domain/task_markdown.dart';
 import '../application/tasks_controller.dart';
 import '../domain/task.dart';
 import 'tasks_screen.dart' show taskErrorMessage;
@@ -16,12 +19,16 @@ import 'widgets/task_card.dart';
 import 'widgets/task_conversation.dart';
 import 'widgets/task_labels.dart';
 import '../../../shared/widgets/tms_bottom_sheet.dart';
+import '../../../shared/widgets/tms_button.dart';
+import '../../../shared/widgets/tms_text_field.dart';
 
 part 'widgets/task_detail_sections.dart';
 part 'widgets/task_detail_tabs.dart';
 part 'widgets/task_detail_panels.dart';
 part 'widgets/task_comments_sheet.dart';
 part 'widgets/task_comment_list.dart';
+part 'widgets/task_mention_panel.dart';
+part 'widgets/task_description.dart';
 
 class TaskDetailScreen extends ConsumerStatefulWidget {
   const TaskDetailScreen({super.key});
@@ -213,14 +220,7 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
                       ),
                       if (task.description.isNotEmpty) ...[
                         const SizedBox(height: 8),
-                        Text(
-                          task.description,
-                          style: TextStyle(
-                            color: context.muted,
-                            fontSize: 15,
-                            height: 1.4,
-                          ),
-                        ),
+                        _Description(task.description),
                       ],
                       const SizedBox(height: 18),
                       Row(
@@ -270,11 +270,18 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
                     color: context.background,
                     border: Border(top: BorderSide(color: context.outline)),
                   ),
-                  child: Row(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: 10,
                     children: [
-                      _CommentsButton(task: task, draft: comment),
-                      const SizedBox(width: 10),
-                      Expanded(child: _action(task)),
+                      if (task.status == TaskStatus.returned) _ReturnNote(task),
+                      Row(
+                        children: [
+                          _CommentsButton(task: task, draft: comment),
+                          const SizedBox(width: 10),
+                          Expanded(child: _action(task)),
+                        ],
+                      ),
                     ],
                   ),
                 ),

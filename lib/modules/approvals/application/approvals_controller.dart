@@ -20,8 +20,11 @@ class ApprovalsController extends AsyncNotifier<ReviewQueue> {
   Future<ReviewQueue> build() =>
       guardSession(ref, () => ref.watch(tasksRepositoryProvider).approvals());
 
-  Future<void> approve(TaskItem task) =>
-      _decide(task, approved: true, () => _repository.approve(task));
+  Future<void> approve(TaskItem task, {String comment = ''}) => _decide(
+    task,
+    approved: true,
+    () => _repository.approve(task, comment: comment),
+  );
 
   /// Sends [task] back with what needs to change.
   Future<void> returnTask(TaskItem task, String note) =>

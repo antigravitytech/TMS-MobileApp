@@ -11,6 +11,8 @@ abstract final class TmsIcons {
   static const christmas = LucideIcons.treePine;
   static const minus = LucideIcons.minus;
   static const download = LucideIcons.download;
+  // Iconsax has no broken-link glyph.
+  static const unlink = LucideIcons.unlink;
   static const biometric = Iconsax.scan_copy;
   static const fingerprint = Iconsax.finger_scan_copy;
   static const flag = Iconsax.flag_copy;
@@ -24,6 +26,7 @@ abstract final class TmsIcons {
   static const car = Iconsax.car_copy;
   static const phone = Iconsax.call_copy;
   static const link = Iconsax.link_copy;
+  static const openExternal = Iconsax.export_3_copy;
   static const email = Iconsax.sms_copy;
   static const add = Iconsax.add_copy;
   static const addPerson = Iconsax.profile_add_copy;
@@ -131,6 +134,7 @@ abstract final class TmsIcons {
   static const receipt = Iconsax.receipt_text_copy;
   static const removeCircle = Iconsax.minus_cirlce_copy;
   static const delete = Iconsax.trash_copy;
+  static const deliverable = Iconsax.box_tick_copy;
   static const report = Iconsax.note_2_copy;
   static const school = Iconsax.teacher_copy;
   static const search = Iconsax.search_normal_1_copy;

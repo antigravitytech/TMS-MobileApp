@@ -118,7 +118,16 @@
       "zero": "No files",
       "one": "{} file",
       "other": "{} files"
-    }
+    },
+    "approve_title": "Approve {name}’s work",
+    "approve_title_plain": "Approve this work",
+    "closing_comment": "Closing comment (optional)",
+    "closing_comment_hint": "Say what was good about it",
+    "approved_points": "Approved · +20 pts for {name}",
+    "project_work": "Project work waiting for you",
+    "project_from": "{project} · sent by {name}",
+    "project_from_on": "{project} · sent by {name} on {date}",
+    "open_project_work": "Open"
   },
   "attendance": {
     "checking_location": "Checking location",
@@ -735,7 +744,13 @@
     "uploaded_to": {
       "one": "File added to {task}",
       "other": "{} files added to {task}"
-    }
+    },
+    "task": "Task",
+    "project": "Project",
+    "uploaded_by": "Uploaded by",
+    "date": "Date",
+    "size": "Size",
+    "open_task": "Open task"
   },
   "report_log": {
     "today": "Today",
@@ -1077,7 +1092,8 @@
       "code": "6-digit code"
     },
     "sign_out_title": "Sign out?",
-    "sign_out_message": "You'll need your email and password to sign back in on this device."
+    "sign_out_message": "You'll need your email and password to sign back in on this device.",
+    "invalid_credentials": "That email and password don’t match. Check them and try again."
   },
   "onboarding": {
     "1_due_today": "1 due today",
@@ -1646,7 +1662,9 @@
       "discard_title_gig": "Discard this gig?",
       "discard_body": "What you’ve entered so far will be lost.",
       "discard": "Discard"
-    }
+    },
+    "closed": "Closed",
+    "draft": "Draft"
   },
   "quick_create": {
     "close_quick_create": "Close quick create",
@@ -1670,9 +1688,7 @@
     },
     "compared_with_previous": "{period} · vs previous period",
     "completed_vs_returned": "Completed vs returned",
-    "im_blocked": "I'm blocked",
     "last_month": "Last month",
-    "link_to_a_project": "Link to a project",
     "log_today": "Log today",
     "lost": "Lost",
     "my_team": "My team",
@@ -1708,7 +1724,7 @@
     "metric_first_time_right": "First-time right",
     "metric_rework_rounds": "Avg rework rounds",
     "metric_on_time_streak": "On-time streak",
-    "metric_daily_reports": "Daily reports",
+    "metric_recurring_compliance": "Recurring compliance",
     "metric_punctuality": "Punctuality",
     "no_report_due": "No report is due today.",
     "no_team_reports": "Reports from the people you manage show here.",
@@ -1727,7 +1743,6 @@
     "submission_unavailable": "This report isn’t accepting submissions right now.",
     "submission_required_answers": "Answer all required questions to send your report.",
     "submission_sending": "Sending your report…",
-    "flags_it_to": "Flags it to {name} straight away",
     "today_named": "Today · {name}",
     "team_summaries_on_date": "{date} · {name}",
     "summaries_submitted": {
@@ -1938,7 +1953,9 @@
       "digest_body": "The day's activity in one email",
       "digest_time": "Digest time",
       "digest_time_hint": "Sent at this time in the workspace timezone.",
-      "load_failed": "Couldn't load your notification settings"
+      "load_failed": "Couldn't load your notification settings",
+      "whatsapp": "WhatsApp",
+      "whatsapp_hint": "Turn on WhatsApp for the alerts you want there too."
     },
     "alerts": {
       "title": "Sounds & alerts",
@@ -2167,7 +2184,13 @@
         "one": "Couldn't invite {emails}",
         "other": "Couldn't invite {} people: {emails}"
       }
-    }
+    },
+    "returned_by": "{name} sent it back:",
+    "returned_by_approver": "Your approver sent it back:",
+    "submit_note_needed": "Please describe what you completed",
+    "submit_note_hint": "Summarise the work, link anything the reviewer needs",
+    "discard_title": "Discard this task?",
+    "discard_body": "What you’ve typed so far will be lost."
   },
   "teams": {
     "this_week": "This week",
@@ -2554,7 +2577,8 @@
       "limit_error": "Use a whole number of at least 1",
       "hosts": "Who they can pick",
       "hosts_error": "Pick at least one host"
-    }
+    },
+    "time_passed": "That time has already passed. Pick a later one."
   },
   "welcome": {
     "all_in_one_place": "all in one place",
@@ -6096,7 +6120,10 @@
       "accepted": "“{name}” accepted",
       "returned": "Returned to {name}",
       "submitted": "Sent to {name} for review",
-      "last_return": "Returned: {reason}"
+      "last_return": "Returned: {reason}",
+      "stand_in": "You’re standing in for {name}, who was asked to review this.",
+      "waiting": "Waiting for {name} to review it.",
+      "self_review": "Someone else needs to review this: it’s your own work."
     },
     "add_deliverable": {
       "title": "Add deliverable",
@@ -6381,8 +6408,43 @@
         "pm": "PM",
         "alternate": "Alternate PM",
         "member": "Member"
+      },
+      "manage_name": "Manage {name}",
+      "change_role": "Role on this project",
+      "role_changed": "{name} is now {role}",
+      "owner_role": "The owner is always a project manager. Make someone else the owner on the web first.",
+      "roles": {
+        "project_manager": {
+          "name": "Project manager",
+          "hint": "Runs the project: the plan, the people and the settings. Can accept work."
+        },
+        "sponsor": {
+          "name": "Sponsor",
+          "hint": "Decides changes, gates and big decisions. Sees the money."
+        },
+        "reviewer": {
+          "name": "Reviewer",
+          "hint": "Accepts or returns the work sent to them."
+        },
+        "team_lead": {
+          "name": "Team lead",
+          "hint": "Adds and changes tasks in the deliverables they own."
+        },
+        "finance": {
+          "name": "Finance",
+          "hint": "Records costs and keeps the budget up to date."
+        },
+        "member": {
+          "name": "Member",
+          "hint": "Does their own tasks and sends work for acceptance."
+        },
+        "viewer": {
+          "name": "Viewer",
+          "hint": "Sees the project but changes nothing."
+        }
       }
-    }
+    },
+    "task_not_found": "This task is only in the plan. Ask a project manager to save the plan so it gets a task."
   },
   "family_task": {
     "title": "What needs doing?",
@@ -6491,5 +6553,109 @@
     },
     "empty": "No polls yet",
     "empty_body": "Ask the group a question. Post it in a group chat so everyone can vote from there."
+  },
+  "whatsapp": {
+    "title": "WhatsApp",
+    "row_linked": "Linked to {phone}",
+    "row_off": "Tasks, clock-in and alerts in WhatsApp",
+    "load_failed": "Couldn’t load your WhatsApp link",
+    "hero": {
+      "title": "Your work, on WhatsApp",
+      "body": "Check today’s tasks, clock in, and start, finish or submit work by sending a message. Your alerts can reach you there too.",
+      "chips": {
+        "tasks": "Today’s tasks",
+        "act": "Start, finish, submit",
+        "clock": "Clock in and out",
+        "calendar": "Calendar and birthdays",
+        "alerts": "Alerts"
+      }
+    },
+    "chat": {
+      "bot": "Sabi Pipu",
+      "online": "online",
+      "you1": "TODAY",
+      "bot1": "3 tasks due today:\nTK-12 Draft the Q3 report\nTK-14 Call the vendor\nTK-15 Review the budget",
+      "you2": "DONE TK-12",
+      "bot2": "Done. “Draft the Q3 report” is marked done.",
+      "you3": "CLOCKIN",
+      "bot3": "Clocked in at 8:57 am. Have a good day!"
+    },
+    "steps": {
+      "title": "Link your number",
+      "intro": "It takes a minute. The code comes to you in WhatsApp, not by text message.",
+      "optional": "Optional",
+      "number": {
+        "title": "Your WhatsApp number",
+        "body": "With the country code. Skip this if you’ve already sent LINK.",
+        "label": "WhatsApp number",
+        "continue": "Continue",
+        "skip": "I’ve already sent LINK",
+        "saved": "Saved {phone}. Now send LINK on WhatsApp.",
+        "change": "Change"
+      },
+      "send": {
+        "title": "Send LINK on WhatsApp",
+        "body": "Message LINK to Sabi Pipu on WhatsApp, from the phone you want to link. It replies with a 6-digit code that works for 10 minutes.",
+        "body_no_number": "Message LINK to the Sabi Pipu number on WhatsApp. It replies with a 6-digit code that works for 10 minutes.",
+        "from_phone": "Send it from {phone}.",
+        "open": "Open WhatsApp",
+        "open_failed": "Couldn’t open WhatsApp. Message LINK to {phone} instead.",
+        "scan": "Or scan this with the phone that has WhatsApp",
+        "until": "Your number is held until {time}.",
+        "to": "to",
+        "copy": "Copy number",
+        "copied": "Number copied",
+        "next": "I have the code"
+      },
+      "code": {
+        "title": "Enter the code",
+        "body": "Type the 6 digits WhatsApp sent you.",
+        "label": "Code from WhatsApp",
+        "submit": "Link number",
+        "linking": "Linking…"
+      }
+    },
+    "linked": {
+      "title": "Linked to {phone}",
+      "since": "Linked on {date}",
+      "done": "Your WhatsApp is linked. Send HELP to see what you can do.",
+      "alerts": "WhatsApp alerts",
+      "alerts_hint": "Get your alerts on WhatsApp as well as in the app.",
+      "alerts_on": "WhatsApp alerts are on",
+      "alerts_off": "WhatsApp alerts are off",
+      "choose": "Choose which alerts go to WhatsApp",
+      "open": "Open WhatsApp",
+      "unlink": "Unlink",
+      "unlink_title": "Unlink {phone}?",
+      "unlink_body": "You’ll stop getting alerts and the bot won’t know you. You can link the number again later.",
+      "unlinked": "WhatsApp number unlinked"
+    },
+    "commands": {
+      "title": "What you can send",
+      "intro": "Type a command in the chat. TK-22 stands for a task’s reference, as shown on the task.",
+      "today": "Tasks due today",
+      "tasks": "Your open tasks",
+      "tomorrow": "What’s due tomorrow",
+      "calendar": "Your calendar for the day",
+      "birthdays": "Birthdays coming up",
+      "clockin": "Clock in",
+      "clockout": "Clock out",
+      "task": "Open a task",
+      "start": "Start a task",
+      "done": "Mark a task done",
+      "submit": "Submit a task with a note",
+      "stop": "Pause WhatsApp alerts",
+      "unstop": "Resume WhatsApp alerts",
+      "unlink": "Unlink this number",
+      "help": "The full menu"
+    },
+    "errors": {
+      "invalid_phone": "Enter your number with the country code, such as +2348012345678.",
+      "code_format": "Enter the 6-digit code from WhatsApp.",
+      "wrong_code": "That code is wrong or has expired. Send LINK for a new one.",
+      "no_code": "Send LINK on WhatsApp first, then enter the code it sends.",
+      "taken": "This number is already linked to an account.",
+      "too_many": "Too many tries. Send LINK on WhatsApp for a new code."
+    }
   }
 }

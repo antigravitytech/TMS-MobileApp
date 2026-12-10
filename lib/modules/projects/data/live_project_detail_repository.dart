@@ -8,10 +8,12 @@ import '../../authentication/domain/account.dart';
 import '../domain/project.dart';
 import '../domain/project_controls.dart';
 import '../domain/project_plan.dart';
+import '../domain/project_reviews.dart';
 import '../domain/project_rules.dart';
 import 'project_detail_repository.dart';
 
 part 'live_plan_controls.dart';
+part 'live_project_reviews.dart';
 
 typedef _Json = Map<String, dynamic>;
 
@@ -19,10 +21,17 @@ typedef _Json = Map<String, dynamic>;
 /// `update-plan`. The plan is saved whole, so the last plan read is kept and
 /// only the fields this app changes are written back into it.
 class LiveProjectDetailRepository implements ProjectDetailRepository {
-  LiveProjectDetailRepository(this._network, {required this.me});
+  LiveProjectDetailRepository(
+    this._network, {
+    required this.me,
+    this.workspace,
+  });
 
   final NetworkCallsRepository _network;
   final String me;
+
+  /// The workspace whose plans [reviews] reads.
+  final AccountWorkspace? workspace;
   final _raw = <String, _Json>{};
   final _projects = <String, _Json>{};
 
@@ -34,6 +43,13 @@ class LiveProjectDetailRepository implements ProjectDetailRepository {
   static String _name(_Json? user) => user == null
       ? ''
       : '${user['first_name'] ?? ''} ${user['last_name'] ?? ''}'.trim();
+
+  @override
+  Future<List<ProjectReview>> reviews() async {
+    final id = workspace?.id;
+    if (id == null) throw const AccountFailure(NetworkFailureType.forbidden);
+    return _liveReviews(_network, Uri.encodeComponent(id), me);
+  }
 
   @override
   Future<ProjectDetail> load(String projectId) async {
@@ -86,7 +102,14 @@ class LiveProjectDetailRepository implements ProjectDetailRepository {
       closedAt: date(plan['closed_at']),
       migrated: plan['migrated'] == true,
       lesson: closeout?['lesson'] as String? ?? '',
-      canManage: owner?['id'] == me || alternate?['id'] == me,
+      canManage:
+          owner?['id'] == me ||
+          alternate?['id'] == me ||
+          (project['members'] as List? ?? const []).cast<_Json>().any(
+            (m) =>
+                (m['user'] as _Json?)?['id'] == me &&
+                m['role'] == 'project_manager',
+          ),
       deliverables: [
         for (final d
             in (plan['deliverables'] as List? ?? const []).cast<_Json>())
@@ -105,6 +128,8 @@ class LiveProjectDetailRepository implements ProjectDetailRepository {
             evidence: notes(d['evidence'], 'name'),
             history: notes(d['history'], 'text'),
             budget: (d['budget'] as num?)?.toDouble(),
+            submittedBy: d['submitted_by'] as String?,
+            submittedAt: date(d['submitted_at']),
           ),
       ],
       tasks: [
@@ -123,6 +148,7 @@ class LiveProjectDetailRepository implements ProjectDetailRepository {
                 d['id'] as String,
             ],
             blocker: (t['blocker'] as _Json?)?['help'] as String? ?? '',
+            taskId: t['task_id'] as String?,
           ),
       ],
       milestones: [
@@ -166,6 +192,31 @@ class LiveProjectDetailRepository implements ProjectDetailRepository {
     return load(next.id);
   }
 
+  @override
+  Future<ProjectDetail> act(
+    ProjectDetail current,
+    Deliverable d,
+    DeliverableAction action, {
+    String text = '',
+  }) async {
+    final response = accountPayload(
+      await _network.post<Object>(
+        '/project/deliverable-action/${Uri.encodeComponent(current.id)}/'
+        '${Uri.encodeComponent(d.id)}/',
+        data: {
+          'base_version': current.version,
+          'action': action.code,
+          if (action == DeliverableAction.giveBack) 'reason': text.trim(),
+          if (action == DeliverableAction.evidence) 'name': text.trim(),
+        },
+      ),
+    );
+    if (response is Map && response['version'] != null) {
+      return _remember(current.id, response.cast<String, dynamic>());
+    }
+    return load(current.id);
+  }
+
   /// Writes what this app edits into [plan], leaving everything else.
   void _write(_Json plan, ProjectDetail before, ProjectDetail p) {
     String day(DateTime d) => _day.format(d);
@@ -196,8 +247,8 @@ class LiveProjectDetailRepository implements ProjectDetailRepository {
               ))
             'accepted_at': day(DateTime.now()),
           if (d.state == DeliverableState.submitted) ...{
-            'submitted_by': me,
-            'submitted_at': day(DateTime.now()),
+            'submitted_by': d.submittedBy ?? me,
+            'submitted_at': day(d.submittedAt ?? DateTime.now()),
           },
           'return_reason': d.returnReason.isEmpty ? null : d.returnReason,
           'evidence': [

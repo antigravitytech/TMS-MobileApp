@@ -1,41 +1,9 @@
 import 'dart:typed_data';
 
-import 'package:easy_localization/easy_localization.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../shared/design/design_tokens.dart';
 import '../../../../shared/design/tms_icons.dart';
-import '../../../../shared/widgets/tms_confirm_dialog.dart';
-
-/// Asks before leaving a form with unsaved edits.
-class UnsavedChangesGuard extends StatelessWidget {
-  const UnsavedChangesGuard({
-    super.key,
-    required this.dirty,
-    required this.child,
-  });
-  final bool dirty;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) => PopScope(
-    canPop: !dirty,
-    onPopInvokedWithResult: (didPop, _) async {
-      if (didPop) return;
-      final navigator = Navigator.of(context);
-      final leave = await showTmsConfirmDialog(
-        context,
-        title: context.tr('settings.discard.title'),
-        message: context.tr('settings.discard.body'),
-        confirmLabel: context.tr('settings.discard.confirm'),
-        icon: TmsIcons.edit,
-        destructive: true,
-      );
-      if (leave) navigator.pop();
-    },
-    child: child,
-  );
-}
 
 /// A small capitalised label above a settings group.
 class SettingsHeading extends StatelessWidget {

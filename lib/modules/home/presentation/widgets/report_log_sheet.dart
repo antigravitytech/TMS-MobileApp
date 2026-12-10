@@ -17,7 +17,7 @@ Future<void> showReportLogSheet(BuildContext context, ReportLogTarget target) =>
     designSheet<void>(
       context,
       title: '',
-      builder: (_) => _ReportLogSheet(target),
+      builder: (_) => ReportLogPanel(target),
     );
 
 String reportError(BuildContext context, Object error) =>
@@ -25,15 +25,18 @@ String reportError(BuildContext context, Object error) =>
     ? accountErrorMessage(context, error)
     : context.tr('network.errors.unknown');
 
-class _ReportLogSheet extends ConsumerWidget {
-  const _ReportLogSheet(this.target);
+/// The report form itself, in Home's sheet or inline on the Reports tab.
+/// Without [onSent] it closes its sheet once the report is logged.
+class ReportLogPanel extends ConsumerWidget {
+  const ReportLogPanel(this.target, {super.key, this.onSent});
 
   final ReportLogTarget target;
+  final VoidCallback? onSent;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) =>
       switch (ref.watch(reportFormProvider(target.routineId))) {
-        AsyncData(:final value) => _ReportLogForm(target, value),
+        AsyncData(:final value) => _ReportLogForm(target, value, onSent),
         AsyncError(:final error) => Padding(
           padding: const EdgeInsets.symmetric(vertical: DesignSpace.section),
           child: Column(
@@ -60,10 +63,11 @@ class _ReportLogSheet extends ConsumerWidget {
 }
 
 class _ReportLogForm extends ConsumerWidget {
-  const _ReportLogForm(this.target, this.form);
+  const _ReportLogForm(this.target, this.form, this.onSent);
 
   final ReportLogTarget target;
   final ReportForm form;
+  final VoidCallback? onSent;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -94,7 +98,11 @@ class _ReportLogForm extends ConsumerWidget {
                 )
               : context.tr('report_log.logged'),
         );
-        Navigator.of(context).pop();
+        if (onSent case final sent?) {
+          sent();
+        } else {
+          Navigator.of(context).pop();
+        }
       } catch (error) {
         if (context.mounted) designToast(context, reportError(context, error));
       }

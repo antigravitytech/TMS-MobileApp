@@ -73,12 +73,14 @@ Every integrated feature follows the same layers: screen → Riverpod controller
 
 | Screen action | Endpoint |
 |---|---|
-| Tabs (My tasks, My requests, Team, All) | `GET /task/list-tasks/{workspace_id}/?scope=…&sort_by=due&sort_dir=asc&page_size=100` |
+| Tabs (My tasks, My requests, Team, All) | `GET /task/list-tasks/{workspace_id}/?scope=…&sort_by=status&sort_dir=asc&page_size=100`. Sorting by status puts open work before completed tasks, so done tasks no longer push open ones past the first page. |
 | Tab counts | `GET /task/get-summary/{workspace_id}/` (`tabs`) |
 | Activity tab | `GET /task/list-activity/{task_id}/?order=newest` |
-| Comments tab / send | `GET /task/list-comments/{task_id}/?order=oldest`, `POST /task/add-comment/{task_id}/` `{ "kind": "general", "body" }` |
+| Comments tab / send | `GET /task/list-comments/{task_id}/?order=oldest`, `POST /task/add-comment/{task_id}/` `{ "kind": "general", "body", "mentioned_user_ids" }`. Typing `@` suggests members; the ids sent are the people picked whose `@Name` is still in the text. |
+| Returned banner | `GET /task/get-task/{task_id}/` (`latest_return_note`), shown above the actions on a returned task with who returned it |
+| Description images | None. Markdown images (`![alt](url)`) in the description show inline; `http` links are upgraded to `https` because phones block cleartext. Tapping opens the browser. |
 | Files tab | `GET /task/list-attachments/{task_id}/` |
-| Start / Submit for review / Mark complete | `POST /task/start-task/…`, `POST /task/submit-task/…` `{ "note" }`, `POST /task/complete-task/…` |
+| Start / Submit for review / Mark complete | `POST /task/start-task/…`, `POST /task/submit-task/…` `{ "note" }` (the sheet requires a note, as the web does), `POST /task/complete-task/…` |
 | New task options | `GET /workspace/list-members/{workspace_id}/?status=active`, `GET /project/list-projects/…`, `GET /team/list-teams/…` |
 | Create | `POST /task/create-task/{workspace_id}/`. Business and Specials send one assignee; Family sends everyone picked in `assignee_ids` with `start_date` today. Recurring tasks are sent as `repeat_frequency: weekdays`, `due_time: 17:00`, matching the design's "every weekday by 5:00 pm". |
 
@@ -104,6 +106,7 @@ Every integrated feature follows the same layers: screen → Riverpod controller
 - **New task:** options and the create payload, including a Family task for several people with a start date.
 - [`test/modules/tasks/new_task_by_workspace_test.dart`](../test/modules/tasks/new_task_by_workspace_test.dart): Family, Individual and Business each get their own New task form.
 - **Errors:** a broken list response shows an error, never mock data.
+- [`test/modules/tasks/task_text_helpers_test.dart`](../test/modules/tasks/task_text_helpers_test.dart): `@` mention suggestions and ids, and description images.
 
 ### Not yet integrated
 
@@ -113,6 +116,7 @@ Every integrated feature follows the same layers: screen → Riverpod controller
 - The task's chat button and the "⋯ → Open conversation" action still open the mock conversation. In live mode they should call `POST /chat/start-task-conversation/{task_id}/`.
 - Lists load up to 100 tasks per tab; there's no paging beyond that yet.
 - In mock mode the prototype's fixed due labels ("Wed, 25 Nov") are now read as real dates, so a past one shows as overdue.
+- **Server gap (test report, 8 Dec):** once a task is submitted, the server stops moving its due date forward, so a submitted task can show an old due date. The app shows the server's `due_date` as is.
 
 ## Home (business dashboard)
 
@@ -200,7 +204,8 @@ The queue is `WorkspacePreview.reviewQueue`, adapted to `TaskItem`. The counters
 | Queue | `GET /task/list-approvals/{workspace_id}/?sort=oldest&page_size=100` |
 | Stats (avg review, approved, returned) | `GET /task/get-summary/{workspace_id}/` (`review`) |
 | Card note | `GET /task/get-task/{task_id}/` (`latest_submission_note`) |
-| Approve (swipe right or button) | `POST /task/approve-task/{task_id}/` `{ "comment": "" }` |
+| Project work waiting for you | `GET /project/list-plans/{workspace_id}/`, `GET /project/list-projects/{workspace_id}/?page_size=100` and `GET /workspace/list-members/{workspace_id}/?status=active&page_size=100`, together. Lists submitted deliverables in published, open plans whose reviewer (else the plan's `accept_owner`) is me and whose owner isn't, newest `submitted_at` first, like the web's `useProjectReviews`. Open goes to the project's Work tab. The person and project filters apply to it too. A plan that can't be read is skipped. |
+| Approve (swipe right or button, Home included) | A sheet asks for an optional closing comment first, then `POST /task/approve-task/{task_id}/` `{ "comment" }` |
 | Return (swipe left or button, then the sheet) | `POST /task/return-task/{task_id}/` `{ "note" }`. The note is the chosen reason chips plus the typed text. The API requires a note, so the button stays disabled until there is one. |
 
 **Errors:**
@@ -221,7 +226,7 @@ The queue is `WorkspacePreview.reviewQueue`, adapted to `TaskItem`. The counters
 
 ### Not yet integrated
 
-- A closing comment when approving, moving the due date when returning, and filtering by approver on the server. The mobile design doesn't have these.
+- Moving the due date when returning, and filtering on the server. The person and project filters work on the loaded queue, by name.
 - The queue loads up to 100 tasks, with no paging beyond that yet.
 
 ## Projects
@@ -250,16 +255,18 @@ The queue is `WorkspacePreview.reviewQueue`, adapted to `TaskItem`. The counters
 | Screen action | Endpoint |
 |---|---|
 | Project cards and filter counts | `GET /project/list-projects/{workspace_id}/?page_size=100` |
+| Card figures from the plan | `GET /project/list-plans/{workspace_id}/` (an array of plans, not in the backend docs; the web uses it). Fetched alongside the list; if it fails the cards keep the project's own figures. |
 | New project | `POST /project/create-project/{workspace_id}/` `{ "name" }` (the server fills in the other fields) |
 
 **Card mapping:**
 
 | Card element | Source |
 |---|---|
-| Health tag | `health` |
+| Health tag | The plan's health check, as on the project page; a closed plan shows Closed. Falls back to `health`. |
 | Owner avatar | `owner` |
-| Tasks done | `stats.progress` |
-| Accepted | `stats.first_time_right_rate` |
+| Tasks done | Percent of plan tasks done; falls back to `stats.progress` |
+| Accepted | Percent of deliverables accepted; falls back to `stats.first_time_right_rate` |
+| Draft tag | A plan that hasn't been published |
 
 **Promise line:** taken from `next_milestone`.
 
@@ -280,6 +287,7 @@ The queue is `WorkspacePreview.reviewQueue`, adapted to `TaskItem`. The counters
 - **Live list:** one request maps every card field.
 - **Live create:** the new project joins the list without a reload.
 - **Errors:** a broken response shows an error, never mock data.
+- [`test/modules/projects/project_card_rules_test.dart`](../test/modules/projects/project_card_rules_test.dart): card health, accepted and draft from the plan, and roles per mode.
 
 ### Not yet integrated
 
@@ -331,10 +339,12 @@ Mock mode adds the project to the preview list and stores the plan for the proje
 | Project, people and health | `GET /project/get-project/{project_id}/` |
 | Plan | `GET /project/get-plan/{project_id}/` (the server creates a Simple plan when there is none) |
 | Every change | `PUT /project/update-plan/{project_id}/` `{ "base_version", "plan" }` |
+| Submit, accept, return, add evidence | `POST /project/deliverable-action/{project_id}/{deliverable_id}/` `{ "base_version", "action": "submit" \| "accept" \| "return" \| "evidence", "reason"?, "name"? }`. Not in the backend docs; the web uses it so a reviewer who can't edit the plan can still decide. |
+| Open a plan task | The plan row's `task_id`; older rows without one are found with `GET /task/list-tasks/{workspace_id}/?scope=all&project_id=…&search=…` by title and assignee. |
 
 - **Whole-plan saves:** the repository keeps the last plan it read and writes back only what the app changes: deliverable state, version, acceptance, return reason, evidence and history, new tasks and milestones, activity, and closing. Risks, budget, baselines and the other Intermediate and Advanced fields are sent back unchanged.
 - **Conflicts:** a stale `base_version` returns 409. The page reloads the plan and asks the person to try again.
-- **Permissions:** the project owner and alternate owner can add deliverables and close the project. Reviewers accept or return, and owners submit.
+- **Permissions:** the project owner, alternate owner and members with the `project_manager` role can add deliverables and close the project. Reviewers accept or return, and owners submit. As on the web, a project manager or workspace admin can review in the reviewer's place, but nobody reviews their own deliverable.
 - **Routing:** `project` is on the live router allowlist.
 
 ### Intermediate and Advanced modes
@@ -357,6 +367,7 @@ The People tab (Resources in Advanced, and now in Simple mode too) starts with t
 | Members, roles and task numbers | `GET /project/get-project/{project_id}/` (`members`, `owner`, `alternate_owner`) |
 | Who can be added | `GET /workspace/list-members/{workspace_id}/?status=active&page_size=100`, minus current members |
 | Add | `POST /project/add-member/{project_id}/` `{ "user_id" }`. A `409` (already a member) shows "already on this project". |
+| Change role | `PUT /project/update-member/{project_id}/{membership_id}/` `{ "role" }` (not in the backend docs). Roles follow the mode: Simple has project manager, member and viewer; Intermediate adds reviewer and team lead; Advanced adds sponsor and finance. |
 | Remove | `DELETE /project/remove-member/{project_id}/{membership_id}/`. A `409` (open tasks) puts the member back and asks for their tasks to be reassigned. |
 
 Each change reloads the plan, so new members show up in its people pickers. Mock mode builds members from the preview plan's people, and adds or removes them in that plan for the session.
@@ -375,6 +386,7 @@ Each change reloads the plan, so new members show up in its people pickers. Mock
 - **Evidence:** "Add photo or file" records the file name on the deliverable. The file itself isn't uploaded to the file library yet.
 - **Tasks:** plan task state changes, blockers, checklists and comments are read-only on mobile.
 - **Closing:** the authorised exception and follow-up fields.
+- **Notifications (server):** submitting, accepting or returning a deliverable sends no notification yet, so reviewers and owners only see changes on the project page.
 
 ## Teams
 
@@ -500,6 +512,7 @@ Each change reloads the plan, so new members show up in its people pickers. Mock
   - The country and the time zone.
 - **Not in the mobile design:** the clock-in note, history filters and CSV export, and picking another person or date on the board.
 - **Time zone:** times are shown in the device's time zone. The guide says to use the workspace time zone when it differs.
+- **Clock-in message (server):** in the 8 Dec test the server answered a clock-in that carried `lat`/`lng` with its Wi-Fi message. The app shows the server's message as is.
 - **Board polling:** the board doesn't poll (the guide suggests every 30 s); it refreshes when the tab is reopened or after clocking.
 - **Paging:** History loads the latest 30 records.
 
@@ -553,7 +566,7 @@ Sending uses `WorkspacePreview.sendReport`, so Home sees it. It makes no network
 | Screen element | Source |
 |---|---|
 | Period range | `period` |
-| Me tab cards | `completed`, `on_time_rate`, `recurring_compliance` (Daily reports), `first_time_right_rate` |
+| Me tab cards | `completed`, `on_time_rate`, `recurring_compliance` (Recurring compliance, as on the web), `first_time_right_rate` |
 | My team tab cards | `completed`, `on_time_rate`, `first_time_right_rate`, `average_rounds` |
 | Card caption | `delta` (▲/▼, "pts" for percentages). Fewer rework rounds counts as better. |
 | Thermometer | `saved_days` |
@@ -576,13 +589,14 @@ Sending uses `WorkspacePreview.sendReport`, so Home sees it. It makes no network
 
 - **Mock only:**
   - **Nudge:** there's no reminder endpoint, so it only appears in mock mode.
-  - **Project chips:** reports have no project field in the API.
   - **"+N points":** comes from gamification.
   - **Level card:** comes from gamification (`gamification_docs.md`).
 - **Me tab:** the design's "on-time streak" and "punctuality" aren't overview metrics. Live shows the overview's own metrics instead; punctuality is in Attendance.
 - **Team cards:** there's no per-person "N% this month · streak" line in live (it would need `get-person` for each person).
 - **Export for appraisal:** still opens Profile. `GET /report/export-appraisal/` returns a CSV that needs a file save or share service.
 - **Not in the mobile design:** reviewing or reacting to reports (`review-log`, `react-summary`), catch-up days and attachments.
+- **One report form:** a live report that can be logged shows Home's form on the Reports tab too (`ReportLogPanel`): one input per routine question, blockers included, with images and attachments. Previews and reports outside their window use the tab's own form, with the same questions and no "I'm blocked" switch or project chips.
+- **Recurring compliance:** the card shows `recurring_compliance`, on-time logs out of logs submitted, under the web's name. Missed days don't lower it.
 
 ## Files
 
@@ -2817,6 +2831,7 @@ with each item. Public sharing awaits signed-out verification.
 | --- | --- | --- |
 | Signed in, nothing approved yet (after sign-up or adding a workspace) | `GET /workspace/list-workspaces/` returns `approval_status` and `rejected_reason` | Home shows the waiting page. The list re-checks every 30 seconds while anything is pending, and on pull-to-refresh. Once a workspace is approved, the sign-in loading page runs, then the dashboard opens. |
 | Sign-in when only pending workspaces exist | `/auth/login/` answers `403` with `code: workspace_pending_approval` and no token | The sign-in screen shows the waiting page with the server's `detail`. It retries the login every 30 seconds with the credentials held in memory only, never stored. Success continues as a normal sign-in. |
+| Wrong email or password | `/auth/login/` answers `401` with `detail: "Invalid email or password."` | The toast shows the server's `detail`. Every account error does: `accountErrorMessage` uses `detail` when there is one, then the failure code, then the status. A login `401` without a detail says "That email and password don’t match" (`AccountFailure.invalidCredentials`), never the session-expired message. In debug builds a refused sign-in or sign-up logs its endpoint, status and the server's reply under `AUTH`, never the request body. Sign-out deletes the access token, refresh token and integrity hash, so the next sign-in starts clean. |
 | Sign-in when every workspace was declined | `403` with `code: workspace_rejected`, reason in `detail` | The declined version of the page shows `detail`. It doesn't retry. |
 | Social sign-in refused for approval | The OAuth callback answers the same `403` | The waiting page shows `detail` without re-checking, because the callback code is single-use. |
 
@@ -2843,7 +2858,7 @@ Settings is a hub. The account and alert rows open their own pages, ported from 
 | Profile | `presentation/profile_settings_screen.dart`, `application/profile_settings_controller.dart` | `PATCH /auth/update-profile-json/` with first and last name, job title, department and phone. With a new photo: `PUT /auth/update-profile/` (multipart, through `ProfileSetupRepository`). Department and phone are always sent, so clearing them clears them on the server. |
 | Password & email | `presentation/security_settings_screen.dart`, `application/security_settings_controller.dart` | `POST /auth/update-password/` (then every session ends and the app returns to Welcome); `POST /auth/request-email-change/`; the code from the email goes to `POST /auth/confirm-email-change/`. Requests go through `AccountActions`. |
 | Birthday | `presentation/birthday_settings_screen.dart`, `application/birthday_settings_controller.dart` | `PUT /birthday/set-my-birthday/` with `date_of_birth` (or `null` to remove it) and `visibility`. The date is read from the session account (`date_of_birth`, `birthday_visibility`). |
-| Notifications | `presentation/notification_settings_screen.dart`, `application/notification_preferences_controller.dart` | `GET /notification/get-preferences/{workspace_id}/`; each switch sends one event to `PUT /notification/update-preferences/{workspace_id}/`. The digest sends `digest_enabled` (with the `digest` event's email) or `digest_time`. |
+| Notifications | `presentation/notification_settings_screen.dart`, `application/notification_preferences_controller.dart` | `GET /notification/get-preferences/{workspace_id}/`; each switch sends one event to `PUT /notification/update-preferences/{workspace_id}/`, always with its `in_app`, `email` and `whatsapp` values. A WhatsApp column appears once a number is linked (see [WhatsApp](#whatsapp)). The digest sends `digest_enabled` (with the `digest` event's email) or `digest_time`. |
 | Sounds & alerts | `presentation/alert_settings_screen.dart`, `application/device_settings_controller.dart`, `core/services/alert_tone_service.dart` | None. As on the web, these stay on the device. `AlertToneService` synthesises the web app's tones as WAV audio and plays them with `audioplayers`. |
 | Blocked people | `presentation/blocked_people_screen.dart`, `application/device_settings_controller.dart` | None. See below. |
 
@@ -2856,3 +2871,48 @@ Settings is a hub. The account and alert rows open their own pages, ported from 
 - **Blocking:** the backend has no block endpoints, so the list is kept on the device, and the app doesn't yet offer a Block action in chat. In live mode the list is empty until the server stores blocks.
 - **Alert tones:** they play as previews in Settings. Playing them for incoming chat and notification events, and the web's spoken reminder voice, aren't wired up yet. A spoken voice would need a text-to-speech package.
 - **Face ID:** the switch is still a local preview.
+
+## WhatsApp
+
+**Code:** [`lib/modules/whatsapp/`](../lib/modules/whatsapp/). Ported from the web's `features/whatsapp/`. Contract: `design/backend/docs/whatsapp_docs.md` and `whatsapp_integration.md`.
+
+| Layer | File | Role |
+|---|---|---|
+| Models | `domain/whatsapp_link.dart` | `WhatsAppLink`, the held number (`WhatsAppHold`), `WhatsAppFailure` with a `WhatsAppLinkError` per refused status, and the phone, bot-chat and command helpers. |
+| Repository | `data/whatsapp_repository.dart` with `mock_whatsapp_repository.dart` and `live_whatsapp_repository.dart` | `WhatsAppRepository` and `whatsAppRepositoryProvider`. One number per account, so there's no workspace in the paths. |
+| Controllers | `application/whatsapp_controller.dart` | `whatsAppLinkProvider` loads the link and verifies, toggles alerts and unlinks. `whatsAppFlowProvider` runs the three steps and checks the number (E.164) and the 6-digit code. |
+| Screen | `presentation/whatsapp_settings_screen.dart` with `widgets/` | Settings › WhatsApp: the pitch and example chat, the steps, the linked card, and the command list. |
+
+The bot's number is `AppConstants.whatsappBotNumber` in [`lib/core/constants/constants.dart`](../lib/core/constants/constants.dart). It builds the `wa.me` link behind Open WhatsApp and the QR code. An empty value hides both.
+
+### Mock mode
+
+`MockWhatsAppRepository` plays the bot: the code is always `123456`, five wrong codes return "too many tries", and the link lasts for the session. It makes no network requests.
+
+### Live mode
+
+| Screen action | Endpoint |
+|---|---|
+| Page and Settings row | `GET /whatsapp/get-link/` (`null` means not linked) |
+| Step 1, Continue | `POST /whatsapp/request-link/` `{ "phone" }`. This sends nothing; the person still sends LINK. |
+| Step 3, Link number | `POST /whatsapp/verify-link/` `{ "code" }` |
+| WhatsApp alerts switch | `PUT /whatsapp/update-preferences/` `{ "notifications_enabled" }` |
+| Unlink | `DELETE /whatsapp/unlink/` |
+| Per-event WhatsApp column | The `whatsapp` flag on the notification preferences (see [Settings](#settings)) |
+
+- **Flow:** the number is optional; "I've already sent LINK" skips it. Open WhatsApp opens the chat with LINK typed in, and the page then moves to the code step. The QR code opens the same chat on another phone, and the number can be copied.
+- **Errors:** 400, 404, 422 and 429 show under the field; 409 shows as "already linked". A 409 on request-link first reloads the link, in case this account was linked on another device. Other failures are `AccountFailure` toasts.
+- **Routing:** `whatsappSettings` (`/settings/whatsapp`) is on the live router allowlist.
+
+### Tests
+
+[`test/modules/whatsapp/whatsapp_test.dart`](../test/modules/whatsapp/whatsapp_test.dart) covers:
+
+- **Helpers:** phone normalising, the profile-phone suggestion and the bot link.
+- **Live:** every endpoint's body, `null` from get-link, and each refused status as a typed failure.
+- **Steps:** number and code checks, linking, and a 409 that turns out to be an existing link.
+- **Screen:** linking from start to finish, and the WhatsApp column appearing in Notifications.
+
+### Not yet integrated
+
+- **Server-sent codes:** the web has a "send me a code" option waiting on Meta's message template. Like the web, the app only offers messaging LINK to the bot.

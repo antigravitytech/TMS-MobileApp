@@ -9,6 +9,7 @@ import '../../../../shared/design/tms_icons.dart';
 import '../../../../shared/widgets/tms_confirm_dialog.dart';
 import '../../../authentication/domain/account.dart';
 import '../../../tasks/presentation/tasks_screen.dart' show taskErrorMessage;
+import '../../application/project_detail_controller.dart';
 import '../../application/project_members_controller.dart';
 import '../../domain/project_members.dart';
 import 'project_member_sheet.dart';
@@ -55,6 +56,75 @@ class ProjectMembersCard extends ConsumerWidget {
             ? context.tr('project.members.has_open_tasks', namedArgs: name)
             : taskErrorMessage(context, error),
       );
+    }
+  }
+
+  /// Their role choices for the plan's mode, and Remove when allowed.
+  Future<void> _manage(
+    BuildContext context,
+    WidgetRef ref,
+    ProjectMember member,
+  ) async {
+    final mode =
+        ref.read(projectDetailProvider(projectId)).value?.mode ?? 'Simple';
+    final choice = await designSheet<String>(
+      context,
+      title: member.name,
+      builder: (sheet) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 12,
+        children: [
+          DesignLabel(context.tr('project.members.change_role')),
+          DesignSection(
+            children: [
+              for (final role in projectRolesFor(mode, member.projectRole))
+                DesignTile(
+                  title: context.tr('project.members.roles.$role.name'),
+                  subtitle: context.tr('project.members.roles.$role.hint'),
+                  trailing: role == member.projectRole
+                      ? const Icon(TmsIcons.check, color: DesignColor.purple)
+                      : null,
+                  onTap: () => Navigator.pop(sheet, role),
+                ),
+            ],
+          ),
+          if (member.removable)
+            DesignSection(
+              children: [
+                DesignTile(
+                  icon: TmsIcons.removePerson,
+                  color: DesignColor.red,
+                  title: context.tr(
+                    'project.members.remove_name',
+                    namedArgs: {'name': member.name},
+                  ),
+                  onTap: () => Navigator.pop(sheet, ''),
+                ),
+              ],
+            ),
+        ],
+      ),
+    );
+    if (choice == null || !context.mounted) return;
+    if (choice.isEmpty) return _remove(context, ref, member);
+    if (choice == member.projectRole) return;
+    final role = context.tr('project.members.roles.$choice.name');
+    try {
+      await ref
+          .read(projectMembersProvider(projectId).notifier)
+          .setRole(member, choice);
+      if (context.mounted) {
+        designToast(
+          context,
+          context.tr(
+            'project.members.role_changed',
+            namedArgs: {'name': member.name, 'role': role},
+          ),
+        );
+      }
+    } catch (error) {
+      if (!context.mounted) return;
+      designToast(context, taskErrorMessage(context, error));
     }
   }
 
@@ -114,8 +184,8 @@ class ProjectMembersCard extends ConsumerWidget {
                 _MemberRow(
                   key: ValueKey(m.id),
                   member: m,
-                  onRemove: canManage && m.removable
-                      ? () => _remove(context, ref, m)
+                  onManage: canManage && m.roleChangeable
+                      ? () => _manage(context, ref, m)
                       : null,
                 ),
             ],
@@ -128,17 +198,26 @@ class ProjectMembersCard extends ConsumerWidget {
 }
 
 class _MemberRow extends StatelessWidget {
-  const _MemberRow({super.key, required this.member, this.onRemove});
+  const _MemberRow({super.key, required this.member, this.onManage});
   final ProjectMember member;
-  final VoidCallback? onRemove;
+  final VoidCallback? onManage;
 
   @override
   Widget build(BuildContext context) {
     final m = member;
-    final (roleKey, roleColor) = switch (m.role) {
-      ProjectMemberRole.pm => ('pm', DesignColor.purple),
-      ProjectMemberRole.alternate => ('alternate', DesignColor.teal),
-      ProjectMemberRole.member => ('member', context.muted),
+    final (roleLabel, roleColor) = switch (m.role) {
+      ProjectMemberRole.pm => (
+        context.tr('project.members.role.pm'),
+        DesignColor.purple,
+      ),
+      ProjectMemberRole.alternate => (
+        context.tr('project.members.role.alternate'),
+        DesignColor.teal,
+      ),
+      ProjectMemberRole.member => (
+        context.tr('project.members.roles.${m.projectRole}.name'),
+        m.projectRole == 'project_manager' ? DesignColor.purple : context.muted,
+      ),
     };
     final number = NumberFormat.decimalPattern(context.locale.toString());
     final stats = context.tr(
@@ -186,7 +265,7 @@ class _MemberRow extends StatelessWidget {
                         borderRadius: BorderRadius.circular(20),
                       ),
                       child: Text(
-                        context.tr('project.members.role.$roleKey'),
+                        roleLabel,
                         style: TextStyle(
                           color: roleColor,
                           fontSize: 11.5,
@@ -210,14 +289,14 @@ class _MemberRow extends StatelessWidget {
               ],
             ),
           ),
-          if (onRemove != null)
+          if (onManage != null)
             IconButton(
-              onPressed: onRemove,
+              onPressed: onManage,
               tooltip: context.tr(
-                'project.members.remove_name',
+                'project.members.manage_name',
                 namedArgs: {'name': m.name},
               ),
-              icon: Icon(TmsIcons.removePerson, size: 20, color: context.muted),
+              icon: Icon(TmsIcons.more, size: 20, color: context.muted),
             )
           else
             const SizedBox(width: 8),

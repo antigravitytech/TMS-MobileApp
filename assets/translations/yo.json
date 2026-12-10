@@ -1051,9 +1051,7 @@
   "reports": {
     "compared_with_previous": "{period} · ní ìfiwéra pẹ̀lú àkókò tó kọjá",
     "completed_vs_returned": "Tí a parí àti tí a dá padà",
-    "im_blocked": "Mo ti dí",
     "last_month": "Oṣù tó kọjá",
-    "link_to_a_project": "So mọ́ iṣẹ́ àkànṣe",
     "log_today": "Kọ ti òní",
     "lost": "Ti sọnù",
     "my_team": "Ẹgbẹ́ mi",
@@ -1089,7 +1087,7 @@
     "metric_first_time_right": "Tọ̀nà lẹ́ẹ̀kan",
     "metric_rework_rounds": "Ìpíndọ́gba ìyípo àtúnṣe",
     "metric_on_time_streak": "ìtẹ̀léra ní àkókò",
-    "metric_daily_reports": "Ìròyìn ojoojúmọ́",
+    "metric_recurring_compliance": "Ìtẹ̀lé iṣẹ́ àtúnṣe",
     "metric_punctuality": "Dídé ní àkókò",
     "no_report_due": "Kò sí ìròyìn tí ó yẹ lónìí.",
     "no_team_reports": "Ìròyìn láti ọ̀dọ̀ àwọn tí o ń darí ń hàn níbí.",
@@ -1099,7 +1097,6 @@
     "on_time_before_time": "Ní àkókò, kí ó tó di {time}",
     "for_name": "fún {name}",
     "due_at": "Yẹ ní {time}",
-    "flags_it_to": "Ó ń sọ fún {name} lẹ́sẹ̀kẹsẹ̀",
     "today_named": "Lónìí · {name}",
     "sent_of": "{n} nínú {total} ti fi ránṣẹ́",
     "blocker_count": {

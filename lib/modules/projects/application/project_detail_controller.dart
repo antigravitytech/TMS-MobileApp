@@ -5,8 +5,18 @@ import '../../authentication/application/account_session.dart';
 import '../../authentication/domain/account.dart';
 import '../data/project_detail_repository.dart';
 import '../domain/project_plan.dart';
+import '../domain/project_reviews.dart';
 import '../domain/project_rules.dart';
 import 'projects_controller.dart';
+
+/// Project work waiting for me, for Approvals' "Project work" section.
+final projectReviewsProvider = FutureProvider.autoDispose<List<ProjectReview>>(
+  (ref) => guardSession(
+    ref,
+    () => ref.watch(projectDetailRepositoryProvider).reviews(),
+  ),
+  retry: (_, _) => null,
+);
 
 /// The project a card opened: its id and name, shown while it loads.
 /// A part of the project page another screen can open it on. The page
@@ -56,21 +66,26 @@ class ProjectDetailController extends AsyncNotifier<ProjectDetail> {
     () => ref.watch(projectDetailRepositoryProvider).load(projectId),
   );
 
-  Future<void> _change(
-    ProjectDetail Function(ProjectDetail, DateTime) edit,
+  Future<void> _change(ProjectDetail Function(ProjectDetail, DateTime) edit) =>
+      _store(
+        (current) => _repository.save(current, edit(current, DateTime.now())),
+      );
+
+  /// Saves through [write] and shows its result. A conflict reloads the plan.
+  Future<void> _store(
+    Future<ProjectDetail> Function(ProjectDetail current) write,
   ) async {
     final current = state.value;
     if (current == null) return;
-    final next = edit(current, DateTime.now());
     try {
-      final saved = await guardSession(
-        ref,
-        () => _repository.save(current, next),
-      );
+      final saved = await guardSession(ref, () => write(current));
       if (!ref.mounted) return;
       state = AsyncData(saved);
-      // Cards show the project's health and progress.
-      ref.invalidate(projectsProvider);
+      // Cards show the project's health and progress, and Approvals what
+      // still waits for review.
+      ref
+        ..invalidate(projectsProvider)
+        ..invalidate(projectReviewsProvider);
     } on AccountFailure catch (failure) {
       if (failure.type == NetworkFailureType.conflict && ref.mounted) {
         ref.invalidateSelf();
@@ -79,19 +94,25 @@ class ProjectDetailController extends AsyncNotifier<ProjectDetail> {
     }
   }
 
+  Future<void> _act(
+    Deliverable d,
+    DeliverableAction action, [
+    String text = '',
+  ]) => _store((current) => _repository.act(current, d, action, text: text));
+
   /// Applies a plan change, such as a controls workflow step, and saves it.
   Future<void> edit(ProjectDetail Function(ProjectDetail, DateTime) edit) =>
       _change(edit);
 
-  Future<void> submit(Deliverable d) => _change((p, now) => p.submit(d, now));
+  Future<void> submit(Deliverable d) => _act(d, DeliverableAction.submit);
 
-  Future<void> accept(Deliverable d) => _change((p, now) => p.accept(d, now));
+  Future<void> accept(Deliverable d) => _act(d, DeliverableAction.accept);
 
   Future<void> returnFor(Deliverable d, String reason) =>
-      _change((p, now) => p.returnFor(d, reason.trim(), now));
+      _act(d, DeliverableAction.giveBack, reason);
 
   Future<void> addEvidence(Deliverable d, String file) =>
-      _change((p, now) => p.addEvidence(d, file, now));
+      _act(d, DeliverableAction.evidence, file);
 
   Future<void> addDeliverable({
     required String name,

@@ -1051,9 +1051,7 @@
   "reports": {
     "compared_with_previous": "{period} · idan aka kwatanta da lokacin baya",
     "completed_vs_returned": "Waɗanda aka gama da waɗanda aka mayar",
-    "im_blocked": "An toshe ni",
     "last_month": "Watan da ya gabata",
-    "link_to_a_project": "Haɗa da aiki",
     "log_today": "Rubuta na yau",
     "lost": "An rasa",
     "my_team": "Ƙungiyata",
@@ -1089,7 +1087,7 @@
     "metric_first_time_right": "Daidai a karon farko",
     "metric_rework_rounds": "Matsakaicin zagayen gyara",
     "metric_on_time_streak": "jerin kammalawa a kan lokaci",
-    "metric_daily_reports": "Rahotannin yau da kullum",
+    "metric_recurring_compliance": "Bin ayyukan maimaituwa",
     "metric_punctuality": "Zuwa a kan lokaci",
     "no_report_due": "Babu rahoton da ake buƙata yau.",
     "no_team_reports": "Rahotanni daga mutanen da kake jagoranta suna bayyana a nan.",
@@ -1099,7 +1097,6 @@
     "on_time_before_time": "A kan lokaci, kafin {time}",
     "for_name": "ga {name}",
     "due_at": "Lokaci {time}",
-    "flags_it_to": "Yana sanar da {name} nan take",
     "today_named": "Yau · {name}",
     "sent_of": "{n} cikin {total} an aika",
     "blocker_count": {

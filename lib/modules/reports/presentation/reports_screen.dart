@@ -5,11 +5,14 @@ import '../../../shared/widgets/tms_form_section.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/config/environment.dart';
 import '../../../router/tms_routes.dart';
 import '../../../shared/design/design_tokens.dart';
 import '../../../shared/design/design_widgets.dart';
 import '../../../shared/design/tms_icons.dart';
 import '../../../shared/kit/kit.dart';
+import '../../home/application/live_home.dart' show activeLiveWorkspaceProvider;
+import '../../home/presentation/widgets/report_log_sheet.dart';
 import '../../tasks/presentation/tasks_screen.dart' show taskErrorMessage;
 import '../../workspace/application/active_workspace_kind.dart';
 import '../../workspace/domain/workspace_kind.dart';
@@ -58,6 +61,10 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
     // Family workspaces read "Family summaries" where business says "Team".
     final family =
         ref.watch(activeWorkspaceKindProvider) == WorkspaceKind.family;
+    // Live reports use Home's form, so both places ask the same questions.
+    final workspace = ref.watch(environmentProvider).isLive
+        ? ref.watch(activeLiveWorkspaceProvider)
+        : null;
     return DesignPage(
       title: context.tr('common.reports'),
       actions: [
@@ -89,6 +96,11 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                 context.tr('reports.no_report_due'),
               ),
               final r when r.sent => _ReportSent(r),
+              final r when r.canLog && workspace != null => ReportLogPanel(
+                (workspace: workspace, routineId: r.routineId, date: r.date),
+                key: ValueKey(r.routineId),
+                onSent: () => ref.invalidate(dailyReportProvider),
+              ),
               final r => _ReportForm(key: ValueKey(r.routineId), report: r),
             },
           )

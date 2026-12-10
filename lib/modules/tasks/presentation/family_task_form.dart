@@ -12,6 +12,7 @@ import '../../../shared/kit/kit.dart';
 import '../../../shared/widgets/tms_button.dart';
 import '../../../shared/widgets/tms_chip.dart';
 import '../../../shared/widgets/tms_text_field.dart';
+import '../../../shared/widgets/tms_unsaved_guard.dart';
 import '../application/family_task_composer.dart';
 import '../domain/task.dart';
 import 'tasks_screen.dart' show taskErrorMessage;
@@ -86,155 +87,161 @@ class _FamilyTaskFormState extends ConsumerState<FamilyTaskForm> {
     String label() => state.people.isEmpty
         ? context.tr('family_task.no_one')
         : context.plural('family_task.create', state.people.length);
-    return DesignPage(
-      title: context.tr('family_task.title'),
-      headerTop: 12,
-      gap: DesignSpace.section,
-      leading: DesignIcon(
-        icon: TmsIcons.close,
-        label: context.tr('common.back'),
-        onPressed: () => context.router.maybePop(),
-      ),
-      footer: added != null
-          ? null
-          : TmsButton(
-              label: '${state.kind.emoji}  ${label()}',
-              busy: state.busy,
-              busyLabel: context.tr('family_task.creating'),
-              outlined: true,
-              onPressed: state.ready ? _submit : null,
-            ),
-      children: [
-        if (added != null)
-          _FamilyTaskAdded(
-            emoji: state.kind.emoji,
-            count: added.length,
-            names: [
-              for (final p in added)
-                p.id == meId ? context.tr('family_task.you') : p.firstName,
-            ].join(', '),
-            onClose: () => context.router.maybePop(),
-            onAnother: () {
-              _title.clear();
-              composer.another();
-            },
-          )
-        else ...[
-          _KindTiles(kind: state.kind, onChanged: composer.kind),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: DesignSpace.label,
-            children: [
-              TmsTextField(
-                label: context.tr('family_task.title'),
-                hideLabel: true,
-                controller: _title,
-                autofocus: true,
-                hint: context.tr('family_task.ph.${state.kind.name}'),
-                onChanged: composer.title,
+    return UnsavedChangesGuard(
+      dirty: _title.text.trim().isNotEmpty && added == null && !state.busy,
+      titleKey: 'tasks.discard_title',
+      messageKey: 'tasks.discard_body',
+      child: DesignPage(
+        title: context.tr('family_task.title'),
+        headerTop: 12,
+        gap: DesignSpace.section,
+        leading: DesignIcon(
+          icon: TmsIcons.close,
+          label: context.tr('common.back'),
+          onPressed: () => context.router.maybePop(),
+        ),
+        footer: added != null
+            ? null
+            : TmsButton(
+                label: '${state.kind.emoji}  ${label()}',
+                busy: state.busy,
+                busyLabel: context.tr('family_task.creating'),
+                outlined: true,
+                onPressed: state.ready ? _submit : null,
               ),
-              AnimatedSwitcher(
-                duration: DesignMotion.fast,
-                child: Wrap(
-                  key: ValueKey(state.kind),
-                  spacing: 6,
-                  runSpacing: 6,
+        children: [
+          if (added != null)
+            _FamilyTaskAdded(
+              emoji: state.kind.emoji,
+              count: added.length,
+              names: [
+                for (final p in added)
+                  p.id == meId ? context.tr('family_task.you') : p.firstName,
+              ].join(', '),
+              onClose: () => context.router.maybePop(),
+              onAnother: () {
+                _title.clear();
+                composer.another();
+              },
+            )
+          else ...[
+            _KindTiles(kind: state.kind, onChanged: composer.kind),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: DesignSpace.label,
+              children: [
+                TmsTextField(
+                  label: context.tr('family_task.title'),
+                  hideLabel: true,
+                  controller: _title,
+                  autofocus: true,
+                  hint: context.tr('family_task.ph.${state.kind.name}'),
+                  onChanged: composer.title,
+                ),
+                AnimatedSwitcher(
+                  duration: DesignMotion.fast,
+                  child: Wrap(
+                    key: ValueKey(state.kind),
+                    spacing: 6,
+                    runSpacing: 6,
+                    children: [
+                      for (var i = 1; i <= 4; i++)
+                        Builder(
+                          builder: (context) {
+                            final idea = context.tr(
+                              'family_task.ideas.${state.kind.name}_$i',
+                            );
+                            final picked = state.title == idea;
+                            return TmsChip(
+                              label: idea,
+                              compact: true,
+                              selected: picked,
+                              color: picked ? tone : null,
+                              onTap: () => _setTitle(idea),
+                            );
+                          },
+                        ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: DesignSpace.label,
+              children: [
+                Row(
                   children: [
-                    for (var i = 1; i <= 4; i++)
-                      Builder(
-                        builder: (context) {
-                          final idea = context.tr(
-                            'family_task.ideas.${state.kind.name}_$i',
-                          );
-                          final picked = state.title == idea;
-                          return TmsChip(
-                            label: idea,
-                            compact: true,
-                            selected: picked,
-                            color: picked ? tone : null,
-                            onTap: () => _setTitle(idea),
-                          );
-                        },
+                    Expanded(
+                      child: Text(
+                        context.tr('family_task.who'),
+                        style: TextStyle(fontSize: 12.5, color: context.muted),
+                      ),
+                    ),
+                    if (_people.length > 1)
+                      GestureDetector(
+                        onTap: () =>
+                            composer.everyone(_people.map((p) => p.id)),
+                        child: Text(
+                          context.tr('family_task.everyone'),
+                          style: TextStyle(
+                            fontSize: 12.5,
+                            color: context.lavender,
+                          ),
+                        ),
                       ),
                   ],
                 ),
-              ),
-            ],
-          ),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: DesignSpace.label,
-            children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      context.tr('family_task.who'),
-                      style: TextStyle(fontSize: 12.5, color: context.muted),
-                    ),
-                  ),
-                  if (_people.length > 1)
-                    GestureDetector(
-                      onTap: () => composer.everyone(_people.map((p) => p.id)),
-                      child: Text(
-                        context.tr('family_task.everyone'),
-                        style: TextStyle(
-                          fontSize: 12.5,
-                          color: context.lavender,
-                        ),
-                      ),
-                    ),
-                ],
-              ),
-              _FamilyPeople(
-                people: _people,
-                selected: state.people,
-                meId: meId,
-                onToggle: composer.toggle,
-              ),
-              if (_people.length <= 1)
-                DesignLabel(context.tr('family_task.invite_hint')),
-            ],
-          ),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: DesignSpace.label,
-            children: [
-              Text(
-                context.tr('family_task.when'),
-                style: TextStyle(fontSize: 12.5, color: context.muted),
-              ),
-              Wrap(
-                spacing: 6,
-                runSpacing: 6,
-                children: [
-                  for (final day in FamilyTaskDay.values)
-                    TmsChip(
-                      label: context.tr('family_task.${day.name}'),
-                      selected: state.day == day,
-                      onTap: () => composer.due(state.dayOf(day)),
-                    ),
-                  TmsChip(
-                    label: state.day == null
-                        ? MaterialLocalizations.of(
-                            context,
-                          ).formatShortDate(state.due)
-                        : context.tr('family_task.pick'),
-                    icon: TmsIcons.calendar,
-                    selected: state.day == null,
-                    onTap: () => _pickDay(state),
-                  ),
-                ],
-              ),
-            ],
-          ),
-          if (state.kind == FamilyTaskKind.homework)
-            _ParentCheck(
-              value: state.parentChecks,
-              onChanged: composer.parentChecks,
+                _FamilyPeople(
+                  people: _people,
+                  selected: state.people,
+                  meId: meId,
+                  onToggle: composer.toggle,
+                ),
+                if (_people.length <= 1)
+                  DesignLabel(context.tr('family_task.invite_hint')),
+              ],
             ),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: DesignSpace.label,
+              children: [
+                Text(
+                  context.tr('family_task.when'),
+                  style: TextStyle(fontSize: 12.5, color: context.muted),
+                ),
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 6,
+                  children: [
+                    for (final day in FamilyTaskDay.values)
+                      TmsChip(
+                        label: context.tr('family_task.${day.name}'),
+                        selected: state.day == day,
+                        onTap: () => composer.due(state.dayOf(day)),
+                      ),
+                    TmsChip(
+                      label: state.day == null
+                          ? MaterialLocalizations.of(
+                              context,
+                            ).formatShortDate(state.due)
+                          : context.tr('family_task.pick'),
+                      icon: TmsIcons.calendar,
+                      selected: state.day == null,
+                      onTap: () => _pickDay(state),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+            if (state.kind == FamilyTaskKind.homework)
+              _ParentCheck(
+                value: state.parentChecks,
+                onChanged: composer.parentChecks,
+              ),
+          ],
         ],
-      ],
+      ),
     );
   }
 }

@@ -1,3 +1,4 @@
+import 'project.dart';
 import 'project_plan.dart';
 
 enum HealthLevel { green, amber, red, na }
@@ -105,6 +106,46 @@ HealthCheck healthCheck(ProjectDetail p) {
   );
 }
 
+/// The health the cards and the page header show, as the web works it
+/// out: a closed project is closed, otherwise the plan's own check.
+ProjectHealth planHealth(ProjectDetail p) {
+  if (p.closed) return ProjectHealth.closed;
+  return switch (healthCheck(p).overall) {
+    HealthLevel.red => ProjectHealth.offTrack,
+    HealthLevel.amber => ProjectHealth.atRisk,
+    HealthLevel.green || HealthLevel.na => ProjectHealth.onTrack,
+  };
+}
+
+/// Percent of deliverables accepted, the figure the page calls Accepted
+/// delivery.
+int acceptedPercent(ProjectDetail p) {
+  final total = deliverableCount(p);
+  return total == 0 ? 0 : (acceptedCount(p) * 100 / total).round();
+}
+
+/// [item] with the figures its plan gives, so the card matches the page.
+ProjectItem withPlan(ProjectItem item, ProjectDetail p, {bool draft = false}) {
+  final next = nextMilestone(p);
+  return ProjectItem(
+    id: item.id,
+    name: item.name,
+    health: planHealth(p),
+    owner: item.owner,
+    mode: p.mode,
+    progress: tasksDonePercent(p),
+    accepted: acceptedPercent(p),
+    draft: draft,
+    milestone: next == null
+        ? null
+        : ProjectMilestone(
+            next.name,
+            next.date!,
+            forecast: milestoneForecast(p, next),
+          ),
+  );
+}
+
 enum PriorityKind { review, blocked, overdue }
 
 typedef PriorityAction = ({
@@ -193,6 +234,8 @@ extension ProjectWorkflow on ProjectDetail {
         state: DeliverableState.submitted,
         version: again ? d.version + 1 : d.version,
         evidence: evidence,
+        submittedBy: me,
+        submittedAt: now,
       ),
       'Submitted “${d.name}” v${again ? d.version + 1 : d.version} for review',
       now,

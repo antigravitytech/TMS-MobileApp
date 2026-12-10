@@ -6,12 +6,10 @@ class _HomeOverview extends StatelessWidget {
     required this.due,
     required this.reviews,
     this.overdue = 0,
-    this.preview = true,
     this.birthday,
   });
   final String firstName;
   final int? due, reviews, overdue;
-  final bool preview;
   final Widget? birthday;
   @override
   Widget build(BuildContext context) {
@@ -116,7 +114,7 @@ class _HomeOverview extends StatelessWidget {
                     namedArgs: {'count': numbers.format(count)},
                   ),
                   DesignColor.amber,
-                  preview ? TmsRoute.tasks : null,
+                  TmsRoute.tasks,
                 ),
               if (overdue case final count?)
                 _Metric(
@@ -125,7 +123,7 @@ class _HomeOverview extends StatelessWidget {
                     namedArgs: {'count': numbers.format(count)},
                   ),
                   DesignColor.red,
-                  preview ? TmsRoute.tasks : null,
+                  TmsRoute.tasks,
                 ),
               if (reviews case final count?)
                 _Metric(
@@ -134,7 +132,7 @@ class _HomeOverview extends StatelessWidget {
                     namedArgs: {'count': numbers.format(count)},
                   ),
                   DesignColor.purple,
-                  preview ? TmsRoute.approvals : null,
+                  TmsRoute.approvals,
                 ),
             ],
           ),

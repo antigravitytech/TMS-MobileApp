@@ -4,7 +4,15 @@ extension _ReviewActions on _ApprovalsScreenState {
   Future<void> _decide(TaskItem task, bool approve) async {
     if (outgoing) return;
     var note = '';
-    if (!approve) {
+    if (approve) {
+      _update(() {
+        dx = 0;
+        dragging = false;
+      });
+      final comment = await confirmApproval(context, task);
+      if (!mounted || comment == null) return;
+      note = comment;
+    } else {
       _update(() {
         dx = 0;
         dragging = false;
@@ -85,7 +93,7 @@ extension _ReviewActions on _ApprovalsScreenState {
     final controller = ref.read(approvalsProvider.notifier);
     try {
       await (approve
-          ? controller.approve(task)
+          ? controller.approve(task, comment: note)
           : controller.returnTask(task, note));
     } catch (error) {
       if (!mounted) return;
@@ -102,11 +110,16 @@ extension _ReviewActions on _ApprovalsScreenState {
       outgoing = false;
       dx = 0;
     });
+    final name = task.assignee?.firstName.trim() ?? '';
     designToast(
       context,
       context.tr(
-        approve ? 'approvals.approved_notice' : 'approvals.returned_notice',
-        namedArgs: {'task': task.title},
+        !approve
+            ? 'approvals.returned_notice'
+            : name.isEmpty
+            ? 'approvals.approved_notice'
+            : 'approvals.approved_points',
+        namedArgs: {'task': task.title, 'name': name},
       ),
     );
   }

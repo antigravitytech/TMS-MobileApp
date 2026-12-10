@@ -142,6 +142,16 @@ class MockTasksRepository implements TasksRepository {
   );
 
   @override
+  Future<TaskItem?> planTask({
+    required String projectId,
+    required String title,
+    required String owner,
+  }) async {
+    final match = _preview.tasks.where((t) => t.title == title).firstOrNull;
+    return match == null ? null : _item(match);
+  }
+
+  @override
   Future<TaskList> list(TaskScope scope, {int page = 1}) async {
     final all = _preview.tasks.map(_item).toList();
     return TaskList(
@@ -221,7 +231,11 @@ class MockTasksRepository implements TasksRepository {
       _set(task, TaskStatus.completed, 'Completed');
 
   @override
-  Future<TaskComment> comment(TaskItem task, String body) async {
+  Future<TaskComment> comment(
+    TaskItem task,
+    String body, {
+    List<String> mentions = const [],
+  }) async {
     _preview.addComment(task.id, body.trim());
     return TaskComment(_me, body.trim(), DateTime.now(), mine: true);
   }
@@ -238,7 +252,10 @@ class MockTasksRepository implements TasksRepository {
   Future<String> submissionNote(TaskItem task) async => task.description;
 
   @override
-  Future<void> approve(TaskItem task) async {
+  Future<String> returnNote(TaskItem task) async => '';
+
+  @override
+  Future<void> approve(TaskItem task, {String comment = ''}) async {
     if (_find(task) case final found?) _preview.review(found, approve: true);
   }
 

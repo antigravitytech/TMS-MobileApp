@@ -104,6 +104,23 @@ class MockProjectMembersRepository implements ProjectMembersRepository {
   }
 
   @override
+  Future<ProjectMember> setRole(
+    String projectId,
+    ProjectMember member,
+    String role,
+  ) async {
+    if (!member.roleChangeable) {
+      throw const AccountFailure(NetworkFailureType.conflict);
+    }
+    final updated = member.withRole(role);
+    store[projectId] = [
+      for (final m in await _members(projectId))
+        m.id == member.id ? updated : m,
+    ];
+    return updated;
+  }
+
+  @override
   Future<void> remove(String projectId, ProjectMember member) async {
     if (!member.removable) {
       throw const AccountFailure(NetworkFailureType.conflict);

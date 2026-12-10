@@ -4,6 +4,7 @@ Color _healthColor(ProjectHealth health) => switch (health) {
   ProjectHealth.offTrack => DesignColor.red,
   ProjectHealth.atRisk => DesignColor.amber,
   ProjectHealth.onTrack => DesignColor.green,
+  ProjectHealth.closed => DesignColor.teal,
 };
 
 class _ProjectCard extends StatelessWidget {
@@ -109,6 +110,17 @@ class _ProjectCard extends StatelessWidget {
                         child: Text(
                           context.tr('projects.modes.${mode.toLowerCase()}'),
                           style: TextStyle(color: context.muted, fontSize: 12),
+                        ),
+                      ),
+                    ],
+                    if (project.draft) ...[
+                      const SizedBox(width: 8),
+                      Text(
+                        context.tr('projects.draft'),
+                        style: TextStyle(
+                          color: context.muted,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
                     ],

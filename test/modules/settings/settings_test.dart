@@ -91,7 +91,12 @@ void main() {
       expect(transport.write?.$1, '/notification/update-preferences/ws/');
       expect(transport.write?.$2, {
         'events': [
-          {'event': 'reminder', 'in_app': true, 'email': true},
+          {
+            'event': 'reminder',
+            'in_app': true,
+            'email': true,
+            'whatsapp': false,
+          },
         ],
       });
     });
@@ -117,14 +122,23 @@ void main() {
       final sub = c.listen(notificationPreferencesProvider, (_, _) {});
       addTearDown(sub.close);
       final prefs = await c.read(notificationPreferencesProvider.future);
-      expect(prefs.of('submitted'), (inApp: false, email: true));
-      expect(prefs.of('assigned'), (inApp: true, email: true));
+      expect(prefs.of('submitted'), (
+        inApp: false,
+        email: true,
+        whatsapp: false,
+      ));
+      expect(prefs.of('assigned'), (inApp: true, email: true, whatsapp: false));
       final notices = c.read(notificationPreferencesProvider.notifier);
       await notices.setChannel('submitted', email: false);
       expect(transport.write?.$1, '/notification/update-preferences/ws/');
       expect(transport.write?.$2, {
         'events': [
-          {'event': 'submitted', 'in_app': false, 'email': false},
+          {
+            'event': 'submitted',
+            'in_app': false,
+            'email': false,
+            'whatsapp': false,
+          },
         ],
       });
       await notices.setDigest(time: '07:30');
@@ -132,7 +146,12 @@ void main() {
       await notices.setDigest(enabled: false);
       expect(transport.write?.$2, {
         'events': [
-          {'event': 'digest', 'in_app': false, 'email': false},
+          {
+            'event': 'digest',
+            'in_app': false,
+            'email': false,
+            'whatsapp': false,
+          },
         ],
         'digest_enabled': false,
       });
@@ -155,7 +174,7 @@ void main() {
       );
       expect(
         c.read(notificationPreferencesProvider).requireValue.of('mention'),
-        (inApp: true, email: false),
+        (inApp: true, email: false, whatsapp: false),
       );
     });
 

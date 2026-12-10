@@ -34,3 +34,22 @@ Accepted rows go into tool/translations/<code>/imported.json. That file merges a
 Test: I built a test workbook laid out the way Excel saves files. One valid row was accepted, the bad-placeholder row and the unknown-key row were reported, and the blank row was ignored. A real run updated tiv.json, and I then removed the test data, so the Tiv file is back to what it was.
 
 Change to the generator: a translator's work now always wins. The order is translator imports, then the web drafts, then my drafts. This keeps the web drafts ahead of my drafts for the roughly 230 strings both cover, as before. The catalog counts are unchanged.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Backend issues, not fixable in the app
+
+Issue 5: once a task is submitted, the server stops updating its due date, so it shows an old date.
+Issue 8: the server sends no notification when a deliverable is submitted, accepted or returned.
+Issue 16: the server answered a clock-in that included the phone's location with its "use Wi-Fi" message.
