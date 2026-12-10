@@ -91,6 +91,19 @@ class NewProjectDraft {
   );
 }
 
+/// A template for the next New project wizard to start from, such as the
+/// one picked in a family plan before opening the full planner. The wizard
+/// takes it once.
+final newProjectSeedProvider = NotifierProvider<NewProjectSeed, String?>(
+  NewProjectSeed.new,
+);
+
+class NewProjectSeed extends Notifier<String?> {
+  @override
+  String? build() => null;
+  void set(String? key) => state = key;
+}
+
 final newProjectProvider =
     NotifierProvider.autoDispose<NewProjectController, NewProjectDraft>(
       NewProjectController.new,
@@ -109,11 +122,25 @@ class NewProjectController extends Notifier<NewProjectDraft> {
   @override
   NewProjectDraft build() {
     final now = DateTime.now();
-    return NewProjectDraft(
+    final draft = NewProjectDraft(
       owner: me,
       accept: me,
       start: DateTime(now.year, now.month, now.day),
     );
+    final seed = ref.read(newProjectSeedProvider);
+    if (seed == null) return draft;
+    // Another provider can't change while this one starts, so the seed is
+    // cleared just after.
+    Future.microtask(() => ref.read(newProjectSeedProvider.notifier).set(null));
+    final t = [
+      ...familyTemplates,
+      ...businessTemplates,
+      ...gigTemplates,
+      ...churchTemplates,
+    ].where((t) => t.key == seed).firstOrNull;
+    return t == null
+        ? draft
+        : draft.copyWith(base: t, template: t.withMode('Simple'));
   }
 
   void setName(String v) => state = state.copyWith(name: v);

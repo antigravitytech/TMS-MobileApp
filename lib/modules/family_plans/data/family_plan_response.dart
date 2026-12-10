@@ -34,6 +34,12 @@ FamilyPlan _plan(_Json project, List<_Json> tasks) {
     final id = milestone['id'] as String;
     final linked = byMilestone.remove(id);
     if (linked != null) {
+      // A stage's steps come due one after another.
+      linked.sort(
+        (a, b) => (a['due_date'] as String? ?? '').compareTo(
+          b['due_date'] as String? ?? '',
+        ),
+      );
       steps.addAll(linked.map(_task));
     } else {
       steps.add(

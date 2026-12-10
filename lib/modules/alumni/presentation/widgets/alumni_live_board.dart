@@ -119,19 +119,39 @@ class _LiveAlumniCommittees extends ConsumerWidget {
                         ),
                       ],
                     ),
-                  KitMiniButton(
-                    context.tr('alumni.live.edit_members'),
-                    onPressed: busy
-                        ? null
-                        : () =>
-                              _showMembersForm(context, workspaceId, committee),
+                  if (committee.cards.isEmpty)
+                    DesignLabel(context.tr('alumni.live.no_todos')),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      KitMiniButton(
+                        context.tr('alumni.live.add_todo'),
+                        onPressed: busy
+                            ? null
+                            : () => _showTodoForm(
+                                context,
+                                workspaceId,
+                                committee,
+                              ),
+                      ),
+                      KitMiniButton(
+                        context.tr('alumni.live.edit_members'),
+                        onPressed: busy
+                            ? null
+                            : () => _showMembersForm(
+                                context,
+                                workspaceId,
+                                committee,
+                              ),
+                      ),
+                    ],
                   ),
                 ],
               ),
             ),
           ),
-        DesignLabel(context.tr('alumni.live.cards_on_web')),
-        const SizedBox(height: 12),
+        SizedBox(height: DesignSpace.item),
         DesignButton(
           context.tr('alumni.live.add_committee'),
           secondary: true,
@@ -140,138 +160,6 @@ class _LiveAlumniCommittees extends ConsumerWidget {
               : () => _showCommitteeForm(context, workspaceId),
         ),
       ],
-    );
-  }
-}
-
-Future<bool> _confirm(BuildContext context, String message) async =>
-    await showDialog<bool>(
-      context: context,
-      builder: (dialog) => AlertDialog(
-        title: Text(dialog.tr('workspaces.remove')),
-        content: Text(message),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialog, false),
-            child: Text(dialog.tr('workspaces.cancel')),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(dialog, true),
-            child: Text(dialog.tr('workspaces.remove')),
-          ),
-        ],
-      ),
-    ) ==
-    true;
-
-Future<void> _showCommitteeForm(BuildContext context, String workspaceId) =>
-    designSheet<void>(
-      context,
-      title: context.tr('alumni.live.add_committee'),
-      builder: (_) => _AlumniNameForm(
-        workspaceId: workspaceId,
-        label: 'alumni.live.committee_name',
-        save: (controller, name) => controller.addCommittee(name),
-      ),
-    );
-
-Future<void> _showMembersForm(
-  BuildContext context,
-  String workspaceId,
-  AlumniCommittee committee,
-) => designSheet<void>(
-  context,
-  title: committee.name,
-  builder: (_) =>
-      _AlumniMembersForm(workspaceId: workspaceId, committee: committee),
-);
-
-/// Picks a committee's members from the workspace and one of them as lead.
-class _AlumniMembersForm extends ConsumerStatefulWidget {
-  const _AlumniMembersForm({
-    required this.workspaceId,
-    required this.committee,
-  });
-
-  final String workspaceId;
-  final AlumniCommittee committee;
-
-  @override
-  ConsumerState<_AlumniMembersForm> createState() => _AlumniMembersFormState();
-}
-
-class _AlumniMembersFormState extends ConsumerState<_AlumniMembersForm> {
-  late final _selected = {...widget.committee.memberIds};
-  late String? _lead = widget.committee.lead.isEmpty
-      ? null
-      : widget.committee.lead;
-  Object? _error;
-
-  Future<void> _save() async {
-    setState(() => _error = null);
-    try {
-      await ref
-          .read(alumniDuesProvider(widget.workspaceId).notifier)
-          .setCommitteeMembers(
-            widget.committee,
-            _selected.contains(_lead) ? _lead : null,
-            _selected.toList(),
-          );
-      if (mounted) Navigator.pop(context);
-    } on Exception catch (error) {
-      if (mounted) setState(() => _error = error);
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final people = ref.watch(alumniMembersProvider(widget.workspaceId));
-    final busy =
-        ref.watch(alumniDuesProvider(widget.workspaceId)).value?.saving == true;
-    return people.when(
-      loading: () => const Center(child: CircularProgressIndicator()),
-      error: (error, _) => _duesLoadFeedback(
-        context,
-        error,
-        () => ref.invalidate(alumniMembersProvider(widget.workspaceId)),
-      ),
-      data: (people) => Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (_error case final error?)
-            Semantics(
-              liveRegion: true,
-              child: DesignLabel(_duesError(context, error)),
-            ),
-          DesignLabel(context.tr('alumni.live.members_hint')),
-          for (final person in people)
-            CheckboxListTile(
-              value: _selected.contains(person.id),
-              title: Text(person.name),
-              secondary: IconButton(
-                tooltip: context.tr('alumni.pick_lead'),
-                isSelected: _lead == person.id,
-                icon: const Icon(TmsIcons.star),
-                onPressed: () => setState(() {
-                  _lead = person.id;
-                  _selected.add(person.id);
-                }),
-              ),
-              onChanged: (on) => setState(() {
-                if (on == true) {
-                  _selected.add(person.id);
-                } else {
-                  _selected.remove(person.id);
-                }
-              }),
-            ),
-          const SizedBox(height: 12),
-          FilledButton(
-            onPressed: busy ? null : _save,
-            child: Text(context.tr('workspaces.save')),
-          ),
-        ],
-      ),
     );
   }
 }

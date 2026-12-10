@@ -5,7 +5,7 @@ import '../../../shared/kit/kit.dart';
 import 'live_family_task_screen.dart';
 import 'widgets/household_sheets.dart';
 import '../../../shared/widgets/tms_chip.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../router/tms_routes.dart';
 import '../../../shared/design/design_widgets.dart';
@@ -15,7 +15,7 @@ import '../../workspace/domain/local_workspace.dart';
 import '../../workspace/domain/workspace_kind.dart';
 import '../application/family_task_draft.dart';
 import '../../workspace/application/local_workspaces.dart';
-import '../../workspace/application/workspace_preview.dart';
+import '../../authentication/application/current_name.dart';
 part 'widgets/family_task_options.dart';
 part 'widgets/family_task_success.dart';
 
@@ -60,7 +60,7 @@ class _TaskFormState extends ConsumerState<_TaskForm> {
   @override
   Widget build(BuildContext context) {
     final draft = ref.watch(familyTaskDraftProvider(widget.space.id));
-    final preview = ref.watch(workspacePreviewProvider);
+    final me = ref.watch(currentNameProvider);
     // Children first, then staff, then the co-head; the head is "You".
     const order = ['child', 'cook', 'driver', 'cohead', 'security', 'head'];
     final members = widget.space.items(WorkspaceSection.household).toList()
@@ -79,8 +79,8 @@ class _TaskFormState extends ConsumerState<_TaskForm> {
         else
           m.title.split(' ').first: m.title,
     };
-    if (full.isEmpty && preview.firstName.isNotEmpty) {
-      full[preview.firstName] = '${preview.firstName} ${preview.lastName}';
+    if (full.isEmpty && me.first.isNotEmpty) {
+      full[me.first] = me.full;
     }
     final people = full.keys.toList();
     final kind = draft.type.name;

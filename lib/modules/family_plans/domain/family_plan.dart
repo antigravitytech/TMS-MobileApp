@@ -1,14 +1,38 @@
 typedef PlanMember = ({String id, String name});
+
+/// One step of a new plan. [stage] groups Intermediate steps; Simple steps
+/// have none. [owner] is a member id, or null to share steps out in turn.
+typedef PlanStepDraft = ({
+  String title,
+  String? stage,
+  String? owner,
+  int days,
+});
+
+/// A new plan: [mode] is 0 Simple, 1 Intermediate or 2 Advanced. [date] is
+/// when it happens, and [budget] is in whole naira.
 typedef PlanDraft = ({
   String title,
   int mode,
-  List<String> steps,
+  List<PlanStepDraft> steps,
   List<PlanMember> members,
+  DateTime? date,
+  int? budget,
+});
+
+/// A step still to be written: its task, and the milestone it sits under,
+/// by name and position.
+typedef PendingStep = ({
+  String title,
+  String assignee,
+  String milestone,
+  int position,
+  String due,
 });
 typedef PendingPlan = ({
   String projectId,
   String dueDate,
-  List<({String title, String assignee})> steps,
+  List<PendingStep> steps,
 });
 typedef FamilyPlans = ({
   List<FamilyPlan> plans,

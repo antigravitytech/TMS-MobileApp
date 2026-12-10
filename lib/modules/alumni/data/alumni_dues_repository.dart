@@ -6,6 +6,9 @@ import '../../home/data/live_dashboard_data.dart';
 import '../../home/data/live_space_projection.dart';
 import '../../workspace/domain/local_workspace.dart';
 import '../domain/alumni_board.dart';
+import '../domain/alumni_drafts.dart';
+
+export '../domain/alumni_drafts.dart';
 import 'live_alumni_dues_repository.dart';
 
 /// The Alumni space: projected records, the dues target and the committee
@@ -20,7 +23,8 @@ typedef AlumniDuesSnapshot = ({
 enum AlumniActivity {
   active('yes'),
   occasional('maybe'),
-  inactive('no');
+  inactive('no'),
+  invited('invited');
 
   const AlumniActivity(this.apiValue);
   final String apiValue;
@@ -35,17 +39,32 @@ final alumniDuesRepositoryProvider = Provider<AlumniDuesRepository>(
 
 abstract interface class AlumniDuesRepository {
   Future<AlumniDuesSnapshot> load(String workspaceId);
-  Future<AlumniDuesSnapshot> add(String workspaceId, String name, int kobo);
+
+  /// Adds one pledge row for [member], linked to their account.
+  Future<AlumniDuesSnapshot> add(
+    String workspaceId,
+    AlumniMember member,
+    AlumniPledge pledge,
+  );
   Future<AlumniDuesSnapshot> pay(String workspaceId, String id, int kobo);
   Future<AlumniDuesSnapshot> remove(String workspaceId, String id);
   Future<AlumniDuesSnapshot> postNotice(String workspaceId, String text);
-  Future<AlumniDuesSnapshot> createPoll(
+  Future<AlumniDuesSnapshot> removeNotice(String workspaceId, String id);
+
+  /// Adds a committee column with its lead and members.
+  Future<AlumniDuesSnapshot> addCommittee(
     String workspaceId,
-    String question,
-    List<String> options,
+    String name, {
+    String? lead,
+    List<String> members,
+  });
+
+  /// Adds a to-do card to the committee named [column].
+  Future<AlumniDuesSnapshot> addTodo(
+    String workspaceId,
+    String column,
+    String title,
   );
-  Future<AlumniDuesSnapshot> vote(String workspaceId, int option);
-  Future<AlumniDuesSnapshot> addCommittee(String workspaceId, String name);
   Future<AlumniDuesSnapshot> setCommitteeMembers(
     String workspaceId,
     String column,
@@ -58,7 +77,6 @@ abstract interface class AlumniDuesRepository {
     int index,
   );
   Future<AlumniDuesSnapshot> removeCommittee(String workspaceId, String column);
-  Future<AlumniDuesSnapshot> addClassmate(String workspaceId, String name);
   Future<AlumniDuesSnapshot> setActivity(
     String workspaceId,
     String id,

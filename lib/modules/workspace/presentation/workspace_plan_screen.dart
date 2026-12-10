@@ -1,6 +1,6 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:easy_localization/easy_localization.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/config/environment.dart';
@@ -25,7 +25,7 @@ import '../domain/workspace_kind.dart';
 import 'section_screens.dart';
 import 'widgets/workspace_picker.dart';
 import 'widgets/workspace_dashboard_header.dart';
-import '../../individual/presentation/widgets/new_invoice_sheet.dart';
+import '../../individual/presentation/widgets/web_only_sheet.dart';
 import 'widgets/workspace_invoice_list.dart';
 import 'widgets/workspace_section_rail.dart';
 import 'widgets/workspace_record_form.dart';
@@ -36,9 +36,15 @@ import '../../../shared/design/tms_icons.dart';
 part 'widgets/workspace_plan_actions.dart';
 
 class WorkspacePlanScreen extends ConsumerWidget {
-  const WorkspacePlanScreen({super.key, this.dashboardSection});
+  const WorkspacePlanScreen({super.key, this.dashboardSection, this.params});
 
   final WorkspaceSection? dashboardSection;
+
+  /// The route's query (section, status, item), captured when the page was
+  /// created. auto_route shares query params across the stack and clears
+  /// them on every push and pop, so the live route data can't be trusted
+  /// once another route has been opened on top.
+  final Parameters? params;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -51,6 +57,9 @@ class WorkspacePlanScreen extends ConsumerWidget {
     );
   }
 
+  Parameters _query(BuildContext context) =>
+      params ?? context.routeData.queryParams;
+
   Widget _buildPage(BuildContext context, WidgetRef ref) {
     final live = ref.watch(environmentProvider).isLive;
     final directory = live ? null : ref.watch(localWorkspacesProvider);
@@ -59,8 +68,7 @@ class WorkspacePlanScreen extends ConsumerWidget {
         ? liveWorkspaceShell(liveSpace)
         : null;
     final query =
-        dashboardSection?.name ??
-        context.routeData.queryParams.getString('section', '');
+        dashboardSection?.name ?? _query(context).getString('section', '');
     final base = live ? shell : directory?.asData?.value.active;
     final options = base?.kind.sections ?? const <WorkspaceSection>[];
     final requested = options
@@ -142,11 +150,11 @@ class WorkspacePlanScreen extends ConsumerWidget {
     }
     final initialFilter =
         initial.view == WorkspaceView.review &&
-            context.routeData.queryParams.getString('status', '') ==
+            _query(context).getString('status', '') ==
                 WorkspaceStatus.submitted.name
         ? WorkspaceStatus.submitted
         : null;
-    final itemId = context.routeData.queryParams.getString('item', '');
+    final itemId = _query(context).getString('item', '');
     return _WorkspaceSections(
       itemId: itemId,
       key: ValueKey((workspace.id, query, initialFilter, itemId)),
@@ -227,7 +235,7 @@ class _WorkspaceSectionsState extends _WorkspacePlanActions {
           section: section,
         ),
         create: () => workspace.kind == WorkspaceKind.individual
-            ? showNewInvoiceSheet(context, workspace.id)
+            ? showInvoicesOnWeb(context)
             : edit(section),
         open: showRecord,
         payment: recordPayment,

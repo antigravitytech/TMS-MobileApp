@@ -32,8 +32,13 @@ class _ReportInput extends StatelessWidget {
 }
 
 class _ReportTabs extends StatelessWidget {
-  const _ReportTabs({required this.tab, required this.onChanged});
+  const _ReportTabs({
+    required this.tab,
+    required this.onChanged,
+    this.family = false,
+  });
   final int tab;
+  final bool family;
   final ValueChanged<int> onChanged;
   @override
   Widget build(BuildContext context) => Container(
@@ -59,7 +64,11 @@ class _ReportTabs extends StatelessWidget {
                 ),
                 child: Text(
                   context.tr(
-                    i == 0 ? 'reports.log_today' : 'reports.team_summaries',
+                    i == 0
+                        ? 'reports.log_today'
+                        : family
+                        ? 'reports.family.summaries'
+                        : 'reports.team_summaries',
                   ),
                   style: TextStyle(
                     fontSize: 14,

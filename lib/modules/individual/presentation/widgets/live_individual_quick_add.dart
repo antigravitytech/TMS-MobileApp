@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../router/tms_routes.dart';
@@ -6,10 +6,9 @@ import '../../../workspace/domain/workspace_kind.dart';
 import '../../../workspace/presentation/widgets/workspace_quick_add.dart';
 import '../../../workspace/presentation/widgets/workspace_ui.dart';
 import '../../application/focus_timer.dart';
-import 'gig_template_sheet.dart';
+import '../new_gig_screen.dart';
 import 'live_client_form.dart';
-import 'live_proposal_sheet.dart';
-import 'new_invoice_sheet.dart';
+import 'web_only_sheet.dart';
 
 class LiveIndividualQuickAdd extends ConsumerWidget {
   const LiveIndividualQuickAdd({super.key, required this.workspaceId});
@@ -25,11 +24,11 @@ class LiveIndividualQuickAdd extends ConsumerWidget {
         case WorkspaceSection.clients:
           showLiveClientForm(context, workspaceId);
         case WorkspaceSection.proposals:
-          showLiveProposal(context, workspaceId);
+          showProposalsOnWeb(context);
         case WorkspaceSection.invoices:
-          showNewInvoiceSheet(context, workspaceId);
+          showInvoicesOnWeb(context);
         case WorkspaceSection.gigs:
-          startGigFromTemplate(context, ref, workspaceId);
+          openNewGig(context, workspaceId);
         case WorkspaceSection.time:
           // Starts tracking now; Time shows it running and can stop it.
           ref.read(focusTimerProvider(workspaceId)).start();

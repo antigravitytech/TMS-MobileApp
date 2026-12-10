@@ -38,10 +38,6 @@ abstract interface class ShoppingRepository {
     String store,
     ShoppingItemDetails details,
   );
-  Future<List<WorkspaceRecord>> incrementQuantity(
-    String workspaceId,
-    WorkspaceRecord item,
-  );
   Future<List<WorkspaceRecord>> remove(
     String workspaceId,
     WorkspaceRecord item,

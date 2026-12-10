@@ -1,5 +1,5 @@
 import 'package:easy_localization/easy_localization.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../../../shared/design/design_tokens.dart';
 import '../../../../shared/design/design_widgets.dart';
 import '../../../workspace/domain/local_workspace.dart';
@@ -25,9 +25,13 @@ class ChoreRow extends StatelessWidget {
     final done = chore.status == WorkspaceStatus.done;
     final (initials, color) = kitPerson(chore.person);
     final dueKey = chore.fields['dueKey'];
+    final date = chore.date;
     final due = dueKey != null
         ? c.tr('chores.dues.$dueKey')
-        : chore.fields['due'] ?? '';
+        : chore.fields['due'] ??
+              (date == null
+                  ? ''
+                  : DateFormat.MMMd(c.locale.toString()).format(date));
     return GestureDetector(
       onLongPress: done ? null : onStart,
       child: Semantics(

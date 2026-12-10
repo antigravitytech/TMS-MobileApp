@@ -1,4 +1,11 @@
 {
+  "attendance": {
+    "settings": {
+      "tab": "Saitin",
+      "add": "Ta̱m",
+      "done": "Kyang"
+    }
+  },
   "chat": {
     "send": "Nyia",
     "labels": {
@@ -58,10 +65,14 @@
     "team": "Byin",
     "today": "Swa̱",
     "tomorrow": "Ka̱nkan",
-    "cancel": "Ba̱t"
+    "cancel": "Ba̱t",
+    "close": "Kpat"
   },
   "files": {
     "upload": "Ta̱m"
+  },
+  "report_log": {
+    "today": "Swa̱"
   },
   "more": {
     "teams": "Byin",
@@ -72,7 +83,10 @@
       "reports": "Ripot",
       "home": "A̱ywan",
       "new_task": "A̱kpat a̱fa",
-      "chat": "Swang"
+      "chat": "Swang",
+      "approvals": "Ndung",
+      "people": "A̱niet",
+      "tasks": "A̱kpat"
     }
   },
   "navigation": {
@@ -88,6 +102,16 @@
   "profile": {
     "owner": "A̱gwam"
   },
+  "projects": {
+    "wizard": {
+      "close": "Kpat",
+      "tasks": "A̱kpat",
+      "pv_tasks": "A̱kpat",
+      "pv_owner": "A̱gwam",
+      "back": "Byen",
+      "next": "Tak"
+    }
+  },
   "reports": {
     "my_team": "Byin ka",
     "this_month": "Swat nang",
@@ -98,16 +122,59 @@
     "cancel": "Ba̱t"
   },
   "settings": {
-    "account": "Akaunt"
+    "account": "Akaunt",
+    "security": {
+      "issue": {
+        "done": "Kyang"
+      }
+    },
+    "notices": {
+      "groups": {
+        "people": "A̱niet"
+      }
+    },
+    "alerts": {
+      "events": {
+        "notifications": "Labari"
+      }
+    }
   },
   "tasks": {
     "my_tasks": "A̱kpat ka"
   },
   "teams": {
     "this_week": "Kwa nang",
-    "teams": "Byin"
+    "teams": "Byin",
+    "detail": {
+      "tabs": {
+        "tasks": "A̱kpat",
+        "files": "Fayil"
+      }
+    }
+  },
+  "visitors": {
+    "setup": {
+      "tabs": {
+        "settings": "Saitin"
+      },
+      "desks_title": {
+        "family": "A̱ywan"
+      }
+    },
+    "checkin": {
+      "range": {
+        "today": "Swa̱",
+        "yesterday": "Ka̱ndang"
+      },
+      "download": "Shyia"
+    }
   },
   "workspaces": {
+    "vocab": {
+      "individual": {
+        "team": "A̱niet"
+      }
+    },
     "cancel": "Ba̱t",
     "edit_record": "Bwak",
     "save": "Gbat",
@@ -128,6 +195,9 @@
     "confirm_when_today": "Swa̱",
     "confirm_when_tomorrow": "Ka̱nkan"
   },
+  "setup_details": {
+    "owner_badge": "A̱gwam"
+  },
   "workspace_quick_add": {
     "new_task": "A̱kpat a̱fa"
   },
@@ -143,7 +213,8 @@
     "group_od": "Tazwa nyia",
     "group_wk": "Kwa nang",
     "yesterday": "Ka̱ndang",
-    "add_button": "Ta̱m"
+    "tomorrow": "Ka̱nkan",
+    "save": "Gbat"
   },
   "family_plans": {
     "cancel": "Ba̱t",
@@ -153,8 +224,7 @@
     "status_completed": "Kyang"
   },
   "shopping": {
-    "back": "Byen",
-    "add": "Ta̱m"
+    "back": "Byen"
   },
   "chores": {
     "dues": {
@@ -209,6 +279,14 @@
     "reports": "Ripot",
     "add": "Ta̱m"
   },
+  "member_picker": {
+    "done": "Kyang"
+  },
+  "alumni": {
+    "live": {
+      "pledge_members": "A̱niet byin"
+    }
+  },
   "estate": {
     "days": {
       "today": "Swa̱",
@@ -260,6 +338,9 @@
     "titles": {
       "business": "A̱niet"
     },
+    "edit": {
+      "team": "Byin"
+    },
     "members": {
       "roles": {
         "owner": "A̱gwam",
@@ -302,30 +383,18 @@
         "notStarted": "A̱ zang ba"
       },
       "close": "Kpat"
-    }
-  },
-  "visitors": {
-    "setup": {
-      "tabs": {
-        "settings": "Saitin"
-      },
-      "desks_title": {
-        "family": "A̱ywan"
-      }
     },
-    "checkin": {
-      "range": {
-        "today": "Swa̱",
-        "yesterday": "Ka̱ndang"
-      },
-      "download": "Shyia"
+    "members": {
+      "add": "Ta̱m",
+      "add_one": "Ta̱m",
+      "done": "Kyang",
+      "role": {
+        "member": "A̱niet byin"
+      }
     }
   },
-  "attendance": {
-    "settings": {
-      "tab": "Saitin",
-      "add": "Ta̱m",
-      "done": "Kyang"
-    }
+  "family_task": {
+    "today": "Swa̱",
+    "tomorrow": "Ka̱nkan"
   }
 }

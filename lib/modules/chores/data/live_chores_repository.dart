@@ -82,11 +82,9 @@ class LiveChoresRepository implements ChoresRepository {
           'title': chore.title,
           'owner': chore.who.name,
           'member': ?chore.who.userId,
-          'due': choreDueDate(
-            chore.due,
-            DateTime.now(),
-          ).toIso8601String().split('T').first,
+          'due': chore.due.toIso8601String().split('T').first,
           'count': chore.points,
+          if (chore.note.trim().isNotEmpty) 'note': chore.note.trim(),
         },
       });
 

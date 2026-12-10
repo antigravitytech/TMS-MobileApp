@@ -61,6 +61,53 @@ void main() {
     });
   });
 
+  test('profile edits need a first name; unmapped skips admins', () {
+    expect(
+      () => validPersonEdit((
+        firstName: ' ',
+        lastName: '',
+        jobTitle: '',
+        phone: '',
+        location: '',
+        teamId: '',
+        reportsToId: null,
+      )),
+      throwsA(PersonEditError.firstName),
+    );
+    const member = WorkspaceMember(
+      id: 'm1',
+      name: 'Tunde',
+      email: 't@acme.co',
+      role: MemberRole.member,
+      status: MemberStatus.active,
+    );
+    expect(member.unmapped, isTrue);
+    expect(member.copyWith(reportsTo: 'Chioma').unmapped, isFalse);
+    expect(member.copyWith(role: MemberRole.admin).unmapped, isFalse);
+    expect(member.copyWith(status: MemberStatus.invited).unmapped, isFalse);
+  });
+
+  test('mock admin saves a profile, team and manager', () async {
+    final repository = MockAdminRepository(MockAdminStore(), me: 'Me');
+    final members = await repository.members();
+    final tunde = members.firstWhere((m) => m.name == 'Tunde Bakare');
+    final boss = members.firstWhere((m) => m.id != tunde.id && !m.invite);
+    final saved = await repository.updatePerson(tunde, (
+      firstName: 'Tunde',
+      lastName: 'B.',
+      jobTitle: 'Treasurer',
+      phone: '0803',
+      location: 'Abuja',
+      teamId: 'Compliance',
+      reportsToId: boss.personId,
+    ));
+    expect(saved.name, 'Tunde B.');
+    expect(saved.team, 'Compliance');
+    expect(saved.reportsTo, boss.name);
+    final again = await repository.members();
+    expect(again.firstWhere((m) => m.id == tunde.id).location, 'Abuja');
+  });
+
   test('mock admin keeps edits per workspace', () async {
     final store = MockAdminStore();
     final repository = MockAdminRepository(store, me: 'Chioma Okafor');
@@ -171,6 +218,44 @@ void main() {
       );
     });
 
+    test('fills team, manager and phone from the people directory', () async {
+      final tunde = (await repository.members())[1];
+      expect(tunde.jobTitle, 'Backend Engineer');
+      expect((tunde.team, tunde.teamId), ('Tech Team', 't1'));
+      expect(tunde.phone, '+234 803 555 0142');
+      expect(tunde.reportsTo, isEmpty);
+    });
+
+    test('saves a profile through update-person', () async {
+      final tunde = (await repository.members())[1];
+      final saved = await repository.updatePerson(
+        tunde,
+        validPersonEdit((
+          firstName: ' Tunde ',
+          lastName: 'Bakare-Ade',
+          jobTitle: 'Treasurer',
+          phone: '',
+          location: 'Lagos',
+          teamId: 't2',
+          reportsToId: 'u-me',
+        )),
+      );
+      expect(transport.writes.single.$2, '/people/update-person/ws/u-tunde/');
+      expect(transport.writes.single.$3, {
+        'first_name': 'Tunde',
+        'last_name': 'Bakare-Ade',
+        'job_title': 'Treasurer',
+        'phone': null,
+        'location': 'Lagos',
+        'team_id': 't2',
+        'reports_to_id': 'u-me',
+      });
+      expect(saved.name, 'Tunde Bakare-Ade');
+      expect((saved.team, saved.teamId), ('Finance', 't2'));
+      expect((saved.reportsTo, saved.reportsToId), ('Me Owner', 'u-me'));
+      expect(saved.location, 'Lagos');
+    });
+
     test('reads the organogram tree', () async {
       final org = await repository.organogram();
       expect(org.single.name, 'Me Owner');
@@ -275,6 +360,17 @@ class _Transport implements NetworkCallsRepository {
           },
         ],
       },
+      '/people/list-people/ws/' => {
+        'items': [
+          {
+            ..._user('u-tunde', 'Tunde', 'Bakare'),
+            'job_title': 'Backend Engineer',
+            'phone': '+234 803 555 0142',
+            'team': {'id': 't1', 'name': 'Tech Team'},
+            'reports_to': null,
+          },
+        ],
+      },
       '/people/get-organogram/ws/' => [
         {
           'person': _user('u-me', 'Me', 'Owner'),
@@ -302,6 +398,17 @@ class _Transport implements NetworkCallsRepository {
     writes.add((method, path, data));
     final Object body = path.startsWith('/routine/')
         ? {'id': 'r1', 'title': 'Daily', 'kind': 'report'}
+        : path.contains('update-person')
+        ? {
+            ..._user('u-tunde', 'Tunde', 'Bakare-Ade'),
+            'job_title': 'Treasurer',
+            'location': 'Lagos',
+            'reports_to': _user('u-me', 'Me', 'Owner'),
+            'teams': [
+              {'id': 't0', 'name': 'Old Team'},
+              {'id': 't2', 'name': 'Finance'},
+            ],
+          }
         : path.contains('invite-member')
         ? {'id': 'i2', 'email': 'bola@acme.co', 'role': 'admin'}
         : {'message': 'ok'};

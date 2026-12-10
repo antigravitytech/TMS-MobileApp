@@ -1,4 +1,11 @@
 {
+  "attendance": {
+    "settings": {
+      "tab": "Saitin",
+      "add": "Ka ye",
+      "done": "O kpe"
+    }
+  },
   "chat": {
     "send": "Yi",
     "labels": {
@@ -58,10 +65,14 @@
     "team": "Egbe",
     "today": "Ezangi",
     "tomorrow": "Tsuwo",
-    "cancel": "Kpe"
+    "cancel": "Kpe",
+    "close": "Gun"
   },
   "files": {
     "upload": "Dora"
+  },
+  "report_log": {
+    "today": "Ezangi"
   },
   "more": {
     "teams": "Egbe",
@@ -72,7 +83,10 @@
       "reports": "Rahoto",
       "home": "Emi",
       "new_task": "Eyin gbere",
-      "chat": "Ezhin"
+      "chat": "Ezhin",
+      "approvals": "Yarda",
+      "people": "Eza",
+      "tasks": "Eyin"
     }
   },
   "navigation": {
@@ -88,6 +102,16 @@
   "profile": {
     "owner": "Nya emi"
   },
+  "projects": {
+    "wizard": {
+      "close": "Gun",
+      "tasks": "Eyin",
+      "pv_tasks": "Eyin",
+      "pv_owner": "Nya emi",
+      "back": "Ya kpe",
+      "next": "Lo gaba"
+    }
+  },
   "reports": {
     "my_team": "Egbe mi",
     "this_month": "Etswa ma",
@@ -98,16 +122,59 @@
     "cancel": "Kpe"
   },
   "settings": {
-    "account": "Akaunt"
+    "account": "Akaunt",
+    "security": {
+      "issue": {
+        "done": "O kpe"
+      }
+    },
+    "notices": {
+      "groups": {
+        "people": "Eza"
+      }
+    },
+    "alerts": {
+      "events": {
+        "notifications": "Labari"
+      }
+    }
   },
   "tasks": {
     "my_tasks": "Eyin mi"
   },
   "teams": {
     "this_week": "Sati ma",
-    "teams": "Egbe"
+    "teams": "Egbe",
+    "detail": {
+      "tabs": {
+        "tasks": "Eyin",
+        "files": "Fayil"
+      }
+    }
+  },
+  "visitors": {
+    "setup": {
+      "tabs": {
+        "settings": "Saitin"
+      },
+      "desks_title": {
+        "family": "Emi"
+      }
+    },
+    "checkin": {
+      "range": {
+        "today": "Ezangi",
+        "yesterday": "Sangi"
+      },
+      "download": "Sauke"
+    }
   },
   "workspaces": {
+    "vocab": {
+      "individual": {
+        "team": "Eza"
+      }
+    },
     "cancel": "Kpe",
     "edit_record": "Gyara",
     "save": "Ga",
@@ -128,6 +195,9 @@
     "confirm_when_today": "Ezangi",
     "confirm_when_tomorrow": "Tsuwo"
   },
+  "setup_details": {
+    "owner_badge": "Nya emi"
+  },
   "workspace_quick_add": {
     "new_task": "Eyin gbere"
   },
@@ -143,7 +213,8 @@
     "group_od": "Gan wo",
     "group_wk": "Sati ma",
     "yesterday": "Sangi",
-    "add_button": "Ka ye"
+    "tomorrow": "Tsuwo",
+    "save": "Ga"
   },
   "family_plans": {
     "cancel": "Kpe",
@@ -153,8 +224,7 @@
     "status_completed": "O kpe"
   },
   "shopping": {
-    "back": "Ya kpe",
-    "add": "Ka ye"
+    "back": "Ya kpe"
   },
   "chores": {
     "dues": {
@@ -209,6 +279,14 @@
     "reports": "Rahoto",
     "add": "Ka ye"
   },
+  "member_picker": {
+    "done": "O kpe"
+  },
+  "alumni": {
+    "live": {
+      "pledge_members": "Eza egbe"
+    }
+  },
   "estate": {
     "days": {
       "today": "Ezangi",
@@ -260,6 +338,9 @@
     "titles": {
       "business": "Eza"
     },
+    "edit": {
+      "team": "Egbe"
+    },
     "members": {
       "roles": {
         "owner": "Nya emi",
@@ -302,30 +383,18 @@
         "notStarted": "A ma tan"
       },
       "close": "Gun"
-    }
-  },
-  "visitors": {
-    "setup": {
-      "tabs": {
-        "settings": "Saitin"
-      },
-      "desks_title": {
-        "family": "Emi"
-      }
     },
-    "checkin": {
-      "range": {
-        "today": "Ezangi",
-        "yesterday": "Sangi"
-      },
-      "download": "Sauke"
+    "members": {
+      "add": "Ka ye",
+      "add_one": "Ka ye",
+      "done": "O kpe",
+      "role": {
+        "member": "Eza egbe"
+      }
     }
   },
-  "attendance": {
-    "settings": {
-      "tab": "Saitin",
-      "add": "Ka ye",
-      "done": "O kpe"
-    }
+  "family_task": {
+    "today": "Ezangi",
+    "tomorrow": "Tsuwo"
   }
 }

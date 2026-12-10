@@ -1,5 +1,5 @@
 import 'package:easy_localization/easy_localization.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../router/tms_routes.dart';
@@ -7,7 +7,9 @@ import '../../../shared/design/design_tokens.dart';
 import '../../../shared/design/design_widgets.dart';
 import '../../../shared/design/tms_icons.dart';
 import '../../bills/presentation/widgets/bills_widgets.dart' show naira;
-import '../../workspace/application/workspace_preview.dart';
+import '../../specials/presentation/special_home_shell.dart'
+    show SpecialSearchButton;
+import '../../authentication/application/current_name.dart';
 import '../../workspace/domain/local_workspace.dart';
 import '../../workspace/domain/workspace_kind.dart';
 import '../../../shared/kit/kit.dart';
@@ -29,7 +31,7 @@ class IndividualHomeScreen extends ConsumerWidget {
     final id = workspace.id;
     final sum = ref.watch(individualSummaryProvider(id));
     final line = ref.watch(individualHomeProvider(id));
-    final preview = ref.watch(workspacePreviewProvider);
+    final me = ref.watch(currentNameProvider);
     final name = workspaceName(c, workspace);
     Future<void> add() async {
       final title = await ref.read(individualHomeProvider(id).notifier).add();
@@ -99,25 +101,44 @@ class IndividualHomeScreen extends ConsumerWidget {
               child: Row(
                 spacing: 10,
                 children: [
-                  IndividualLogo(name),
+                  // The logo and name open my profile.
                   Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          DateFormat.MMMMEEEEd(
-                            c.locale.toString(),
-                          ).format(DateTime.now()),
-                          style: TextStyle(fontSize: 12, color: c.muted),
+                    child: Semantics(
+                      button: true,
+                      label: c.tr('home.my_profile'),
+                      child: GestureDetector(
+                        behavior: HitTestBehavior.opaque,
+                        onTap: () => TmsRoute.profile.open(c),
+                        child: Row(
+                          spacing: 10,
+                          children: [
+                            IndividualLogo(name),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    DateFormat.MMMMEEEEd(
+                                      c.locale.toString(),
+                                    ).format(DateTime.now()),
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      color: c.muted,
+                                    ),
+                                  ),
+                                  Text(
+                                    name,
+                                    style: const TextStyle(
+                                      fontSize: 19,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
                         ),
-                        Text(
-                          name,
-                          style: const TextStyle(
-                            fontSize: 19,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ],
+                      ),
                     ),
                   ),
                   KitIconButton(
@@ -125,9 +146,7 @@ class IndividualHomeScreen extends ConsumerWidget {
                     tooltip: c.tr('common.notifications'),
                     onPressed: () => TmsRoute.notifications.open(c),
                   ),
-                  IndividualProfileButton(
-                    '${preview.firstName} ${preview.lastName}',
-                  ),
+                  const SpecialSearchButton(),
                 ],
               ),
             ),
@@ -139,9 +158,7 @@ class IndividualHomeScreen extends ConsumerWidget {
                 children: [
                   Padding(
                     padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
-                    child: DesignEntrance(
-                      child: IndividualGreeting(preview.firstName),
-                    ),
+                    child: DesignEntrance(child: IndividualGreeting(me.first)),
                   ),
                   Padding(
                     padding: const EdgeInsets.fromLTRB(20, 14, 20, 0),

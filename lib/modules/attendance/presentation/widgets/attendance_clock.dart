@@ -58,7 +58,7 @@ class _ClockCardState extends ConsumerState<_ClockCard> {
   Widget build(BuildContext context) {
     final today = widget.today;
     final weather = ref.watch(attendanceWeatherProvider(today)).value;
-    final name = ref.watch(workspacePreviewProvider.select((p) => p.firstName));
+    final name = ref.watch(currentNameProvider.select((n) => n.first));
     final hour = DateTime.now().hour;
     final greeting = hour < 12
         ? 'attendance.good_morning_name'

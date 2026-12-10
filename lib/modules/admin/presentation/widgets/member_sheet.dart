@@ -1,5 +1,5 @@
 import 'package:easy_localization/easy_localization.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../shared/design/design_tokens.dart';
@@ -11,6 +11,7 @@ import '../../../tasks/presentation/tasks_screen.dart' show taskErrorMessage;
 import '../../application/admin_controller.dart';
 import '../../domain/admin.dart';
 import 'admin_ui.dart';
+import 'member_edit_sheet.dart';
 
 Future<void> showMemberSheet(BuildContext context, WorkspaceMember member) =>
     designSheet<void>(
@@ -71,6 +72,9 @@ class _MemberDetailsState extends ConsumerState<_MemberDetails> {
         ? 'admin.members.owner_only'
         : null;
     final editable = manage && locked == null && !_busy;
+    // Admins can fix their own profile too, as on the web.
+    final editProfile =
+        manage && !m.invite && (locked == null || m.me) && !_busy;
     final named = {'name': m.name};
     final face = kitPerson(m.name);
     final facts = [
@@ -78,7 +82,17 @@ class _MemberDetailsState extends ConsumerState<_MemberDetails> {
         (TmsIcons.work, context.tr('admin.members.job_title'), m.jobTitle),
       if (m.team.isNotEmpty)
         (TmsIcons.groups, context.tr('admin.members.team'), m.team),
-      if (m.reportsTo.isNotEmpty)
+      if (m.phone.isNotEmpty)
+        (TmsIcons.phone, context.tr('admin.edit.phone'), m.phone),
+      if (m.location.isNotEmpty)
+        (TmsIcons.location, context.tr('admin.edit.location'), m.location),
+      if (m.unmapped)
+        (
+          TmsIcons.warning,
+          context.tr('common.line_manager'),
+          context.tr('admin.edit.no_manager'),
+        )
+      else if (m.reportsTo.isNotEmpty)
         (
           TmsIcons.person,
           context.tr('common.line_manager'),
@@ -127,6 +141,13 @@ class _MemberDetailsState extends ConsumerState<_MemberDetails> {
               for (final (icon, label, value) in facts)
                 DesignTile(icon: icon, title: value, subtitle: label),
             ],
+          ),
+        if (editProfile)
+          DesignButton(
+            context.tr('admin.edit.title'),
+            icon: TmsIcons.edit,
+            secondary: true,
+            onPressed: () => showMemberEditSheet(context, m),
           ),
         if (m.invite) ...[
           DesignLabel(context.tr('admin.members.invite_pending')),

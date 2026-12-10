@@ -1,8 +1,10 @@
 import 'package:easy_localization/easy_localization.dart';
 import '../../../shared/widgets/tms_chip.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../workspace/presentation/widgets/workspace_vocab.dart';
+import '../../workspace/application/active_workspace_kind.dart';
 import '../../../router/tms_routes.dart';
 import '../../../shared/design/design_tokens.dart';
 import '../../../shared/design/design_widgets.dart';
@@ -37,7 +39,12 @@ class _ProjectsScreenState extends ConsumerState<ProjectsScreen> {
     final async = ref.watch(projectsProvider);
     final projects = async.value;
     return DesignPage(
-      title: context.tr('common.projects'),
+      title: workspaceWord(
+        context,
+        ref.watch(activeWorkspaceKindProvider),
+        WorkspaceWord.projects,
+        'common.projects',
+      ),
       actions: [
         SizedBox(
           width: 48,

@@ -31,9 +31,15 @@ final billsRepositoryProvider = Provider<BillsRepository>((ref) {
   );
 });
 
-/// A new bill. In live mode [due] is a date; the preview also accepts the
-/// typed wording in [dueText].
-typedef BillDraft = ({String name, int amount, DateTime? due, String dueText});
+/// A new bill, matching the web Add bill form. [amount] and [paid] are in
+/// kobo; [paid] is what has already been paid towards it.
+typedef BillDraft = ({
+  String name,
+  int amount,
+  int paid,
+  DateTime? due,
+  String note,
+});
 
 /// The family's bills. Each change returns the whole updated list.
 abstract interface class BillsRepository {

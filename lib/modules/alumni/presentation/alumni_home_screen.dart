@@ -1,8 +1,12 @@
 import 'package:easy_localization/easy_localization.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/config/environment.dart';
+import '../../../router/tms_routes.dart';
+import '../../notifications/presentation/widgets/live_notification_bell.dart';
+import '../../admin/presentation/widgets/invite_sheet.dart';
+import '../../polls/presentation/polls_board.dart';
 import '../../specials/presentation/special_home_shell.dart';
 import '../../specials/presentation/widgets/special_widgets.dart';
 import '../../workspace/domain/local_workspace.dart';
@@ -36,6 +40,9 @@ class AlumniHomeScreen extends ConsumerWidget {
       workspace: workspace,
       logoColor: KitColor.avatar(2),
       logo: year?.substring(2),
+      notificationBell: LiveNotificationBell(workspaceId: workspace.id),
+      profileAction: const SpecialSearchButton(),
+      onIdentityTap: () => TmsRoute.profile.open(c),
       tabs: AlumniTab.values,
       selected: tab,
       label: (t) => c.tr('alumni.tabs.${t.name}'),
@@ -52,10 +59,9 @@ class AlumniHomeScreen extends ConsumerWidget {
                 view: view,
                 actions: actions,
               ),
-              AlumniTab.poll => SpecialPoll(
-                workspace: workspace,
-                poll: view.poll,
-                voters: view.classmates.length + 1,
+              AlumniTab.poll => PollsBoard(
+                workspaceId: workspace.id,
+                intro: 'alumni.live.poll_intro',
               ),
               AlumniTab.notices => SpecialNotices(
                 workspaceId: workspace.id,
@@ -65,6 +71,7 @@ class AlumniHomeScreen extends ConsumerWidget {
               AlumniTab.directory => AlumniDirectory(
                 view: view,
                 actions: actions,
+                onAdd: () => showInviteSheet(c),
               ),
             },
     );

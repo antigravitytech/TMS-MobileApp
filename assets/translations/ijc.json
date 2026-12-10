@@ -1,4 +1,11 @@
 {
+  "attendance": {
+    "settings": {
+      "tab": "Saitin",
+      "add": "Pa",
+      "done": "Ya baa"
+    }
+  },
   "chat": {
     "send": "Pi",
     "labels": {
@@ -57,10 +64,14 @@
     "team": "Ogbo",
     "today": "Ani ere",
     "tomorrow": "Kirin",
-    "cancel": "Bu"
+    "cancel": "Bu",
+    "close": "Kpo"
   },
   "files": {
     "upload": "Pa"
+  },
+  "report_log": {
+    "today": "Ani ere"
   },
   "more": {
     "teams": "Ogbo",
@@ -71,7 +82,10 @@
       "reports": "Ripoti",
       "home": "Wari",
       "new_task": "Tobou okposu",
-      "chat": "Ofiri"
+      "chat": "Ofiri",
+      "approvals": "Kuroe",
+      "people": "Kimi",
+      "tasks": "Tobou"
     }
   },
   "navigation": {
@@ -87,6 +101,16 @@
   "profile": {
     "owner": "Ama-owei"
   },
+  "projects": {
+    "wizard": {
+      "close": "Kpo",
+      "tasks": "Tobou",
+      "pv_tasks": "Tobou",
+      "pv_owner": "Ama-owei",
+      "back": "Kpo bo",
+      "next": "Seri"
+    }
+  },
   "reports": {
     "my_team": "Ari ogbo",
     "this_month": "Ofou ani",
@@ -97,16 +121,59 @@
     "cancel": "Bu"
   },
   "settings": {
-    "account": "Akaunt"
+    "account": "Akaunt",
+    "security": {
+      "issue": {
+        "done": "Ya baa"
+      }
+    },
+    "notices": {
+      "groups": {
+        "people": "Kimi"
+      }
+    },
+    "alerts": {
+      "events": {
+        "notifications": "Ikɛ ba"
+      }
+    }
   },
   "tasks": {
     "my_tasks": "Ari tobou"
   },
   "teams": {
     "this_week": "Wiki ani",
-    "teams": "Ogbo"
+    "teams": "Ogbo",
+    "detail": {
+      "tabs": {
+        "tasks": "Tobou",
+        "files": "Fayil"
+      }
+    }
+  },
+  "visitors": {
+    "setup": {
+      "tabs": {
+        "settings": "Saitin"
+      },
+      "desks_title": {
+        "family": "Wari"
+      }
+    },
+    "checkin": {
+      "range": {
+        "today": "Ani ere",
+        "yesterday": "Iye"
+      },
+      "download": "Kan"
+    }
   },
   "workspaces": {
+    "vocab": {
+      "individual": {
+        "team": "Kimi"
+      }
+    },
     "cancel": "Bu",
     "edit_record": "Sun",
     "save": "Kuro",
@@ -127,6 +194,9 @@
     "confirm_when_today": "Ani ere",
     "confirm_when_tomorrow": "Kirin"
   },
+  "setup_details": {
+    "owner_badge": "Ama-owei"
+  },
   "workspace_quick_add": {
     "new_task": "Tobou okposu"
   },
@@ -142,7 +212,8 @@
     "group_od": "Seri tin",
     "group_wk": "Wiki ani",
     "yesterday": "Iye",
-    "add_button": "Pa"
+    "tomorrow": "Kirin",
+    "save": "Kuro"
   },
   "family_plans": {
     "cancel": "Bu",
@@ -152,8 +223,7 @@
     "status_completed": "Ya baa"
   },
   "shopping": {
-    "back": "Kpo bo",
-    "add": "Pa"
+    "back": "Kpo bo"
   },
   "chores": {
     "dues": {
@@ -208,6 +278,14 @@
     "reports": "Ripoti",
     "add": "Pa"
   },
+  "member_picker": {
+    "done": "Ya baa"
+  },
+  "alumni": {
+    "live": {
+      "pledge_members": "Ogbo kimi"
+    }
+  },
   "estate": {
     "days": {
       "today": "Ani ere",
@@ -259,6 +337,9 @@
     "titles": {
       "business": "Kimi"
     },
+    "edit": {
+      "team": "Ogbo"
+    },
     "members": {
       "roles": {
         "owner": "Ama-owei",
@@ -301,30 +382,18 @@
         "notStarted": "Bein sa"
       },
       "close": "Kpo"
-    }
-  },
-  "visitors": {
-    "setup": {
-      "tabs": {
-        "settings": "Saitin"
-      },
-      "desks_title": {
-        "family": "Wari"
-      }
     },
-    "checkin": {
-      "range": {
-        "today": "Ani ere",
-        "yesterday": "Iye"
-      },
-      "download": "Kan"
+    "members": {
+      "add": "Pa",
+      "add_one": "Pa",
+      "done": "Ya baa",
+      "role": {
+        "member": "Ogbo kimi"
+      }
     }
   },
-  "attendance": {
-    "settings": {
-      "tab": "Saitin",
-      "add": "Pa",
-      "done": "Ya baa"
-    }
+  "family_task": {
+    "today": "Ani ere",
+    "tomorrow": "Kirin"
   }
 }

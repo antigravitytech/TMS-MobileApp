@@ -64,9 +64,14 @@ class NewProjectRequest {
     this.description = '',
     this.memberIds = const [],
     this.draft = false,
+    this.approvalPolicy = 'pm_alt',
   });
 
   final String name, description, ownerId;
+
+  /// Who approves finished work: `pm`, `pm_alt` or `any`. The web starts
+  /// projects with `pm_alt` and gigs with `pm`.
+  final String approvalPolicy;
   final List<String> memberIds;
   final DateTime start, target;
 

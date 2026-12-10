@@ -8,19 +8,29 @@ class MockProjectSharingRepository implements ProjectSharingRepository {
       const [];
 
   @override
+  Future<List<Collaborator>> people(String workspaceId) async => const [];
+
+  @override
   Future<List<ShareProject>> projects(String workspaceId) async => const [];
+
+  @override
+  Future<List<ShareProject>> tasks(String workspaceId) async => const [];
 
   @override
   Future<String> workspaceRole(String workspaceId) async => 'member';
 
   @override
-  Future<ProjectAccess> access(String workspaceId, String projectId) async =>
-      throw const WorkspaceChangeUnavailable();
+  Future<ProjectAccess> access(
+    String workspaceId,
+    String projectId, {
+    ShareTarget type = ShareTarget.project,
+  }) async => throw const WorkspaceChangeUnavailable();
 
   @override
   Future<ProjectAccess> update(
     String workspaceId,
     String projectId,
-    Map<String, Object?> change,
-  ) async => throw const WorkspaceChangeUnavailable();
+    Map<String, Object?> change, {
+    ShareTarget type = ShareTarget.project,
+  }) async => throw const WorkspaceChangeUnavailable();
 }

@@ -1,6 +1,7 @@
 import 'package:easy_localization/easy_localization.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../workspace/presentation/widgets/workspace_vocab.dart';
 import 'package:flutter_riverpod/misc.dart' show ProviderOrFamily;
 
 import '../../../shared/design/design_tokens.dart';
@@ -10,7 +11,9 @@ import '../../../shared/kit/kit.dart';
 import '../../admin/application/admin_controller.dart'
     show canManageWorkspaceProvider;
 import '../../tasks/presentation/tasks_screen.dart' show taskErrorMessage;
-import '../../workspace/application/workspace_preview.dart';
+import '../../workspace/application/active_workspace_kind.dart';
+import '../../authentication/application/current_name.dart';
+import '../../workspace/domain/workspace_kind.dart';
 import '../application/attendance_controller.dart';
 import '../application/attendance_settings_controller.dart';
 import '../domain/attendance.dart';
@@ -93,9 +96,18 @@ class _AttendanceScreenState extends ConsumerState<AttendanceScreen> {
   @override
   Widget build(BuildContext context) {
     final admin = ref.watch(canManageWorkspaceProvider);
+    // Family workspaces call attendance Check-in, and the team the family.
+    final family =
+        ref.watch(activeWorkspaceKindProvider) == WorkspaceKind.family;
     if (!admin && tab == 3) tab = 0;
     return DesignPage(
-      title: context.tr('common.attendance'),
+      // Each kind names attendance in its own words ("Meeting attendance").
+      title: workspaceWord(
+        context,
+        ref.watch(activeWorkspaceKindProvider),
+        WorkspaceWord.attendance,
+        'common.attendance',
+      ),
       leading: const SizedBox.shrink(),
       actions: [
         DesignIcon(
@@ -105,7 +117,12 @@ class _AttendanceScreenState extends ConsumerState<AttendanceScreen> {
         ),
       ],
       children: [
-        _AttendanceTabs(tab, (i) => setState(() => tab = i), settings: admin),
+        _AttendanceTabs(
+          tab,
+          (i) => setState(() => tab = i),
+          settings: admin,
+          family: family,
+        ),
         if (tab == 0) ...[
           _states(
             ref.watch(attendanceTodayProvider),
@@ -145,7 +162,7 @@ class _AttendanceScreenState extends ConsumerState<AttendanceScreen> {
           _states(
             ref.watch(attendanceBoardProvider),
             attendanceBoardProvider,
-            (board) => _AttendanceTeam(board),
+            (board) => _AttendanceTeam(board, family: family),
           ),
         if (tab == 3) const AttendanceSettingsTab(),
       ],

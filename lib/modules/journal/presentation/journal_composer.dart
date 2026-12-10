@@ -25,11 +25,8 @@ int _paletteIndex(String color) =>
 Future<NoteDraft?> _showJournalComposer(
   BuildContext context, {
   JournalNote? note,
-}) => showModalBottomSheet<NoteDraft>(
+}) => showTmsBottomSheet<NoteDraft>(
   context: context,
-  isScrollControlled: true,
-  useSafeArea: true,
-  showDragHandle: false,
   backgroundColor: Colors.transparent,
   builder: (_) => _JournalComposer(note: note),
 );

@@ -37,10 +37,14 @@ class SecurePlanRecoveryStore implements PlanRecoveryStore {
       projectId: row['projectId'] as String,
       dueDate: row['dueDate'] as String,
       steps: [
-        for (final step in row['steps'] as List)
+        // Drafts saved before stages had one milestone per step.
+        for (final (i, step) in (row['steps'] as List).indexed)
           (
             title: step['title'] as String,
             assignee: step['assignee'] as String,
+            milestone: step['milestone'] as String? ?? step['title'] as String,
+            position: step['position'] as int? ?? i,
+            due: step['due'] as String? ?? row['dueDate'] as String,
           ),
       ],
     );
@@ -55,7 +59,13 @@ class SecurePlanRecoveryStore implements PlanRecoveryStore {
         'dueDate': pending.dueDate,
         'steps': [
           for (final step in pending.steps)
-            {'title': step.title, 'assignee': step.assignee},
+            {
+              'title': step.title,
+              'assignee': step.assignee,
+              'milestone': step.milestone,
+              'position': step.position,
+              'due': step.due,
+            },
         ],
       }),
     ),

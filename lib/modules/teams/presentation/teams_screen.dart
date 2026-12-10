@@ -1,8 +1,10 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:easy_localization/easy_localization.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../workspace/presentation/widgets/workspace_vocab.dart';
+import '../../workspace/application/active_workspace_kind.dart';
 import '../../../router/tms_routes.dart';
 import '../../../shared/design/design_tokens.dart';
 import '../../../shared/design/design_widgets.dart';
@@ -10,6 +12,10 @@ import '../../../shared/design/tms_icons.dart';
 import '../../tasks/presentation/tasks_screen.dart' show taskErrorMessage;
 import '../application/teams_controller.dart';
 import '../domain/team.dart';
+import '../../admin/application/admin_controller.dart'
+    show canManageWorkspaceProvider;
+import '../../admin/presentation/widgets/admin_ui.dart' show AdminAddButton;
+import 'widgets/new_team_sheet.dart';
 import 'widgets/team_ui.dart';
 
 part 'widgets/team_card.dart';
@@ -26,10 +32,26 @@ class _TeamsScreenState extends ConsumerState<TeamsScreen> {
     TmsRoute.team.open(context);
   }
 
+  /// "New team", then its page, as on the web.
+  Future<void> _create() async {
+    final made = await showNewTeamSheet(context);
+    if (made == null || !mounted) return;
+    _open(
+      TeamItem(
+        id: made.id,
+        name: made.name,
+        lead: '',
+        color: '',
+        memberCount: 0,
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final async = ref.watch(teamsProvider);
     final directory = async.value;
+    final manage = ref.watch(canManageWorkspaceProvider);
     return Scaffold(
       backgroundColor: context.background,
       body: SafeArea(
@@ -59,7 +81,12 @@ class _TeamsScreenState extends ConsumerState<TeamsScreen> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              context.tr('teams.teams'),
+                              workspaceWord(
+                                context,
+                                ref.watch(activeWorkspaceKindProvider),
+                                WorkspaceWord.people,
+                                'teams.teams',
+                              ),
                               style: const TextStyle(
                                 fontSize: 22,
                                 fontWeight: FontWeight.w700,
@@ -81,6 +108,11 @@ class _TeamsScreenState extends ConsumerState<TeamsScreen> {
                           ],
                         ),
                       ),
+                      if (manage)
+                        AdminAddButton(
+                          tooltip: context.tr('teams.new.title'),
+                          onPressed: _create,
+                        ),
                     ],
                   ),
                 ),
@@ -92,7 +124,9 @@ class _TeamsScreenState extends ConsumerState<TeamsScreen> {
                         if (d.teams.isEmpty)
                           DesignEmpty(
                             context.tr('common.nothing_here'),
-                            context.tr('teams.empty'),
+                            context.tr(
+                              manage ? 'teams.empty_create' : 'teams.empty',
+                            ),
                           ),
                         for (final team in d.teams)
                           Padding(

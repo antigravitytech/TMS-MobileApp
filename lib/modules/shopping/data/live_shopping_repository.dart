@@ -91,14 +91,9 @@ class LiveShoppingRepository implements ShoppingRepository {
       if (store.isNotEmpty) 'where': store,
       'count': ?details.quantity,
       if (details.category.isNotEmpty) 'group': details.category,
+      if (details.note.isNotEmpty) 'note': details.note,
     },
   });
-
-  @override
-  Future<List<WorkspaceRecord>> incrementQuantity(
-    String workspaceId,
-    WorkspaceRecord item,
-  ) => _act(workspaceId, {'action': 'count', 'item': item.id});
 
   @override
   Future<List<WorkspaceRecord>> remove(

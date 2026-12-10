@@ -2,7 +2,7 @@ import '../../../../shared/animation/slide_up_entrance.dart';
 import 'dart:typed_data';
 
 import 'package:easy_localization/easy_localization.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../../shared/widgets/tms_chip.dart';
 import '../../../../shared/widgets/tms_text_field.dart';

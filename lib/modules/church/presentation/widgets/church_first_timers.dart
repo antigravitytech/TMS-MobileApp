@@ -1,11 +1,11 @@
 import 'package:easy_localization/easy_localization.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../../specials/presentation/widgets/special_widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../shared/design/design_tokens.dart';
 import '../../../../shared/design/design_widgets.dart';
-import '../../../workspace/application/workspace_preview.dart';
+import '../../../authentication/application/current_name.dart';
 import '../../../../shared/kit/kit.dart';
 import '../../../../shared/kit/kit_visuals.dart';
 import '../../application/church_controller.dart';
@@ -21,7 +21,7 @@ class ChurchFirstTimers extends ConsumerWidget {
   final ChurchController actions;
   @override
   Widget build(BuildContext c, WidgetRef ref) {
-    final me = ref.watch(workspacePreviewProvider).firstName;
+    final me = ref.watch(currentNameProvider).first;
     final list = view.firstTimers;
     final members = list.where((f) => f.stage == 4).length;
     Color tone(int s) => [

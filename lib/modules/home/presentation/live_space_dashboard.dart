@@ -1,5 +1,5 @@
 import 'package:easy_localization/easy_localization.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../router/tms_routes.dart';
 import '../../../shared/design/design_tokens.dart';
@@ -107,13 +107,16 @@ class _LiveSpaceDashboardState extends State<LiveSpaceDashboard> {
               context.locale.toString(),
             ).format(DateTime.now())
           : null,
-      profileAction: individual
-          ? IndividualProfileButton(
-              '${widget.account.firstName} ${widget.account.lastName}',
-            )
+      // Individual, Family and Alumni open the profile from the logo and
+      // name, so search takes the profile's spot.
+      profileAction: individual || family || alumni
+          ? const SpecialSearchButton()
+          : null,
+      onIdentityTap: individual || family || alumni
+          ? () => TmsRoute.profile.open(context)
           : null,
       openAccount: individual ? null : () => TmsRoute.profile.open(context),
-      navigation: individual || family
+      navigation: individual || family || alumni
           ? WorkspaceNavigation(kind: workspace.kind, active: TmsRoute.home)
           : null,
       quickAdd: individual

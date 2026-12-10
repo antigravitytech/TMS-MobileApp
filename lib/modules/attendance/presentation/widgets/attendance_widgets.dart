@@ -1,8 +1,16 @@
 part of '../attendance_screen.dart';
 
 class _AttendanceTabs extends StatelessWidget {
-  const _AttendanceTabs(this.tab, this.onChanged, {this.settings = false});
+  const _AttendanceTabs(
+    this.tab,
+    this.onChanged, {
+    this.settings = false,
+    this.family = false,
+  });
   final int tab;
+
+  /// Whether the team tab is the family's.
+  final bool family;
 
   /// Whether to show the admins' Settings tab.
   final bool settings;
@@ -34,7 +42,7 @@ class _AttendanceTabs extends StatelessWidget {
                     [
                       'common.today',
                       'attendance.history',
-                      'common.team',
+                      family ? 'attendance.family.tab' : 'common.team',
                       'attendance.settings.tab',
                     ][i],
                   ),

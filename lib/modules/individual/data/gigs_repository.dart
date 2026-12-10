@@ -7,6 +7,9 @@ import '../../../core/network/api_response.dart';
 import '../../../core/network/network_calls_repository.dart';
 import '../../authentication/domain/account.dart';
 import '../../home/application/live_home.dart';
+import '../../projects/data/projects_repository.dart'
+    show newPlanJson, newProjectJson;
+import '../../projects/domain/project.dart';
 import '../../workspace/application/local_workspaces.dart';
 import '../../workspace/domain/local_workspace.dart';
 import '../../workspace/domain/workspace_kind.dart';
@@ -39,6 +42,10 @@ typedef GigDraft = ({
   String client,
 });
 
+/// A gig from the New gig form: the project with its plan, and the
+/// milestones the gig card shows.
+typedef GigPlan = ({NewProjectRequest project, List<GigMilestone> milestones});
+
 /// Days from today each template milestone is due.
 const gigMilestoneOffsets = [3, 10, 21];
 
@@ -48,6 +55,11 @@ abstract class GigsRepository {
 
   /// Starts a gig and returns it as saved.
   Future<WorkspaceRecord> start(String workspaceId, GigDraft draft);
+
+  /// Creates a gig from the New gig form and returns it as saved. Throws
+  /// [GigPartlySaved] when the gig exists but its plan or some milestones
+  /// didn't save.
+  Future<WorkspaceRecord> create(String workspaceId, GigPlan plan);
 
   /// Saves a gig's details and milestones and returns it as saved. Throws
   /// [GigPartlySaved] when only some of the changes reached the server.
@@ -84,8 +96,11 @@ typedef GigEdit = ({
 /// Some changes were saved and others weren't. [gig] is what the server now
 /// holds, with any milestones still to add kept in its `missing` field.
 class GigPartlySaved implements Exception {
-  const GigPartlySaved(this.gig);
+  const GigPartlySaved(this.gig, {this.planSaved = true});
   final WorkspaceRecord gig;
+
+  /// False when a new gig's stages and tasks didn't save.
+  final bool planSaved;
 }
 
 /// Records [missing] milestones on [gig] so the card can offer to add them.

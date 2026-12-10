@@ -6,7 +6,12 @@ import '../../authentication/domain/account.dart';
 import '../data/project_sharing_repository.dart';
 import '../domain/project_sharing.dart';
 
-typedef ProjectAccessKey = ({String workspaceId, String projectId});
+/// The project or task whose access is shown.
+typedef ProjectAccessKey = ({
+  String workspaceId,
+  String projectId,
+  ShareTarget type,
+});
 typedef SharingState = ({ProjectAccess access, bool canManage, bool saving});
 
 enum SharingInputError implements Exception { email, alreadyInvited }
@@ -47,7 +52,7 @@ class ProjectSharingController extends AsyncNotifier<SharingState> {
     final [accessResponse, roleResponse] = await Future.wait<Object>([
       guardSession(
         ref,
-        () => repository.access(key.workspaceId, key.projectId),
+        () => repository.access(key.workspaceId, key.projectId, type: key.type),
       ),
       ref.watch(_sharingRoleProvider(key.workspaceId).future),
     ]);
@@ -92,6 +97,43 @@ class ProjectSharingController extends AsyncNotifier<SharingState> {
       'role': 'client',
       'client_can': _permissionCodes(permissions),
     });
+  }
+
+  /// Invites people by email at [level], as the web's share dialog does.
+  /// Returns how many were invited.
+  Future<int> inviteMembers(
+    List<String> emails,
+    ShareLevel level, {
+    String message = '',
+  }) async {
+    final normalized = {
+      for (final e in emails)
+        if (e.trim().isNotEmpty) normalizeClientEmail(e),
+    };
+    if (normalized.isEmpty || !normalized.every(_validEmail)) {
+      throw SharingInputError.email;
+    }
+    final existing = {
+      for (final person in state.value?.access.entries ?? const [])
+        normalizeClientEmail(person.email),
+    };
+    if (normalized.every(existing.contains)) {
+      throw SharingInputError.alreadyInvited;
+    }
+    if (level == ShareLevel.none) {
+      throw const AccountFailure(NetworkFailureType.validation);
+    }
+    final fresh = [
+      for (final e in normalized)
+        if (!existing.contains(e)) e,
+    ];
+    await _update({
+      'action': 'invite',
+      'emails': fresh,
+      'level': level.name,
+      if (message.trim().isNotEmpty) 'message': message.trim(),
+    });
+    return fresh.length;
   }
 
   Future<void> setLink(ShareLevel level) =>
@@ -148,7 +190,12 @@ class ProjectSharingController extends AsyncNotifier<SharingState> {
       final repository = ref.read(projectSharingRepositoryProvider);
       final saved = await guardSession(
         ref,
-        () => repository.update(key.workspaceId, key.projectId, change),
+        () => repository.update(
+          key.workspaceId,
+          key.projectId,
+          change,
+          type: key.type,
+        ),
       );
       updated = saved;
       if (ref.mounted && ref.read(accountSessionProvider)?.id == accountId) {

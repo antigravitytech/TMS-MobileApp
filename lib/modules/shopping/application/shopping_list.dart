@@ -37,9 +37,6 @@ class ShoppingList extends AsyncNotifier<List<WorkspaceRecord>> {
         (repository) => repository.add(workspaceId, title, store, details),
       );
 
-  Future<void> incrementQuantity(WorkspaceRecord item) =>
-      _write((repository) => repository.incrementQuantity(workspaceId, item));
-
   Future<void> remove(WorkspaceRecord item) =>
       _write((repository) => repository.remove(workspaceId, item));
 

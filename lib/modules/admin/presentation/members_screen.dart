@@ -1,5 +1,5 @@
 import 'package:easy_localization/easy_localization.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../shared/design/design_widgets.dart';
@@ -16,7 +16,7 @@ import 'widgets/join_requests.dart';
 import 'widgets/invite_sheet.dart';
 import 'widgets/member_sheet.dart';
 
-enum _Filter { all, active, requests, invited, admins, deactivated }
+enum _Filter { all, active, requests, invited, admins, unmapped, deactivated }
 
 bool _matches(_Filter f, WorkspaceMember m) => switch (f) {
   _Filter.all => true,
@@ -24,6 +24,7 @@ bool _matches(_Filter f, WorkspaceMember m) => switch (f) {
   _Filter.requests => false,
   _Filter.invited => m.status == MemberStatus.invited,
   _Filter.admins => m.manager && !m.invite,
+  _Filter.unmapped => m.unmapped,
   _Filter.deactivated => m.status == MemberStatus.suspended,
 };
 
@@ -95,7 +96,7 @@ class _MembersScreenState extends ConsumerState<MembersScreen> {
             padding: 0,
             children: [
               for (final f in _Filter.values)
-                if (f != _Filter.requests || manage)
+                if (manage || (f != _Filter.requests && f != _Filter.unmapped))
                   TmsChip(
                     label: f == _Filter.requests
                         ? context.tr('admin.requests.filter')

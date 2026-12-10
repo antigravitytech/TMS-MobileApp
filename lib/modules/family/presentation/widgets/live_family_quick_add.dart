@@ -1,6 +1,6 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:easy_localization/easy_localization.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../../router/tms_routes.dart';
 import '../../../../shared/design/design_tokens.dart';
@@ -11,6 +11,11 @@ import '../../../workspace/presentation/widgets/workspace_ui.dart';
 import '../../application/family_quick_add.dart';
 
 void openFamilyQuickAdd(BuildContext context, FamilyQuickKind kind) {
+  // A task opens the family "What needs doing?" form, as on the web.
+  if (kind == FamilyQuickKind.task) {
+    TmsRoute.newTask.open(context);
+    return;
+  }
   context.router.pushPath(
     Uri(
       path: TmsRoute.familyTask.path,
@@ -63,10 +68,10 @@ class LiveFamilyShortcuts extends StatelessWidget {
           () => openFamilyQuickAdd(context, FamilyQuickKind.task),
         ),
         (
-          'more.tools.school',
-          TmsIcons.school,
+          'family_home.calendar',
+          TmsIcons.calendarMonth,
           DesignColor.blue,
-          () => WorkspaceSection.school.open(context),
+          () => TmsRoute.calendar.open(context),
         ),
         (
           'family_reference.new_plan',

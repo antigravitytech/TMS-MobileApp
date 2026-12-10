@@ -1,6 +1,6 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:easy_localization/easy_localization.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show ProviderOrFamily;
 
@@ -15,6 +15,7 @@ import 'tasks_screen.dart' show taskErrorMessage;
 import 'widgets/task_card.dart';
 import 'widgets/task_conversation.dart';
 import 'widgets/task_labels.dart';
+import '../../../shared/widgets/tms_bottom_sheet.dart';
 
 part 'widgets/task_detail_sections.dart';
 part 'widgets/task_detail_tabs.dart';

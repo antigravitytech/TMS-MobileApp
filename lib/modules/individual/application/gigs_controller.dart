@@ -8,15 +8,19 @@ import '../../workspace/domain/workspace_kind.dart';
 import '../data/gigs_repository.dart';
 
 export '../data/gigs_repository.dart'
-    show GigDraft, GigEdit, GigMilestone, gigMilestones, missingMilestones;
-
-/// Number of gig templates in the `studio.gigs.g{i}` catalog.
-const gigTemplateCount = 10;
+    show
+        GigDraft,
+        GigEdit,
+        GigMilestone,
+        GigPlan,
+        gigMilestones,
+        missingMilestones;
 
 enum MilestoneState { done, late, upcoming }
 
 /// What happened when a gig changed, for the screen's feedback.
-enum GigOutcome { saved, failed, fromTasks, partial, invalid }
+/// [planMissing]: a new gig exists but its stages and tasks didn't save.
+enum GigOutcome { saved, failed, fromTasks, partial, planMissing, invalid }
 
 /// Reads a gig record the way the Gigs screen shows it.
 extension GigView on WorkspaceRecord {
@@ -86,6 +90,23 @@ class GigsController extends AsyncNotifier<List<WorkspaceRecord>> {
       // The gig exists; show it with what's left to add.
       if (ref.mounted) state = AsyncData([partial.gig, ...?state.value]);
       return GigOutcome.partial;
+    } catch (_) {
+      return GigOutcome.failed;
+    }
+  }
+
+  /// Creates a gig from the New gig form and shows it first.
+  Future<GigOutcome> create(GigPlan plan) async {
+    try {
+      final gig = await guardSession(
+        ref,
+        () => _repository.create(workspaceId, plan),
+      );
+      if (ref.mounted) state = AsyncData([gig, ...?state.value]);
+      return GigOutcome.saved;
+    } on GigPartlySaved catch (partial) {
+      if (ref.mounted) state = AsyncData([partial.gig, ...?state.value]);
+      return partial.planSaved ? GigOutcome.partial : GigOutcome.planMissing;
     } catch (_) {
       return GigOutcome.failed;
     }

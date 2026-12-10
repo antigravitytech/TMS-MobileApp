@@ -21,8 +21,17 @@ class SchoolItem {
     this.keyed = true,
     this.canMarkDone = true,
     this.canCheck = true,
+    this.time = '',
+    this.place = '',
+    this.amount,
+    this.checker = '',
   });
   final String id, type, title, child, when, group, subject, note;
+
+  /// `HH:mm` and where, for meetings and events; naira for fees; and who
+  /// checks the item. Empty or null when not set.
+  final String time, place, checker;
+  final num? amount;
   final bool done;
   final SchoolCheck check;
   final DateTime? due;
@@ -49,6 +58,10 @@ class SchoolItem {
         keyed: keyed,
         canMarkDone: canMarkDone,
         canCheck: canCheck,
+        time: time,
+        place: place,
+        amount: amount,
+        checker: checker,
       );
 
   SchoolItem toggle() => copyWith(done: !done, check: SchoolCheck.none);

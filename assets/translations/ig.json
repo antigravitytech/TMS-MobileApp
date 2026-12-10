@@ -168,6 +168,9 @@
       "remove": "Wepụ",
       "location_address": "Adreesị (ọ bụghị iwu)",
       "done": "Emechara"
+    },
+    "family": {
+      "title": "Mbata"
     }
   },
   "birthdays": {
@@ -478,7 +481,8 @@
     "urgent": "Ngwa ngwa",
     "visitors": "Ndị ọbịa",
     "wedding": "Agbamakwụkwọ",
-    "cancel": "Kagbuo"
+    "cancel": "Kagbuo",
+    "close": "Mechie"
   },
   "files": {
     "add_a_file": "Tinye faịlụ",
@@ -510,6 +514,21 @@
       "other": "Etinyela faịlụ {} na {task}"
     }
   },
+  "report_log": {
+    "today": "Taa",
+    "due_line": "{day} · oge njedebe {time}",
+    "catch_up": "Nke a bụ ndekọ ịchụso: a ga-akara ya na edekọrọ ya n'azụ oge.",
+    "image": "foto",
+    "attach_optional": "Jikọta faịlụ (ọ bụghị iwu)",
+    "uploading": "Ọ na-ebulite…",
+    "remove": "Wepụ {name}",
+    "of_five": "{n} n'ime 5",
+    "required": "Nke a dị mkpa.",
+    "submit": "Debanye akụkọ",
+    "log_late": "Dekọọ n'azụ oge",
+    "logged": "Edekọọla akụkọ",
+    "logged_late": "Edekọrọ ya n'azụ oge maka {date}"
+  },
   "home": {
     "live_empty": "Ọ dịbeghị ihe ebe a",
     "live_partial": "Ụfọdụ akụkụ nke dashboard ebughị. Dọrọ ala ka ị nwaa ọzọ.",
@@ -518,9 +537,11 @@
     "live_approved": "Akwadola ọrụ",
     "live_returned": "Eweghachila ọrụ",
     "live_return_note": "Ndetu nweghachi",
-    "live_report_required": "Tinye azịza",
-    "live_report_number": "Tinye nọmba",
     "live_due_by": "Tupu {time}",
+    "report_frequency_daily": "Kwa ụbọchị",
+    "report_frequency_weekdays": "Ụbọchị ọrụ",
+    "report_frequency_weekly": "Kwa izu",
+    "report_frequency_monthly": "Kwa ọnwa",
     "live_team_submitted": "{submitted} n'ime {total} ezigala nchịkọta taa",
     "live_invoice_payments": "Ịkwụ ụgwọ akwụkwọ ụgwọ",
     "live_hours_logged": "Awa e dere",
@@ -587,6 +608,7 @@
     "greeting": "Ụtụtụ ọma, {name}",
     "happy_birthday": "Ụbọchị ọmụmụ ọma!",
     "log_todays_report": "Dee akụkọ taa",
+    "log_report": "Dekọọ akụkọ",
     "my_profile": "Profaịlụ m",
     "open_queue": "Mepee ahịrị",
     "review_heading": "Na-eche nyocha m  {count}",
@@ -597,12 +619,7 @@
     "to_review": "{count} a ga-enyocha",
     "view_all": "Lee ha niile",
     "view_daily_report": "Lee akụkọ ụbọchị",
-    "wish_tunde": "Kelee Tunde",
-    "report_frequency_daily": "Kwa ụbọchị",
-    "report_frequency_weekdays": "Ụbọchị ọrụ",
-    "report_frequency_weekly": "Kwa izu",
-    "report_frequency_monthly": "Kwa ọnwa",
-    "log_report": "Dekọọ akụkọ"
+    "wish_tunde": "Kelee Tunde"
   },
   "journal": {
     "new_notes_will_appear_in_your_journal": "Ndetu ọhụrụ ga-apụta n'akwụkwọ ndekọ gị.",
@@ -656,8 +673,6 @@
       "for_parents": "Maka ndị nne na nna",
       "points": "Akara",
       "kid_view": "Anya ụmụaka",
-      "routines": "Ọrụ oge niile",
-      "how_we_re_doing": "Otu anyị si eme",
       "my_business": "Azụmahịa m",
       "clients": "Ndị ahịa",
       "invoices": "Akwụkwọ ụgwọ",
@@ -676,7 +691,10 @@
       "club": "Klọb",
       "together": "Ọnụ",
       "members": "Ndị otu",
-      "returned": "E weghachiri m ha"
+      "returned": "E weghachiri m ha",
+      "approvals": "Nkwado",
+      "people": "Ndị mmadụ",
+      "tasks": "ọrụ"
     },
     "family_workspace": "Ohere ọrụ ezinụlọ",
     "individual_workspace": "Ohere ọrụ onwe",
@@ -740,6 +758,7 @@
     "daily_report_due_at_5_00_pm": "Akụkọ ụbọchị ruru na 5:00 mgbede",
     "its_tundes_birthday": "Ọ bụ ụbọchị ọmụmụ Tunde",
     "mark_all_read": "Tinye akara na a gụọla ha niile",
+    "unread": "A gụbeghị",
     "load_more": "Buo ọzọ",
     "unread_count": {
       "one": "Ọkwa {count} a gụbeghị",
@@ -756,8 +775,7 @@
     "tunde_mentioned_you": "Tunde kpọtụrụ gị aha",
     "unread_only": "Naanị ndị a gụbeghị",
     "work": "Ọrụ",
-    "youre_all_caught_up": "Ị gụchaala ha niile",
-    "unread": "A gụbeghị"
+    "youre_all_caught_up": "Ị gụchaala ha niile"
   },
   "authentication": {
     "account": "Akaụntụ gị",
@@ -992,6 +1010,31 @@
       "simple": "Dị mfe",
       "intermediate": "Etiti",
       "advanced": "Dị elu"
+    },
+    "wizard": {
+      "title_project": "Ọrụ pụrụ iche ọhụrụ",
+      "close": "Mechie",
+      "steps": {
+        "preview": "Nlele"
+      },
+      "choose_person": "Họrọ onye",
+      "tab": {
+        "roles": "Ọrụ"
+      },
+      "untitled": "Enweghị aha",
+      "milestone_default": "Nkeji",
+      "milestone_name": "Aha nkeji",
+      "tasks": "ọrụ",
+      "add_task": "Tinye ọrụ",
+      "remove_del": "Wepụ",
+      "start": "Ụbọchị mmalite",
+      "pv_tasks": "ọrụ",
+      "pv_days": "Ụbọchị ọrụ",
+      "pv_owner": "Onye nwe ya",
+      "pv_timeline": "Usoro oge",
+      "none": "Ọ dịghị",
+      "back": "Laghachi",
+      "next": "Nke ọzọ"
     }
   },
   "quick_create": {
@@ -1100,30 +1143,115 @@
       "push_notifications": "Na ekwentị a",
       "reviews_mentions": "Ozugbo",
       "daily_report_reminder": "Ụbọchị ọrụ na 4:30 mgbede",
-      "quiet_hours": "8:00 abalị – 7:00 ụtụtụ",
-      "sounds_vibration": "Maka mkparịta ụka na nkwado"
+      "quiet_hours": "8:00 abalị – 7:00 ụtụtụ"
     },
     "account": "Akaụntụ",
     "appearance": "Ọdịdị",
-    "changes_are_available_when_this_app_is": "Mgbanwe dị mgbe ngwa a jikọrọ n'ohere ọrụ gị.",
     "daily_report_reminder": "Ncheta akụkọ ụbọchị",
     "dark": "Ọchịchịrị",
     "language": "Asụsụ",
     "light": "Ìhè",
     "name_photo_job_title_department": "Aha, foto, aha ọrụ, ngalaba",
     "password_email": "Okwuntughe na email",
-    "preview_preference": "Nhọrọ nlele",
     "push_notifications": "Ọkwa ekwentị",
     "quiet_hours": "Oge nkịtị",
     "reviews_mentions": "Nyocha & nkọwapụta",
-    "sounds_vibration": "Ụda & ịma jijiji",
     "system": "Sistemụ",
-    "biometrics": {"title": "Kpọghee site na akara mkpịsị aka ma ọ bụ ihu"},
+    "biometrics": {
+      "unlocking": "Ọ na-akwado…",
+      "title": "Kpọghee site na akara mkpịsị aka ma ọ bụ ihu"
+    },
     "birthday_detail": "{date} · ndị ọrụ ibe na-ahụ ụbọchị na ọnwa",
     "birthday_private": "{date} · naanị gị nwere ike ịhụ ya",
     "birthday_not_set": "Ahazibeghị ya",
-    "email_change_sent": "Lelee adreesị ọhụrụ gị maka njikọ nkwenye.",
-    "password_changed": "Agbanweela okwuntughe. Banye ọzọ."
+    "privacy": "Nzuzo",
+    "saving": "Ọ na-echekwa…",
+    "retry": "Nwaa ọzọ",
+    "profile": {
+      "photo": "Foto profaịlụ",
+      "upload_photo": "Bulite foto",
+      "change_photo": "Gbanwee foto",
+      "department": "Ngalaba",
+      "phone": "Ekwentị (ọ bụghị iwu)",
+      "saved": "Echekwala profaịlụ"
+    },
+    "birthday": {
+      "day": "Ụbọchị",
+      "month": "Ọnwa",
+      "year": "Afọ",
+      "who_sees": "Onye na-ahụ ya",
+      "colleagues": "Ndị ọrụ ibe m",
+      "colleagues_hint": "A na-echetara ha n'ụbọchị ahụ ha na-ahụkwa ụbọchị ahụ — dịka 9 Nọvemba. Ọ bụghị afọ, ọ bụghịkwa afọ ndụ gị.",
+      "nobody": "Ọ dịghị onye",
+      "nobody_hint": "A gaghị ekwupụta ụbọchị ọmụmụ gị, ncheta ọ bụla agaghịkwa apụta.",
+      "save": "Chekwaa ụbọchị ọmụmụ",
+      "saved_public": "Echekwala. Anyị ga-eme ka ebe ọrụ mara n'ụbọchị ahụ 🎂",
+      "saved_private": "Echekwala. Ụbọchị ọmụmụ gị ga-anọ na nzuzo.",
+      "remove": "Wepụ",
+      "removed": "Ewepụla ụbọchị ọmụmụ"
+    },
+    "security": {
+      "password": "Okwuntughe",
+      "signed_out": "A ga-ewepụ gị ebe niile ma gwa gị ka ị banyeghachi.",
+      "current_password": "Okwuntughe ugbu a",
+      "new_password": "Okwuntughe ọhụrụ",
+      "update_password": "Melite okwuntughe",
+      "issue": {
+        "needCurrent": "Tinye okwuntughe gị ugbu a",
+        "tooShort": "Jiri opekempe mkpụrụedemede 8",
+        "tooLong": "Jiri mkpụrụedemede 128 ma ọ bụ obere",
+        "done": "Emechara"
+      },
+      "password_updated": "Emelitela okwuntughe. Jiri okwuntughe ọhụrụ gị banye.",
+      "email_title": "Email nbanye",
+      "currently": "Ugbu a {email}.",
+      "new_email": "Email ọhụrụ",
+      "send_link": "Zipu njikọ nkwado",
+      "dismiss": "Wezuga"
+    },
+    "notices": {
+      "groups": {
+        "people": "Ndị mmadụ"
+      },
+      "events": {
+        "assigned": "E nyere m ọrụ",
+        "submitted": "E debanyere ọrụ ka m nyochaa",
+        "returned": "E weghachiri ọrụ m",
+        "approved": "A kwadoro ọrụ m",
+        "date": "Ụbọchị njedebe gbanwere",
+        "mention": "Mmadụ kpọrọ aha m ma ọ bụ kwuo okwu n'ọrụ m na-esochi",
+        "chat": "Ozi mkparịta ụka ọhụrụ",
+        "access": "Arịrịọ ikike n'ọrụ nzuzo",
+        "invite": "A nabatara ma ọ bụ rịọ ọkpụkpọ",
+        "routine": "Akụkọ oge niile ruru oge ma ọ bụ enyochala ya"
+      },
+      "in_app": "N'ime ngwa",
+      "channel": "{event}: {channel}",
+      "digest_heading": "Nchịkọta kwa ụbọchị",
+      "digest_time_hint": "A na-ezipu ya n'oge a dịka mpaghara oge ebe ọrụ si dị."
+    },
+    "alerts": {
+      "title": "Ụda na ịdọ aka na ntị",
+      "play_sounds": "Kpọọ ụda",
+      "play_sounds_hint": "Gbanye ma ọ bụ gbanyụọ ụda ịdọ aka na ntị niile otu mgbe.",
+      "volume": "Olu ụda",
+      "which_events": "Ihe omume ndị na-eme ụda",
+      "play_sound_of": "Kpọọ ụda {name}",
+      "events": {
+        "messages": "Ozi mkparịta ụka ọhụrụ",
+        "messages_hint": "Ụda dị nro nwere akara abụọ mgbe mmadụ degaara gị.",
+        "mentions": "Nkọwa aha",
+        "mentions_hint": "Ụda na-egbuke egbuke mgbe mmadụ @kpọrọ aha gị.",
+        "notifications": "Ọkwa",
+        "notifications_hint": "Obere mgbịrịgba maka ọrụ e nyere, nyocha, nweghachi na ncheta.",
+        "tasks": "Nkwado na mmecha",
+        "tasks_hint": "Obere opi mgbe a kwadoro ọrụ gị.",
+        "reminders": "Ncheta akwụkwọ ndetu",
+        "reminders_hint": "Mgbịrịgba na-ada ruo mgbe ị yigharịrị ma ọ bụ mechie ndetu ahụ.",
+        "birthdays": "Ụbọchị ọmụmụ",
+        "birthdays_hint": "Obere opi mgbe ọ bụ ụbọchị ọmụmụ onye ọrụ ibe."
+      }
+    }
   },
   "tasks": {
     "activity": "Ihe omume",
@@ -1183,6 +1311,7 @@
     "more_actions": "Omume ndị ọzọ",
     "submit_explanation": "A ga-arịọ Ibrahim ka ọ kwado ya ma ọ bụ weghachi ya.",
     "note_for_assigner": "Ndetu maka Ibrahim",
+    "waiting_for_review": "Ọ na-eche nyocha",
     "sent_to_assigner": "E zigara Ibrahim maka nyocha",
     "waiting_for_assigner": "Na-eche Ibrahim",
     "never_changes": "Ọ naghị agbanwe",
@@ -1196,6 +1325,9 @@
     "created_at": "17 Nọv · 09:00",
     "ibrahim_2d": "Ibrahim · ụbọchị 2",
     "sample_comment": "Mee ka ọrụ QA bụrụ nkwekọrịta-ruo-iwe ma ọ bụrụ na ego adịghị.",
+    "empty": {
+      "files_title": "Enweghị faịlụ ka ugbu a"
+    },
     "comment_hint": "Dee nkwupụta… jiri @ kpọọ aha",
     "sample_file_meta": "Gị · 21 Nọv · 310 KB",
     "attach_a_file": "Tinye faịlụ",
@@ -1239,7 +1371,10 @@
       "attachment_added": "{name} tinyere faịlụ"
     },
     "load_more": "Enweghị ike ibugo ọrụ ndị ọzọ. Nwaa ọzọ",
-    "waiting_for_review": "Ọ na-eche nyocha"
+    "create_task": "Mepụta ọrụ",
+    "individual": {
+      "people": "Kpọọ ndị mmadụ"
+    }
   },
   "teams": {
     "this_week": "Izu a",
@@ -1257,7 +1392,52 @@
     "teams": "Otu",
     "this_week_progress_complete": "Izu a · {progress}% emechara",
     "workspace_count": "Otu {count} na {workspace}",
-    "empty": "Enweghị otu ugbu a. Ndị nwe na ndị nchịkwa nwere ike ịmepụta otu na weebụ."
+    "empty": "Enweghị otu ugbu a. Ndị nwe na ndị nchịkwa nwere ike ịmepụta otu na weebụ.",
+    "detail": {
+      "members": "Ndị otu",
+      "other": "Ndị ọzọ",
+      "lead": "Onye isi",
+      "lane_for": "Ụzọ maka {name}",
+      "no_lane": "Enweghị ụzọ",
+      "message": "Zigara {name} ozi",
+      "workload": "Ibu ọrụ",
+      "in_progress": "{count} na-aga n'ihu",
+      "tabs": {
+        "tasks": "ọrụ",
+        "routines": "Ọrụ oge niile",
+        "metrics": "Ọnụọgụ",
+        "files": "Faịlụ"
+      },
+      "no_tasks": "Enweghị ọrụ otu mepere emepe ị nwere ike ịhụ.",
+      "no_routines": "Enweghị ọrụ oge niile maka otu a ka ugbu a.",
+      "no_files": "Enweghị faịlụ ka ugbu a. Faịlụ ejikọtara n'ọrụ otu na-egosi ebe a.",
+      "active": "Ọ na-arụ ọrụ",
+      "paused": "Akwụsịtụrụ",
+      "completion": "Mmecha",
+      "metric": {
+        "completed_month": "Emechara n'ọnwa a",
+        "on_time": "Ọnụego n'oge",
+        "first_time": "Ziri ezi na mbụ",
+        "review_rounds": "Nkezi okirikiri nyocha"
+      },
+      "open_dashboard": "Mepee dashbọọdụ zuru oke"
+    },
+    "new": {
+      "title": "Otu ọhụrụ",
+      "description": "Onye isi na-akwado ọrụ otu. Ụzọ na-ekewa ndị otu na peeji otu.",
+      "name": "Aha otu",
+      "name_hint": "dịka Platform",
+      "lead": "Onye isi",
+      "choose_lead": "Họrọ onye isi",
+      "members": "Ndị otu",
+      "add_members": "Tinye ndị otu",
+      "lanes": "Ụzọ",
+      "add_lane": "Tinye ụzọ",
+      "lanes_hint": "Pịa Enter iji tinye, dịka Frontend, Backend, QA.",
+      "create": "Mepụta otu",
+      "created": "Emepụtala otu '{name}'"
+    },
+    "empty_create": "Mepụta otu iji chịkọta ndị mmadụ ma nye ha ụzọ."
   },
   "visitors": {
     "come_in": "Bata",
@@ -1444,6 +1624,20 @@
     "your_teams_rhythm": "Usoro otu gị,"
   },
   "workspaces": {
+    "vocab": {
+      "individual": {
+        "team": "Ndị mmadụ"
+      },
+      "family": {
+        "attendance": "Mbata"
+      },
+      "committee": {
+        "team": "Ndị otu"
+      },
+      "club": {
+        "people": "Ndị otu"
+      }
+    },
     "add_line": "Tinye ahịrị",
     "amount_ngn": "Ego (NGN)",
     "assigned_to": "E kenyere",
@@ -2259,79 +2453,6 @@
     "focus_session": "Nnọkọ ilekwasị anya",
     "start_gig": "Malite gig",
     "running": "Na-aga",
-    "gig_started": "Amalitela gig {name}",
-    "gigs": {
-      "g0": {
-        "name": "Logo & akara azụmahịa",
-        "description": "Nkọwa, echiche na ngwugwu akara ikpeazụ.",
-        "m0": "Nkọwa",
-        "m1": "Echiche",
-        "m2": "Ngwugwu akara"
-      },
-      "g1": {
-        "name": "Iwu weebụsaịtị",
-        "description": "Maapụ saịtị, nkwado imewe, iwu na mmalite.",
-        "m0": "Maapụ saịtị",
-        "m1": "Nkwado imewe",
-        "m2": "Mmalite"
-      },
-      "g2": {
-        "name": "Nkwekọrịta kwa ọnwa",
-        "description": "Ọrụ otu ọnwa, akụkọ na akwụkwọ ụgwọ.",
-        "m0": "Atụmatụ",
-        "m1": "Akụkọ",
-        "m2": "Akwụkwọ ụgwọ"
-      },
-      "g3": {
-        "name": "Ịse foto ma ọ bụ vidiyo",
-        "description": "Atụmatụ, ụbọchị ịse, nhazi na nnyefe.",
-        "m0": "Atụmatụ",
-        "m1": "Ụbọchị ịse",
-        "m2": "Nnyefe"
-      },
-      "g4": {
-        "name": "Ọrụ ndụmọdụ",
-        "description": "Nchọpụta, ndụmọdụ, ngosi.",
-        "m0": "Nchọpụta",
-        "m1": "Ndụmọdụ",
-        "m2": "Ngosi"
-      },
-      "g5": {
-        "name": "Ọrụ nri",
-        "description": "Ndepụta nri, isi nri na ikesa ya na mmemme.",
-        "m0": "Ndepụta nri",
-        "m1": "Sie",
-        "m2": "Kesaa"
-      },
-      "g6": {
-        "name": "Ọda ịkwa akwa",
-        "description": "Tụọ, kwaa, nwaa ma nyefee uwe.",
-        "m0": "Tụọ",
-        "m1": "Nnwale",
-        "m2": "Nyefee"
-      },
-      "g7": {
-        "name": "Nkụzi nkeonwe",
-        "description": "Nkuzi otu ọnwa na akụkọ ọganihu.",
-        "m0": "Nkuzi",
-        "m1": "Nlele etiti ọnwa",
-        "m2": "Akụkọ"
-      },
-      "g8": {
-        "name": "Njikwa mgbasa ozi ọha",
-        "description": "Ozi otu ọnwa na akụkọ nsonaazụ.",
-        "m0": "Kalenda",
-        "m1": "Ozi",
-        "m2": "Nsonaazụ"
-      },
-      "g9": {
-        "name": "Ndebanye ime mma",
-        "description": "Ndebanye, nnwale na ụbọchị ukwu.",
-        "m0": "Ndebanye",
-        "m1": "Nnwale",
-        "m2": "Ụbọchị ukwu"
-      }
-    },
     "received": "Anatara"
   },
   "setup_specials": {
@@ -2431,7 +2552,6 @@
     "family_hint": "dịka Ezinụlọ Adeyemi",
     "crest_hint": "Pịa akara ahụ ka ịgbanwee ya",
     "member_heading": "Ndị otu",
-    "owner": "Gị · {name}",
     "role_for": "Ọrụ maka {name}",
     "tablet_pin": "Tablet ezinụlọ · PIN",
     "invite_by_link": "Kpọọ site na njikọ",
@@ -2456,7 +2576,7 @@
     "family_name": "Aha ezinụlọ",
     "members": "Ndị otu · {n}",
     "you": "Gị",
-    "head": "Onye isi ụlọ",
+    "owner_badge": "Onye nwe ya",
     "role_guide": "Ihe ụdị onye otu ọ bụla nwere ike ime",
     "roles": {
       "coHead": "Ihe niile, gụnyere ego na ndị ọrụ",
@@ -2496,7 +2616,6 @@
     "alumni_heading": "Gịnị bụ ọhụrụ\nna klas?",
     "record_dues": "Dekọọ ụgwọ otu",
     "new_poll": "Ntuli aka ọhụrụ",
-    "committee_todo": "Ọrụ kọmitii",
     "add_classmate": "Tinye onye klas",
     "estate_heading": "Gịnị na-eme\nn'ámá?",
     "new_gate_pass": "Ikike ọnụ ụzọ ọhụrụ",
@@ -2515,7 +2634,8 @@
     "club_heading": "Gịnị na-eme\nna klọb?",
     "take_attendance": "Were ọbịbịa",
     "record_fee": "Dekọọ ụgwọ",
-    "add_session": "Tinye nnọkọ"
+    "add_session": "Tinye nnọkọ",
+    "committees": "Kọmitii"
   },
   "family_home": {
     "no_reviews": "Enweghị ihe chọrọ nyocha",
@@ -2565,7 +2685,8 @@
     "input_points": "Tinye ọnụọgụ akara zuru ezu.",
     "input_quantity": "Tinye ọnụọgụ zuru ezu karịrị efu.",
     "input_due": "Họrọ taa ma ọ bụ ụbọchị ọzọ n'ihu.",
-    "input_schoolKind": "Họrọ ụdị ihe ụlọ akwụkwọ."
+    "input_schoolKind": "Họrọ ụdị ihe ụlọ akwụkwọ.",
+    "calendar": "Kalenda"
   },
   "family_reference": {
     "greeting": "Ụtụtụ ọma, Ibrahim",
@@ -2622,7 +2743,11 @@
       "driver": "Njem na ozi; na-ede mmanụ na oge njem",
       "security": "Usoro ọrụ na ndekọ ndị ọbịa"
     },
-    "no_account": "{name} enweghị akaụntụ ngwa a ga-ezigara ozi."
+    "no_account": "{name} enweghị akaụntụ ngwa a ga-ezigara ozi.",
+    "invite": {
+      "name": "Aha zuru ezu",
+      "sent": "E zigara ọkpụkpọ na {email}"
+    }
   },
   "school": {
     "title": "Ụlọ akwụkwọ",
@@ -2661,10 +2786,14 @@
     "nov30": "Mọn, 30 Nọv",
     "dec4": "Fraị, 4 Dis · 8:00 ụtụtụ",
     "dec7": "Mọn, 7 Dis · ₦650,000",
-    "add_hint": "dịka Ọrụ sayensị — ụdị ugwu mgbawa",
-    "add_for": "Maka {name} · ị ga-enyocha ya mgbe emechara",
-    "add_button": "Tinye",
-    "default_title": "Ọrụ sayensị — ụdị ugwu mgbawa",
+    "subjects": {
+      "10": "Ndị ọzọ"
+    },
+    "field_due": "Oge eruola",
+    "field_date": "Ụbọchị",
+    "tomorrow": "Echi",
+    "field_note": "Ndetu",
+    "save": "Chekwaa",
     "need_title": "Kwuo ihe ọ bụ.",
     "redo_note_label": "Ndetu maka nwa (nhọrọ)",
     "redo_note_hint": "Ihe a ga-edozi",
@@ -2686,7 +2815,6 @@
     "idea": "Họrọ echiche",
     "members": "Ndị ole so?",
     "steps": "Usoro",
-    "kept": "{count} n'ime {total}",
     "cancel": "Kagbuo",
     "create": "Mepụta atụmatụ",
     "your_plan": "Atụmatụ gị",
@@ -2710,70 +2838,37 @@
     "action_reopen": "Mepee usoro ọzọ",
     "trip": {
       "title": "Njem ezinụlọ",
-      "description": "Hazie njem ezinụlọ ụbọchị n'ụbọchị: debanye, kwakọọ ma gaa.",
-      "step0": "Họrọ ụbọchị na ebe a na-aga",
-      "step1": "Dee atụmatụ ụbọchị n'ụbọchị",
-      "step2": "Debanye ụgbọ elu ma ọ bụ bọs",
-      "step3": "Debanye ebe anyị ga-anọ",
-      "step4": "Mee ndepụta ngwongwo",
-      "step5": "Kwakọọ akpa ụmụaka",
-      "step6": "Nri nta na ọgwụ",
-      "step7": "Tinye mmanụ ma lelee ụgbọ ala",
-      "step8": "Ụbọchị njem"
+      "description": "Hazie njem ezinụlọ ụbọchị n'ụbọchị: debanye, kwakọọ ma gaa."
     },
     "bday": {
       "title": "Oriri ụbọchị ọmụmụ",
-      "description": "Ndị ọbịa, achịcha, ihe nchọ mma na ụbọchị ukwu.",
-      "step0": "Họrọ ụbọchị na isiokwu",
-      "step1": "Ndepụta ndị ọbịa na oku",
-      "step2": "Nye ọda achịcha",
-      "step3": "Nri na ihe ọṅụṅụ",
-      "step4": "Ihe nchọ mma",
-      "step5": "Ngwugwu onyinye maka ụmụaka",
-      "step6": "Ụbọchị ukwu ahụ",
-      "step7": "Ozi ekele"
+      "description": "Ndị ọbịa, achịcha, ihe nchọ mma na ụbọchị ukwu."
     },
     "term": {
       "title": "Oge akwụkwọ ọhụrụ",
-      "description": "Ụgwọ akwụkwọ, akwụkwọ, uwe akwụkwọ na akpa akwadoro maka nlọghachi.",
-      "step0": "Kwụọ ụgwọ akwụkwọ",
-      "step1": "Zụta akwụkwọ dị na ndepụta",
-      "step2": "Uwe akwụkwọ na akpụkpọ ụkwụ",
-      "step3": "Akpa akwụkwọ na ihe odide",
-      "step4": "Dejupụta ma bịanye aka na fọm",
-      "step5": "Dee aha n'ihe niile",
-      "step6": "Kwakọọ akpa n'abalị gara aga",
-      "step7": "Ụbọchị nlọghachi"
+      "description": "Ụgwọ akwụkwọ, akwụkwọ, uwe akwụkwọ na akpa akwadoro maka nlọghachi."
     },
     "move": {
       "title": "Ịkwapụ ụlọ",
-      "description": "Hazie, kwakọọ, kwapụ ma biri n'ụlọ ọhụrụ.",
-      "step0": "Họrọ ụbọchị ịkwapụ",
-      "step1": "Hazie ma nye ụfọdụ",
-      "step2": "Debanye ndị na-ebu ngwongwo",
-      "step3": "Kwakọọ ọnụ ụlọ n'ọnụ ụlọ",
-      "step4": "Gbanwee adreesị n'ụlọ akwụkwọ na ụlọ akụ",
-      "step5": "Ụbọchị ịkwapụ",
-      "step6": "Tọghee ngwongwo ma biri"
+      "description": "Hazie, kwakọọ, kwapụ ma biri n'ụlọ ọhụrụ."
     },
     "xmas": {
       "title": "Krismas n'ụlọ",
-      "description": "Hazie oge ememe, zụta onyinye ma gaa n'obodo.",
-      "step0": "Hazie oge ememe",
-      "step1": "Ndepụta onyinye",
-      "step2": "Ịzụ ahịa maka oge ememe",
-      "step3": "Rụzie ụgbọ ala tupu njem",
-      "step4": "Gaa n'obodo",
-      "step5": "Ụbọchị Krismas",
-      "step6": "Lọghachi n'ụlọ"
+      "description": "Hazie oge ememe, zụta onyinye ma gaa n'obodo."
     },
     "blank": {
-      "title": "Atụmatụ efu",
-      "step0": "Usoro mbụ",
-      "step1": "Usoro nke abụọ",
-      "step2": "Usoro nke atọ"
+      "title": "Atụmatụ efu"
     },
-    "our_plan": "Atụmatụ anyị"
+    "tpl": {
+      "birthday": {
+        "step_1": "Zipu ọkpụkpọ"
+      },
+      "move": {
+        "step_5": "bugharịa"
+      }
+    },
+    "add_step": "Tinye nzọụkwụ",
+    "creating": "Ọ na-emepụta…"
   },
   "shopping": {
     "title": "Ndepụta ịzụ ahịa",
@@ -2782,28 +2877,17 @@
     "share": "Ziga ndepụta",
     "shared": "E zigara ndepụta na mkparịta ụka ezinụlọ",
     "share_unavailable": "Iziga ndepụta ịzụ ahịa na mkparịta ụka adịbeghị.",
-    "new_item": "Ihe ọhụrụ",
-    "placeholder": "Tinye ihe, dịka Garri paint 2",
-    "add": "Tinye",
     "added": "Etinyela · {name}",
     "bought_toast": "Azụtala · {name}",
     "added_meta": "Ị tinyere ya · ugbu a",
-    "item_details": "Ọnụọgụ na ụdị",
-    "item_actions": "Omume maka {name}",
-    "quantity": "Ọnụọgụ",
+    "note": "Ndetu",
+    "remove_named": "Wepụ {name}",
     "quantity_display": "Ọnụọgụ {quantity}",
-    "category": "Ụdị",
-    "invalid_quantity": "Tinye ọnụọgụ zuru ezu karịrị efu.",
-    "increase_quantity": "Gbakwunye otu na ọnụọgụ",
     "remove_item": "Wepụ ihe",
     "remove_prompt": "Wepụ “{name}” na ndepụta ịzụ ahịa?",
     "removed": "Ewepụla · {name}",
     "mark_bought": "Azụtala",
     "mark_cart": "Nọ n'ụgbọ ịzụ ahịa",
-    "stores": {
-      "market": "Ahịa",
-      "anywhere": "Ebe ọ bụla"
-    },
     "filters": {
       "all": "Niile",
       "buy": "A ga-azụ",
@@ -2949,11 +3033,9 @@
     "recorded": "E dekọọla {amount} maka {name}",
     "name_hint": "dịka Onye na-ere mmiri",
     "amount_hint": "Ego ₦",
-    "due_hint": "Oge eruola",
-    "example_name": "Onye na-ere mmiri",
-    "example_due": "Fraị, 27 Nọv",
     "added": "Etinyela ụgwọ",
-    "need_name_amount": "Tinye aha ụgwọ ahụ na ego ya."
+    "field_due": "Oge eruola",
+    "field_note": "Ndetu"
   },
   "individual": {
     "greeting": "Ụtụtụ ọma, ",
@@ -2999,7 +3081,6 @@
     "invite_title": "Kpọọ otu gị na ndị ahịa",
     "invite_body": "Ndị ahịa na-ahụ naanị ihe ị kwere: ọganihu, faịlụ, akwụkwọ ụgwọ na usoro oge.",
     "new_client": "Onye ahịa ọhụrụ",
-    "pick_template": "Họrọ ụdị, ma ọ bụ malite site na efu",
     "templates": "Ụdị {n}",
     "running": "Na-aga",
     "on_track": "Ọ na-aga nke ọma",
@@ -3024,7 +3105,6 @@
     "at_rate": "na {rate}/awa",
     "by_client": "Izu a site n'onye ahịa",
     "logged_heading": "Edekọọla",
-    "bill_it": "Kwụọ ụgwọ ya",
     "yesterday": "Ụnyaahụ",
     "clients_sub": "Ndị ị na-arụrụ ọrụ, na ebe onye ọ bụla nọ",
     "client_role": "Ọrụ",
@@ -3149,13 +3229,12 @@
     "time_entry": {
       "what": "Gịnị ka ị rụrụ ọrụ na ya?",
       "client": "Onye ahịa",
-      "duration": "Oge ejiri",
       "date": "Ụbọchị",
-      "save": "Dekọọ oge",
       "need_title": "Kwuo ihe oge ahụ bụ maka ya.",
       "invalid": "Dekọọ ruo awa 24 taa ma ọ bụ ụbọchị gara aga.",
       "delete": "Hichapụ ndenye",
-      "deleted": "Ehichapụla ndenye"
+      "deleted": "Ehichapụla ndenye",
+      "task": "Ọrụ"
     },
     "gig": {
       "details": "Nkọwa gig",
@@ -3176,6 +3255,12 @@
         "other": "Ihe ịrịba ama {} echekwaghị"
       },
       "retry": "Nwaa ọzọ"
+    },
+    "new_gig": {
+      "start": "Ụbọchị mmalite",
+      "task": "Ọrụ",
+      "milestone": "Nkeji",
+      "creating": "Ọ na-emepụta…"
     }
   },
   "church": {
@@ -3324,9 +3409,22 @@
     "mark_done": "Kaa akara na emechala",
     "done_toast": "Emechala · {title}",
     "add": "Tinye",
-    "item_added": "Etinyela · {title}"
+    "item_added": "Etinyela · {title}",
+    "due_on": "Njedebe {date}"
+  },
+  "member_picker": {
+    "clear": "Hichapụ",
+    "done": "Emechara"
   },
   "alumni": {
+    "live": {
+      "pledge_members": "Onye otu",
+      "due": "Oge eruola",
+      "note": "Ndetu",
+      "lead": "Onye isi",
+      "members": "Ndị otu",
+      "todo_hint": "Gịnị kwesịrị ime?"
+    },
     "tabs": {
       "overview": "Nchịkọta",
       "dues": "Ụgwọ otu & nkwa",
@@ -3372,7 +3470,8 @@
     "activity": {
       "active": "Ọ na-arụ ọrụ",
       "occasional": "Mgbe ụfọdụ",
-      "inactive": "Anaghị arụ ọrụ"
+      "inactive": "Anaghị arụ ọrụ",
+      "invited": "A kpọrọ ya"
     },
     "add_classmate": "+ Tinye onye klas"
   },
@@ -3506,6 +3605,11 @@
       "booked": "Edebanyela",
       "paid": "Akwụọla niile"
     },
+    "vendor_categories": {
+      "cake": "Achịcha",
+      "security": "Nchekwa",
+      "other": "Ndị ọzọ"
+    },
     "paid_full": "Akwụọla niile",
     "next_payment": "Ịkwụ ụgwọ ọzọ {date}",
     "no_quote": "Enweghị ọnụahịa",
@@ -3527,11 +3631,6 @@
       "before": "Tupu",
       "reception": "Nnabata",
       "after": "Mgbe e mesịrị"
-    },
-    "vendor_categories": {
-      "cake": "Achịcha",
-      "security": "Nchekwa",
-      "other": "Ndị ọzọ"
     },
     "live": {
       "when": "Mgbe",
@@ -3659,6 +3758,11 @@
       "pidgin": "Pidgin Naịjirịa"
     }
   },
+  "password_reset": {
+    "send_link": "Zipu njikọ ntọgharị",
+    "back_to_sign_in": "Laghachi na nbanye",
+    "new_password": "Okwuntughe ọhụrụ"
+  },
   "calendar": {
     "today": "Taa",
     "next": "Nke ọzọ",
@@ -3669,9 +3773,9 @@
     "kinds": {
       "reminder": "Ncheta",
       "task": "ọrụ",
+      "routine": "Ọrụ oge niile",
       "birthday": "Ụbọchị ọmụmụ",
-      "milestone": "Nkeji",
-      "routine": "Ọrụ oge niile"
+      "milestone": "Nkeji"
     },
     "kind": {
       "reminder": "Ncheta",
@@ -3709,6 +3813,18 @@
     "titles": {
       "business": "Ndị ọrụ"
     },
+    "edit": {
+      "first_name": "Aha mbụ",
+      "last_name": "Aha nna",
+      "email": "Email ọrụ",
+      "job_title": "Aha ọrụ",
+      "location": "Ebe",
+      "team": "Otu",
+      "no_team": "Enweghị otu",
+      "reports_to": "Na-akọrọ akụkọ",
+      "no_manager": "Ahazibeghị ya",
+      "save": "Chekwaa mgbanwe"
+    },
     "members": {
       "search": "Chọọ aha ma ọ bụ email",
       "no_users": "Enweghị onye ọrụ dabara.",
@@ -3718,6 +3834,7 @@
         "active": "Ọ na-arụ ọrụ",
         "invited": "A kpọrọ ya",
         "admins": "Ndị nchịkwa",
+        "unmapped": "Ejikọtaghị",
         "deactivated": "Akwụsịrị ya"
       },
       "status": {
@@ -3943,11 +4060,38 @@
         "approved": "kwadoro"
       },
       "finish": "Mechaa"
+    },
+    "members": {
+      "title": "Ndị otu",
+      "add": "Tinye",
+      "add_title": "Tinye ndị otu",
+      "search": "Chọọ ndị mmadụ",
+      "add_one": "Tinye",
+      "done": "Emechara",
+      "remove_name": "Wepụ {name}",
+      "remove": "Wepụ",
+      "role": {
+        "pm": "Onye njikwa ọrụ",
+        "alternate": "Onye nnọchi njikwa",
+        "member": "Onye otu"
+      }
     }
   },
-  "password_reset": {
-    "send_link": "Zipu njikọ ntọgharị",
-    "back_to_sign_in": "Laghachi na nbanye",
-    "new_password": "Okwuntughe ọhụrụ"
+  "family_task": {
+    "title": "Gịnị kwesịrị ime?",
+    "kind": {
+      "reminder": "Ncheta"
+    },
+    "everyone": "Onye ọ bụla",
+    "no_one": "Họrọ opekempe otu onye",
+    "today": "Taa",
+    "tomorrow": "Echi"
+  },
+  "polls": {
+    "closed": "Emechiela",
+    "reopen": "Meghee ọzọ",
+    "filters": {
+      "all": "Niile"
+    }
   }
 }

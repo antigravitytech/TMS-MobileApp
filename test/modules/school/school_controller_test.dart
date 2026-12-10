@@ -47,14 +47,36 @@ void main() {
             .availablePoints('Tobi'),
         155,
       );
-      expect(await school.add('form', 'Permission slip'), isTrue);
+      final due = DateTime.now().add(const Duration(days: 2));
+      expect(
+        await school.add(
+          SchoolDraft(
+            type: 'form',
+            title: ' Permission slip ',
+            child: (name: 'Ada', id: null),
+            due: DateTime(due.year, due.month, due.day),
+            checker: (name: 'Ibrahim Musa', id: null),
+            note: ' Sign by Friday ',
+            subject: 'Maths',
+          ),
+        ),
+        SchoolAddOutcome.added,
+      );
       final added = school.items.first;
-      expect(added.title, 'Permission slip');
+      expect(
+        (added.title, added.child, added.note, added.checker, added.subject),
+        ('Permission slip', 'Ada', 'Sign by Friday', 'Ibrahim Musa', ''),
+        reason: 'a form has no subject',
+      );
       expect(await school.toggle(added), isTrue);
       container.invalidate(schoolControllerProvider('family'));
       final restored = container.read(schoolControllerProvider('family'));
       await restored.ready;
       expect(restored.items.firstWhere((r) => r.id == '1').done, isTrue);
+      expect(
+        restored.items.firstWhere((r) => r.title == 'Permission slip').note,
+        'Sign by Friday',
+      );
       expect(
         restored.items.firstWhere((r) => r.title == 'Permission slip').done,
         isTrue,

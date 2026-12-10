@@ -225,6 +225,30 @@ void main() {
       });
       expect(c.read(openedTaskProvider), same(created));
       expect(created.scopes, contains(TaskScope.requests));
+
+      // A family task goes to several people in one request.
+      await c.read(createTaskProvider)(
+        TaskDraft(
+          title: '🧹 Sweep',
+          description: '',
+          type: TaskType.standalone,
+          assignee: options.me,
+          coAssignees: options.people,
+          start: DateTime(2026, 12, 4),
+          due: DateTime(2026, 12, 5),
+          priority: TaskPriority.medium,
+          confidential: false,
+        ),
+      );
+      expect(transport.writes.last.$2, {
+        'title': '🧹 Sweep',
+        'type': 'standalone',
+        'assignee_ids': ['me', 'tunde'],
+        'priority': 'medium',
+        'visibility': 'public',
+        'start_date': '2026-12-04',
+        'due_date': '2026-12-05',
+      });
     });
 
     test('a broken list is an error, never mock data', () async {

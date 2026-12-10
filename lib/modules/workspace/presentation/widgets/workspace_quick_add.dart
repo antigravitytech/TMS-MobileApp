@@ -1,6 +1,7 @@
 import 'package:easy_localization/easy_localization.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../../../router/tms_routes.dart';
+import '../../../admin/presentation/widgets/invite_sheet.dart';
 import '../../../../shared/design/quick_dial.dart';
 import '../../domain/workspace_kind.dart';
 import 'workspace_quick_add_actions.dart';
@@ -23,6 +24,14 @@ class WorkspaceQuickAdd extends StatelessWidget {
     } else if (kind == WorkspaceKind.family &&
         section == WorkspaceSection.chores) {
       TmsRoute.familyTask.open(context);
+    } else if (kind == WorkspaceKind.alumni &&
+        section == WorkspaceSection.tasks) {
+      // "New task" opens the shared task composer, as in the prototype.
+      TmsRoute.newTask.open(context);
+    } else if (kind == WorkspaceKind.alumni &&
+        section == WorkspaceSection.directory) {
+      // "Add classmate" invites them to the workspace.
+      showInviteSheet(context);
     } else {
       section.open(context);
     }

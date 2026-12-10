@@ -4,6 +4,7 @@ import '../../../core/network/api_response.dart';
 import '../../../core/network/network_calls_repository.dart';
 import '../../authentication/domain/account.dart';
 import '../domain/family_plan.dart';
+import '../domain/family_plan_schedule.dart';
 import 'family_plans_repository.dart';
 import 'plan_recovery_store.dart';
 
@@ -126,42 +127,38 @@ class LiveFamilyPlansRepository implements FamilyPlansRepository {
     if (draft.steps.isEmpty || draft.title.trim().isEmpty) {
       throw const AccountFailure(NetworkFailureType.validation);
     }
-    final other = draft.members
-        .where((member) => member.id != accountId)
-        .firstOrNull;
-    if (other == null) throw const PlanNeedsReviewer();
+    final people = draft.members.map((member) => member.id).toList();
+    final owners = [for (final step in draft.steps) ?step.owner];
+    final other = {
+      ...people,
+      ...owners,
+    }.where((id) => id != accountId).firstOrNull;
+    if (other == null || people.isEmpty) throw const PlanNeedsReviewer();
     if (_pending != null || await recovery.load() != null) {
       throw const AccountFailure(NetworkFailureType.conflict);
     }
-    final includesOwner = draft.members.any((member) => member.id == accountId);
-    final now = DateTime.now();
-    final dueDate = DateTime(
-      now.year,
-      now.month,
-      now.day + 30,
-    ).toIso8601String().split('T').first;
+    final pending = familyPlanSchedule(draft);
     final project =
         await _post('/project/create-project/$ws/', {
-              'name': draft.title,
-              'target_date': dueDate,
-              'member_ids': [
-                for (final member in draft.members)
-                  if (member.id != accountId) member.id,
-              ],
-              if (includesOwner) 'alternate_owner_id': other.id,
+              'name': draft.title.trim(),
+              'target_date': pending.dueDate,
+              'member_ids': {
+                ...people,
+                ...owners,
+              }.where((id) => id != accountId).toList(),
+              if (pending.steps.any((step) => step.assignee == accountId) ||
+                  people.contains(accountId))
+                'alternate_owner_id': other,
             })
             as _Json;
-    final pending = (
+    final saved = (
       projectId: project['id'] as String,
-      dueDate: project['target_date'] as String? ?? dueDate,
-      steps: [
-        for (final (i, title) in draft.steps.indexed)
-          (title: title, assignee: draft.members[i % draft.members.length].id),
-      ],
+      dueDate: project['target_date'] as String? ?? pending.dueDate,
+      steps: pending.steps,
     );
-    _pending = pending;
-    await recovery.save(pending);
-    await _finish(ws, pending, const [], const []);
+    _pending = saved;
+    await recovery.save(saved);
+    await _finish(ws, saved, const [], const []);
   });
 
   @override
@@ -188,19 +185,14 @@ class LiveFamilyPlansRepository implements FamilyPlansRepository {
     List<_Json> tasks,
   ) async {
     final project = Uri.encodeComponent(pending.projectId);
-    for (final (index, step) in pending.steps.indexed) {
-      final existing = milestones
-          .where((row) => row['position'] == index && row['name'] == step.title)
-          .firstOrNull;
-      final milestone =
-          existing ??
-          await _post('/project/create-milestone/$project/', {
-                'name': step.title,
-                'due_date': pending.dueDate,
-                'position': index,
-              })
-              as _Json;
-      final milestoneId = milestone['id'] as String;
+    final made = <int, String>{};
+    for (final step in pending.steps) {
+      final milestoneId = made[step.position] ??= await _milestone(
+        project,
+        pending,
+        step,
+        milestones,
+      );
       if (tasks.any(
         (task) =>
             _relationId(task, 'milestone') == milestoneId &&
@@ -215,7 +207,7 @@ class LiveFamilyPlansRepository implements FamilyPlansRepository {
         'project_id': pending.projectId,
         'milestone_id': milestoneId,
         'assignee_ids': [step.assignee],
-        'due_date': pending.dueDate,
+        'due_date': step.due,
       });
       if (created is! List ||
           created.length != 1 ||
@@ -226,6 +218,35 @@ class LiveFamilyPlansRepository implements FamilyPlansRepository {
     }
     await recovery.clear();
     _pending = null;
+  }
+
+  /// The milestone [step] sits under: an existing one at its position and
+  /// name, or a new one due with the last of its steps.
+  Future<String> _milestone(
+    String project,
+    PendingPlan pending,
+    PendingStep step,
+    List<_Json> milestones,
+  ) async {
+    final existing = milestones
+        .where(
+          (row) =>
+              row['position'] == step.position && row['name'] == step.milestone,
+        )
+        .firstOrNull;
+    if (existing != null) return existing['id'] as String;
+    final due = pending.steps
+        .where((s) => s.position == step.position)
+        .map((s) => s.due)
+        .reduce((a, b) => a.compareTo(b) >= 0 ? a : b);
+    final created =
+        await _post('/project/create-milestone/$project/', {
+              'name': step.milestone,
+              'due_date': due,
+              'position': step.position,
+            })
+            as _Json;
+    return created['id'] as String;
   }
 
   @override

@@ -1,5 +1,5 @@
 import 'dart:math' as math;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../../shared/design/brand_check_painter.dart';
 import '../../../../shared/design/tms_icons.dart';

@@ -1,7 +1,7 @@
 import 'package:easy_localization/easy_localization.dart';
 import '../../../shared/widgets/tms_chip.dart';
 import '../../authentication/presentation/widgets/sign_out.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../router/dashboard_tabs.dart';
@@ -16,7 +16,6 @@ import '../domain/workspace_kind.dart';
 import 'widgets/workspace_ui.dart';
 import '../../../shared/design/tms_icons.dart';
 import '../../../core/config/environment.dart';
-import '../../../l10n/network_failure_localization.dart';
 import '../../authentication/application/account_session.dart';
 import '../../authentication/domain/account.dart';
 import '../../authentication/presentation/account_screen.dart';
@@ -43,11 +42,9 @@ class MoreScreen extends ConsumerWidget {
     final active = live ? ref.watch(activeLiveWorkspaceProvider) : null;
     if (live && active == null) return const AccountScreen();
     final me = _moreHeader(ref, live);
+    // Live Specials use their own tools and words too, as in mock mode.
     final workspace = live
-        ? (active != null &&
-                  (active.kind == 'individual' || active.kind == 'family')
-              ? liveWorkspaceShell(active)
-              : null)
+        ? (active == null ? null : liveWorkspaceShell(active))
         : ref.watch(localWorkspacesProvider).asData?.value.active;
     final head = workspace?.kind == WorkspaceKind.family
         ? workspace!
@@ -231,18 +228,6 @@ class MoreScreen extends ConsumerWidget {
         const SizedBox(),
         DesignSection(
           children: [
-            // Pending and rejected workspaces, and email verification, are on
-            // the Account screen; the switcher lists approved ones only.
-            if (live)
-              DesignTile(
-                title: context.tr('more.account_workspaces'),
-                subtitle: switch (pendingWorkspaces(ref)) {
-                  0 => null,
-                  final n => context.plural('more.pending_workspaces', n),
-                },
-                icon: TmsIcons.person,
-                onTap: () => TmsRoute.account.open(context),
-              ),
             DesignTile(
               title: context.tr('common.settings'),
               icon: TmsIcons.settings,

@@ -100,8 +100,11 @@ class _AttendanceHistory extends StatelessWidget {
 
 /// Who is in today.
 class _AttendanceTeam extends StatelessWidget {
-  const _AttendanceTeam(this.board);
+  const _AttendanceTeam(this.board, {this.family = false});
   final List<BoardEntry> board;
+
+  /// Whether to call the team the family.
+  final bool family;
   @override
   Widget build(BuildContext context) {
     final inCount = board.where((e) => e.status.present).length;
@@ -111,7 +114,7 @@ class _AttendanceTeam extends StatelessWidget {
         Text(
           context
               .tr(
-                'attendance.team_in',
+                family ? 'attendance.family.board_in' : 'attendance.team_in',
                 namedArgs: {'n': '$inCount', 'total': '${board.length}'},
               )
               .toUpperCase(),
@@ -126,7 +129,9 @@ class _AttendanceTeam extends StatelessWidget {
         if (board.isEmpty)
           DesignEmpty(
             context.tr('common.nothing_here'),
-            context.tr('attendance.no_team'),
+            context.tr(
+              family ? 'attendance.family.no_one' : 'attendance.no_team',
+            ),
           )
         else
           DesignCard(

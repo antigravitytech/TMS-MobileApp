@@ -1,6 +1,6 @@
 import 'package:easy_localization/easy_localization.dart';
 import '../../../shared/widgets/tms_chip.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../router/tms_routes.dart';
@@ -11,6 +11,7 @@ import '../../../shared/voice_capture/voice_capture_sheet.dart';
 import '../../tasks/presentation/tasks_screen.dart' show taskErrorMessage;
 import '../application/journal_controller.dart';
 import '../domain/note.dart';
+import '../../../shared/widgets/tms_bottom_sheet.dart';
 
 part 'journal_composer.dart';
 part 'journal_note_card.dart';

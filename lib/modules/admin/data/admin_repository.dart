@@ -50,6 +50,9 @@ abstract class AdminRepository {
   Future<void> remove(WorkspaceMember member);
   Future<void> resendInvite(WorkspaceMember invite);
 
+  /// Saves an active member's profile, team and manager.
+  Future<WorkspaceMember> updatePerson(WorkspaceMember member, PersonEdit edit);
+
   Future<List<Routine>> routines();
 
   /// When my routines fall due, for the calendar.

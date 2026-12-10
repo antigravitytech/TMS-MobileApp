@@ -1,11 +1,10 @@
 import '../modules/chat/application/realtime.dart';
 import 'package:auto_route/auto_route.dart';
 import 'package:easy_localization/easy_localization.dart';
-import 'package:flutter/cupertino.dart' show CupertinoLocalizations;
-import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../l10n/app_localization_delegates.dart';
 import '../l10n/locale_fallbacks.dart';
 import '../modules/settings/application/settings_controller.dart';
 import '../modules/settings/domain/app_language.dart';
@@ -66,18 +65,7 @@ class _LocalizedApp extends ConsumerWidget {
         child: EnglishShortcut(child: child ?? const SizedBox()),
       ),
       locale: context.locale,
-      localizationsDelegates: [
-        ...context.localizationDelegates,
-        const FallbackLocalizationsDelegate<MaterialLocalizations>(
-          GlobalMaterialLocalizations.delegate,
-        ),
-        const FallbackLocalizationsDelegate<CupertinoLocalizations>(
-          GlobalCupertinoLocalizations.delegate,
-        ),
-        const FallbackLocalizationsDelegate<WidgetsLocalizations>(
-          GlobalWidgetsLocalizations.delegate,
-        ),
-      ],
+      localizationsDelegates: appLocalizationDelegates(context),
       supportedLocales: context.supportedLocales,
       theme: TmsTheme.light,
       darkTheme: TmsTheme.dark,

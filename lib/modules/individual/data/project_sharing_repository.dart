@@ -22,13 +22,26 @@ final projectSharingRepositoryProvider =
     );
 
 abstract interface class ProjectSharingRepository {
+  /// Clients with at least one shared project, for the Clients list.
   Future<List<ClientCollaborator>> collaborators(String workspaceId);
+
+  /// Everyone on the Collaborators page: members and invited people, with
+  /// every project and task shared with them.
+  Future<List<Collaborator>> people(String workspaceId);
   Future<List<ShareProject>> projects(String workspaceId);
+
+  /// My tasks, for "Share a project or task".
+  Future<List<ShareProject>> tasks(String workspaceId);
   Future<String> workspaceRole(String workspaceId);
-  Future<ProjectAccess> access(String workspaceId, String projectId);
+  Future<ProjectAccess> access(
+    String workspaceId,
+    String projectId, {
+    ShareTarget type = ShareTarget.project,
+  });
   Future<ProjectAccess> update(
     String workspaceId,
     String projectId,
-    Map<String, Object?> change,
-  );
+    Map<String, Object?> change, {
+    ShareTarget type = ShareTarget.project,
+  });
 }

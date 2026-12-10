@@ -1,5 +1,5 @@
 import 'package:easy_localization/easy_localization.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sabi_pipu_tms/core/network/network_calls_repository.dart';
@@ -16,7 +16,7 @@ import '../../support/english_catalog.dart';
 
 void main() {
   testWidgets(
-    'sets details, increases quantity and confirms removal in Shopping',
+    'adds an item with a note from the sheet and removes it after confirming',
     (tester) async {
       await tester.binding.setSurfaceSize(const Size(390, 844));
       addTearDown(() => tester.binding.setSurfaceSize(null));
@@ -61,56 +61,51 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      Finder field(String label) => find.byWidgetPredicate(
-        (widget) =>
-            widget is TextField && widget.decoration?.labelText == label,
-      );
-
-      await tester.enterText(find.byType(TextField), 'Plantain');
-      await tester.tap(find.byTooltip('Quantity and category'));
-      await tester.pumpAndSettle();
-      await tester.enterText(field('Quantity'), '0');
-      await tester.tap(find.text('Save'));
-      await tester.pumpAndSettle();
-      expect(
-        find.text('Enter a whole number greater than zero.'),
-        findsOneWidget,
-      );
-
-      await tester.enterText(field('Quantity'), '2');
-      await tester.enterText(field('Category'), 'Produce');
-      await tester.tap(find.text('Save'));
-      await tester.pumpAndSettle();
+      // Local saves run on real async I/O, and busy spinners never settle, so
+      // pump in short real-time steps until the write lands.
       Future<void> finishLocalWrite() async {
-        await tester.pump();
-        await tester.runAsync(container.pump);
-        await tester.pumpAndSettle();
+        for (var i = 0; i < 30; i++) {
+          await tester.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 20)),
+          );
+          await tester.pump(const Duration(milliseconds: 100));
+        }
       }
 
-      await tester.tap(find.text('Add'));
+      Finder sheetField(int index) => find
+          .descendant(
+            of: find.byType(BottomSheet),
+            matching: find.byType(TextField),
+          )
+          .at(index);
+
+      await tester.tap(find.byTooltip('Add item'));
+      await tester.pumpAndSettle();
+      await tester.enterText(sheetField(0), 'Plantain');
+      await tester.enterText(sheetField(1), 'Ripe ones');
+      await tester.tap(find.text('Save'));
       await finishLocalWrite();
+      expect(find.byType(BottomSheet), findsNothing);
       expect(
         container
             .read(localWorkspacesProvider)
             .requireValue
             .active!
             .items(WorkspaceSection.shopping)
-            .map((row) => row.title),
-        contains('Plantain'),
+            .map((row) => (row.title, row.notes)),
+        contains(('Plantain', 'Ripe ones')),
       );
-      expect(find.text('Qty 2 · Produce'), findsOneWidget);
+      expect(find.text('Ripe ones'), findsOneWidget);
 
-      await tester.tap(find.byTooltip('Actions for Plantain'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Increase quantity by one'));
-      await finishLocalWrite();
-      expect(find.text('Qty 3 · Produce'), findsOneWidget);
+      expect(find.text('Increase quantity by one'), findsNothing);
 
       Future<void> askToRemove() async {
-        await tester.tap(find.byTooltip('Actions for Plantain'));
+        await tester.tap(find.byTooltip('Remove Plantain'));
         await tester.pumpAndSettle();
-        await tester.tap(find.text('Remove item'));
-        await tester.pumpAndSettle();
+        expect(
+          find.text('Remove “Plantain” from the shopping list?'),
+          findsOneWidget,
+        );
       }
 
       await askToRemove();

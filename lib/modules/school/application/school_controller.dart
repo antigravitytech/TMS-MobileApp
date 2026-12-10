@@ -5,7 +5,8 @@ import '../../authentication/application/account_session.dart';
 import '../data/school_items.dart';
 import '../data/school_repository.dart';
 
-export '../data/school_repository.dart' show SchoolChild, SchoolDiary;
+export '../data/school_repository.dart'
+    show SchoolChild, SchoolDiary, SchoolDraft, SchoolAddOutcome;
 
 /// The school diary and its active child filter. Actions replace the changed
 /// item with the server's copy.
@@ -44,6 +45,13 @@ class SchoolController extends ChangeNotifier {
   List<SchoolItem> get items => _diary?.items ?? const [];
   List<SchoolChild> get children => _diary?.children ?? const [];
   String get head => _diary?.head ?? '';
+
+  /// Everyone who can be asked to check an item.
+  List<SchoolChild> get members => _diary?.members ?? const [];
+
+  /// The child chosen in the filter, if any: the sheet's default "For".
+  SchoolChild? get selectedChild =>
+      children.where((c) => c.name == child).firstOrNull;
 
   /// Work waiting for a parent's check, for the chosen child.
   List<SchoolItem> get checks => [
@@ -128,12 +136,17 @@ class SchoolController extends ChangeNotifier {
     return reviewItem(next, approve: approve);
   }
 
-  /// Adds an item for the chosen child, or the whole family.
-  Future<bool> add(String type, String title) async {
-    final name = title.trim();
-    if (name.isEmpty) return false;
-    final target = children.where((c) => c.name == child).firstOrNull;
-    return _save(() => _repository.add(workspaceId, type, name, target));
+  /// Saves a new item from the Add to school sheet. It needs a title of at
+  /// least two characters, like the web form, and a fee of zero or more.
+  Future<SchoolAddOutcome> add(SchoolDraft draft) async {
+    final d = draft.normalized();
+    if (d.title.length < 2) return SchoolAddOutcome.needTitle;
+    if (d.amount case final amount? when amount < 0 || !amount.isFinite) {
+      return SchoolAddOutcome.invalidAmount;
+    }
+    return await _save(() => _repository.add(workspaceId, d))
+        ? SchoolAddOutcome.added
+        : SchoolAddOutcome.failed;
   }
 
   @override

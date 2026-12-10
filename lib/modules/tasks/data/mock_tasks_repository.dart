@@ -274,14 +274,17 @@ class MockTasksRepository implements TasksRepository {
       TaskType.recurring => 'Recurring',
       TaskType.standalone => 'Standalone',
     };
-    _preview.addTask(
-      draft.title,
-      draft.description,
-      draft.assignee.id == _me.id ? 'Me' : draft.assignee.firstName,
-      _label(draft.due),
-      _priority.entries.firstWhere((e) => e.value == draft.priority).key,
-      project,
-    );
+    // One task per person, as the server does; the first one opens.
+    for (final person in draft.assignees.reversed) {
+      _preview.addTask(
+        draft.title,
+        draft.description,
+        person.id == _me.id ? 'Me' : person.firstName,
+        _label(draft.due),
+        _priority.entries.firstWhere((e) => e.value == draft.priority).key,
+        project,
+      );
+    }
     final task = _item(_preview.activeTask);
     for (final file in draft.attachments) {
       _preview.addTaskAttachment(task.id, file.name, file.size);

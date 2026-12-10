@@ -1,7 +1,7 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:sabi_pipu_tms/shared/widgets/tms_text_field.dart';
 import '../../../../shared/widgets/tms_chip.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'personal_setup_controls.dart';
 import '../../../../shared/design/design_tokens.dart';

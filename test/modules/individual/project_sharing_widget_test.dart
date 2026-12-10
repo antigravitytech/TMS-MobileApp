@@ -1,8 +1,9 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:easy_localization/easy_localization.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:sabi_pipu_tms/modules/individual/presentation/widgets/invite_email_field.dart';
 import 'package:sabi_pipu_tms/router/router_config.dart';
 import 'package:sabi_pipu_tms/router/tms_routes.dart';
 import 'package:sabi_pipu_tms/theme/tms_theme.dart';
@@ -14,8 +15,9 @@ import 'support/project_sharing_fixture.dart';
 void main() {
   Future<ProviderContainer> start(
     WidgetTester tester,
-    SharingTransport transport,
-  ) async {
+    SharingTransport transport, {
+    String path = '/workspace/plan?section=clients',
+  }) async {
     await tester.binding.setSurfaceSize(const Size(390, 844));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     late EnglishCatalog catalog;
@@ -43,8 +45,7 @@ void main() {
               supportedLocales: context.supportedLocales,
               localizationsDelegates: context.localizationDelegates,
               routerConfig: router.config(
-                deepLinkBuilder: (_) =>
-                    DeepLink.path('/workspace/plan?section=clients'),
+                deepLinkBuilder: (_) => DeepLink.path(path),
               ),
             ),
           ),
@@ -102,4 +103,51 @@ void main() {
       container.dispose();
     },
   );
+
+  testWidgets('Collaborators lists people and invites a team member', (
+    tester,
+  ) async {
+    final transport = SharingTransport();
+    await start(tester, transport, path: '/collaborators');
+    Future<void> reveal(Finder target) => tester.scrollUntilVisible(
+      target,
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('Ada Client'), findsOneWidget);
+    await reveal(find.text('member@example.test'));
+    // The client's card can show what they see.
+    await reveal(find.text('What they see'));
+    await tester.tap(find.text('What they see'));
+    await tester.pumpAndSettle();
+    expect(find.text('Work progress'), findsOneWidget);
+
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, 2000));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Invite people'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Team member'));
+    await tester.pumpAndSettle();
+    expect(find.text('Invite a team member'), findsOneWidget);
+    final emails = find.descendant(
+      of: find.byType(InviteEmailField),
+      matching: find.byType(TextField),
+    );
+    await tester.enterText(emails, 'new@example.test ');
+    await tester.pumpAndSettle();
+    final send = find.text('Send invite');
+    await tester.ensureVisible(send);
+    await tester.pumpAndSettle();
+    await tester.tap(send);
+    await tester.pumpAndSettle();
+    expect(transport.writes.single.$2, {
+      'action': 'invite',
+      'emails': ['new@example.test'],
+      'role': 'member',
+      'level': 'edit',
+    });
+    expect(find.text('Invite sent'), findsOneWidget);
+    await reveal(find.text('new@example.test'));
+    expect(find.text("Hasn't joined yet"), findsOneWidget);
+  });
 }

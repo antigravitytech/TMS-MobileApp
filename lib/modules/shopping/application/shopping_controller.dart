@@ -19,24 +19,12 @@ enum ShoppingFilter {
       status == null || record.status == status;
 }
 
-/// Store codes kept as data; the UI translates them.
-const shoppingStores = ['mile12', 'shoprite', 'market', 'anywhere'];
-const _storeNames = {
-  'mile12': 'Mile 12',
-  'shoprite': 'Shoprite',
-  'market': 'Market',
-};
-
 class ShoppingState {
-  const ShoppingState({
-    this.filter = ShoppingFilter.all,
-    this.store = 'mile12',
-  });
+  const ShoppingState({this.filter = ShoppingFilter.all});
   final ShoppingFilter filter;
-  final String store;
 
-  ShoppingState copyWith({ShoppingFilter? filter, String? store}) =>
-      ShoppingState(filter: filter ?? this.filter, store: store ?? this.store);
+  ShoppingState copyWith({ShoppingFilter? filter}) =>
+      ShoppingState(filter: filter ?? this.filter);
 }
 
 /// Shopping records for a workspace, newest additions first.
@@ -59,9 +47,8 @@ class ShoppingController extends Notifier<ShoppingState> {
       ref.read(shoppingListProvider(workspaceId).notifier);
 
   void filter(ShoppingFilter value) => state = state.copyWith(filter: value);
-  void store(String value) => state = state.copyWith(store: value);
 
-  /// Adds an item at the chosen store. Returns false when nothing was saved.
+  /// Adds an item. Returns false when nothing was saved.
   Future<bool> add(
     String name, {
     ShoppingItemDetails details = const ShoppingItemDetails(),
@@ -71,8 +58,9 @@ class ShoppingController extends Notifier<ShoppingState> {
     if (details.quantity case final count? when count <= 0) {
       throw ShoppingInputError.invalidQuantity;
     }
+    final note = details.note.trim();
     try {
-      await _list.add(title, _storeNames[state.store] ?? '', details);
+      await _list.add(title, '', details.withNote(note));
       if (!ref.mounted) return false;
       state = state.copyWith(filter: ShoppingFilter.all);
       return true;
@@ -80,9 +68,6 @@ class ShoppingController extends Notifier<ShoppingState> {
       return false;
     }
   }
-
-  Future<void> incrementQuantity(WorkspaceRecord item) =>
-      _list.incrementQuantity(item);
 
   Future<void> remove(WorkspaceRecord item) => _list.remove(item);
 

@@ -1,8 +1,9 @@
 import 'package:easy_localization/easy_localization.dart';
 import '../../../shared/widgets/tms_chip.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../workspace/presentation/widgets/workspace_vocab.dart';
 import '../../../router/tms_routes.dart';
 import '../../../shared/design/design_tokens.dart';
 import '../../../shared/design/design_widgets.dart';
@@ -10,6 +11,9 @@ import '../../../shared/design/tms_icons.dart';
 import '../../tasks/presentation/tasks_screen.dart' show taskErrorMessage;
 import '../application/reports_controller.dart';
 import '../domain/report.dart';
+import '../../workspace/application/active_workspace_kind.dart';
+import '../../workspace/domain/workspace_kind.dart';
+import 'family_performance.dart';
 
 part 'widgets/performance_widgets.dart';
 part 'widgets/performance_charts.dart';
@@ -26,12 +30,21 @@ class _PerformanceScreenState extends ConsumerState<PerformanceScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // Families see chores, school and points per person, not work metrics.
+    if (ref.watch(activeWorkspaceKindProvider) == WorkspaceKind.family) {
+      return const FamilyPerformanceScreen();
+    }
     final provider = performanceProvider((tab == 1, period));
     final async = ref.watch(provider);
     final data = async.value;
     final locale = context.locale.toString();
     return DesignPage(
-      title: context.tr('common.performance'),
+      title: workspaceWord(
+        context,
+        ref.watch(activeWorkspaceKindProvider),
+        WorkspaceWord.perf,
+        'common.performance',
+      ),
       actions: [
         DesignIcon(
           icon: TmsIcons.download,

@@ -36,29 +36,12 @@ class MockShoppingRepository implements ShoppingRepository {
         section: WorkspaceSection.shopping,
         title: title,
         group: details.category,
+        notes: details.note,
         points: 0,
         fields: {
           'store': store,
           'addedByYou': 'true',
           if (details.quantity case final quantity?) 'quantity': '$quantity',
-        },
-      ),
-    );
-    return load(workspaceId);
-  }
-
-  @override
-  Future<List<WorkspaceRecord>> incrementQuantity(
-    String workspaceId,
-    WorkspaceRecord item,
-  ) async {
-    await _store.updateRecord(
-      workspaceId,
-      item.id,
-      (record) => record.copyWith(
-        fields: {
-          ...record.fields,
-          'quantity': '${(record.shoppingQuantity ?? 0) + 1}',
         },
       ),
     );

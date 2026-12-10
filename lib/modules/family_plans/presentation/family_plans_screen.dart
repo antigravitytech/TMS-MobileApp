@@ -1,6 +1,6 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:easy_localization/easy_localization.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../router/tms_routes.dart';
 import '../../../shared/design/design_tokens.dart';
@@ -10,7 +10,6 @@ import '../../workspace/domain/local_workspace.dart';
 import '../../workspace/domain/workspace_kind.dart';
 import '../../workspace/presentation/widgets/workspace_ui.dart';
 import '../application/family_plan_controller.dart';
-import 'widgets/family_plan_builder.dart';
 import 'widgets/family_plan_card.dart';
 import 'widgets/family_plan_feedback.dart';
 
@@ -128,10 +127,17 @@ class FamilyPlansScreen extends ConsumerWidget {
                                     index: row * 2 + col,
                                     onTap: !d.canOpenBuilder
                                         ? null
-                                        : () {
-                                            d.start(row * 2 + col);
-                                            showFamilyPlanBuilder(c, d);
-                                          },
+                                        : () => c.router.pushPath(
+                                            Uri(
+                                              path: TmsRoute.newFamilyPlan.path,
+                                              queryParameters: {
+                                                'workspace': workspace.id,
+                                                'template':
+                                                    ?_templateKeys[row * 2 +
+                                                        col],
+                                              },
+                                            ).toString(),
+                                          ),
                                   ),
                                 ),
                             ],
@@ -148,6 +154,12 @@ class FamilyPlansScreen extends ConsumerWidget {
     );
   }
 }
+
+/// The family template each tile starts from; the last tile is blank.
+const _templateKeys = ['trip', 'birthday', 'term', 'move', 'festive', null];
+
+/// The catalog prefix for each tile's title and description.
+const _tileKeys = ['trip', 'bday', 'term', 'move', 'xmas', 'blank'];
 
 class FamilyPlanTemplate extends StatelessWidget {
   const FamilyPlanTemplate({
@@ -227,7 +239,7 @@ class FamilyPlanTemplate extends StatelessWidget {
                     ),
                     const SizedBox(height: 12),
                     Text(
-                      c.tr('family_plans.${familyPlanTemplates[index]}.title'),
+                      c.tr('family_plans.${_tileKeys[index]}.title'),
                       style: const TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w600,
@@ -236,9 +248,7 @@ class FamilyPlanTemplate extends StatelessWidget {
                     if (index != 5) ...[
                       const SizedBox(height: 6),
                       Text(
-                        c.tr(
-                          'family_plans.${familyPlanTemplates[index]}.description',
-                        ),
+                        c.tr('family_plans.${_tileKeys[index]}.description'),
                         style: TextStyle(
                           fontSize: 12,
                           height: 1.4,

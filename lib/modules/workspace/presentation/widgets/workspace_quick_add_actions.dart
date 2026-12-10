@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../../shared/design/design_tokens.dart';
 import '../../../../shared/design/tms_icons.dart';
@@ -179,21 +179,27 @@ List<QuickAddAction> quickAddActions(WorkspaceKind kind) {
           ),
           (
             'workspace_quick_add.post_notice',
-            TmsIcons.announcement,
+            TmsIcons.volumeLow,
             DesignColor.blue,
             WorkspaceSection.notices,
           ),
           (
-            'workspace_quick_add.committee_todo',
-            TmsIcons.checkSquare,
+            'workspace_quick_add.committees',
+            TmsIcons.people,
             DesignColor.amber,
             WorkspaceSection.committees,
           ),
           (
             'workspace_quick_add.add_classmate',
-            TmsIcons.addPerson,
+            TmsIcons.person,
             DesignColor.rose,
             WorkspaceSection.directory,
+          ),
+          (
+            'workspace_quick_add.new_task',
+            TmsIcons.checkSquare,
+            DesignColor.green,
+            WorkspaceSection.tasks,
           ),
         ]
       : kind == WorkspaceKind.church

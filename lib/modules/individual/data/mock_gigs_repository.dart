@@ -41,6 +41,32 @@ class MockGigsRepository implements GigsRepository {
     return (await gigs(workspaceId)).firstWhere((g) => !before.contains(g.id));
   }
 
+  /// Keeps the gig on the device with its milestones; the plan itself
+  /// lives only on the server.
+  @override
+  Future<WorkspaceRecord> create(String workspaceId, GigPlan plan) async {
+    final before = (await gigs(workspaceId)).map((g) => g.id).toSet();
+    await _store.saveRecord(
+      workspaceId,
+      WorkspaceRecord(
+        id: '',
+        section: WorkspaceSection.gigs,
+        title: plan.project.name,
+        notes: plan.project.description,
+        points: 0,
+        status: WorkspaceStatus.inProgress,
+        fields: {
+          'health': 'ontrack',
+          'mode': 'simple',
+          for (final (i, m) in plan.milestones.indexed)
+            if (m.due != null) 'm$i': m.due!.toIso8601String(),
+        },
+        todos: {for (final m in plan.milestones) m.name: false},
+      ),
+    );
+    return (await gigs(workspaceId)).firstWhere((g) => !before.contains(g.id));
+  }
+
   @override
   Future<WorkspaceRecord> toggleMilestone(
     String workspaceId,

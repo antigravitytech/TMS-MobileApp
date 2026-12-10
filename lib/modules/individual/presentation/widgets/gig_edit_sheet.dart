@@ -1,5 +1,5 @@
 import 'package:easy_localization/easy_localization.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../../shared/design/design_widgets.dart';
 import '../../../../shared/design/tms_icons.dart';
@@ -21,6 +21,7 @@ String gigOutcomeText(BuildContext context, GigOutcome outcome) =>
     context.tr(switch (outcome) {
       GigOutcome.saved => 'individual.gig.saved',
       GigOutcome.partial => 'individual.gig.partial',
+      GigOutcome.planMissing => 'individual.new_gig.plan_missing',
       GigOutcome.invalid => 'individual.gig.invalid',
       GigOutcome.fromTasks => 'individual.milestone_from_tasks',
       GigOutcome.failed => 'workspaces.try_again',

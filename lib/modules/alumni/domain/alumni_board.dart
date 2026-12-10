@@ -1,7 +1,8 @@
 import '../../home/data/live_dashboard_data.dart';
 
 /// A workspace member who can lead or join a committee.
-typedef AlumniMember = ({String id, String name});
+/// A workspace member: user id, name, and their job title or email.
+typedef AlumniMember = ({String id, String name, String detail});
 
 /// One card on a committee column. [index] is its position in the column,
 /// which `remove_card` uses.

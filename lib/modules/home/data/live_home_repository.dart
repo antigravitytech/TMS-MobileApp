@@ -44,8 +44,10 @@ class LiveHomeRepository {
         if (workspace.kind == 'family') ...{
           'family': ('/home/get-family/$id/', null),
           'school': ('/school/list-items/$id/', null),
-          'polls': ('/poll/list-polls/$id/', {'page_size': 10}),
         },
+        // The Poll page uses `/poll/`; the overview shows its newest poll.
+        if (workspace.kind == 'family' || workspace.subtype == 'alumni')
+          'polls': ('/poll/list-polls/$id/', {'page_size': 10}),
         if (workspace.kind == 'individual') ...{
           'projects': ('/project/list-projects/$id/', {'page_size': 10}),
           'tasks': ('/task/list-tasks/$id/', _tasks('week')),

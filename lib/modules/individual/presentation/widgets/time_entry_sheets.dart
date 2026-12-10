@@ -1,11 +1,15 @@
 import 'package:easy_localization/easy_localization.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../../shared/design/design_tokens.dart';
 import '../../../../shared/design/design_widgets.dart';
 import '../../../../shared/design/tms_icons.dart';
+import '../../../../shared/widgets/tms_button.dart';
+import '../../../../shared/widgets/tms_chip.dart';
+import '../../../../shared/widgets/tms_form_section.dart';
+import '../../../../shared/widgets/tms_picker_box.dart';
+import '../../../../shared/widgets/tms_text_field.dart';
 import '../../../workspace/domain/local_workspace.dart';
-import '../../../workspace/presentation/widgets/workspace_ui.dart';
 import '../../application/time_controller.dart';
 import 'time_widgets.dart' show timeHours;
 
@@ -78,89 +82,198 @@ Future<void> showTimeEntrySheet(
   );
 }
 
+/// The web's Log time dialog: task, client, date, hours and Billable.
 class _LogTimeForm extends StatefulWidget {
   const _LogTimeForm({required this.clients});
+
+  /// Active clients, offered as quick picks for the client.
   final List<String> clients;
   @override
   State<_LogTimeForm> createState() => _LogTimeFormState();
 }
 
-class _LogTimeFormState extends State<_LogTimeForm> {
-  static const _durations = [15, 30, 45, 60, 90, 120, 180, 240];
-  final _title = TextEditingController();
-  late final _options = [...widget.clients, adminClient];
-  int _client = 0, _duration = 3;
-  bool _billable = true;
-  DateTime _date = DateTime.now();
+enum _LogTimeIssue { title, client, hours }
 
-  bool get _admin => _options[_client] == adminClient;
+class _LogTimeFormState extends State<_LogTimeForm> {
+  final _title = TextEditingController();
+  final _client = TextEditingController();
+  final _hours = TextEditingController(text: '1');
+  bool _billable = true;
+  DateTime _date = DateUtils.dateOnly(DateTime.now());
+  _LogTimeIssue? _issue;
+
+  bool get _admin =>
+      _client.text.trim().toLowerCase() == adminClient.toLowerCase();
 
   @override
   void dispose() {
     _title.dispose();
+    _client.dispose();
+    _hours.dispose();
     super.dispose();
   }
 
+  /// Hours as typed, with a comma or a point; null unless it's a number.
+  double? get _typedHours =>
+      double.tryParse(_hours.text.trim().replaceAll(',', '.'));
+
   void _save() {
-    if (_title.text.trim().isEmpty) {
-      return designToast(
-        context,
-        context.tr('individual.time_entry.need_title'),
-      );
-    }
+    final hours = _typedHours;
+    final issue = _title.text.trim().isEmpty
+        ? _LogTimeIssue.title
+        : _client.text.trim().isEmpty
+        ? _LogTimeIssue.client
+        : hours == null || hours <= 0 || hours > 24
+        ? _LogTimeIssue.hours
+        : null;
+    if (issue != null) return setState(() => _issue = issue);
     Navigator.pop<TimeDraft>(context, (
       title: _title.text.trim(),
-      client: _admin ? null : _options[_client],
-      minutes: _durations[_duration],
+      client: _admin ? null : _client.text.trim(),
+      minutes: (hours! * 60).round(),
       date: _date,
       billable: !_admin && _billable,
     ));
   }
 
+  Future<void> _pickDate() async {
+    final today = DateUtils.dateOnly(DateTime.now());
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: _date,
+      firstDate: DateTime(today.year - 1),
+      lastDate: today,
+      switchToInputEntryModeIcon: const Icon(TmsIcons.keyboard),
+      switchToCalendarEntryModeIcon: const Icon(TmsIcons.calendar),
+    );
+    if (picked != null && mounted) setState(() => _date = picked);
+  }
+
   @override
   Widget build(BuildContext context) {
-    final day = MaterialLocalizations.of(context).formatMediumDate(_date);
+    final day = DateFormat.yMMMd(context.locale.toLanguageTag());
+    final picks = [...widget.clients, adminClient];
+    String? error(_LogTimeIssue issue, String key) =>
+        _issue == issue ? context.tr(key) : null;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 12,
+      spacing: DesignSpace.field,
       children: [
-        DesignField(
-          label: context.tr('individual.time_entry.what'),
-          hint: context.tr('individual.focus_session'),
+        TmsTextField(
+          label: context.tr('individual.time_entry.task'),
+          hint: context.tr('individual.time_entry.what'),
           controller: _title,
           autofocus: true,
-        ),
-        DesignLabel(context.tr('individual.time_entry.client')),
-        DesignChoices(
-          items: _options,
-          selected: _client,
-          onChanged: (i) => setState(() => _client = i),
-        ),
-        DesignLabel(context.tr('individual.time_entry.duration')),
-        DesignChoices(
-          items: [for (final m in _durations) timeHours(context, m)],
-          selected: _duration,
-          onChanged: (i) => setState(() => _duration = i),
-        ),
-        DesignTile(
-          title: context.tr('individual.time_entry.date'),
-          subtitle: day,
-          icon: TmsIcons.calendar,
-          onTap: () async {
-            final picked = await pickWorkspaceDate(context, _date);
-            if (picked != null && mounted) setState(() => _date = picked);
+          textInputAction: TextInputAction.next,
+          errorText: error(
+            _LogTimeIssue.title,
+            'individual.time_entry.need_title',
+          ),
+          onChanged: (_) {
+            if (_issue == _LogTimeIssue.title) setState(() => _issue = null);
           },
         ),
-        if (!_admin)
-          SwitchListTile.adaptive(
-            contentPadding: EdgeInsets.zero,
-            title: Text(context.tr('individual.billable')),
-            value: _billable,
-            onChanged: (v) => setState(() => _billable = v),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: DesignSpace.label,
+          children: [
+            TmsTextField(
+              label: context.tr('individual.time_entry.client'),
+              controller: _client,
+              textInputAction: TextInputAction.next,
+              errorText: error(
+                _LogTimeIssue.client,
+                'individual.time_entry.need_client',
+              ),
+              onChanged: (_) => setState(() {
+                if (_issue == _LogTimeIssue.client) _issue = null;
+              }),
+            ),
+            TmsChipRow(
+              padding: 0,
+              children: [
+                for (final name in picks)
+                  TmsChip(
+                    label: name,
+                    compact: true,
+                    selected: _client.text.trim() == name,
+                    onTap: () => setState(() {
+                      _client.text = name;
+                      if (_issue == _LogTimeIssue.client) _issue = null;
+                    }),
+                  ),
+              ],
+            ),
+          ],
+        ),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: DesignSpace.item,
+          children: [
+            Expanded(
+              child: TmsFormSection(
+                label: context.tr('individual.time_entry.date'),
+                child: TmsPickerBox(
+                  icon: TmsIcons.calendar,
+                  text: day.format(_date),
+                  onTap: _pickDate,
+                ),
+              ),
+            ),
+            Expanded(
+              child: TmsTextField(
+                label: context.tr('individual.time_entry.hours'),
+                controller: _hours,
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
+                errorText: error(
+                  _LogTimeIssue.hours,
+                  'individual.time_entry.bad_hours',
+                ),
+                onChanged: (_) {
+                  if (_issue == _LogTimeIssue.hours) {
+                    setState(() => _issue = null);
+                  }
+                },
+              ),
+            ),
+          ],
+        ),
+        CheckboxListTile(
+          contentPadding: EdgeInsets.zero,
+          controlAffinity: ListTileControlAffinity.leading,
+          dense: true,
+          title: Text(
+            context.tr('individual.billable'),
+            style: const TextStyle(fontSize: 15),
           ),
-        DesignButton(
-          context.tr('individual.time_entry.save'),
-          onPressed: _save,
+          subtitle: _admin
+              ? Text(context.tr('individual.time_entry.admin_not_billable'))
+              : null,
+          value: !_admin && _billable,
+          onChanged: _admin
+              ? null
+              : (v) => setState(() => _billable = v ?? false),
+        ),
+        Row(
+          spacing: 10,
+          children: [
+            Expanded(
+              child: TmsButton(
+                label: context.tr('workspaces.cancel'),
+                outlined: true,
+                onPressed: () => Navigator.pop(context),
+              ),
+            ),
+            Expanded(
+              flex: 2,
+              child: TmsButton(
+                label: context.tr('workspaces.save'),
+                onPressed: _save,
+              ),
+            ),
+          ],
         ),
       ],
     );

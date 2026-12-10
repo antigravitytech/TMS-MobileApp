@@ -1,6 +1,6 @@
 import 'package:easy_localization/easy_localization.dart';
 import '../../../../shared/widgets/tms_button.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../../shared/animation/slide_up_entrance.dart';
 import '../../application/profile_setup_state.dart';

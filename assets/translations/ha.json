@@ -169,6 +169,9 @@
       "remove": "Cire",
       "location_address": "Adireshi (ba dole ba)",
       "done": "An gama"
+    },
+    "family": {
+      "title": "Shiga"
     }
   },
   "birthdays": {
@@ -479,7 +482,8 @@
     "urgent": "Gaggawa",
     "visitors": "Baƙi",
     "wedding": "Bikin aure",
-    "cancel": "Soke"
+    "cancel": "Soke",
+    "close": "Rufe"
   },
   "files": {
     "add_a_file": "Ƙara fayil",
@@ -511,6 +515,21 @@
       "other": "An ƙara fayiloli {} a {task}"
     }
   },
+  "report_log": {
+    "today": "Yau",
+    "due_line": "{day} · ƙarshen lokaci {time}",
+    "catch_up": "Wannan cike gibi ne: za a yi masa alamar an rubuta a makare.",
+    "image": "hoto",
+    "attach_optional": "Haɗa fayiloli (ba dole ba)",
+    "uploading": "Ana ɗorawa…",
+    "remove": "Cire {name}",
+    "of_five": "{n} cikin 5",
+    "required": "Wannan dole ne.",
+    "submit": "Miƙa rahoto",
+    "log_late": "Rubuta a makare",
+    "logged": "An rubuta rahoto",
+    "logged_late": "An rubuta a makare na {date}"
+  },
   "home": {
     "live_empty": "Babu komai a nan tukuna",
     "live_partial": "Wasu sassan allon ba su loda ba. Ja ƙasa don sake gwadawa.",
@@ -519,9 +538,11 @@
     "live_approved": "An amince da aiki",
     "live_returned": "An mayar da aiki",
     "live_return_note": "Bayanin mayarwa",
-    "live_report_required": "Shigar da amsa",
-    "live_report_number": "Shigar da lamba",
     "live_due_by": "Kafin {time}",
+    "report_frequency_daily": "Kowace rana",
+    "report_frequency_weekdays": "Ranakun aiki",
+    "report_frequency_weekly": "Kowane mako",
+    "report_frequency_monthly": "Kowane wata",
     "live_team_submitted": "{submitted} cikin {total} sun aika taƙaitawar yau",
     "live_invoice_payments": "Biyan takardun kuɗi",
     "live_hours_logged": "Awannin da aka rubuta",
@@ -588,6 +609,7 @@
     "greeting": "Ina kwana, {name}",
     "happy_birthday": "Barka da ranar haihuwa!",
     "log_todays_report": "Rubuta rahoton yau",
+    "log_report": "Rubuta rahoto",
     "my_profile": "Bayanai na",
     "open_queue": "Buɗe jerin jira",
     "review_heading": "Suna jiran dubawa ta  {count}",
@@ -598,12 +620,7 @@
     "to_review": "{count} don dubawa",
     "view_all": "Duba duka",
     "view_daily_report": "Duba rahoton yau",
-    "wish_tunde": "Taya Tunde murna",
-    "report_frequency_daily": "Kowace rana",
-    "report_frequency_weekdays": "Ranakun aiki",
-    "report_frequency_weekly": "Kowane mako",
-    "report_frequency_monthly": "Kowane wata",
-    "log_report": "Rubuta rahoto"
+    "wish_tunde": "Taya Tunde murna"
   },
   "journal": {
     "new_notes_will_appear_in_your_journal": "Sabbin rubutu za su bayyana a littafin ka.",
@@ -657,8 +674,6 @@
       "for_parents": "Don iyaye",
       "points": "Maki",
       "kid_view": "Duban yara",
-      "routines": "Ayyukan yau da kullum",
-      "how_we_re_doing": "Yadda muke tafiya",
       "my_business": "Kasuwanci na",
       "clients": "Abokan ciniki",
       "invoices": "Takardun kuɗi",
@@ -677,7 +692,10 @@
       "club": "Kulob",
       "together": "Tare",
       "members": "Membobi",
-      "returned": "An dawo mini da su"
+      "returned": "An dawo mini da su",
+      "approvals": "Amincewa",
+      "people": "Mutane",
+      "tasks": "ayyuka"
     },
     "family_workspace": "Wurin aikin iyali",
     "individual_workspace": "Wurin aiki na kai",
@@ -741,6 +759,7 @@
     "daily_report_due_at_5_00_pm": "Rahoton yau kafin 5:00 na yamma",
     "its_tundes_birthday": "Ranar haihuwar Tunde ce",
     "mark_all_read": "Yi wa duka alamar an karanta",
+    "unread": "Ba a karanta ba",
     "load_more": "Ƙara lodawa",
     "unread_count": {
       "one": "Sanarwa {count} da ba a karanta ba",
@@ -757,8 +776,7 @@
     "tunde_mentioned_you": "Tunde ya ambace ka",
     "unread_only": "Waɗanda ba a karanta ba kawai",
     "work": "Aiki",
-    "youre_all_caught_up": "Ka gama duka",
-    "unread": "Ba a karanta ba"
+    "youre_all_caught_up": "Ka gama duka"
   },
   "authentication": {
     "account": "Asusun ka",
@@ -995,6 +1013,31 @@
       "simple": "Mai sauƙi",
       "intermediate": "Matsakaici",
       "advanced": "Na gaba"
+    },
+    "wizard": {
+      "title_project": "Sabon aikin aiki",
+      "close": "Rufe",
+      "steps": {
+        "preview": "Gwada"
+      },
+      "choose_person": "Zaɓi mutum",
+      "tab": {
+        "roles": "Matsayi"
+      },
+      "untitled": "Mara suna",
+      "milestone_default": "Mataki",
+      "milestone_name": "Sunan mataki",
+      "tasks": "ayyuka",
+      "add_task": "Ƙara aiki",
+      "remove_del": "Cire",
+      "start": "Ranar farawa",
+      "pv_tasks": "ayyuka",
+      "pv_days": "Ranakun aiki",
+      "pv_owner": "Mai shi",
+      "pv_timeline": "Jadawalin lokaci",
+      "none": "Babu",
+      "back": "Koma baya",
+      "next": "Na gaba"
     }
   },
   "quick_create": {
@@ -1103,30 +1146,116 @@
       "push_notifications": "A wannan wayar",
       "reviews_mentions": "Nan take",
       "daily_report_reminder": "Ranakun aiki da 4:30 na yamma",
-      "quiet_hours": "8:00 na dare – 7:00 na safe",
-      "sounds_vibration": "Don hira da amincewa"
+      "quiet_hours": "8:00 na dare – 7:00 na safe"
     },
     "account": "Asusu",
     "appearance": "Kamanni",
-    "changes_are_available_when_this_app_is": "Ana iya yin canje-canje idan manhajar nan ta haɗu da wurin aikin ka.",
     "daily_report_reminder": "Tunatarwar rahoton yau",
     "dark": "Duhu",
     "language": "Harshe",
     "light": "Haske",
     "name_photo_job_title_department": "Suna, hoto, muƙami, sashe",
     "password_email": "Kalmar sirri da imel",
-    "preview_preference": "Zaɓin samfoti",
     "push_notifications": "Sanarwar waya",
     "quiet_hours": "Lokacin shiru",
     "reviews_mentions": "Dubawa & ambato",
-    "sounds_vibration": "Sauti & girgiza",
     "system": "Tsari",
-    "biometrics": {"title": "Buɗe da sawun yatsa ko fuska"},
+    "biometrics": {
+      "unlocking": "Ana tabbatarwa…",
+      "title": "Buɗe da sawun yatsa ko fuska"
+    },
     "birthday_detail": "{date} · abokan aiki suna ganin rana da wata",
     "birthday_private": "{date} · kai kaɗai kake gani",
     "birthday_not_set": "Ba a saita ba",
-    "email_change_sent": "Duba sabon adireshin ka don hanyar tabbatarwa.",
-    "password_changed": "An canza kalmar sirri. Sake shiga."
+    "privacy": "Sirri",
+    "saving": "Ana ajiyewa…",
+    "retry": "Sake gwadawa",
+    "profile": {
+      "photo": "Hoton bayanan kai",
+      "upload_photo": "Ɗora hoto",
+      "change_photo": "Canza hoto",
+      "department": "Sashe",
+      "phone": "Waya (ba dole ba)",
+      "saved": "An ajiye bayanan kai"
+    },
+    "birthday": {
+      "day": "Rana",
+      "month": "Wata",
+      "year": "Shekara",
+      "who_sees": "Wa zai gani",
+      "colleagues": "Abokan aikina",
+      "colleagues_hint": "Ana tunatar da su a ranar kuma suna ganin kwanan watan — misali 9 ga Nuwamba. Ba shekara, ba kuma shekarunka ba.",
+      "nobody": "Babu kowa",
+      "nobody_hint": "Ba za a taɓa sanar da ranar haihuwarka ba kuma ba za a aika tunatarwa ba.",
+      "save": "Ajiye ranar haihuwa",
+      "saved_public": "An ajiye. Za mu sanar da wurin aiki a ranar 🎂",
+      "saved_private": "An ajiye. Ranar haihuwarka za ta zama sirri.",
+      "remove": "Cire",
+      "removed": "An cire ranar haihuwa"
+    },
+    "security": {
+      "password": "Kalmar sirri",
+      "signed_out": "Za a fitar da kai a ko'ina kuma a ce ka sake shiga.",
+      "current_password": "Kalmar sirri ta yanzu",
+      "new_password": "Sabuwar kalmar sirri",
+      "update_password": "Sabunta kalmar sirri",
+      "issue": {
+        "needCurrent": "Shigar da kalmar sirrinka ta yanzu",
+        "tooShort": "Yi amfani da aƙalla haruffa 8",
+        "tooLong": "Yi amfani da haruffa 128 ko ƙasa da haka",
+        "done": "An gama"
+      },
+      "password_updated": "An sabunta kalmar sirri. Shiga da sabuwar kalmar sirrinka.",
+      "email_title": "Imel na shiga",
+      "currently": "A yanzu {email}.",
+      "new_email": "Sabon imel",
+      "send_link": "Aika hanyar tabbatarwa",
+      "dismiss": "Watsar"
+    },
+    "notices": {
+      "groups": {
+        "people": "Mutane"
+      },
+      "events": {
+        "assigned": "An ba ni wani aiki",
+        "submitted": "An miƙa aiki don in duba",
+        "returned": "An dawo mini da aikina",
+        "approved": "An amince da aikina",
+        "date": "Ranar ƙarshe ta canza",
+        "mention": "Wani ya ambace ni ko ya yi sharhi a aikin da nake bi",
+        "chat": "Sababbin saƙonnin hira",
+        "access": "Buƙatun shiga ayyukan sirri",
+        "invite": "An karɓi ko an nemi gayyata",
+        "routine": "Rahotannin yau da kullum sun kai lokaci ko an duba su"
+      },
+      "in_app": "A cikin manhaja",
+      "email": "Imel",
+      "channel": "{event}: {channel}",
+      "digest_heading": "Taƙaitawar yau da kullum",
+      "digest_time_hint": "Ana aikawa a wannan lokaci bisa yankin lokaci na wurin aiki."
+    },
+    "alerts": {
+      "title": "Sauti da faɗakarwa",
+      "play_sounds": "Kunna sauti",
+      "play_sounds_hint": "Kunna ko kashe duk sautukan faɗakarwa a lokaci ɗaya.",
+      "volume": "Ƙarar sauti",
+      "which_events": "Waɗanne abubuwa ke yin sauti",
+      "play_sound_of": "Kunna sautin {name}",
+      "events": {
+        "messages": "Sababbin saƙonnin hira",
+        "messages_hint": "Ƙara mai laushi idan wani ya rubuta maka.",
+        "mentions": "Ambato",
+        "mentions_hint": "Ƙara mai haske idan wani ya @ambace ka.",
+        "notifications": "Sanarwa",
+        "notifications_hint": "Ƙaramin ƙararrawa don ba da aiki, dubawa, dawowa da tunatarwa.",
+        "tasks": "Amincewa da kammalawa",
+        "tasks_hint": "Gajeriyar busa idan an amince da aikinka.",
+        "reminders": "Tunatarwar littafin rubutu",
+        "reminders_hint": "Ƙararrawa da ke ci gaba har sai ka jinkirta ko ka rufe rubutun.",
+        "birthdays": "Ranakun haihuwa",
+        "birthdays_hint": "Gajeriyar busa idan ranar haihuwar abokin aiki ce."
+      }
+    }
   },
   "tasks": {
     "activity": "Ayyukan baya",
@@ -1186,6 +1315,7 @@
     "more_actions": "Ƙarin ayyuka",
     "submit_explanation": "Za a nemi Ibrahim ya amince ko ya mayar.",
     "note_for_assigner": "Bayani ga Ibrahim",
+    "waiting_for_review": "Ana jiran dubawa",
     "sent_to_assigner": "An aika wa Ibrahim don dubawa",
     "waiting_for_assigner": "Ana jiran Ibrahim",
     "never_changes": "Ba ya canzawa",
@@ -1199,6 +1329,9 @@
     "created_at": "17 Nuw · 09:00",
     "ibrahim_2d": "Ibrahim · kwana 2",
     "sample_comment": "Bari matsayin QA ya zama kwangila-zuwa-ɗauka idan kasafin kuɗi ya yi ƙasa.",
+    "empty": {
+      "files_title": "Babu fayiloli tukuna"
+    },
     "comment_hint": "Rubuta sharhi… yi amfani da @ don ambato",
     "sample_file_meta": "Kai · 21 Nuw · 310 KB",
     "attach_a_file": "Haɗa fayil",
@@ -1242,7 +1375,10 @@
       "attachment_added": "{name} ya haɗa fayil"
     },
     "load_more": "Ba a iya loda ƙarin ayyuka ba. Sake gwadawa",
-    "waiting_for_review": "Ana jiran dubawa"
+    "create_task": "Ƙirƙiri aiki",
+    "individual": {
+      "people": "Gayyaci mutane"
+    }
   },
   "teams": {
     "this_week": "Wannan makon",
@@ -1260,7 +1396,52 @@
     "teams": "Ƙungiyoyi",
     "this_week_progress_complete": "Wannan mako · {progress}% an gama",
     "workspace_count": "Ƙungiyoyi {count} a {workspace}",
-    "empty": "Babu ƙungiya tukuna. Masu shi da masu gudanarwa za su iya ƙirƙira a yanar gizo."
+    "empty": "Babu ƙungiya tukuna. Masu shi da masu gudanarwa za su iya ƙirƙira a yanar gizo.",
+    "detail": {
+      "members": "Membobi",
+      "other": "Wasu",
+      "lead": "Shugaba",
+      "lane_for": "Layin {name}",
+      "no_lane": "Babu layi",
+      "message": "Aika wa {name} saƙo",
+      "workload": "Nauyin aiki",
+      "in_progress": "{count} ana kan aiki",
+      "tabs": {
+        "tasks": "ayyuka",
+        "routines": "Ayyukan yau da kullum",
+        "metrics": "Ƙididdiga",
+        "files": "Fayiloli"
+      },
+      "no_tasks": "Babu buɗaɗɗen aikin ƙungiya da kake iya gani.",
+      "no_routines": "Babu ayyukan yau da kullum na wannan ƙungiyar tukuna.",
+      "no_files": "Babu fayiloli tukuna. Fayilolin ayyukan ƙungiya suna bayyana a nan.",
+      "active": "Yana aiki",
+      "paused": "An dakatar",
+      "completion": "Kammalawa",
+      "metric": {
+        "completed_month": "An kammala a wannan watan",
+        "on_time": "Yawan kammalawa a kan lokaci",
+        "first_time": "Daidai a karon farko",
+        "review_rounds": "Matsakaicin zagayen dubawa"
+      },
+      "open_dashboard": "Buɗe cikakken allon bayanai"
+    },
+    "new": {
+      "title": "Sabuwar ƙungiya",
+      "description": "Shugaba ne yake amincewa da ayyukan ƙungiya. Layuka suna rarraba membobi a shafin ƙungiya.",
+      "name": "Sunan ƙungiya",
+      "name_hint": "misali Platform",
+      "lead": "Shugaba",
+      "choose_lead": "Zaɓi shugaba",
+      "members": "Membobi",
+      "add_members": "Ƙara membobi",
+      "lanes": "Layuka",
+      "add_lane": "Ƙara layi",
+      "lanes_hint": "Danna Enter don ƙarawa, misali Frontend, Backend, QA.",
+      "create": "Ƙirƙiri ƙungiya",
+      "created": "An ƙirƙiri ƙungiyar '{name}'"
+    },
+    "empty_create": "Ƙirƙiri ƙungiya don haɗa mutane da ba su layuka."
   },
   "visitors": {
     "come_in": "Shigo",
@@ -1448,6 +1629,20 @@
     "your_teams_rhythm": "Tsarin ƙungiyar ka,"
   },
   "workspaces": {
+    "vocab": {
+      "individual": {
+        "team": "Mutane"
+      },
+      "family": {
+        "attendance": "Shiga"
+      },
+      "committee": {
+        "team": "Membobi"
+      },
+      "club": {
+        "people": "Membobi"
+      }
+    },
     "add_line": "Ƙara layi",
     "amount_ngn": "Adadi (NGN)",
     "assigned_to": "An ba",
@@ -2264,79 +2459,6 @@
     "focus_session": "Zaman mai da hankali",
     "start_gig": "Fara gig",
     "running": "Yana gudana",
-    "gig_started": "An fara gig na {name}",
-    "gigs": {
-      "g0": {
-        "name": "Tambari & alamar kasuwanci",
-        "description": "Bayani, ra'ayoyi da cikakken kunshin alama.",
-        "m0": "Bayani",
-        "m1": "Ra'ayoyi",
-        "m2": "Kunshin alama"
-      },
-      "g1": {
-        "name": "Gina shafin yanar gizo",
-        "description": "Taswirar shafi, amincewa da zane, gini da ƙaddamarwa.",
-        "m0": "Taswirar shafi",
-        "m1": "Amincewa da zane",
-        "m2": "Ƙaddamarwa"
-      },
-      "g2": {
-        "name": "Kwangilar wata-wata",
-        "description": "Aikin wata ɗaya, rahoto da takardar kuɗi.",
-        "m0": "Tsari",
-        "m1": "Rahoto",
-        "m2": "Takardar kuɗi"
-      },
-      "g3": {
-        "name": "Ɗaukar hoto ko bidiyo",
-        "description": "Tsari, ranar ɗauka, gyara da isarwa.",
-        "m0": "Tsari",
-        "m1": "Ranar ɗauka",
-        "m2": "Isarwa"
-      },
-      "g4": {
-        "name": "Aikin shawara",
-        "description": "Bincike, shawarwari, gabatarwa.",
-        "m0": "Bincike",
-        "m1": "Shawarwari",
-        "m2": "Gabatarwa"
-      },
-      "g5": {
-        "name": "Aikin dafa abinci",
-        "description": "Jerin abinci, dafawa da rabawa a taro.",
-        "m0": "Jerin abinci",
-        "m1": "Dafa",
-        "m2": "Raba"
-      },
-      "g6": {
-        "name": "Odar ɗinki",
-        "description": "Auna, ɗinka, gwada kuma isar da kaya.",
-        "m0": "Auna",
-        "m1": "Gwaji",
-        "m2": "Isar"
-      },
-      "g7": {
-        "name": "Koyarwa ta musamman",
-        "description": "Darussa na wata ɗaya tare da rahoton ci gaba.",
-        "m0": "Darussa",
-        "m1": "Dubawa tsakiyar wata",
-        "m2": "Rahoto"
-      },
-      "g8": {
-        "name": "Sarrafa kafofin sada zumunta",
-        "description": "Rubuce-rubucen wata ɗaya tare da rahoton sakamako.",
-        "m0": "Kalanda",
-        "m1": "Rubuce-rubuce",
-        "m2": "Sakamako"
-      },
-      "g9": {
-        "name": "Odar kwalliya",
-        "description": "Oda, gwaji da babbar rana.",
-        "m0": "Oda",
-        "m1": "Gwaji",
-        "m2": "Babbar rana"
-      }
-    },
     "received": "An karɓa"
   },
   "setup_specials": {
@@ -2436,7 +2558,6 @@
     "family_hint": "misali Iyalin Adeyemi",
     "crest_hint": "Taɓa alamar don canza ta",
     "member_heading": "Membobi",
-    "owner": "Kai · {name}",
     "role_for": "Matsayin {name}",
     "tablet_pin": "Kwamfutar hannu ta iyali · PIN",
     "invite_by_link": "Gayyata ta hanya",
@@ -2461,7 +2582,7 @@
     "family_name": "Sunan iyali",
     "members": "Membobi · {n}",
     "you": "Kai",
-    "head": "Shugaban gida",
+    "owner_badge": "Mai shi",
     "role_guide": "Abin da kowane irin memba zai iya yi",
     "roles": {
       "coHead": "Komai, har da kuɗi da ma'aikata",
@@ -2501,7 +2622,6 @@
     "alumni_heading": "Me ke sabo\na ajin?",
     "record_dues": "Rubuta kuɗin memba",
     "new_poll": "Sabon zaɓe",
-    "committee_todo": "Aikin kwamiti",
     "add_classmate": "Ƙara abokin aji",
     "estate_heading": "Me ke faruwa\na unguwa?",
     "new_gate_pass": "Sabon izinin ƙofa",
@@ -2520,7 +2640,8 @@
     "club_heading": "Me ke faruwa\na kulob?",
     "take_attendance": "Ɗauki halarta",
     "record_fee": "Rubuta kuɗi",
-    "add_session": "Ƙara zama"
+    "add_session": "Ƙara zama",
+    "committees": "Kwamitoci"
   },
   "family_home": {
     "no_reviews": "Babu abin da ke buƙatar dubawa",
@@ -2570,7 +2691,8 @@
     "input_points": "Shigar da cikakken adadin maki.",
     "input_quantity": "Shigar da cikakkiyar lamba fiye da sifili.",
     "input_due": "Zaɓi yau ko wata rana a gaba.",
-    "input_schoolKind": "Zaɓi irin abin makaranta."
+    "input_schoolKind": "Zaɓi irin abin makaranta.",
+    "calendar": "Kalanda"
   },
   "family_reference": {
     "greeting": "Ina kwana, Ibrahim",
@@ -2627,7 +2749,12 @@
       "driver": "Tafiye-tafiye da aikace; yana rubuta mai da lokutan tafiya",
       "security": "Jadawalin aiki da rajistar baƙi"
     },
-    "no_account": "{name} ba shi da asusun manhaja don aika saƙo."
+    "no_account": "{name} ba shi da asusun manhaja don aika saƙo.",
+    "invite": {
+      "name": "Cikakken suna",
+      "email": "Imel",
+      "sent": "An aika gayyata zuwa {email}"
+    }
   },
   "school": {
     "title": "Makaranta",
@@ -2666,10 +2793,14 @@
     "nov30": "Lit, 30 Nuw",
     "dec4": "Jum, 4 Dis · 8:00 na safe",
     "dec7": "Lit, 7 Dis · ₦650,000",
-    "add_hint": "misali Aikin kimiyya — samfurin dutse mai aman wuta",
-    "add_for": "Don {name} · za ka duba idan an gama",
-    "add_button": "Ƙara",
-    "default_title": "Aikin kimiyya — samfurin dutse mai aman wuta",
+    "subjects": {
+      "10": "Wasu"
+    },
+    "field_due": "Lokacinsa ya yi",
+    "field_date": "Kwanan wata",
+    "tomorrow": "Gobe",
+    "field_note": "Rubutu",
+    "save": "Ajiye",
     "need_title": "Faɗi menene abin.",
     "redo_note_label": "Bayani ga yaro (na zaɓi)",
     "redo_note_hint": "Abin da za a gyara",
@@ -2691,7 +2822,6 @@
     "idea": "Zaɓi ra'ayi",
     "members": "Su wa ke ciki?",
     "steps": "Matakai",
-    "kept": "{count} cikin {total}",
     "cancel": "Soke",
     "create": "Ƙirƙiri shiri",
     "your_plan": "Shirin ka",
@@ -2715,70 +2845,37 @@
     "action_reopen": "Sake buɗe mataki",
     "trip": {
       "title": "Tafiyar iyali",
-      "description": "Shirya tafiyar iyali rana da rana: yi oda, shirya kaya ku tafi.",
-      "step0": "Zaɓi ranaku da wurin zuwa",
-      "step1": "Rubuta shirin rana da rana",
-      "step2": "Yi odar jirgi ko bas",
-      "step3": "Yi odar wurin sauka",
-      "step4": "Yi jerin kaya",
-      "step5": "Shirya jakunkunan yara",
-      "step6": "Kayan ciye-ciye da magani",
-      "step7": "Saka mai kuma duba mota",
-      "step8": "Ranar tafiya"
+      "description": "Shirya tafiyar iyali rana da rana: yi oda, shirya kaya ku tafi."
     },
     "bday": {
       "title": "Bikin ranar haihuwa",
-      "description": "Baƙi, kek, ado da babbar rana.",
-      "step0": "Zaɓi rana da jigo",
-      "step1": "Jerin baƙi da gayyata",
-      "step2": "Yi odar kek",
-      "step3": "Abinci da abin sha",
-      "step4": "Ado",
-      "step5": "Kunshin kyauta ga yara",
-      "step6": "Babbar rana",
-      "step7": "Saƙonnin godiya"
+      "description": "Baƙi, kek, ado da babbar rana."
     },
     "term": {
       "title": "Sabon zangon makaranta",
-      "description": "Kuɗin makaranta, littattafai, kayan makaranta da jakar da aka shirya don komawa.",
-      "step0": "Biya kuɗin makaranta",
-      "step1": "Sayi littattafan da ke jeri",
-      "step2": "Kayan makaranta da takalma",
-      "step3": "Jakar makaranta da kayan rubutu",
-      "step4": "Cika kuma sa hannu a fom",
-      "step5": "Saka suna a kowane abu",
-      "step6": "Shirya jakunkuna daren jiya",
-      "step7": "Ranar komawa"
+      "description": "Kuɗin makaranta, littattafai, kayan makaranta da jakar da aka shirya don komawa."
     },
     "move": {
       "title": "Ƙaura gida",
-      "description": "Tsara, ɗaura, ƙaura kuma zauna a sabon gida.",
-      "step0": "Zaɓi ranar ƙaura",
-      "step1": "Tsara kuma bayar da wasu",
-      "step2": "Yi odar masu ɗaukar kaya",
-      "step3": "Ɗaura ɗaki bayan ɗaki",
-      "step4": "Canza adireshi a makaranta da banki",
-      "step5": "Ranar ƙaura",
-      "step6": "Kwance kaya ku zauna"
+      "description": "Tsara, ɗaura, ƙaura kuma zauna a sabon gida."
     },
     "xmas": {
       "title": "Kirsimeti a gida",
-      "description": "Shirya lokacin biki, sayi kyaututtuka kuma tafi ƙauye.",
-      "step0": "Shirya lokacin biki",
-      "step1": "Jerin kyaututtuka",
-      "step2": "Sayayyar lokacin biki",
-      "step3": "Gyaran mota kafin tafiya",
-      "step4": "Tafiya ƙauye",
-      "step5": "Ranar Kirsimeti",
-      "step6": "Komawa gida"
+      "description": "Shirya lokacin biki, sayi kyaututtuka kuma tafi ƙauye."
     },
     "blank": {
-      "title": "Shiri mara komai",
-      "step0": "Mataki na farko",
-      "step1": "Mataki na biyu",
-      "step2": "Mataki na uku"
+      "title": "Shiri mara komai"
     },
-    "our_plan": "Shirin mu"
+    "tpl": {
+      "birthday": {
+        "step_1": "Aika gayyatai"
+      },
+      "move": {
+        "step_5": "motsa"
+      }
+    },
+    "add_step": "Ƙara mataki",
+    "creating": "Ana ƙirƙira…"
   },
   "shopping": {
     "title": "Jerin sayayya",
@@ -2787,28 +2884,17 @@
     "share": "Aika jeri",
     "shared": "An aika jeri zuwa hirar iyali",
     "share_unavailable": "Aika jerin sayayya zuwa hira baya samuwa tukuna.",
-    "new_item": "Sabon abu",
-    "placeholder": "Ƙara abu, misali Garri fenti 2",
-    "add": "Ƙara",
     "added": "An ƙara · {name}",
     "bought_toast": "An saya · {name}",
     "added_meta": "Kai ka ƙara · yanzu nan",
-    "item_details": "Adadi da rukuni",
-    "item_actions": "Ayyuka don {name}",
-    "quantity": "Adadi",
+    "note": "Rubutu",
+    "remove_named": "Cire {name}",
     "quantity_display": "Adadi {quantity}",
-    "category": "Rukuni",
-    "invalid_quantity": "Shigar da cikakkiyar lamba fiye da sifili.",
-    "increase_quantity": "Ƙara adadi da ɗaya",
     "remove_item": "Cire abu",
     "remove_prompt": "A cire “{name}” daga jerin sayayya?",
     "removed": "An cire · {name}",
     "mark_bought": "An saya",
     "mark_cart": "A cikin kwando",
-    "stores": {
-      "market": "Kasuwa",
-      "anywhere": "Ko'ina"
-    },
     "filters": {
       "all": "Duka",
       "buy": "Za a saya",
@@ -2954,11 +3040,9 @@
     "recorded": "An rubuta {amount} don {name}",
     "name_hint": "misali Mai sayar da ruwa",
     "amount_hint": "Adadi ₦",
-    "due_hint": "Lokacinsa ya yi",
-    "example_name": "Mai sayar da ruwa",
-    "example_due": "Jum, 27 Nuw",
     "added": "An ƙara kuɗin biya",
-    "need_name_amount": "Ƙara sunan kuɗin da adadin sa."
+    "field_due": "Lokacinsa ya yi",
+    "field_note": "Rubutu"
   },
   "individual": {
     "greeting": "Ina kwana, ",
@@ -3004,7 +3088,6 @@
     "invite_title": "Gayyaci ƙungiyar ka da abokan ciniki",
     "invite_body": "Abokan ciniki suna ganin abin da ka yarda kawai: ci gaba, fayiloli, takardun kuɗi da jadawali.",
     "new_client": "Sabon abokin ciniki",
-    "pick_template": "Zaɓi samfuri, ko fara daga farko",
     "templates": "Samfura {n}",
     "running": "Yana gudana",
     "on_track": "Yana tafiya daidai",
@@ -3029,7 +3112,6 @@
     "at_rate": "a {rate}/awa",
     "by_client": "Wannan mako bisa abokin ciniki",
     "logged_heading": "An rubuta",
-    "bill_it": "Caje shi",
     "yesterday": "Jiya",
     "clients_sub": "Wa kake yi wa aiki, da inda kowannensu yake",
     "client_role": "Matsayi",
@@ -3154,13 +3236,12 @@
     "time_entry": {
       "what": "Me ka yi aiki a kai?",
       "client": "Abokin ciniki",
-      "duration": "Lokacin da aka kashe",
-      "date": "Rana",
-      "save": "Rubuta lokaci",
+      "date": "Kwanan wata",
       "need_title": "Faɗi abin da lokacin ya kasance don shi.",
       "invalid": "Rubuta har awa 24 a yau ko wata rana a baya.",
       "delete": "Share shigarwa",
-      "deleted": "An share shigarwa"
+      "deleted": "An share shigarwa",
+      "task": "Aiki"
     },
     "gig": {
       "details": "Bayanan gig",
@@ -3181,6 +3262,12 @@
         "other": "Matakai {} ba su ajiye ba"
       },
       "retry": "Sake gwadawa"
+    },
+    "new_gig": {
+      "start": "Ranar farawa",
+      "task": "Aiki",
+      "milestone": "Mataki",
+      "creating": "Ana ƙirƙira…"
     }
   },
   "church": {
@@ -3329,9 +3416,22 @@
     "mark_done": "Yi alama an gama",
     "done_toast": "An gama · {title}",
     "add": "Ƙara",
-    "item_added": "An ƙara · {title}"
+    "item_added": "An ƙara · {title}",
+    "due_on": "Ƙarshe {date}"
+  },
+  "member_picker": {
+    "clear": "Share",
+    "done": "An gama"
   },
   "alumni": {
+    "live": {
+      "pledge_members": "Memba",
+      "due": "Lokacinsa ya yi",
+      "note": "Rubutu",
+      "lead": "Shugaba",
+      "members": "Membobi",
+      "todo_hint": "Me ya kamata a yi?"
+    },
     "tabs": {
       "overview": "Taƙaitawa",
       "dues": "Kuɗin memba & alkawura",
@@ -3377,7 +3477,8 @@
     "activity": {
       "active": "Yana aiki",
       "occasional": "Lokaci-lokaci",
-      "inactive": "Ba ya aiki"
+      "inactive": "Ba ya aiki",
+      "invited": "An gayyata"
     },
     "add_classmate": "+ Ƙara abokin aji"
   },
@@ -3511,6 +3612,11 @@
       "booked": "An yi oda",
       "paid": "An biya duka"
     },
+    "vendor_categories": {
+      "cake": "Kek",
+      "security": "Tsaro",
+      "other": "Wasu"
+    },
     "paid_full": "An biya duka",
     "next_payment": "Biya na gaba {date}",
     "no_quote": "Babu farashi",
@@ -3532,11 +3638,6 @@
       "before": "Kafin",
       "reception": "Karɓar baƙi",
       "after": "Bayan"
-    },
-    "vendor_categories": {
-      "cake": "Kek",
-      "security": "Tsaro",
-      "other": "Wasu"
     },
     "live": {
       "when": "Yaushe",
@@ -3665,6 +3766,11 @@
       "pidgin": "Pidgin na Najeriya"
     }
   },
+  "password_reset": {
+    "send_link": "Aika hanyar sake saitawa",
+    "back_to_sign_in": "Koma wurin shiga",
+    "new_password": "Sabuwar kalmar sirri"
+  },
   "calendar": {
     "today": "Yau",
     "next": "Na gaba",
@@ -3675,9 +3781,9 @@
     "kinds": {
       "reminder": "Tunatarwa",
       "task": "ayyuka",
+      "routine": "Ayyukan yau da kullum",
       "birthday": "Ranakun haihuwa",
-      "milestone": "Matakai",
-      "routine": "Ayyukan yau da kullum"
+      "milestone": "Matakai"
     },
     "kind": {
       "reminder": "Tunatarwa",
@@ -3715,6 +3821,18 @@
     "titles": {
       "business": "Masu amfani"
     },
+    "edit": {
+      "first_name": "Sunan farko",
+      "last_name": "Sunan iyali",
+      "email": "Imel na aiki",
+      "job_title": "Matsayin aiki",
+      "location": "Wuri",
+      "team": "Ƙungiya",
+      "no_team": "Babu ƙungiya",
+      "reports_to": "Yana kai rahoto ga",
+      "no_manager": "Ba a saita ba",
+      "save": "Ajiye canje-canje"
+    },
     "members": {
       "search": "Nemo suna ko imel",
       "no_users": "Babu mai amfani da ya dace.",
@@ -3724,6 +3842,7 @@
         "active": "Yana aiki",
         "invited": "An gayyata",
         "admins": "Masu gudanarwa",
+        "unmapped": "Ba a haɗa ba",
         "deactivated": "An kashe"
       },
       "status": {
@@ -3949,11 +4068,38 @@
         "approved": "ya amince da"
       },
       "finish": "Gama"
+    },
+    "members": {
+      "title": "Membobi",
+      "add": "Ƙara",
+      "add_title": "Ƙara membobi",
+      "search": "Nemo mutane",
+      "add_one": "Ƙara",
+      "done": "An gama",
+      "remove_name": "Cire {name}",
+      "remove": "Cire",
+      "role": {
+        "pm": "Manajan aiki",
+        "alternate": "Mataimakin manajan aiki",
+        "member": "Memba"
+      }
     }
   },
-  "password_reset": {
-    "send_link": "Aika hanyar sake saitawa",
-    "back_to_sign_in": "Koma wurin shiga",
-    "new_password": "Sabuwar kalmar sirri"
+  "family_task": {
+    "title": "Me ya kamata a yi?",
+    "kind": {
+      "reminder": "Tunatarwa"
+    },
+    "everyone": "Kowa",
+    "no_one": "Zaɓi aƙalla mutum ɗaya",
+    "today": "Yau",
+    "tomorrow": "Gobe"
+  },
+  "polls": {
+    "closed": "An rufe",
+    "reopen": "Sake buɗewa",
+    "filters": {
+      "all": "Duka"
+    }
   }
 }

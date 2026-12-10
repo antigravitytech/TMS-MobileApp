@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:auto_route/auto_route.dart';
 import '../widgets/tms_chip.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../modules/workspace/application/active_workspace_kind.dart';
@@ -13,6 +13,7 @@ import '../../router/navigation_badges.dart';
 import '../../router/tms_routes.dart';
 import 'design_tokens.dart';
 import 'tms_icons.dart';
+import '../widgets/tms_bottom_sheet.dart';
 
 part 'design_components.dart';
 part 'design_rise.dart';

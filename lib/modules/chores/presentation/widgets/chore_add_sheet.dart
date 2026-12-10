@@ -1,15 +1,18 @@
 import 'package:easy_localization/easy_localization.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../shared/design/design_tokens.dart';
 import '../../../../shared/design/design_widgets.dart';
+import '../../../../shared/design/tms_icons.dart';
 import '../../../../shared/kit/kit.dart';
 import '../../../../shared/kit/kit_visuals.dart';
 import '../../../../shared/kit/kit_controls.dart';
+import '../../../../shared/widgets/tms_chip.dart';
+import '../../../../shared/widgets/tms_text_field.dart';
 import '../../application/chores_controller.dart';
 
-/// "New chore" sheet: name, who does it, due and points.
+/// "New chore" sheet: name, who does it, when it's due, points and notes.
 Future<void> showChoreAdd(BuildContext context, String workspaceId) =>
     designSheet<void>(
       context,
@@ -44,6 +47,22 @@ class _ChoreAddFormState extends ConsumerState<_ChoreAddForm> {
   void dispose() {
     _name.dispose();
     super.dispose();
+  }
+
+  Future<void> _pickDay(DateTime current, DateTime today) async {
+    final chosen = await showDatePicker(
+      context: context,
+      initialDate: current,
+      firstDate: today,
+      lastDate: DateTime(today.year + 2),
+      switchToInputEntryModeIcon: const Icon(TmsIcons.keyboard),
+      switchToCalendarEntryModeIcon: const Icon(TmsIcons.calendar),
+    );
+    if (mounted && chosen != null) {
+      ref
+          .read(choresControllerProvider(widget.workspaceId).notifier)
+          .pickDue(chosen);
+    }
   }
 
   Future<void> _save() async {
@@ -124,11 +143,38 @@ class _ChoreAddFormState extends ConsumerState<_ChoreAddForm> {
         const SizedBox(height: 16),
         Text(c.tr('chores.due'), style: label),
         const SizedBox(height: 8),
-        KitSegment<String>(
-          values: choreDues,
-          selected: d.due,
-          label: (k) => c.tr('chores.dues.$k'),
-          onChanged: actions.pickDue,
+        Builder(
+          builder: (c) {
+            final now = DateTime.now();
+            final today = DateTime(now.year, now.month, now.day);
+            final tomorrow = today.add(const Duration(days: 1));
+            final due = d.dueOn(now);
+            final picked = due != today && due != tomorrow;
+            return Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                TmsChip(
+                  label: c.tr('chores.dues.today'),
+                  selected: due == today,
+                  onTap: () => actions.pickDue(today),
+                ),
+                TmsChip(
+                  label: c.tr('chores.dues.tomorrow'),
+                  selected: due == tomorrow,
+                  onTap: () => actions.pickDue(tomorrow),
+                ),
+                TmsChip(
+                  label: picked
+                      ? DateFormat.MMMEd(c.locale.toString()).format(due)
+                      : c.tr('chores.pick_date'),
+                  icon: TmsIcons.calendar,
+                  selected: picked,
+                  onTap: () => _pickDay(due, today),
+                ),
+              ],
+            );
+          },
         ),
         const SizedBox(height: 16),
         Row(
@@ -165,6 +211,15 @@ class _ChoreAddFormState extends ConsumerState<_ChoreAddForm> {
               _Step('+', c.tr('chores.more'), () => actions.stepPoints(5)),
             ],
           ],
+        ),
+        const SizedBox(height: 16),
+        TmsTextField(
+          label: c.tr('chores.notes'),
+          hint: c.tr('chores.notes_hint'),
+          labelStyle: label,
+          minLines: 2,
+          maxLines: 4,
+          onChanged: actions.note,
         ),
         const SizedBox(height: 20),
         DesignButton(c.tr('chores.add'), onPressed: _save),

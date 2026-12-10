@@ -1,5 +1,5 @@
 import 'package:easy_localization/easy_localization.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../shared/design/design_tokens.dart';
@@ -184,6 +184,29 @@ class _CollectionRow extends StatelessWidget {
   final List<String> methods;
   final String? failure;
   final VoidCallback? onRemove;
+  bool get _overdue {
+    final due = item.date;
+    final now = DateTime.now();
+    return due != null &&
+        item.outstanding > 0 &&
+        due.isBefore(DateTime(now.year, now.month, now.day));
+  }
+
+  /// The due date and note, as the web shows under each row.
+  String? _details(BuildContext c) {
+    final parts = [
+      if (item.date case final due?)
+        c.tr(
+          'specials.due_on',
+          namedArgs: {
+            'date': DateFormat.yMMMd(c.locale.toString()).format(due),
+          },
+        ),
+      if (item.notes.isNotEmpty) item.notes,
+    ];
+    return parts.isEmpty ? null : parts.join(' · ');
+  }
+
   @override
   Widget build(BuildContext c) {
     final face = kitPerson(item.title);
@@ -253,6 +276,16 @@ class _CollectionRow extends StatelessWidget {
                           fontWeight: FontWeight.w600,
                         ),
                       ),
+                      if (_details(c) case final details?)
+                        Text(
+                          details,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: _overdue ? DesignColor.red : c.muted,
+                          ),
+                        ),
                       Text.rich(
                         TextSpan(
                           text: amount(item.paid),

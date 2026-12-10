@@ -8,6 +8,11 @@ import '../../individual/data/individual_space_repository.dart'
 import '../domain/alumni_board.dart';
 import 'alumni_dues_repository.dart';
 
+String _day(DateTime day) =>
+    '${day.year.toString().padLeft(4, '0')}-'
+    '${day.month.toString().padLeft(2, '0')}-'
+    '${day.day.toString().padLeft(2, '0')}';
+
 class LiveAlumniDuesRepository implements AlumniDuesRepository {
   const LiveAlumniDuesRepository(this._network, this._workspace);
 
@@ -48,12 +53,24 @@ class LiveAlumniDuesRepository implements AlumniDuesRepository {
     return _project(workspace, body);
   }
 
+  /// One row per member, linked through `member` so the web shows their
+  /// avatar; `title` carries their name for clients that don't resolve it.
   @override
-  Future<AlumniDuesSnapshot> add(String workspaceId, String name, int kobo) =>
-      _action(workspaceId, {
-        'action': 'add',
-        'fields': {'title': name, 'amount': spaceAmount(kobo)},
-      });
+  Future<AlumniDuesSnapshot> add(
+    String workspaceId,
+    AlumniMember member,
+    AlumniPledge pledge,
+  ) => _action(workspaceId, {
+    'action': 'add',
+    'fields': {
+      'title': member.name,
+      'member': member.id,
+      'amount': spaceAmount(pledge.amount),
+      'paid': spaceAmount(pledge.paid),
+      if (pledge.due case final due?) 'due': _day(due),
+      if (pledge.note.isNotEmpty) 'note': pledge.note,
+    },
+  });
 
   @override
   Future<AlumniDuesSnapshot> pay(String workspaceId, String id, int kobo) =>
@@ -75,28 +92,34 @@ class LiveAlumniDuesRepository implements AlumniDuesRepository {
       }, module: 'notices');
 
   @override
-  Future<AlumniDuesSnapshot> createPoll(
+  Future<AlumniDuesSnapshot> removeNotice(String workspaceId, String id) =>
+      _action(workspaceId, {'action': 'remove', 'item': id}, module: 'notices');
+
+  /// Sends the lead and members with the new column, as the web does.
+  @override
+  Future<AlumniDuesSnapshot> addCommittee(
     String workspaceId,
-    String question,
-    List<String> options,
+    String name, {
+    String? lead,
+    List<String> members = const [],
+  }) => _action(workspaceId, {
+    'action': 'add',
+    'fields': {
+      'title': name,
+      'lead': ?lead,
+      if (members.isNotEmpty) 'members': members.join(','),
+    },
+  }, module: 'committees');
+
+  @override
+  Future<AlumniDuesSnapshot> addTodo(
+    String workspaceId,
+    String column,
+    String title,
   ) => _action(workspaceId, {
     'action': 'add',
-    'fields': {'title': question, 'options': options.join(', ')},
-  }, module: 'poll');
-
-  @override
-  Future<AlumniDuesSnapshot> vote(String workspaceId, int option) => _action(
-    workspaceId,
-    {'action': 'vote', 'option': option},
-    module: 'poll',
-  );
-
-  @override
-  Future<AlumniDuesSnapshot> addCommittee(String workspaceId, String name) =>
-      _action(workspaceId, {
-        'action': 'add',
-        'fields': {'title': name},
-      }, module: 'committees');
+    'fields': {'title': title, 'column': column},
+  }, module: 'committees');
 
   @override
   Future<AlumniDuesSnapshot> setCommitteeMembers(
@@ -130,13 +153,6 @@ class LiveAlumniDuesRepository implements AlumniDuesRepository {
     'action': 'remove_column',
     'column': column,
   }, module: 'committees');
-
-  @override
-  Future<AlumniDuesSnapshot> addClassmate(String workspaceId, String name) =>
-      _action(workspaceId, {
-        'action': 'add',
-        'fields': {'title': name},
-      }, module: 'directory');
 
   @override
   Future<AlumniDuesSnapshot> setActivity(
@@ -179,9 +195,11 @@ class LiveAlumniDuesRepository implements AlumniDuesRepository {
           dashboardText(user['first_name']),
           dashboardText(user['last_name']),
         ].where((part) => part.isNotEmpty).join(' ');
+        final email = dashboardText(user['email']);
         members.add((
           id: userId,
-          name: name.isEmpty ? dashboardText(user['email'], userId) : name,
+          name: name.isEmpty ? (email.isEmpty ? userId : email) : name,
+          detail: dashboardText(row['job_title'], email),
         ));
       }
       if (page >= dashboardInteger(body['total_pages'] ?? page)) {

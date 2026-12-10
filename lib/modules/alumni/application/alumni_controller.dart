@@ -10,19 +10,21 @@ import '../../workspace/domain/workspace_kind.dart';
 
 enum AlumniTab { overview, dues, committees, poll, notices, directory }
 
-/// Classmate activity, in order.
-const alumniActivity = ['active', 'occasional', 'inactive'];
+/// Classmate activity, in order, matching the web's people states.
+const alumniActivity = ['active', 'occasional', 'inactive', 'invited'];
 
 extension AlumniRecord on WorkspaceRecord {
   bool get isClass => fields['meta'] == 'true';
 
-  /// 0 active, 1 occasional, 2 inactive. Live rows use the people status
-  /// (yes, maybe, no); an invited or unset row counts as active.
+  /// 0 active, 1 occasional, 2 inactive, 3 invited. Live rows use the
+  /// people status (yes, maybe, no, invited); an unset row counts as
+  /// active.
   int get activity =>
       int.tryParse(fields['activity'] ?? '') ??
       switch (status) {
         WorkspaceStatus.maybe => 1,
         WorkspaceStatus.declined => 2,
+        WorkspaceStatus.pending => 3,
         _ => 0,
       };
   List<String> get members => [

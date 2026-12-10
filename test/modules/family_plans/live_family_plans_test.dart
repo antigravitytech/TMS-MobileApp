@@ -1,6 +1,7 @@
+import 'package:auto_route/auto_route.dart';
 import 'package:dio/dio.dart';
 import 'package:easy_localization/easy_localization.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sabi_pipu_tms/core/network/api_response.dart';
@@ -12,6 +13,8 @@ import 'package:sabi_pipu_tms/modules/family_plans/data/live_family_plans_reposi
 import 'package:sabi_pipu_tms/modules/family_plans/data/plan_recovery_store.dart';
 import 'package:sabi_pipu_tms/modules/family_plans/domain/family_plan.dart';
 import 'package:sabi_pipu_tms/modules/family_plans/presentation/family_plans_screen.dart';
+import 'package:sabi_pipu_tms/modules/family_plans/presentation/new_family_plan_screen.dart';
+import 'package:sabi_pipu_tms/router/tms_routes.dart';
 import 'package:sabi_pipu_tms/theme/tms_theme.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -31,11 +34,17 @@ void main() {
       'approval_status': 'approved',
     }),
   );
-  const draft = (
+  const titles = ['Pick dates', 'Book transport', 'Pack'];
+  final PlanDraft draft = (
     title: 'Family trip',
     mode: 0,
-    steps: ['Pick dates', 'Book transport', 'Pack'],
+    steps: [
+      for (final title in titles)
+        (title: title, stage: null, owner: null, days: 1),
+    ],
     members: [(id: 'parent', name: 'Ada'), (id: 'child', name: 'Funmi')],
+    date: null,
+    budget: null,
   );
 
   setUp(() {
@@ -73,8 +82,8 @@ void main() {
       final saved = await restored.load('family');
       expect(saved.pending, isNull);
       expect(network.projectWrites, 1);
-      expect(network.milestones.map((row) => row['name']), draft.steps);
-      expect(network.tasks.map((row) => row['title']), draft.steps);
+      expect(network.milestones.map((row) => row['name']), titles);
+      expect(network.tasks.map((row) => row['title']), titles);
       expect(network.tasks.map((row) => row['assignee']['id']), [
         'parent',
         'child',
@@ -94,7 +103,7 @@ void main() {
         ),
         isTrue,
       );
-      expect(saved.plans.single.steps.map((step) => step.title), draft.steps);
+      expect(saved.plans.single.steps.map((step) => step.title), titles);
     },
   );
 
@@ -124,12 +133,57 @@ void main() {
           mode: draft.mode,
           steps: draft.steps,
           members: [draft.members.first],
+          date: null,
+          budget: null,
         )),
         throwsA(isA<PlanNeedsReviewer>()),
       );
       expect(network.projectWrites, 0);
     },
   );
+  test(
+    'Intermediate stages become milestones with staggered due dates',
+    () async {
+      final day = DateFormat('yyyy-MM-dd');
+      final now = DateTime.now();
+      final today = DateTime(now.year, now.month, now.day);
+      await repository().create('family', (
+        title: 'Birthday',
+        mode: 1,
+        steps: [
+          (title: 'Guest list', stage: 'Guests', owner: 'child', days: 2),
+          (title: 'Invites', stage: 'Guests', owner: null, days: 3),
+          (title: 'Cake', stage: 'Food', owner: 'parent', days: 1),
+        ],
+        members: [(id: 'parent', name: 'Ada')],
+        date: null,
+        budget: 50000,
+      ));
+      expect(network.milestones.map((row) => row['name']), ['Guests', 'Food']);
+      expect(network.taskWrites.map((row) => row['milestone_id']), [
+        'm0',
+        'm0',
+        'm1',
+      ]);
+      expect(network.taskWrites.map((row) => row['due_date']), [
+        day.format(today.add(const Duration(days: 2))),
+        day.format(today.add(const Duration(days: 5))),
+        day.format(today.add(const Duration(days: 6))),
+      ]);
+      expect(network.tasks.map((row) => row['assignee']['id']), [
+        'child',
+        'parent',
+        'parent',
+      ]);
+      // A step owner who isn't ticked as a member still joins the project.
+      expect(network.projectBody['member_ids'], ['child']);
+      expect(
+        network.projectBody['target_date'],
+        day.format(today.add(const Duration(days: 6))),
+      );
+    },
+  );
+
   testWidgets(
     'template builder returns to the plan card and can finish setup',
     (tester) async {
@@ -139,6 +193,24 @@ void main() {
       final container = ProviderContainer.test(
         overrides: [
           familyPlansRepositoryProvider.overrideWithValue(repository()),
+        ],
+      );
+      final router = RootStackRouter.build(
+        routes: [
+          AutoRoute.named(
+            'plans',
+            (_, _) => FamilyPlansScreen(workspace: familyReference()),
+            path: '/',
+            initial: true,
+          ),
+          AutoRoute.named(
+            TmsRoute.newFamilyPlan.name,
+            (_, data) => NewFamilyPlanScreen(
+              workspaceId: data.queryParams.optString('workspace'),
+              template: data.queryParams.optString('template'),
+            ),
+            path: TmsRoute.newFamilyPlan.path,
+          ),
         ],
       );
       late EnglishCatalog catalog;
@@ -157,12 +229,12 @@ void main() {
             saveLocale: false,
             assetLoader: catalog,
             child: Builder(
-              builder: (context) => MaterialApp(
+              builder: (context) => MaterialApp.router(
                 theme: TmsTheme.dark,
                 locale: context.locale,
                 supportedLocales: context.supportedLocales,
                 localizationsDelegates: context.localizationDelegates,
-                home: FamilyPlansScreen(workspace: familyReference()),
+                routerConfig: router.config(),
               ),
             ),
           ),
@@ -173,7 +245,14 @@ void main() {
       await tester.tap(find.text('Family trip'));
       await tester.pumpAndSettle();
       expect(find.text('New family plan'), findsOneWidget);
+      expect(router.topRoute.name, TmsRoute.newFamilyPlan.name);
+      expect(router.topRoute.queryParams.optString('template'), 'trip');
       expect(find.text('Funmi'), findsOneWidget);
+      await tester.scrollUntilVisible(
+        find.text('Pick dates and destination'),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
       await tester.tap(find.text('Create plan'));
       await tester.pumpAndSettle();
       expect(find.text('New family plan'), findsNothing);

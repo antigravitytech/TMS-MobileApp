@@ -1,7 +1,7 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../shared/design/design_tokens.dart';
 import '../../../../shared/design/design_widgets.dart';
@@ -68,7 +68,7 @@ class _ComposeChatState extends ConsumerState<ComposeChat> {
           MediaQuery.viewInsetsOf(context).bottom + 16,
         ),
         child: SizedBox(
-          height: MediaQuery.sizeOf(context).height * .84,
+          height: double.infinity,
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,

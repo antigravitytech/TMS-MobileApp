@@ -1,4 +1,11 @@
 {
+  "attendance": {
+    "settings": {
+      "tab": "Saitin",
+      "add": "Seer",
+      "done": "Bee"
+    }
+  },
   "chat": {
     "send": "Tindi",
     "labels": {
@@ -58,10 +65,14 @@
     "team": "Mbatom",
     "today": "Imongo",
     "tomorrow": "Ken",
-    "cancel": "Gema"
+    "cancel": "Gema",
+    "close": "Kar"
   },
   "files": {
     "upload": "Ver"
+  },
+  "report_log": {
+    "today": "Imongo"
   },
   "more": {
     "teams": "Mbatomov",
@@ -72,7 +83,10 @@
       "reports": "Ripoti",
       "home": "Ya",
       "new_task": "Tom u he",
-      "chat": "Lamen"
+      "chat": "Lamen",
+      "approvals": "Kwaghsoron",
+      "people": "Ior",
+      "tasks": "Tom"
     }
   },
   "navigation": {
@@ -88,6 +102,16 @@
   "profile": {
     "owner": "Orya"
   },
+  "projects": {
+    "wizard": {
+      "close": "Kar",
+      "tasks": "Tom",
+      "pv_tasks": "Tom",
+      "pv_owner": "Orya",
+      "back": "Hide",
+      "next": "Hen ijime"
+    }
+  },
   "reports": {
     "my_team": "Mbatom av",
     "this_month": "Uwer ne",
@@ -98,16 +122,59 @@
     "cancel": "Gema"
   },
   "settings": {
-    "account": "Akaunt"
+    "account": "Akaunt",
+    "security": {
+      "issue": {
+        "done": "Bee"
+      }
+    },
+    "notices": {
+      "groups": {
+        "people": "Ior"
+      }
+    },
+    "alerts": {
+      "events": {
+        "notifications": "Kwaghfan"
+      }
+    }
   },
   "tasks": {
     "my_tasks": "Tom wam"
   },
   "teams": {
     "this_week": "Sati ne",
-    "teams": "Mbatomov"
+    "teams": "Mbatomov",
+    "detail": {
+      "tabs": {
+        "tasks": "Tom",
+        "files": "Fayil"
+      }
+    }
+  },
+  "visitors": {
+    "setup": {
+      "tabs": {
+        "settings": "Saitin"
+      },
+      "desks_title": {
+        "family": "Ya"
+      }
+    },
+    "checkin": {
+      "range": {
+        "today": "Imongo",
+        "yesterday": "Wa"
+      },
+      "download": "Yi"
+    }
   },
   "workspaces": {
+    "vocab": {
+      "individual": {
+        "team": "Ior"
+      }
+    },
     "cancel": "Gema",
     "edit_record": "Gber",
     "save": "Koso",
@@ -128,6 +195,9 @@
     "confirm_when_today": "Imongo",
     "confirm_when_tomorrow": "Ken"
   },
+  "setup_details": {
+    "owner_badge": "Orya"
+  },
   "workspace_quick_add": {
     "new_task": "Tom u he"
   },
@@ -143,7 +213,8 @@
     "group_od": "Shighe kar",
     "group_wk": "Sati ne",
     "yesterday": "Wa",
-    "add_button": "Seer"
+    "tomorrow": "Ken",
+    "save": "Koso"
   },
   "family_plans": {
     "cancel": "Gema",
@@ -153,8 +224,7 @@
     "status_completed": "Bee"
   },
   "shopping": {
-    "back": "Hide",
-    "add": "Seer"
+    "back": "Hide"
   },
   "chores": {
     "dues": {
@@ -209,6 +279,14 @@
     "reports": "Ripoti",
     "add": "Seer"
   },
+  "member_picker": {
+    "done": "Bee"
+  },
+  "alumni": {
+    "live": {
+      "pledge_members": "Or u mbatom"
+    }
+  },
   "estate": {
     "days": {
       "today": "Imongo",
@@ -260,6 +338,9 @@
     "titles": {
       "business": "Mbaiv"
     },
+    "edit": {
+      "team": "Mbatom"
+    },
     "members": {
       "roles": {
         "owner": "Orya",
@@ -302,30 +383,18 @@
         "notStarted": "Hii ga"
       },
       "close": "Kar"
-    }
-  },
-  "visitors": {
-    "setup": {
-      "tabs": {
-        "settings": "Saitin"
-      },
-      "desks_title": {
-        "family": "Ya"
-      }
     },
-    "checkin": {
-      "range": {
-        "today": "Imongo",
-        "yesterday": "Wa"
-      },
-      "download": "Yi"
+    "members": {
+      "add": "Seer",
+      "add_one": "Seer",
+      "done": "Bee",
+      "role": {
+        "member": "Or u mbatom"
+      }
     }
   },
-  "attendance": {
-    "settings": {
-      "tab": "Saitin",
-      "add": "Seer",
-      "done": "Bee"
-    }
+  "family_task": {
+    "today": "Imongo",
+    "tomorrow": "Ken"
   }
 }

@@ -111,3 +111,46 @@ List<ClientDirectoryEntry> mergeClientDirectory(
     for (final person in unmatched) ClientDirectoryEntry(collaborator: person),
   ];
 }
+
+/// What a share is on: a project or a task.
+enum ShareTarget { project, task }
+
+/// Something to share: a project or a task, by id and name.
+typedef ShareItem = ({ShareTarget type, String id, String name});
+
+/// One project or task a collaborator can open, and at what level.
+typedef CollaboratorAccess = ({
+  String entryId,
+  ShareItem item,
+  ShareLevel level,
+});
+
+/// Someone I work with, from `list-collaborators`: a workspace member or an
+/// invited person, with everything shared with them.
+class Collaborator {
+  const Collaborator({
+    required this.email,
+    required this.user,
+    required this.pending,
+    required this.isClient,
+    required this.permissions,
+    required this.access,
+  });
+
+  final String email;
+  final ClientIdentity? user;
+  final bool pending, isClient;
+
+  /// What a client can see on what's shared with them.
+  final Set<ClientPermission> permissions;
+  final List<CollaboratorAccess> access;
+
+  String get name => user?.name.isNotEmpty == true ? user!.name : email;
+
+  /// The highest level across what's shared, as the web's badge shows it.
+  ShareLevel get topLevel => access.any((a) => a.level == ShareLevel.edit)
+      ? ShareLevel.edit
+      : access.any((a) => a.level == ShareLevel.comment)
+      ? ShareLevel.comment
+      : ShareLevel.view;
+}

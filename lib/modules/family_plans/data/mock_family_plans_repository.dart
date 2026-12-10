@@ -2,6 +2,7 @@ import '../../workspace/application/local_workspaces.dart';
 import '../../workspace/domain/local_workspace.dart';
 import '../../workspace/domain/workspace_kind.dart';
 import '../domain/family_plan.dart';
+import '../domain/family_plan_schedule.dart';
 import 'family_plans_repository.dart';
 
 class MockFamilyPlansRepository implements FamilyPlansRepository {
@@ -65,9 +66,26 @@ class MockFamilyPlansRepository implements FamilyPlansRepository {
 
   @override
   Future<void> create(String workspaceId, PlanDraft draft) async {
-    final people = draft.members.isEmpty
-        ? [(id: 'Ibrahim', name: 'Ibrahim')]
-        : draft.members;
+    final draftWithPeople = draft.members.isEmpty
+        ? (
+            title: draft.title,
+            mode: draft.mode,
+            steps: draft.steps,
+            members: const [(id: 'Ibrahim', name: 'Ibrahim')],
+            date: draft.date,
+            budget: draft.budget,
+          )
+        : draft;
+    final schedule = familyPlanSchedule(draftWithPeople);
+    // Steps are keyed by title here, so repeated titles get a number.
+    final titles = <String>[];
+    for (final step in draft.steps) {
+      var title = step.title;
+      for (var n = 2; titles.contains(title); n++) {
+        title = '${step.title} ($n)';
+      }
+      titles.add(title);
+    }
     await _directory.saveRecord(
       workspaceId,
       WorkspaceRecord(
@@ -77,10 +95,16 @@ class MockFamilyPlansRepository implements FamilyPlansRepository {
         fields: {
           'familyPlan': 'true',
           'mode': '${draft.mode}',
-          for (final (i, _) in draft.steps.indexed)
-            'owner$i': people[i % people.length].name,
+          'date': schedule.dueDate,
+          if (draft.budget case final budget?) 'budget': '$budget',
+          for (final (i, step) in schedule.steps.indexed) ...{
+            'owner$i': step.assignee,
+            'due$i': step.due,
+            if (draft.mode > 0) 'stage$i': step.milestone,
+            if (draft.mode > 0) 'days$i': '${draft.steps[i].days}',
+          },
         },
-        todos: {for (final step in draft.steps) step: false},
+        todos: {for (final title in titles) title: false},
       ),
     );
   }

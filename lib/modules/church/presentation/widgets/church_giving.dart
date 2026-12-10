@@ -1,13 +1,13 @@
 import 'package:easy_localization/easy_localization.dart';
 import '../../../../shared/widgets/tms_chip.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../../specials/presentation/widgets/special_widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../shared/design/design_tokens.dart';
 import '../../../../shared/design/design_widgets.dart';
 import '../../../bills/presentation/widgets/bills_widgets.dart' show naira;
-import '../../../workspace/application/workspace_preview.dart';
+import '../../../authentication/application/current_name.dart';
 import '../../../workspace/domain/local_workspace.dart';
 import '../../../../shared/kit/kit_controls.dart';
 import '../../../../shared/kit/kit.dart';

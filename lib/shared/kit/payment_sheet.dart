@@ -1,6 +1,6 @@
 import 'package:easy_localization/easy_localization.dart';
 import '../widgets/tms_chip.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../design/design_tokens.dart';
 import '../design/design_widgets.dart';

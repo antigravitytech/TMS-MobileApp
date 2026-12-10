@@ -1,7 +1,7 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:auto_route/auto_route.dart';
 import '../../../shared/widgets/tms_button.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -225,78 +225,81 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
         context,
       ).textTheme.labelLarge?.copyWith(fontSize: 13.5, letterSpacing: 0),
     );
+    // Pick the layout from the screen, not from the space the keyboard
+    // leaves: on shorter iPhones the keyboard would cross the threshold,
+    // rebuild the form and close the keyboard again.
+    final screen = MediaQuery.of(context);
+    final compact = screen.size.height - screen.viewPadding.vertical < 440;
     return Scaffold(
       backgroundColor: context.background,
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 560),
-            child: LayoutBuilder(
-              builder: (context, constraints) {
-                final compact = constraints.maxHeight < 440;
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    if (!compact) const SignInHeader(),
-                    Expanded(
-                      child: AutofillGroup(
-                        onDisposeAction: AutofillContextAction.cancel,
-                        child: ListView(
-                          padding: EdgeInsets.only(
-                            top: compact ? 0 : 22,
-                            bottom: 12,
-                          ),
-                          keyboardDismissBehavior:
-                              ScrollViewKeyboardDismissBehavior.onDrag,
-                          children: [
-                            if (compact) ...[
-                              const SignInHeader(),
-                              const SizedBox(height: 22),
-                            ],
-                            _signInForm(context, actionStyle, muted),
-                            const SizedBox(height: 28),
-                            if (!live) _demoSection(context, muted),
-                            const SizedBox(height: 15),
-                            SlideUpEntrance.ordered(
-                              order: 7,
-                              child: Center(
-                                child: TextButton(
-                                  style: actionStyle,
-                                  onPressed: () => TmsRoute.setup.open(context),
-                                  child: Text.rich(
-                                    TextSpan(
-                                      style: const TextStyle(
-                                        fontSize: 13.5,
-                                        letterSpacing: 0,
-                                      ),
-                                      children: [
-                                        TextSpan(
-                                          text: tr('sign_in.new_here'),
-                                          style: TextStyle(
-                                            color: context.muted,
-                                          ),
-                                        ),
-                                        const TextSpan(text: ' '),
-                                        TextSpan(
-                                          text: tr('sign_in.create_account'),
-                                          style: const TextStyle(
-                                            fontWeight: FontWeight.w600,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                    textAlign: TextAlign.center,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (!compact) const SignInHeader(),
+                Expanded(
+                  child: AutofillGroup(
+                    onDisposeAction: AutofillContextAction.cancel,
+                    child: ListView(
+                      padding: EdgeInsets.only(
+                        top: compact ? 0 : 22,
+                        bottom: 12,
+                      ),
+                      keyboardDismissBehavior:
+                          ScrollViewKeyboardDismissBehavior.onDrag,
+                      children: [
+                        if (compact) ...[
+                          const SignInHeader(),
+                          const SizedBox(height: 22),
+                        ],
+                        // Keyed so the fields keep their focus when the
+                        // header moves into the list.
+                        KeyedSubtree(
+                          key: const ValueKey('sign-in-form'),
+                          child: _signInForm(context, actionStyle, muted),
+                        ),
+                        const SizedBox(height: 28),
+                        if (!live) _demoSection(context, muted),
+                        const SizedBox(height: 15),
+                        SlideUpEntrance.ordered(
+                          order: 7,
+                          child: Center(
+                            child: TextButton(
+                              style: actionStyle,
+                              onPressed: () => TmsRoute.setup.open(context),
+                              child: Text.rich(
+                                TextSpan(
+                                  style: const TextStyle(
+                                    fontSize: 13.5,
+                                    letterSpacing: 0,
                                   ),
+                                  children: [
+                                    TextSpan(
+                                      text: tr('sign_in.new_here'),
+                                      style: TextStyle(color: context.muted),
+                                    ),
+                                    const TextSpan(text: ' '),
+                                    TextSpan(
+                                      text: tr('sign_in.create_account'),
+                                      style: const TextStyle(
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                  ],
                                 ),
+                                textAlign: TextAlign.center,
                               ),
                             ),
-                          ],
+                          ),
                         ),
-                      ),
+                      ],
                     ),
-                  ],
-                );
-              },
+                  ),
+                ),
+              ],
             ),
           ),
         ),

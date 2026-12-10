@@ -1,15 +1,17 @@
 import 'package:easy_localization/easy_localization.dart';
-import '../../../../shared/widgets/tms_chip.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../l10n/network_failure_localization.dart';
 import '../../../../shared/design/design_tokens.dart';
 import '../../../../shared/design/design_widgets.dart';
 import '../../../../shared/design/tms_icons.dart';
+import '../../../../shared/widgets/tms_chip.dart';
+import '../../../../shared/widgets/tms_confirm_dialog.dart';
 import '../../../authentication/domain/account.dart';
 import '../../application/project_sharing_controller.dart';
 import '../../domain/project_sharing.dart';
+import 'invite_email_field.dart';
 
 part 'project_share_entry_sheet.dart';
 
@@ -60,15 +62,46 @@ Future<void> showProjectAccess(
   context,
   title: context.tr('individual.sharing.project_access'),
   builder: (_) => _ProjectAccessPanel(
-    accessKey: (workspaceId: workspaceId, projectId: project.id),
+    accessKey: (
+      workspaceId: workspaceId,
+      projectId: project.id,
+      type: ShareTarget.project,
+    ),
     email: email,
   ),
 );
 
+/// Who can open [item] and how, as the web's Share dialog shows it:
+/// invite people by email at a level, change or remove each person's
+/// access, and set the link's access.
+Future<void> showShareAccess(
+  BuildContext context,
+  String workspaceId,
+  ShareItem item,
+) => designSheet<void>(
+  context,
+  title: context.tr(
+    'individual.collaborators.share_title',
+    namedArgs: {'name': item.name},
+  ),
+  builder: (_) => _ProjectAccessPanel(
+    accessKey: (workspaceId: workspaceId, projectId: item.id, type: item.type),
+    email: '',
+    members: true,
+  ),
+);
+
 class _ProjectAccessPanel extends ConsumerWidget {
-  const _ProjectAccessPanel({required this.accessKey, required this.email});
+  const _ProjectAccessPanel({
+    required this.accessKey,
+    required this.email,
+    this.members = false,
+  });
   final ProjectAccessKey accessKey;
   final String email;
+
+  /// Invites people (the Collaborators share) rather than a client.
+  final bool members;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -87,7 +120,15 @@ class _ProjectAccessPanel extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               spacing: 12,
               children: [
-                DesignTitle(access.project.name),
+                if (!members) DesignTitle(access.project.name),
+                if (members)
+                  DesignLabel(
+                    context.tr(
+                      accessKey.type == ShareTarget.task
+                          ? 'individual.collaborators.share_task_hint'
+                          : 'individual.collaborators.share_project_hint',
+                    ),
+                  ),
                 if (!state.canManage)
                   DesignLabel(context.tr('individual.sharing.read_only')),
                 _AccessLevelPicker(
@@ -102,13 +143,25 @@ class _ProjectAccessPanel extends ConsumerWidget {
                 ),
                 if (state.canManage)
                   DesignButton(
-                    context.tr('individual.sharing.invite_client'),
+                    context.tr(
+                      members
+                          ? 'individual.collaborators.invite_people'
+                          : 'individual.sharing.invite_client',
+                    ),
                     onPressed: editable
-                        ? () => _showInvite(context, accessKey, email)
+                        ? () => members
+                              ? _showInvitePeople(context, accessKey)
+                              : _showInvite(context, accessKey, email)
                         : null,
                   ),
                 if (access.entries.isEmpty)
-                  DesignLabel(context.tr('individual.sharing.no_people')),
+                  DesignLabel(
+                    context.tr(
+                      members
+                          ? 'individual.collaborators.only_you'
+                          : 'individual.sharing.no_people',
+                    ),
+                  ),
                 for (final entry in access.entries)
                   ListTile(
                     contentPadding: EdgeInsets.zero,

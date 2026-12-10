@@ -50,7 +50,7 @@ def main():
 ''')
     (RES / 'values/ic_launcher_colors.xml').write_text('''<?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="ic_launcher_background">#6955CB</color>
+    <color name="ic_launcher_background">#072B5D</color>
 </resources>
 ''')
 

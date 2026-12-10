@@ -1,4 +1,11 @@
 {
+  "attendance": {
+    "settings": {
+      "tab": "Saitin",
+      "add": "Ta",
+      "done": "Gu"
+    }
+  },
   "chat": {
     "send": "Je",
     "labels": {
@@ -58,10 +65,14 @@
     "team": "Ọkpa",
     "today": "Ọnu",
     "tomorrow": "Ọchẹ",
-    "cancel": "Ma"
+    "cancel": "Ma",
+    "close": "Kpa"
   },
   "files": {
     "upload": "Ta"
+  },
+  "report_log": {
+    "today": "Ọnu"
   },
   "more": {
     "teams": "Ọkpa",
@@ -72,7 +83,10 @@
       "reports": "Ripoti",
       "home": "Oyi",
       "new_task": "Ọle ọhẹ",
-      "chat": "Iyo"
+      "chat": "Iyo",
+      "approvals": "Ọbị",
+      "people": "Ọnya",
+      "tasks": "Ọle"
     }
   },
   "navigation": {
@@ -88,6 +102,16 @@
   "profile": {
     "owner": "Onye ọ"
   },
+  "projects": {
+    "wizard": {
+      "close": "Kpa",
+      "tasks": "Ọle",
+      "pv_tasks": "Ọle",
+      "pv_owner": "Onye ọ",
+      "back": "Che",
+      "next": "Ọkpo"
+    }
+  },
   "reports": {
     "my_team": "Ọkpa mi",
     "this_month": "Ọwọ ọnu",
@@ -98,16 +122,59 @@
     "cancel": "Ma"
   },
   "settings": {
-    "account": "Akaunt"
+    "account": "Akaunt",
+    "security": {
+      "issue": {
+        "done": "Gu"
+      }
+    },
+    "notices": {
+      "groups": {
+        "people": "Ọnya"
+      }
+    },
+    "alerts": {
+      "events": {
+        "notifications": "Ihi"
+      }
+    }
   },
   "tasks": {
     "my_tasks": "Ọle mi"
   },
   "teams": {
     "this_week": "Ọse ọnu",
-    "teams": "Ọkpa"
+    "teams": "Ọkpa",
+    "detail": {
+      "tabs": {
+        "tasks": "Ọle",
+        "files": "Fayil"
+      }
+    }
+  },
+  "visitors": {
+    "setup": {
+      "tabs": {
+        "settings": "Saitin"
+      },
+      "desks_title": {
+        "family": "Oyi"
+      }
+    },
+    "checkin": {
+      "range": {
+        "today": "Ọnu",
+        "yesterday": "Ọnụ hụ"
+      },
+      "download": "Gbo"
+    }
   },
   "workspaces": {
+    "vocab": {
+      "individual": {
+        "team": "Ọnya"
+      }
+    },
     "cancel": "Ma",
     "edit_record": "Gba",
     "save": "Gbo",
@@ -128,6 +195,9 @@
     "confirm_when_today": "Ọnu",
     "confirm_when_tomorrow": "Ọchẹ"
   },
+  "setup_details": {
+    "owner_badge": "Onye ọ"
+  },
   "workspace_quick_add": {
     "new_task": "Ọle ọhẹ"
   },
@@ -143,7 +213,8 @@
     "group_od": "Ẹhị gu",
     "group_wk": "Ọse ọnu",
     "yesterday": "Ọnụ hụ",
-    "add_button": "Ta"
+    "tomorrow": "Ọchẹ",
+    "save": "Gbo"
   },
   "family_plans": {
     "cancel": "Ma",
@@ -153,8 +224,7 @@
     "status_completed": "Gu"
   },
   "shopping": {
-    "back": "Che",
-    "add": "Ta"
+    "back": "Che"
   },
   "chores": {
     "dues": {
@@ -209,6 +279,14 @@
     "reports": "Ripoti",
     "add": "Ta"
   },
+  "member_picker": {
+    "done": "Gu"
+  },
+  "alumni": {
+    "live": {
+      "pledge_members": "Ọnya ọkpa"
+    }
+  },
   "estate": {
     "days": {
       "today": "Ọnu",
@@ -260,6 +338,9 @@
     "titles": {
       "business": "Ọnya"
     },
+    "edit": {
+      "team": "Ọkpa"
+    },
     "members": {
       "roles": {
         "owner": "Onye ọ",
@@ -302,30 +383,18 @@
         "notStarted": "A ka hie"
       },
       "close": "Kpa"
-    }
-  },
-  "visitors": {
-    "setup": {
-      "tabs": {
-        "settings": "Saitin"
-      },
-      "desks_title": {
-        "family": "Oyi"
-      }
     },
-    "checkin": {
-      "range": {
-        "today": "Ọnu",
-        "yesterday": "Ọnụ hụ"
-      },
-      "download": "Gbo"
+    "members": {
+      "add": "Ta",
+      "add_one": "Ta",
+      "done": "Gu",
+      "role": {
+        "member": "Ọnya ọkpa"
+      }
     }
   },
-  "attendance": {
-    "settings": {
-      "tab": "Saitin",
-      "add": "Ta",
-      "done": "Gu"
-    }
+  "family_task": {
+    "today": "Ọnu",
+    "tomorrow": "Ọchẹ"
   }
 }

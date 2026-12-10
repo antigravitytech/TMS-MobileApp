@@ -1,5 +1,5 @@
 import 'package:easy_localization/easy_localization.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../../shared/design/design_tokens.dart';
 import '../../../../shared/design/tms_icons.dart';
@@ -70,8 +70,12 @@ class BillRow extends StatelessWidget {
                         fontWeight: FontWeight.w600,
                       ),
                     ),
-                    if (due.isNotEmpty)
-                      Text(due, style: TextStyle(fontSize: 12, color: c.muted)),
+                    if ([due, bill.notes].where((s) => s.isNotEmpty)
+                        case final parts when parts.isNotEmpty)
+                      Text(
+                        parts.join(' · '),
+                        style: TextStyle(fontSize: 12, color: c.muted),
+                      ),
                   ],
                 ),
               ),

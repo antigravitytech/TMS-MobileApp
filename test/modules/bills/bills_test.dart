@@ -59,42 +59,54 @@ void main() {
     expect(power.dueOn, DateTime(2026, 12, 1));
   });
 
-  test('adding a bill sends its name, naira amount and due date', () async {
+  test('adding a bill sends every field of the Add bill form', () async {
     final bills = await load();
     final outcome = await bills.add(
       name: ' Water ',
       amount: '12,500',
-      due: '',
-      dueDate: DateTime(2026, 12, 5),
-      fallbackName: 'Example',
-      fallbackDue: 'Friday',
+      paid: '2,000.50',
+      due: DateTime(2026, 12, 5),
+      note: ' Pay the vendor ',
     );
     expect(outcome, BillAddOutcome.added);
     expect(transport.write?.$1, '/home/space-action/fam/');
     expect(transport.write?.$2, {
       'module': 'bills',
       'action': 'add',
-      'fields': {'title': 'Water', 'amount': '12500.00', 'due': '2026-12-05'},
+      'fields': {
+        'title': 'Water',
+        'amount': '12500.00',
+        'paid': '2000.50',
+        'due': '2026-12-05',
+        'note': 'Pay the vendor',
+      },
     });
   });
 
-  test('a live bill needs a name and amount; no examples are used', () async {
+  test('a bill without paid, due or note sends paid as zero', () async {
     final bills = await load();
-    for (final (name, amount) in [
-      ('', '5000'),
-      ('Water', ''),
-      ('Water', '0'),
+    expect(
+      await bills.add(name: 'Light', amount: '9000'),
+      BillAddOutcome.added,
+    );
+    expect(transport.write?.$2, {
+      'module': 'bills',
+      'action': 'add',
+      'fields': {'title': 'Light', 'amount': '9000.00', 'paid': '0.00'},
+    });
+  });
+
+  test('a bill needs a name, an amount and a paid sum within it', () async {
+    final bills = await load();
+    for (final (name, amount, paid, outcome) in [
+      ('', '5000', '', BillAddOutcome.needName),
+      ('Water', '', '', BillAddOutcome.needAmount),
+      ('Water', '0', '', BillAddOutcome.needAmount),
+      ('Water', 'abc', '', BillAddOutcome.needAmount),
+      ('Water', '5000', '6000', BillAddOutcome.invalidPaid),
+      ('Water', '5000', '-1', BillAddOutcome.invalidPaid),
     ]) {
-      expect(
-        await bills.add(
-          name: name,
-          amount: amount,
-          due: '',
-          fallbackName: 'Example',
-          fallbackDue: 'Friday',
-        ),
-        BillAddOutcome.invalid,
-      );
+      expect(await bills.add(name: name, amount: amount, paid: paid), outcome);
     }
     expect(transport.write, isNull);
   });

@@ -23,13 +23,12 @@ class MockBillsRepository implements BillsRepository {
         id: '',
         section: WorkspaceSection.bills,
         title: draft.name,
+        notes: draft.note,
         amount: draft.amount,
+        paid: draft.paid,
         date: draft.due,
         points: 0,
-        fields: {
-          'billKind': 'other',
-          if (draft.dueText.isNotEmpty) 'dueText': draft.dueText,
-        },
+        fields: const {'billKind': 'other'},
       ),
     );
     return load(workspaceId);

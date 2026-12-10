@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 extension DesignTokens on BuildContext {
   bool get dark => Theme.of(this).brightness == Brightness.dark;

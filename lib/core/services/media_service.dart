@@ -289,7 +289,7 @@ class MediaService {
     List<String> filePaths,
   ) async {
     try {
-      return Future.wait(
+      return await Future.wait(
         filePaths.map((path) async {
           return MultipartFile.fromFile(path);
         }),

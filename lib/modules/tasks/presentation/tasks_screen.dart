@@ -1,7 +1,7 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:easy_localization/easy_localization.dart';
 import '../../../shared/widgets/tms_chip.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../router/dashboard_tabs.dart';
@@ -21,6 +21,7 @@ import '../domain/task.dart';
 import 'widgets/task_card.dart';
 import 'widgets/task_labels.dart';
 import 'widgets/task_page_loader.dart';
+import '../../../shared/widgets/tms_bottom_sheet.dart';
 
 part 'widgets/tasks_list_widgets.dart';
 part 'widgets/tasks_filter_sheet.dart';
@@ -95,13 +96,8 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
   String _place(TaskItem t) => t.project.isEmpty ? t.type.code : t.project;
 
   Future<void> openFilters(List<TaskItem> tasks) async {
-    final result = await showModalBottomSheet<TaskFilters>(
+    final result = await showTmsBottomSheet<TaskFilters>(
       context: context,
-      isScrollControlled: true,
-      backgroundColor: context.panel,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-      ),
       builder: (_) => _TaskFilterSheet(
         filters: filters,
         tasks: tasks,

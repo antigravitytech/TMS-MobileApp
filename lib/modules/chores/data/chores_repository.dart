@@ -30,8 +30,14 @@ final choresRepositoryProvider = Provider<ChoresRepository>((ref) {
   );
 });
 
-/// A new chore. [due] is `today`, `tomorrow` or `week`.
-typedef NewChore = ({String title, ChorePerson who, String due, int points});
+/// A new chore, due on the day [due], with an optional [note].
+typedef NewChore = ({
+  String title,
+  ChorePerson who,
+  DateTime due,
+  int points,
+  String note,
+});
 
 abstract interface class ChoresRepository {
   Future<ChoresBoard> load(String workspaceId);
@@ -58,7 +64,8 @@ abstract interface class ChoresRepository {
   bool get pointsFromStatus;
 }
 
-/// The due date a due code means, from [today].
+/// The due date a due code (`today`, `tomorrow` or `week`) means, from
+/// [today].
 DateTime choreDueDate(String due, DateTime today) {
   final day = DateTime(today.year, today.month, today.day);
   return switch (due) {

@@ -1,6 +1,6 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:easy_localization/easy_localization.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../router/tms_routes.dart';
@@ -11,6 +11,7 @@ import '../../domain/workspace_kind.dart';
 import 'workspace_ui.dart';
 import '../../../../shared/design/design_tokens.dart';
 import '../../../../shared/design/tms_icons.dart';
+import '../../../../shared/widgets/tms_bottom_sheet.dart';
 
 Future<void> showWorkspacePicker(
   BuildContext context,
@@ -19,16 +20,8 @@ Future<void> showWorkspacePicker(
   bool returnHome = false,
   bool specialsOnly = false,
 }) async {
-  final selection = await showModalBottomSheet<String>(
+  final selection = await showTmsBottomSheet<String>(
     context: context,
-    isScrollControlled: true,
-    backgroundColor: context.panel,
-    constraints: BoxConstraints(
-      maxHeight: MediaQuery.sizeOf(context).height * .78,
-    ),
-    shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-    ),
     builder: (sheet) => SafeArea(
       top: false,
       child: SingleChildScrollView(

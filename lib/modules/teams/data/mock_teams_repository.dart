@@ -3,17 +3,64 @@ part of 'teams_repository.dart';
 /// The prototype's two teams. The signed-in preview user leads Tech Team,
 /// whose members sit in Frontend, Backend, UX and QA lanes as on the web.
 class MockTeamsRepository implements TeamsRepository {
-  MockTeamsRepository(this._preview, this._tasks);
+  MockTeamsRepository(this._preview, this._tasks, {String? workspace})
+    : _workspace = workspace == null || workspace.isEmpty
+          ? _preview.workspace
+          : workspace;
   final WorkspacePreview _preview;
+  final String _workspace;
   final TasksRepository _tasks;
 
   /// Lane changes made in the preview, by membership id.
   final _laneChanges = <String, String?>{};
 
+  /// Teams created in the preview, newest last.
+  final _created = <TeamDetail>[];
+
+  TeamItem _item(TeamDetail t) => TeamItem(
+    id: t.id,
+    name: t.name,
+    lead: t.leadName,
+    color: t.color,
+    memberCount: t.members.length,
+    preview: [for (final m in t.members) m.name],
+  );
+
+  @override
+  Future<({String id, String name})> create(TeamDraft draft) async {
+    final id = 'mock-team-${_created.length + 1}';
+    final lead = draft.lead ?? (id: 'mock-me', name: _me);
+    final team = TeamDetail(
+      id: id,
+      name: draft.name,
+      color: '#c4bdf6',
+      leadId: lead.id,
+      leadName: lead.name,
+      members: [
+        for (final (i, p) in [
+          lead,
+          ...draft.members.where((m) => m.id != lead.id),
+        ].indexed)
+          TeamMember(
+            userId: p.id,
+            name: p.name,
+            lead: i == 0,
+            membershipId: '$id-$i',
+          ),
+      ],
+      lanes: [
+        for (final (i, lane) in draft.lanes.indexed)
+          (id: '$id-lane-$i', name: lane),
+      ],
+    );
+    _created.add(team);
+    return (id: id, name: team.name);
+  }
+
   String get _me => '${_preview.firstName} ${_preview.lastName}';
 
   @override
-  Future<TeamDirectory> teams() async => TeamDirectory(_preview.workspace, [
+  Future<TeamDirectory> teams() async => TeamDirectory(_workspace, [
     TeamItem(
       id: 'mock-tech',
       name: 'Tech Team',
@@ -37,6 +84,7 @@ class MockTeamsRepository implements TeamsRepository {
       memberCount: 3,
       preview: ['Ngozi Adeyemi', 'David Mensah', 'Sarah Johnson'],
     ),
+    for (final team in _created) _item(team),
   ]);
 
   List<TeamMember> _tech() => [
@@ -114,10 +162,19 @@ class MockTeamsRepository implements TeamsRepository {
 
   @override
   Future<List<TeamMember>> members(TeamItem team) async =>
-      team.id == 'mock-tech' ? _tech() : _compliance;
+      _created.where((t) => t.id == team.id).firstOrNull?.members ??
+      (team.id == 'mock-tech' ? _tech() : _compliance);
 
   @override
   Future<TeamDetail> team(String id) async {
+    if (_created.where((t) => t.id == id).firstOrNull case final made?) {
+      return made.withMembers([
+        for (final m in made.members)
+          _laneChanges.containsKey(m.membershipId)
+              ? m.withLane(_laneChanges[m.membershipId])
+              : m,
+      ]);
+    }
     final tech = id == 'mock-tech';
     final members = [
       for (final m in tech ? _tech() : _compliance)
