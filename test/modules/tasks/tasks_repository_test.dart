@@ -98,7 +98,7 @@ void main() {
       final list = await c.read(tasksListProvider(TaskScope.mine).future);
       expect(transport.queries['/task/list-tasks/ws/'], {
         'scope': 'mine',
-        'sort_by': 'due',
+        'sort_by': 'status',
         'sort_dir': 'asc',
         'page': 1,
         'page_size': 20,

@@ -69,43 +69,34 @@ class ProjectDetailScreen extends ConsumerStatefulWidget {
 class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
   _Tab? _tab;
 
-  /// Opens a plan task when it is also a workspace task.
+  /// Opens the real task behind a plan row. The row's own id belongs to
+  /// the plan, so the task is found by `task_id`, or for older rows by its
+  /// title and owner.
   Future<void> _openTask(PlanTask task) async {
+    final tasks = ref.read(tasksRepositoryProvider);
     try {
-      final item = await ref.read(tasksRepositoryProvider).byId(task.id);
+      final item = switch (task.taskId) {
+        final id? => await tasks.byId(id),
+        null => await tasks.planTask(
+          projectId: ref.read(openedProjectProvider)?.id ?? '',
+          title: task.title,
+          owner: task.owner,
+        ),
+      };
       if (!mounted) return;
+      if (item == null) {
+        designToast(context, context.tr('project.task_not_found'));
+        return;
+      }
       ref.read(openedTaskProvider.notifier).open(item);
       TmsRoute.task.open(context);
-    } catch (_) {
-      if (mounted) TmsRoute.tasks.open(context);
+    } catch (error) {
+      if (mounted) projectError(context, error);
     }
   }
 
   Future<void> _changeMode(ProjectDetail p) async {
-    final mode = await designSheet<String>(
-      context,
-      title: context.tr('project.mode.title'),
-      builder: (sheet) => Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 12,
-        children: [
-          DesignLabel(context.tr('project.mode.body')),
-          DesignSection(
-            children: [
-              for (final m in const ['Simple', 'Intermediate', 'Advanced'])
-                DesignTile(
-                  title: context.tr('project.mode.$m'),
-                  subtitle: context.tr('project.mode.${m}_hint'),
-                  trailing: m == p.mode
-                      ? const Icon(TmsIcons.check, color: DesignColor.purple)
-                      : null,
-                  onTap: () => Navigator.pop(sheet, m),
-                ),
-            ],
-          ),
-        ],
-      ),
-    );
+    final mode = await _pickMode(context, p.mode);
     if (mode == null || mode == p.mode || !mounted) return;
     setState(() => _tab = null);
     await saveProjectChange(
@@ -222,11 +213,12 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               TmsChip(
-                label: context.tr('projects.${p.health.code}'),
-                color: switch (p.health) {
+                label: context.tr('projects.${planHealth(p).code}'),
+                color: switch (planHealth(p)) {
                   ProjectHealth.offTrack => DesignColor.red,
                   ProjectHealth.atRisk => DesignColor.amber,
                   ProjectHealth.onTrack => DesignColor.green,
+                  ProjectHealth.closed => DesignColor.teal,
                 },
                 dot: true,
                 compact: true,

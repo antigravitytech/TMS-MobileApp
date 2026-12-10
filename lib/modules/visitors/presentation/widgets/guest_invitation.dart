@@ -16,8 +16,17 @@ extension _GuestInvitation on _VisitorsScreenState {
         );
     if (!mounted || desks == null) return;
     final now = DateTime.now();
-    var day = DateTime(now.year, now.month, now.day);
-    var time = const TimeOfDay(hour: 10, minute: 30);
+    final slot = nextVisitSlot(now);
+    var day = DateTime(slot.year, slot.month, slot.day);
+    var time = TimeOfDay.fromDateTime(slot);
+    // A guest can't be expected at a time that has already gone by.
+    bool passed() => DateTime(
+      day.year,
+      day.month,
+      day.day,
+      time.hour,
+      time.minute,
+    ).isBefore(DateTime.now());
     final result = await designSheet<GuestInvite>(
       context,
       title: context.tr('visitors.invite_a_guest'),
@@ -109,6 +118,11 @@ extension _GuestInvitation on _VisitorsScreenState {
                 ),
               ],
             ),
+            if (passed())
+              Text(
+                context.tr('visitors.time_passed'),
+                style: const TextStyle(color: DesignColor.red, fontSize: 13),
+              ),
             TmsTextField(
               label: context.tr('visitors.purpose'),
               initialValue: purpose,
@@ -121,7 +135,8 @@ extension _GuestInvitation on _VisitorsScreenState {
                       name.trim().length > 80 ||
                       phone.length > 20 ||
                       party < 1 ||
-                      party > 50
+                      party > 50 ||
+                      passed()
                   ? null
                   : () => Navigator.pop<GuestInvite>(sheet, (
                       name: name.trim(),

@@ -86,6 +86,16 @@ class TasksList extends AsyncNotifier<TaskList> {
   }
 }
 
+/// What the reviewer asked to change on a returned task, by task id.
+final taskReturnNoteProvider = FutureProvider.autoDispose
+    .family<String, TaskItem>(
+      (ref, task) => guardSession(
+        ref,
+        () => ref.read(tasksRepositoryProvider).returnNote(task),
+      ),
+      retry: (_, _) => null,
+    );
+
 /// A status another screen asked My tasks to show, such as "Returned to
 /// me". The Tasks tab applies it once and clears it.
 final taskStatusRequestProvider =
@@ -161,11 +171,14 @@ class TaskComments extends AsyncNotifier<List<TaskComment>> {
   Future<List<TaskComment>> build() =>
       guardSession(ref, () => ref.read(tasksRepositoryProvider).comments(task));
 
-  Future<void> add(String body) async {
+  /// Posts [body]; [mentions] are the user ids tagged in it.
+  Future<void> add(String body, {List<String> mentions = const []}) async {
     if (body.trim().isEmpty) return;
     final saved = await guardSession(
       ref,
-      () => ref.read(tasksRepositoryProvider).comment(task, body),
+      () => ref
+          .read(tasksRepositoryProvider)
+          .comment(task, body, mentions: mentions),
     );
     if (ref.mounted) state = AsyncData([...?state.value, saved]);
   }

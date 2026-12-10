@@ -11,6 +11,7 @@ import '../../authentication/domain/account.dart';
 import '../../home/application/live_home.dart';
 import '../domain/project.dart';
 import '../domain/project_plan.dart';
+import '../domain/project_rules.dart';
 import 'live_project_detail_repository.dart';
 import 'project_detail_repository.dart';
 

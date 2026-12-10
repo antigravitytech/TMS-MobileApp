@@ -13,6 +13,8 @@ import '../../../shared/design/design_tokens.dart';
 import '../../../shared/design/design_widgets.dart';
 import '../../../shared/design/tms_icons.dart';
 import '../../../shared/kit/kit.dart';
+import '../../projects/application/project_detail_controller.dart';
+import '../../projects/domain/project_reviews.dart';
 import '../../tasks/application/tasks_controller.dart';
 import '../../tasks/domain/task.dart';
 import '../../tasks/presentation/tasks_screen.dart' show taskErrorMessage;
@@ -21,9 +23,12 @@ import '../../workspace/application/active_workspace_kind.dart';
 import '../../workspace/domain/workspace_kind.dart';
 import '../../workspace/presentation/widgets/workspace_ui.dart';
 import '../application/approvals_controller.dart';
+import 'widgets/approve_sheet.dart';
 
 part 'widgets/review_card.dart';
 part 'widgets/review_actions.dart';
+part 'widgets/review_deck.dart';
+part 'widgets/project_work.dart';
 part 'widgets/review_stats.dart';
 
 class ApprovalsScreen extends ConsumerStatefulWidget {
@@ -34,7 +39,9 @@ class ApprovalsScreen extends ConsumerStatefulWidget {
 
 class _ApprovalsScreenState extends ConsumerState<ApprovalsScreen> {
   bool newest = false, dragging = false, outgoing = false;
-  int person = 0, project = 0;
+
+  /// Filters by name (null for all), so a decision can't shift them.
+  String? person, project;
   double dx = 0;
   void _update(VoidCallback action) => setState(action);
 
@@ -63,6 +70,7 @@ class _ApprovalsScreenState extends ConsumerState<ApprovalsScreen> {
       if (!ref.read(approvalsProvider).isLoading) {
         ref.invalidate(approvalsProvider);
       }
+      ref.invalidate(projectReviewsProvider);
     },
     child: Builder(
       builder: (context) {
@@ -129,22 +137,38 @@ class _ApprovalsScreenState extends ConsumerState<ApprovalsScreen> {
         ],
       );
     }
-    // Filter choices come from who and what is waiting.
+    // Deliverables waiting for review sit above the tasks; Family has none.
+    final work = family
+        ? const <ProjectReview>[]
+        : ref.watch(projectReviewsProvider).value ?? const <ProjectReview>[];
+    // Who and what is waiting, plus the current choice once theirs is gone.
     final people = [
       context.tr('approvals.everyone'),
-      ...{for (final t in review.tasks) t.assignee?.name ?? ''},
+      ...{
+        for (final t in review.tasks) t.assignee?.name ?? '',
+        for (final r in work) r.from,
+        ?person,
+      },
     ];
     final projects = [
       context.tr('common.all_projects'),
-      if (!family) ...{for (final t in review.tasks) taskPlaceText(context, t)},
+      if (!family) ...{
+        for (final t in review.tasks) taskPlaceText(context, t),
+        for (final r in work) r.project,
+        ?project,
+      },
     ];
-    person = person.clamp(0, people.length - 1);
-    project = project.clamp(0, projects.length - 1);
+    final shownWork = [
+      for (final r in work)
+        if ((person == null || r.from == person) &&
+            (project == null || r.project == project))
+          r,
+    ];
     var queue = review.tasks
         .where(
           (t) =>
-              (person == 0 || t.assignee?.name == people[person]) &&
-              (project == 0 || taskPlaceText(context, t) == projects[project]),
+              (person == null || t.assignee?.name == person) &&
+              (project == null || taskPlaceText(context, t) == project),
         )
         .toList();
     if (newest) queue = queue.reversed.toList();
@@ -187,32 +211,42 @@ class _ApprovalsScreenState extends ConsumerState<ApprovalsScreen> {
                 },
               ),
               _ReviewChip(
-                people[person],
-                selected: person > 0,
+                person ?? people.first,
+                selected: person != null,
                 trailingIcon: TmsIcons.chevronDown,
                 onTap: () => _pick(
                   context.tr('approvals.person_title'),
                   people,
-                  person,
-                  (i) => person = i,
+                  person == null ? 0 : people.indexOf(person!),
+                  (i) => person = i == 0 ? null : people[i],
                 ),
               ),
               if (!family)
                 _ReviewChip(
-                  projects[project],
-                  selected: project > 0,
+                  project ?? projects.first,
+                  selected: project != null,
                   trailingIcon: TmsIcons.chevronDown,
                   onTap: () => _pick(
                     context.tr('approvals.project_title'),
                     projects,
-                    project,
-                    (i) => project = i,
+                    project == null ? 0 : projects.indexOf(project!),
+                    (i) => project = i == 0 ? null : projects[i],
                   ),
                 ),
             ],
           ),
         ),
-        if (task == null) ...[
+        if (shownWork.isNotEmpty)
+          _ProjectWork(
+            shownWork,
+            onOpen: (r) {
+              ref
+                  .read(openedProjectProvider.notifier)
+                  .open(r.projectId, r.project, section: ProjectSection.work);
+              TmsRoute.project.open(context);
+            },
+          ),
+        if (task == null && shownWork.isEmpty) ...[
           DesignEmpty(
             review.tasks.isEmpty
                 ? context.tr('approvals.all_caught_up')
@@ -231,114 +265,8 @@ class _ApprovalsScreenState extends ConsumerState<ApprovalsScreen> {
           //   context.tr('approvals.back_to_home'),
           //   onPressed: () => TmsRoute.home.open(context),
           // ),
-        ] else ...[
-          Center(
-            child: DesignLabel(
-              context.tr('approvals.swipe_right_to_approve_left_to_return'),
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.only(bottom: 8),
-            child: LayoutBuilder(
-              builder: (context, bounds) => Stack(
-                clipBehavior: Clip.none,
-                children: [
-                  if (queue.length > 1)
-                    Positioned(
-                      left: 12,
-                      right: 12,
-                      bottom: -8,
-                      height: 60,
-                      child: DesignCard(
-                        color: context.raised,
-                        child: const SizedBox.shrink(),
-                      ),
-                    ),
-                  GestureDetector(
-                    behavior: HitTestBehavior.opaque,
-                    onHorizontalDragStart: outgoing
-                        ? null
-                        : (_) => setState(() => dragging = true),
-                    onHorizontalDragUpdate: outgoing
-                        ? null
-                        : (d) => setState(() => dx += d.delta.dx),
-                    onHorizontalDragCancel: () {
-                      if (!outgoing) {
-                        setState(() {
-                          dragging = false;
-                          dx = 0;
-                        });
-                      }
-                    },
-                    onHorizontalDragEnd: outgoing
-                        ? null
-                        : (_) {
-                            if (dx > 102) {
-                              _decide(task, true);
-                            } else if (dx < -102) {
-                              _decide(task, false);
-                            } else {
-                              setState(() {
-                                dragging = false;
-                                dx = 0;
-                              });
-                            }
-                          },
-                    child: AnimatedSlide(
-                      offset: Offset(dx / math.max(bounds.maxWidth, 1), 0),
-                      duration: dragging
-                          ? Duration.zero
-                          : DesignMotion.duration(context, DesignMotion.object),
-                      curve: DesignMotion.curve,
-                      child: AnimatedRotation(
-                        turns: (dx / 2700).clamp(-.095, .095),
-                        duration: dragging
-                            ? Duration.zero
-                            : DesignMotion.duration(
-                                context,
-                                DesignMotion.object,
-                              ),
-                        curve: DesignMotion.curve,
-                        child: DesignEntrance(
-                          key: ValueKey(task.id),
-                          child: _ReviewCard(
-                            task: task,
-                            showPlace: !family,
-                            dx: dx,
-                            onOpen: () {
-                              ref.read(openedTaskProvider.notifier).open(task);
-                              TmsRoute.task.open(context);
-                            },
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-          Row(
-            spacing: 10,
-            children: [
-              Expanded(
-                child: DesignButton(
-                  context.tr('common.return'),
-                  icon: TmsIcons.undo,
-                  color: const Color(0xfff59562),
-                  onPressed: outgoing ? null : () => _decide(task, false),
-                ),
-              ),
-              Expanded(
-                child: DesignButton(
-                  context.tr('common.approve'),
-                  icon: TmsIcons.check,
-                  color: DesignColor.green,
-                  onPressed: outgoing ? null : () => _decide(task, true),
-                ),
-              ),
-            ],
-          ),
+        ] else if (task != null) ...[
+          ..._deck(context, task, queue.length, family),
         ],
       ],
     );

@@ -4,6 +4,7 @@ import 'package:easy_localization/easy_localization.dart';
 import '../../../shared/widgets/tms_chip.dart';
 import '../../../shared/widgets/tms_form_section.dart';
 import '../../../shared/widgets/tms_text_field.dart';
+import '../../../shared/widgets/tms_unsaved_guard.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -161,23 +162,30 @@ class _StandardTaskFormState extends ConsumerState<_StandardTaskForm> {
   @override
   Widget build(BuildContext context) {
     final created = this.created;
-    return Stack(
-      children: [
-        _form(context, widget.options),
-        if (created != null)
-          Positioned.fill(
-            child: _TaskConfirmation(
-              id: created.reference,
-              person: created.assignee?.name ?? '',
-              due: taskDueText(context, created.due),
-              onAgain: () => setState(() {
-                title.clear();
-                description.clear();
-                this.created = null;
-              }),
+    final typed =
+        title.text.trim().isNotEmpty || description.text.trim().isNotEmpty;
+    return UnsavedChangesGuard(
+      dirty: typed && created == null && !busy,
+      titleKey: 'tasks.discard_title',
+      messageKey: 'tasks.discard_body',
+      child: Stack(
+        children: [
+          _form(context, widget.options),
+          if (created != null)
+            Positioned.fill(
+              child: _TaskConfirmation(
+                id: created.reference,
+                person: created.assignee?.name ?? '',
+                due: taskDueText(context, created.due),
+                onAgain: () => setState(() {
+                  title.clear();
+                  description.clear();
+                  this.created = null;
+                }),
+              ),
             ),
-          ),
-      ],
+        ],
+      ),
     );
   }
 
@@ -237,6 +245,7 @@ class _StandardTaskFormState extends ConsumerState<_StandardTaskForm> {
             ),
             TextField(
               controller: description,
+              onChanged: (_) => setState(() {}),
               maxLines: 2,
               decoration: InputDecoration(
                 border: InputBorder.none,

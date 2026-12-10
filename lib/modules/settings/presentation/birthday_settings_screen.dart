@@ -12,9 +12,9 @@ import '../../../shared/widgets/tms_chip.dart';
 import '../../../shared/widgets/tms_confirm_dialog.dart';
 import '../../../shared/widgets/tms_dropdown_field.dart';
 import '../../../shared/widgets/tms_form_section.dart';
+import '../../../shared/widgets/tms_unsaved_guard.dart';
 import '../../authentication/domain/account.dart';
 import '../application/birthday_settings_controller.dart';
-import 'widgets/settings_ui.dart';
 
 /// Settings › Birthday: my date of birth and who's told on the day.
 class BirthdaySettingsScreen extends ConsumerWidget {

@@ -123,6 +123,7 @@ class _ActivityPanel extends ConsumerWidget {
               namedArgs: {'name': a.actor?.firstName ?? ''},
             ),
             _when(context, a.at),
+            note: a.note.trim(),
             previous: index > 0,
             next: index < rows.length - 1,
           ),
@@ -138,8 +139,11 @@ class _ActivityRow extends StatelessWidget {
     this.time, {
     required this.previous,
     required this.next,
+    this.note = '',
   });
-  final String name, title, time;
+
+  /// What was said with it, such as why the work was sent back.
+  final String name, title, time, note;
   final bool previous, next;
   @override
   Widget build(BuildContext context) => Stack(
@@ -183,6 +187,17 @@ class _ActivityRow extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(title, style: const TextStyle(fontSize: 13)),
+                  if (note.isNotEmpty) ...[
+                    const SizedBox(height: 4),
+                    Text(
+                      '“$note”',
+                      style: TextStyle(
+                        fontSize: 13,
+                        height: 1.35,
+                        color: context.muted,
+                      ),
+                    ),
+                  ],
                   const SizedBox(height: 3),
                   Text(
                     time,
@@ -196,4 +211,53 @@ class _ActivityRow extends StatelessWidget {
       ),
     ],
   );
+}
+
+/// Why a returned task came back, above its action, as on the web.
+class _ReturnNote extends ConsumerWidget {
+  const _ReturnNote(this.task);
+  final TaskItem task;
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final note = ref.watch(taskReturnNoteProvider(task)).value?.trim() ?? '';
+    if (note.isEmpty) return const SizedBox.shrink();
+    final name = task.approver?.firstName.trim() ?? '';
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(
+        color: DesignColor.red.withValues(alpha: .12),
+        border: Border.all(color: DesignColor.red.withValues(alpha: .35)),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: 10,
+        children: [
+          const Icon(TmsIcons.undo, size: 16, color: DesignColor.red),
+          Expanded(
+            child: Text.rich(
+              TextSpan(
+                children: [
+                  TextSpan(
+                    text: context.tr(
+                      name.isEmpty
+                          ? 'tasks.returned_by_approver'
+                          : 'tasks.returned_by',
+                      namedArgs: {'name': name},
+                    ),
+                    style: const TextStyle(
+                      color: DesignColor.red,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  TextSpan(text: ' $note'),
+                ],
+              ),
+              style: const TextStyle(fontSize: 13, height: 1.45),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }

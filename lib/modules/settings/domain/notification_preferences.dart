@@ -1,5 +1,6 @@
-/// Where one kind of update reaches me.
-typedef NoticeChannels = ({bool inApp, bool email});
+/// Where one kind of update reaches me. WhatsApp also needs a linked
+/// number with its alerts on.
+typedef NoticeChannels = ({bool inApp, bool email, bool whatsapp});
 
 /// The events on Settings › Notifications, grouped as they are shown. Keys
 /// are the server's preference events and stay as data.
@@ -11,19 +12,19 @@ const notificationEventGroups = {
 
 /// The server's defaults, used for the preview and for missing rows.
 const _defaults = <String, NoticeChannels>{
-  'assigned': (inApp: true, email: true),
-  'submitted': (inApp: true, email: true),
-  'returned': (inApp: true, email: true),
-  'approved': (inApp: true, email: false),
-  'date': (inApp: true, email: true),
-  'mention': (inApp: true, email: false),
-  'access': (inApp: true, email: false),
-  'invite': (inApp: true, email: true),
-  'routine': (inApp: true, email: false),
-  'chat': (inApp: true, email: false),
-  'reminder': (inApp: true, email: true),
-  'birthday': (inApp: true, email: false),
-  'digest': (inApp: false, email: true),
+  'assigned': (inApp: true, email: true, whatsapp: false),
+  'submitted': (inApp: true, email: true, whatsapp: false),
+  'returned': (inApp: true, email: true, whatsapp: false),
+  'approved': (inApp: true, email: false, whatsapp: false),
+  'date': (inApp: true, email: true, whatsapp: false),
+  'mention': (inApp: true, email: false, whatsapp: false),
+  'access': (inApp: true, email: false, whatsapp: false),
+  'invite': (inApp: true, email: true, whatsapp: false),
+  'routine': (inApp: true, email: false, whatsapp: false),
+  'chat': (inApp: true, email: false, whatsapp: false),
+  'reminder': (inApp: true, email: true, whatsapp: false),
+  'birthday': (inApp: true, email: false, whatsapp: false),
+  'digest': (inApp: false, email: true, whatsapp: false),
 };
 
 /// My notification matrix for the active workspace and the daily digest.
@@ -41,6 +42,7 @@ class NotificationPreferences {
             e['event'] as String: (
               inApp: e['in_app'] as bool,
               email: e['email'] as bool,
+              whatsapp: e['whatsapp'] as bool? ?? false,
             ),
         },
         digestEnabled: json['digest_enabled'] as bool? ?? true,
@@ -54,7 +56,9 @@ class NotificationPreferences {
   final String digestTime;
 
   NoticeChannels of(String event) =>
-      events[event] ?? _defaults[event] ?? (inApp: true, email: false);
+      events[event] ??
+      _defaults[event] ??
+      (inApp: true, email: false, whatsapp: false);
 
   NotificationPreferences copyWith({
     Map<String, NoticeChannels>? events,
@@ -69,7 +73,12 @@ class NotificationPreferences {
   Map<String, dynamic> toJson() => {
     'events': [
       for (final MapEntry(:key, :value) in events.entries)
-        {'event': key, 'in_app': value.inApp, 'email': value.email},
+        {
+          'event': key,
+          'in_app': value.inApp,
+          'email': value.email,
+          'whatsapp': value.whatsapp,
+        },
     ],
     'digest_enabled': digestEnabled,
     'digest_time': digestTime,

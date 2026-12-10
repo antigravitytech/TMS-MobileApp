@@ -7,6 +7,7 @@ import '../../../shared/design/design_tokens.dart';
 import '../../../shared/design/design_widgets.dart';
 import '../../../shared/design/tms_icons.dart';
 import '../../authentication/domain/account.dart';
+import '../../whatsapp/application/whatsapp_controller.dart';
 import '../application/notification_preferences_controller.dart';
 import '../domain/notification_preferences.dart';
 import 'widgets/settings_ui.dart';
@@ -78,6 +79,8 @@ class NotificationSettingsScreen extends ConsumerWidget {
     final async = ref.watch(notificationPreferencesProvider);
     final notifier = ref.read(notificationPreferencesProvider.notifier);
     final prefs = async.value;
+    // The WhatsApp column only means something once a number is linked.
+    final whatsApp = ref.watch(whatsAppLinkProvider).value != null;
     return DesignPage(
       title: context.tr('common.notifications'),
       subtitle: context.tr('settings.notices.subtitle'),
@@ -110,7 +113,7 @@ class NotificationSettingsScreen extends ConsumerWidget {
                 ),
                 SettingsGroup(
                   children: [
-                    const _ChannelHeader(),
+                    _ChannelHeader(whatsApp: whatsApp),
                     for (final event in events)
                       _EventRow(
                         label: context.tr('settings.notices.events.$event'),
@@ -123,6 +126,12 @@ class NotificationSettingsScreen extends ConsumerWidget {
                           context,
                           () => notifier.setChannel(event, email: on),
                         ),
+                        onWhatsApp: whatsApp
+                            ? (on) => _save(
+                                context,
+                                () => notifier.setChannel(event, whatsapp: on),
+                              )
+                            : null,
                       ),
                   ],
                 ),
@@ -173,7 +182,8 @@ class NotificationSettingsScreen extends ConsumerWidget {
 
 /// The column labels above each group's switches.
 class _ChannelHeader extends StatelessWidget {
-  const _ChannelHeader();
+  const _ChannelHeader({required this.whatsApp});
+  final bool whatsApp;
   @override
   Widget build(BuildContext context) {
     final style = TextStyle(
@@ -204,6 +214,15 @@ class _ChannelHeader extends StatelessWidget {
                 style: style,
               ),
             ),
+            if (whatsApp)
+              SizedBox(
+                width: 52,
+                child: Text(
+                  context.tr('settings.notices.whatsapp'),
+                  textAlign: TextAlign.center,
+                  style: style,
+                ),
+              ),
           ],
         ),
       ),
@@ -217,10 +236,14 @@ class _EventRow extends StatelessWidget {
     required this.channels,
     required this.onInApp,
     required this.onEmail,
+    this.onWhatsApp,
   });
   final String label;
   final NoticeChannels channels;
   final ValueChanged<bool> onInApp, onEmail;
+
+  /// Null hides the WhatsApp switch: no number is linked.
+  final ValueChanged<bool>? onWhatsApp;
 
   String _a11y(BuildContext context, String channel) => context.tr(
     'settings.notices.channel',
@@ -250,6 +273,13 @@ class _EventRow extends StatelessWidget {
           value: channels.email,
           onChanged: onEmail,
         ),
+        if (onWhatsApp case final onWhatsApp?)
+          SettingsToggle(
+            compact: true,
+            label: _a11y(context, 'settings.notices.whatsapp'),
+            value: channels.whatsapp,
+            onChanged: onWhatsApp,
+          ),
       ],
     ),
   );

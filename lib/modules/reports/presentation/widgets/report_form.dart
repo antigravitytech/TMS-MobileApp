@@ -1,7 +1,8 @@
 part of '../reports_screen.dart';
 
-/// Today's report, laid out as in the design: what got done, what's next,
-/// a project link (when offered) and "I'm blocked".
+/// Today's report with one input per routine question, blockers included,
+/// as in Home's report form. Live reports that can be logged use that form
+/// itself; this one serves previews and reports that can't be sent.
 class _ReportForm extends ConsumerStatefulWidget {
   const _ReportForm({super.key, required this.report});
   final DailyReport report;
@@ -11,18 +12,12 @@ class _ReportForm extends ConsumerStatefulWidget {
 
 class _ReportFormState extends ConsumerState<_ReportForm> {
   late final answers = <String, String>{...widget.report.draft};
-  int project = 0;
-  bool blocked = false, sending = false;
+  bool sending = false;
 
   DailyReport get report => widget.report;
-  ReportField? get _blockers =>
-      report.fields.where((f) => f.role == ReportRole.blockers).firstOrNull;
 
   bool get _ready => report.fields.every(
-    (f) =>
-        !f.required ||
-        (f.role == ReportRole.blockers && !blocked) ||
-        (answers[f.id]?.trim().isNotEmpty ?? false),
+    (f) => !f.required || (answers[f.id]?.trim().isNotEmpty ?? false),
   );
 
   String? get _submissionMessage {
@@ -57,12 +52,11 @@ class _ReportFormState extends ConsumerState<_ReportForm> {
     final values = <String, Object>{
       for (final f in report.fields)
         if (answers[f.id]?.trim() case final v? when v.isNotEmpty)
-          if (f.role != ReportRole.blockers || blocked)
-            f.id: switch (f.type) {
-              'number' => num.tryParse(v) ?? v,
-              'rating' => int.tryParse(v) ?? v,
-              _ => v,
-            },
+          f.id: switch (f.type) {
+            'number' => num.tryParse(v) ?? v,
+            'rating' => int.tryParse(v) ?? v,
+            _ => v,
+          },
     };
     try {
       await ref.read(dailyReportProvider.notifier).send(values);
@@ -97,7 +91,6 @@ class _ReportFormState extends ConsumerState<_ReportForm> {
 
   @override
   Widget build(BuildContext context) {
-    final blockers = _blockers;
     final reviewer = report.reviewer;
     final dueTime = _formattedDueTime(context);
     final submissionMessage = _submissionMessage;
@@ -179,112 +172,15 @@ class _ReportFormState extends ConsumerState<_ReportForm> {
           ],
         ),
         for (final f in report.fields)
-          if (f.role != ReportRole.blockers)
-            group(
-              f.label,
-              _field(
-                f,
-                hint: f.role == ReportRole.plan
-                    ? context.tr('reports.tomorrows_focus')
-                    : null,
-              ),
-            ),
-        if (report.projects.isNotEmpty)
           group(
-            context.tr('reports.link_to_a_project'),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                for (final (i, name) in [
-                  context.tr('common.standalone'),
-                  ...report.projects,
-                ].indexed)
-                  TmsChip(
-                    label: name,
-                    selected: project == i,
-                    onTap: () => setState(() => project = i),
-                  ),
-              ],
+            f.label,
+            _field(
+              f,
+              hint: f.role == ReportRole.plan
+                  ? context.tr('reports.tomorrows_focus')
+                  : null,
             ),
           ),
-        if (blockers != null) ...[
-          DesignCard(
-            child: Row(
-              children: [
-                Container(
-                  width: 44,
-                  height: 44,
-                  decoration: BoxDecoration(
-                    color: DesignColor.red.withValues(alpha: .13),
-                    borderRadius: BorderRadius.circular(13),
-                    border: Border.all(
-                      color: DesignColor.red.withValues(alpha: .3),
-                    ),
-                  ),
-                  child: const Icon(
-                    TmsIcons.warning,
-                    color: DesignColor.red,
-                    size: 22,
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        context.tr('reports.im_blocked'),
-                        style: const TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      if (reviewer.isNotEmpty)
-                        Text(
-                          context.tr(
-                            'reports.flags_it_to',
-                            namedArgs: {'name': reviewer.split(' ').first},
-                          ),
-                          style: TextStyle(color: context.muted, fontSize: 11),
-                        ),
-                    ],
-                  ),
-                ),
-                GestureDetector(
-                  onTap: () => setState(() => blocked = !blocked),
-                  child: AnimatedContainer(
-                    duration: DesignMotion.fast,
-                    width: 52,
-                    height: 32,
-                    padding: const EdgeInsets.all(3),
-                    decoration: BoxDecoration(
-                      color: blocked
-                          ? DesignColor.purple
-                          : context.foreground.withValues(alpha: .16),
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    child: AnimatedAlign(
-                      duration: DesignMotion.fast,
-                      alignment: blocked
-                          ? Alignment.centerRight
-                          : Alignment.centerLeft,
-                      child: Container(
-                        width: 26,
-                        height: 26,
-                        decoration: BoxDecoration(
-                          color: context.foreground,
-                          shape: BoxShape.circle,
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          if (blocked) group(blockers.label, _field(blockers)),
-        ],
         if (submissionMessage != null)
           Semantics(
             liveRegion: true,

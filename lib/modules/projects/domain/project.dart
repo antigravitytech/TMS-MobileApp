@@ -1,7 +1,10 @@
 enum ProjectHealth {
   offTrack('off_track'),
   atRisk('at_risk'),
-  onTrack('on_track');
+  onTrack('on_track'),
+
+  /// Closed: the work is finished, so it is neither on nor off track.
+  closed('closed');
 
   const ProjectHealth(this.code);
   final String code;
@@ -41,14 +44,18 @@ class ProjectItem {
     this.progress = 0,
     this.accepted = 0,
     this.milestone,
+    this.draft = false,
   });
   final String id, name, owner;
   final ProjectHealth health;
 
+  /// Still being set up; the web marks it Draft.
+  final bool draft;
+
   /// The plan's mode (`Simple`, `Intermediate`, `Advanced`) when known.
   final String? mode;
 
-  /// Percent of tasks done, and of finished tasks accepted first time.
+  /// Percent of tasks done, and of deliverables accepted.
   final int progress, accepted;
   final ProjectMilestone? milestone;
 }

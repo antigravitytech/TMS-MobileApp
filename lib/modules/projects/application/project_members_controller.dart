@@ -45,6 +45,29 @@ class ProjectMembersController extends AsyncNotifier<ProjectTeam> {
     return member;
   }
 
+  /// Gives [member] project role [role]. The list updates at once and comes
+  /// back on failure. The plan reloads, since roles decide who may review.
+  Future<void> setRole(ProjectMember member, String role) async {
+    final before = state.value;
+    if (before == null || !member.roleChangeable) return;
+    ProjectTeam replaced(ProjectMember next) => ProjectTeam(
+      members: [for (final m in before.members) m.id == member.id ? next : m],
+      candidates: before.candidates,
+    );
+    state = AsyncData(replaced(member.withRole(role)));
+    try {
+      final saved = await guardSession(
+        ref,
+        () => _repository.setRole(projectId, member, role),
+      );
+      if (ref.mounted) state = AsyncData(replaced(saved));
+      ref.invalidate(projectDetailProvider(projectId));
+    } catch (_) {
+      if (ref.mounted) state = AsyncData(before);
+      rethrow;
+    }
+  }
+
   /// Removes [member]; the list updates at once and comes back on failure.
   Future<void> remove(ProjectMember member) async {
     final before = state.value;

@@ -585,7 +585,6 @@
   "reports": {
     "compared_with_previous": "{period} · compare am with last time",
     "completed_vs_returned": "Wetin finish vs wetin return",
-    "im_blocked": "Something block me",
     "lost": "E lost",
     "needs_attention": "E need attention",
     "nudge": "Remind am",
@@ -616,7 +615,6 @@
     "reviewer_has_it": "E dey with {name}.",
     "for_name": "for {name}",
     "due_at": "E due {time}",
-    "flags_it_to": "E go tell {name} sharp sharp",
     "sent_of": "{n} out of {total} don send",
     "report_in": "Send report",
     "time_saved_against_original_targets": "Time wey we save compare to first target",

@@ -60,6 +60,7 @@ import '../modules/visitors/presentation/self_checkin_screen.dart';
 import '../modules/visitors/presentation/visitor_setup_screen.dart';
 import '../modules/visitors/presentation/visitors_screen.dart';
 import '../modules/workspace/presentation/more_screen.dart';
+import '../modules/whatsapp/presentation/whatsapp_settings_screen.dart';
 import '../modules/family/presentation/family_task_screen.dart';
 import '../modules/family/presentation/household_screen.dart';
 import '../modules/family/presentation/kid_home_screen.dart';
@@ -157,6 +158,7 @@ class AppRouter extends RootStackRouter {
                   TmsRoute.securitySettings.name,
                   TmsRoute.birthdaySettings.name,
                   TmsRoute.notificationSettings.name,
+                  TmsRoute.whatsappSettings.name,
                   TmsRoute.alertSettings.name,
                   TmsRoute.blockedPeople.name,
                   TmsRoute.deleteAccount.name,
@@ -230,6 +232,7 @@ class AppRouter extends RootStackRouter {
     TmsRoute.securitySettings: SecuritySettingsScreen(),
     TmsRoute.birthdaySettings: BirthdaySettingsScreen(),
     TmsRoute.notificationSettings: NotificationSettingsScreen(),
+    TmsRoute.whatsappSettings: WhatsAppSettingsScreen(),
     TmsRoute.alertSettings: AlertSettingsScreen(),
     TmsRoute.blockedPeople: BlockedPeopleScreen(),
     TmsRoute.deleteAccount: DeleteAccountScreen(),

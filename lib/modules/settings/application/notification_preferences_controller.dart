@@ -23,11 +23,20 @@ class NotificationPreferencesNotifier
     () => ref.watch(settingsRepositoryProvider).preferences(),
   );
 
-  Future<void> setChannel(String event, {bool? inApp, bool? email}) {
+  Future<void> setChannel(
+    String event, {
+    bool? inApp,
+    bool? email,
+    bool? whatsapp,
+  }) {
     final before = state.value;
     if (before == null) return Future.value();
     final current = before.of(event);
-    final next = (inApp: inApp ?? current.inApp, email: email ?? current.email);
+    final next = (
+      inApp: inApp ?? current.inApp,
+      email: email ?? current.email,
+      whatsapp: whatsapp ?? current.whatsapp,
+    );
     return _apply(
       before.copyWith(events: {...before.events, event: next}),
       () => _repository.savePreferences(events: {event: next}),
@@ -40,7 +49,8 @@ class NotificationPreferencesNotifier
     final before = state.value;
     if (before == null) return Future.value();
     final on = enabled ?? before.digestEnabled;
-    final row = (inApp: before.of('digest').inApp, email: on);
+    final digest = before.of('digest');
+    final row = (inApp: digest.inApp, email: on, whatsapp: digest.whatsapp);
     return _apply(
       before.copyWith(
         digestEnabled: on,

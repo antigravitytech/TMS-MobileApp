@@ -1048,9 +1048,7 @@
   "reports": {
     "compared_with_previous": "{period} · ma e jiri ya tụnyere oge gara aga",
     "completed_vs_returned": "Emechara ma eweghachiri",
-    "im_blocked": "Egbochiri m",
     "last_month": "Ọnwa gara aga",
-    "link_to_a_project": "Jikọọ na ọrụ",
     "log_today": "Dee nke taa",
     "lost": "Furu efu",
     "my_team": "Otu m",
@@ -1086,7 +1084,7 @@
     "metric_first_time_right": "Ziri ezi na mbụ",
     "metric_rework_rounds": "Nkezi okirikiri mmeghari",
     "metric_on_time_streak": "usoro n'oge",
-    "metric_daily_reports": "Akụkọ kwa ụbọchị",
+    "metric_recurring_compliance": "Nrube isi ọrụ oge niile",
     "metric_punctuality": "Ịbịa n'oge",
     "no_report_due": "Enweghị akụkọ ruru taa.",
     "no_team_reports": "Akụkọ sitere n'aka ndị ị na-elekọta na-apụta ebe a.",
@@ -1096,7 +1094,6 @@
     "on_time_before_time": "N'oge, tupu {time}",
     "for_name": "maka {name}",
     "due_at": "Ruru {time}",
-    "flags_it_to": "Ọ na-agwa {name} ozugbo",
     "today_named": "Taa · {name}",
     "sent_of": "{n} n'ime {total} zigara",
     "blocker_count": {

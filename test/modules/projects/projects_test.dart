@@ -72,11 +72,16 @@ void main() {
           );
     });
 
-    test('one list request fills every card', () async {
+    test('the project list fills every card when no plans load', () async {
       final sub = c.listen(projectsProvider, (_, _) {});
       addTearDown(sub.close);
       final p = (await c.read(projectsProvider.future)).single;
-      expect(transport.reads, ['/project/list-projects/ws/']);
+      // Plans load alongside the list; without them the cards keep the
+      // project's own figures.
+      expect(transport.reads, [
+        '/project/list-plans/ws/',
+        '/project/list-projects/ws/',
+      ]);
       expect(transport.query, {'page_size': 100});
       expect(
         (p.name, p.health, p.owner),

@@ -11,6 +11,7 @@ import '../../../../shared/widgets/tms_button.dart';
 import '../../../../shared/widgets/tms_chip.dart';
 import '../../../../shared/widgets/tms_form_section.dart';
 import '../../../../shared/widgets/tms_text_field.dart';
+import '../../../admin/application/admin_controller.dart';
 import '../../application/project_detail_controller.dart';
 import '../../domain/project_plan.dart';
 import '../project_detail_screen.dart';
@@ -24,12 +25,15 @@ Future<void> showDeliverableSheet(
 ) => designSheet<void>(
   context,
   title: '',
-  builder: (_) => _DeliverableSheet(projectId, deliverableId),
+  builder: (_) => _DeliverableSheet(projectId, deliverableId, opener: context),
 );
 
 class _DeliverableSheet extends ConsumerStatefulWidget {
-  const _DeliverableSheet(this.projectId, this.id);
+  const _DeliverableSheet(this.projectId, this.id, {required this.opener});
   final String projectId, id;
+
+  /// The page under the sheet, which shows the result once it closes.
+  final BuildContext opener;
   @override
   ConsumerState<_DeliverableSheet> createState() => _DeliverableSheetState();
 }
@@ -37,19 +41,40 @@ class _DeliverableSheet extends ConsumerStatefulWidget {
 class _DeliverableSheetState extends ConsumerState<_DeliverableSheet> {
   var _busy = false;
 
+  /// Why the last action failed. A toast would sit behind the sheet.
+  String? _error;
+
   ProjectDetailController get _plan =>
       ref.read(projectDetailProvider(widget.projectId).notifier);
 
-  Future<void> _run(Future<void> Function() action, String toast) async {
-    setState(() => _busy = true);
+  /// Runs [action]. With a [toast], the sheet closes on success and the
+  /// page shows it; a failure stays on the sheet.
+  Future<void> _run(Future<void> Function() action, [String? toast]) async {
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
     try {
       await action();
-      if (mounted) designToast(context, toast);
+      if (mounted && toast != null) _close(toast);
     } catch (error) {
-      if (mounted) projectError(context, error);
+      if (mounted) setState(() => _error = projectErrorText(context, error));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
+  }
+
+  void _close(String toast) {
+    Navigator.pop(context);
+    if (widget.opener.mounted) designToast(widget.opener, toast);
+  }
+
+  Future<void> _return(ProjectDetail p, Deliverable d) async {
+    final toast = context.tr(
+      'project.sheet.returned',
+      namedArgs: {'name': p.nameOf(d.owner)},
+    );
+    if (await _showReturn(context, p, d) && mounted) _close(toast);
   }
 
   Future<void> _addEvidence(Deliverable d) async {
@@ -60,7 +85,6 @@ class _DeliverableSheetState extends ConsumerState<_DeliverableSheet> {
     if (source == null || !mounted) return;
     final files = await MediaService.pickLocalAttachments(source);
     if (files.isEmpty || !mounted) return;
-    final toast = context.tr('project.sheet.evidence_added');
     await _run(() async {
       for (final f in files) {
         final latest = ref
@@ -70,7 +94,7 @@ class _DeliverableSheetState extends ConsumerState<_DeliverableSheet> {
             .firstWhere((x) => x.id == d.id);
         await _plan.addEvidence(latest, f.name);
       }
-    }, toast);
+    });
   }
 
   @override
@@ -85,7 +109,11 @@ class _DeliverableSheetState extends ConsumerState<_DeliverableSheet> {
     }
     final tasks = p.tasksOf(d).toList();
     final done = tasks.where((t) => t.state == PlanTaskState.done).length;
-    final review = d.state == DeliverableState.submitted && d.reviewer == p.me;
+    // The reviewer, or a manager standing in so work never gets stuck;
+    // nobody reviews their own work.
+    final manage = p.canManage || ref.watch(canManageWorkspaceProvider);
+    final waiting = d.state == DeliverableState.submitted;
+    final review = waiting && d.owner != p.me && (d.reviewer == p.me || manage);
     final submit = !p.closed && d.state.submittable && d.owner == p.me;
     final facts = [
       (TmsIcons.person, 'owner', p.nameOf(d.owner)),
@@ -185,6 +213,24 @@ class _DeliverableSheetState extends ConsumerState<_DeliverableSheet> {
             ],
           ),
         ),
+        if (_error case final error?)
+          DesignLabel(error, color: DesignColor.red),
+        if (review && d.reviewer != p.me)
+          DesignLabel(
+            context.tr(
+              'project.sheet.stand_in',
+              namedArgs: {'name': p.nameOf(d.reviewer)},
+            ),
+          ),
+        if (waiting && !review)
+          DesignLabel(
+            context.tr(
+              d.owner == p.me && manage
+                  ? 'project.sheet.self_review'
+                  : 'project.sheet.waiting',
+              namedArgs: {'name': p.nameOf(d.reviewer)},
+            ),
+          ),
         if (review)
           Row(
             spacing: 10,
@@ -209,7 +255,7 @@ class _DeliverableSheetState extends ConsumerState<_DeliverableSheet> {
                 child: DesignButton(
                   context.tr('project.sheet.return'),
                   secondary: true,
-                  onPressed: _busy ? null : () => _showReturn(context, p, d),
+                  onPressed: _busy ? null : () => _return(p, d),
                 ),
               ),
             ],

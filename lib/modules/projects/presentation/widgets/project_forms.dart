@@ -43,9 +43,12 @@ class _TextFormState extends State<_TextForm> {
     try {
       error = await widget.save([for (final c in _controllers) c.text]);
     } catch (e) {
+      // A toast would sit behind the sheet, so the error shows on the form.
       if (mounted) {
-        setState(() => _busy = false);
-        projectError(context, e);
+        setState(() {
+          _busy = false;
+          _error = projectErrorText(context, e);
+        });
       }
       return;
     }
@@ -83,13 +86,15 @@ class _TextFormState extends State<_TextForm> {
   );
 }
 
-Future<void> _showReturn(BuildContext context, ProjectDetail p, Deliverable d) {
+/// Asks what needs to change and returns [d]. True once it was returned.
+Future<bool> _showReturn(
+  BuildContext context,
+  ProjectDetail p,
+  Deliverable d,
+) async {
   final container = ProviderScope.containerOf(context, listen: false);
-  final toast = context.tr(
-    'project.sheet.returned',
-    namedArgs: {'name': p.nameOf(d.owner)},
-  );
-  return designSheet<void>(
+  var returned = false;
+  await designSheet<void>(
     context,
     title: context.tr(
       'project.sheet.return_title',
@@ -109,11 +114,12 @@ Future<void> _showReturn(BuildContext context, ProjectDetail p, Deliverable d) {
         await container
             .read(projectDetailProvider(p.id).notifier)
             .returnFor(d, v.first);
-        if (sheet.mounted) designToast(sheet, toast);
+        returned = true;
         return null;
       },
     ),
   );
+  return returned;
 }
 
 Future<void> showAddDeliverableSheet(BuildContext context, ProjectDetail p) {

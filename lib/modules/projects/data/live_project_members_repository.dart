@@ -38,6 +38,9 @@ class LiveProjectMembersRepository implements ProjectMembersRepository {
           : id == alternate
           ? ProjectMemberRole.alternate
           : ProjectMemberRole.member,
+      projectRole: id == pm || id == alternate
+          ? 'project_manager'
+          : m['role'] as String? ?? 'member',
       assigned: (m['assigned_tasks'] as num?)?.toInt() ?? 0,
       completed: (m['completed_tasks'] as num?)?.toInt() ?? 0,
       onTime: (m['on_time_rate'] as num?)?.toDouble() ?? 0,
@@ -122,6 +125,27 @@ class LiveProjectMembersRepository implements ProjectMembersRepository {
         '/project/remove-member/${Uri.encodeComponent(projectId)}/'
         '${Uri.encodeComponent(member.id)}/',
       ),
+    );
+  }
+
+  @override
+  Future<ProjectMember> setRole(
+    String projectId,
+    ProjectMember member,
+    String role,
+  ) async {
+    final body = accountPayload(
+      await _network.put<Object>(
+        '/project/update-member/${Uri.encodeComponent(projectId)}/'
+        '${Uri.encodeComponent(member.id)}/',
+        data: {'role': role},
+      ),
+    );
+    // The server answers with the membership; keep what it doesn't say.
+    return _parse(
+      () => body is _Json && body['user'] is _Json
+          ? member.withRole(body['role'] as String? ?? role)
+          : member.withRole(role),
     );
   }
 

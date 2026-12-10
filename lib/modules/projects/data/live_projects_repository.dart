@@ -16,17 +16,50 @@ class LiveProjectsRepository implements ProjectsRepository {
     return Uri.encodeComponent(id);
   }
 
+  /// Projects with their plans, so each card shows the same accepted
+  /// delivery, tasks done, next milestone and health as the project page.
+  /// Without its plan a card falls back to the project's own figures.
   @override
   Future<List<ProjectItem>> list() async {
+    final ws = _ws;
+    // Cards still show when the plans can't be read.
+    final pending = _network
+        .get<List<dynamic>>('/project/list-plans/$ws/')
+        .then<List<dynamic>?>(accountPayload)
+        .catchError((Object _) => null);
     final page = accountPayload(
       await _network.get<_Json>(
-        '/project/list-projects/$_ws/',
+        '/project/list-projects/$ws/',
         queryParameters: {'page_size': 100},
       ),
     );
+    final plans = await pending;
+    final byProject = <String, _Json>{
+      for (final plan in (plans ?? const []).whereType<_Json>())
+        if (plan['project_id'] case final String id) id: plan,
+    };
     return _parse(
-      () => [for (final p in (page['items'] as List).cast<_Json>()) _item(p)],
+      () => [
+        for (final p in (page['items'] as List).cast<_Json>())
+          _withPlan(p, byProject[p['id']]),
+      ],
     );
+  }
+
+  static ProjectItem _withPlan(_Json project, _Json? plan) {
+    final item = _item(project);
+    if (plan == null) return item;
+    try {
+      final detail = LiveProjectDetailRepository.detailFromJson(
+        project,
+        plan,
+        me: '',
+      );
+      return withPlan(item, detail, draft: plan['draft'] == true);
+    } on Object {
+      // A plan this app can't read leaves the server's figures.
+      return item;
+    }
   }
 
   @override

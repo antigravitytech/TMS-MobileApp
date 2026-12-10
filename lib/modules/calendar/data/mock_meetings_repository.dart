@@ -54,14 +54,9 @@ class MockMeetingsRepository implements MeetingsRepository {
     );
     final me = people.me;
     return [
-      meeting(
-        'Kick-off call',
-        day(-2, 9, 30),
-        30,
-        me,
-        {at(0): MeetingResponse.accepted},
-        link: 'https://meet.google.com/abc-defg-hij',
-      ),
+      meeting('Kick-off call', day(-2, 9, 30), 30, me, {
+        at(0): MeetingResponse.accepted,
+      }, link: 'https://meet.google.com/abc-defg-hij'),
       meeting('Weekly check-in', day(1, 10), 30, me, {
         at(1): MeetingResponse.accepted,
       }, location: 'Board room'),

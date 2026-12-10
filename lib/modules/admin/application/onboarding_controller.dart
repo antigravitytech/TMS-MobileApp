@@ -75,8 +75,9 @@ Future<BulkResult> sendBulkInvites(Ref ref, List<MemberInvite> invites) async {
   return result;
 }
 
-/// Bulk invites and CSV uploads, as one-shot actions.
-final bulkInvitesProvider = Provider.autoDispose<BulkInvites>(BulkInvites.new);
+/// Bulk invites and CSV uploads, as one-shot actions. Kept alive: screens
+/// only read it, and an action keeps using its ref after the request.
+final bulkInvitesProvider = Provider<BulkInvites>(BulkInvites.new);
 
 class BulkInvites {
   BulkInvites(this._ref);

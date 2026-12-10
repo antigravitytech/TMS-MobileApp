@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:dio/dio.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sabi_pipu_tms/core/network/api_response.dart';
@@ -72,6 +73,43 @@ void main() {
 
     await assertion;
     expect(await tokens.getAccessToken(), 'new-fixture-token');
+  });
+
+  test('signing out and back in starts a clean session', () async {
+    network.login.complete(_session('first-fixture-token'));
+    await signIn();
+    await repository.signOut();
+    expect(await tokens.getAccessToken(), isNull);
+    expect(await tokens.getRefreshToken(), isNull);
+
+    network.login = Completer()..complete(_session('second-fixture-token'));
+    expect((await signIn()).id, 'fixture-user');
+    expect(await tokens.getAccessToken(), 'second-fixture-token');
+  });
+
+  test('a refused login is a wrong email or password, not expiry', () async {
+    await repository.signOut();
+    network.login.complete(
+      ApiResponse<_Json>.error(
+        'Invalid email or password.',
+        statusCode: 401,
+        failureType: NetworkFailureType.unauthorized,
+        response: Response(
+          requestOptions: RequestOptions(path: '/auth/login/'),
+          statusCode: 401,
+          data: {'detail': 'Invalid email or password.'},
+        ),
+      ),
+    );
+    await expectLater(
+      signIn(),
+      throwsA(
+        isA<AccountFailure>()
+            .having((e) => e.code, 'code', AccountFailure.invalidCredentials)
+            .having((e) => e.detail, 'detail', 'Invalid email or password.'),
+      ),
+    );
+    expect(await tokens.getAccessToken(), isNull);
   });
 
   test('a malformed login response leaves the existing token intact', () async {
@@ -177,7 +215,7 @@ _Json _workspace(String id, String kind) => {
 };
 
 class _Network implements NetworkCallsRepository {
-  final login = Completer<ApiResponse<_Json>>();
+  var login = Completer<ApiResponse<_Json>>();
   final restore = Completer<ApiResponse<_Json>>();
   final restoreStarted = Completer<void>();
   final pages = <_Json>[];

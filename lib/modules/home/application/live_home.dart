@@ -86,11 +86,12 @@ class LiveHomeActions extends Notifier<bool> {
 
   /// Review decisions and birthday cards go through the Tasks and Birthdays
   /// repositories, so they behave the same as on those screens.
-  Future<bool> approve(TaskItem task) => _shared(() async {
-    await ref.read(tasksRepositoryProvider).approve(task);
-    ref.invalidate(approvalsProvider);
-    ref.invalidate(tasksListProvider);
-  });
+  Future<bool> approve(TaskItem task, {String comment = ''}) =>
+      _shared(() async {
+        await ref.read(tasksRepositoryProvider).approve(task, comment: comment);
+        ref.invalidate(approvalsProvider);
+        ref.invalidate(tasksListProvider);
+      });
 
   Future<bool> returnTask(TaskItem task, String note) => _shared(() async {
     await ref.read(tasksRepositoryProvider).returnTask(task, note);

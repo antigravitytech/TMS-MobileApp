@@ -16,6 +16,7 @@ import 'package:sabi_pipu_tms/modules/workspace/application/local_workspaces.dar
 import 'package:sabi_pipu_tms/modules/workspace/application/workspace_preview.dart';
 import 'package:sabi_pipu_tms/modules/workspace/domain/workspace_kind.dart';
 import 'package:sabi_pipu_tms/router/router_config.dart';
+import 'package:sabi_pipu_tms/shared/widgets/tms_button.dart';
 import 'package:sabi_pipu_tms/router/tms_routes.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -61,11 +62,15 @@ void main() {
     final initial = container.read(workspacePreviewProvider).reviewQueue.first;
     await tester.drag(find.text(initial.title), const Offset(210, 0));
     await tester.pumpAndSettle();
+    // The swipe asks for an optional closing comment before approving.
+    expect(find.text('Closing comment (optional)'), findsOneWidget);
+    await tester.tap(find.widgetWithText(TmsButton, 'Approve'));
+    await tester.pumpAndSettle();
     expect(
       container.read(workspacePreviewProvider).approved,
       contains(initial.id),
     );
-    expect(find.text('Approved · ${initial.title}'), findsOneWidget);
+    expect(find.textContaining('Approved · +20 pts for'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

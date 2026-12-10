@@ -142,7 +142,7 @@ void main() {
     await notices.setDigest(enabled: false, time: '18:00');
     final again = preview();
     final prefs = await again.read(notificationPreferencesProvider.future);
-    expect(prefs.of('chat'), (inApp: true, email: true));
+    expect(prefs.of('chat'), (inApp: true, email: true, whatsapp: false));
     expect(prefs.digestEnabled, isFalse);
     expect(prefs.digestTime, '18:00');
   });

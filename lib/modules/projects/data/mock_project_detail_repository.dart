@@ -1,5 +1,6 @@
 import '../domain/project.dart';
 import '../domain/project_plan.dart';
+import '../domain/project_reviews.dart';
 import 'mock_project_controls.dart';
 import 'project_detail_repository.dart';
 import 'projects_repository.dart';
@@ -29,10 +30,24 @@ class MockProjectDetailRepository implements ProjectDetailRepository {
   }
 
   @override
+  Future<List<ProjectReview>> reviews() async => newestReviews([
+    for (final project in await _projects.list())
+      ...reviewsWaiting(await load(project.id), draft: project.draft),
+  ]);
+
+  @override
   Future<ProjectDetail> save(
     ProjectDetail previous,
     ProjectDetail next,
   ) async => _saved[next.id] = next.copyWith(version: previous.version + 1);
+
+  @override
+  Future<ProjectDetail> act(
+    ProjectDetail current,
+    Deliverable d,
+    DeliverableAction action, {
+    String text = '',
+  }) => save(current, action.apply(current, d, text, DateTime.now()));
 
   ProjectDetail _seed(ProjectItem project) {
     final base = _simple(project);

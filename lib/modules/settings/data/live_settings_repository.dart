@@ -41,7 +41,12 @@ class LiveSettingsRepository implements SettingsRepository {
         data: {
           'events': [
             for (final MapEntry(:key, :value) in events.entries)
-              {'event': key, 'in_app': value.inApp, 'email': value.email},
+              {
+                'event': key,
+                'in_app': value.inApp,
+                'email': value.email,
+                'whatsapp': value.whatsapp,
+              },
           ],
           'digest_enabled': ?digestEnabled,
           'digest_time': ?digestTime,
@@ -70,7 +75,11 @@ class LiveSettingsRepository implements SettingsRepository {
     await savePreferences(
       events: {
         for (final event in group)
-          event: (inApp: on, email: current.of(event).email),
+          event: (
+            inApp: on,
+            email: current.of(event).email,
+            whatsapp: current.of(event).whatsapp,
+          ),
       },
     );
   }

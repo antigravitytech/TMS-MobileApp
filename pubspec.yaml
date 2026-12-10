@@ -93,6 +93,7 @@ flutter:
     - assets/onboarding/portraits/
     - assets/fixtures/workspace_chats.json
     - assets/fonts/Inter-OFL.txt
+    - shorebird.yaml
   fonts:
     - family: Inter
       fonts:

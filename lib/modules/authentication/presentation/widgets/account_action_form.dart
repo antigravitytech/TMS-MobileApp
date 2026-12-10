@@ -11,17 +11,27 @@ import '../../domain/account.dart';
 
 export '../../application/account_actions.dart' show AccountAction;
 
-String accountErrorMessage(BuildContext context, AccountFailure error) =>
-    switch (error.code) {
-      'workspace_pending_approval' => context.tr(
-        'authentication.approval_pending',
-      ),
-      'workspace_rejected' => context.tr('authentication.approval_rejected'),
-      AccountFailure.emailRegistered => context.tr(
-        'authentication.email_registered',
-      ),
-      _ => error.type.localizedMessage(context),
-    };
+/// The message for a failed account request. The server's own `detail`,
+/// such as "Invalid email or password.", comes first; without one, the
+/// failure's code or status picks the app's wording.
+String accountErrorMessage(BuildContext context, AccountFailure error) {
+  if (error.detail?.trim() case final detail? when detail.isNotEmpty) {
+    return detail;
+  }
+  return switch (error.code) {
+    'workspace_pending_approval' => context.tr(
+      'authentication.approval_pending',
+    ),
+    'workspace_rejected' => context.tr('authentication.approval_rejected'),
+    AccountFailure.emailRegistered => context.tr(
+      'authentication.email_registered',
+    ),
+    AccountFailure.invalidCredentials => context.tr(
+      'authentication.invalid_credentials',
+    ),
+    _ => error.type.localizedMessage(context),
+  };
+}
 
 Future<bool?> showAccountAction(
   BuildContext context,

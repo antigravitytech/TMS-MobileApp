@@ -21,7 +21,11 @@ class _Repo implements TasksRepository {
   Future<List<TaskComment>> comments(TaskItem task) async => [...comments_];
 
   @override
-  Future<TaskComment> comment(TaskItem task, String body) async {
+  Future<TaskComment> comment(
+    TaskItem task,
+    String body, {
+    List<String> mentions = const [],
+  }) async {
     final c = TaskComment(
       const TaskPerson('me', 'Ada Obi'),
       body,

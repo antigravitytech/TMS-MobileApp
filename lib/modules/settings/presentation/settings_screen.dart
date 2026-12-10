@@ -13,6 +13,8 @@ import '../../../l10n/network_failure_localization.dart';
 import '../../authentication/application/account_session.dart';
 import '../../authentication/domain/account.dart';
 import '../../home/application/live_home.dart';
+import '../../whatsapp/application/whatsapp_controller.dart';
+import '../../whatsapp/domain/whatsapp_link.dart';
 import '../../workspace/application/workspace_preview.dart';
 import '../application/birthday_settings_controller.dart';
 import '../application/device_settings_controller.dart';
@@ -46,6 +48,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final notices = ref.watch(settingsNoticesProvider).value;
     final alerts = ref.watch(alertPreferencesProvider);
     final blocked = ref.watch(blockedPeopleProvider).length;
+    final whatsApp = ref.watch(whatsAppLinkProvider).value;
     final initials =
         [
               account?.firstName ?? state.firstName,
@@ -135,6 +138,24 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                             ),
                             onTap: () =>
                                 TmsRoute.birthdaySettings.open(context),
+                          ),
+                          SettingsRow(
+                            title: context.tr('whatsapp.title'),
+                            detail: switch (whatsApp) {
+                              final link? => context.tr(
+                                'whatsapp.row_linked',
+                                namedArgs: {
+                                  'phone': prettyWhatsAppPhone(link.phone),
+                                },
+                              ),
+                              null => context.tr('whatsapp.row_off'),
+                            },
+                            leading: const SettingsIcon(
+                              TmsIcons.chat,
+                              DesignColor.green,
+                            ),
+                            onTap: () =>
+                                TmsRoute.whatsappSettings.open(context),
                           ),
                         ],
                       ),

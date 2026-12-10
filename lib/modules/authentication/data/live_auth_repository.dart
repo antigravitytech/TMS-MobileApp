@@ -18,11 +18,24 @@ class LiveAuthRepository implements AuthRepository {
     String password,
     bool remember,
     Duration delay,
-  ) => _startSession('/auth/login/', {
-    'email': email,
-    'password': password,
-    'remember_me': remember,
-  });
+  ) async {
+    try {
+      return await _startSession('/auth/login/', {
+        'email': email,
+        'password': password,
+        'remember_me': remember,
+      });
+    } on AccountFailure catch (error) {
+      // Login sends no token, so its 401 means the email or password is
+      // wrong, not that a session expired.
+      if (error.type != NetworkFailureType.unauthorized) rethrow;
+      throw AccountFailure(
+        NetworkFailureType.unauthorized,
+        code: AccountFailure.invalidCredentials,
+        detail: error.detail,
+      );
+    }
+  }
 
   Future<Account> signup(Map<String, Object?> fields) =>
       _startSession('/auth/signup/', fields);
@@ -37,6 +50,7 @@ class LiveAuthRepository implements AuthRepository {
       data: fields,
       withToken: false,
     );
+    if (response.hasError) _logRefusal(path, response);
     _checkSessionRevision(revision);
     final body = accountPayload(response);
     final token = body['access_token'];
@@ -53,6 +67,23 @@ class LiveAuthRepository implements AuthRepository {
     await _accessStorage(() => _tokens.storeTokens(accessToken: token));
     _checkSessionRevision(commitRevision);
     return user;
+  }
+
+  /// Logs a refused sign-in or sign-up in debug builds: the endpoint and the
+  /// server's whole reply. The request body holds the password, so it never
+  /// appears, and a refusal carries no token.
+  static void _logRefusal(String path, ApiResponse<Object?> response) {
+    final reply = response.response;
+    final body = reply?.data;
+    final details = body is Map || body is List
+        ? const JsonEncoder.withIndent('  ').convert(body)
+        : '${body ?? response.error ?? ''}';
+    [
+      'POST ${reply?.requestOptions.uri ?? path} failed',
+      'status: ${response.statusCode ?? 'no response'}'
+          ' (${response.failureType?.name ?? 'unknown'})',
+      'body: $details',
+    ].join('\n').logInfo(name: 'AUTH');
   }
 
   @override

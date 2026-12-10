@@ -4,11 +4,13 @@ import '../../../shared/widgets/tms_chip.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/services/browser_service.dart';
 import '../../../core/services/media_service.dart';
 import '../../../router/tms_routes.dart';
 import '../../../shared/design/design_tokens.dart';
 import '../../../shared/design/design_widgets.dart';
 import '../../../shared/design/tms_icons.dart';
+import '../../../shared/widgets/tms_button.dart';
 import '../../tasks/application/tasks_controller.dart';
 import '../../tasks/data/tasks_repository.dart';
 import '../../tasks/domain/task.dart';
@@ -17,6 +19,7 @@ import '../application/files_controller.dart';
 import '../domain/file_item.dart';
 
 part 'widgets/file_list_widgets.dart';
+part 'widgets/file_preview_sheet.dart';
 
 class FilesScreen extends ConsumerStatefulWidget {
   const FilesScreen({super.key});
@@ -234,7 +237,14 @@ class _FilesScreenState extends ConsumerState<FilesScreen> {
               children: [
                 for (final (i, file) in visible.indexed) ...[
                   if (i > 0) Divider(height: 1, color: context.outline),
-                  _FileRow(file: file, onTap: () => openTask(file)),
+                  _FileRow(
+                    file: file,
+                    onTap: () => _showFilePreview(
+                      context,
+                      file,
+                      openTask: () => openTask(file),
+                    ),
+                  ),
                 ],
               ],
             ),
