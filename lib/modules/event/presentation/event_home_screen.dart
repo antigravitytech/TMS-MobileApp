@@ -20,16 +20,37 @@ class EventHomeScreen extends ConsumerWidget {
     super.key,
     required this.workspace,
     this.initial = EventTab.overview,
+    this.door = false,
   });
   final LocalWorkspace workspace;
   final EventTab initial;
 
+  /// Opens the guest list at door check-in.
+  final bool door;
+
+  /// The preview's tabs; the checklist and notices are live only.
+  static const _tabs = [
+    EventTab.overview,
+    EventTab.guests,
+    EventTab.seating,
+    EventTab.vendors,
+    EventTab.programme,
+  ];
+
   @override
   Widget build(BuildContext c, WidgetRef ref) {
     if (ref.watch(environmentProvider).isLive) {
-      return LiveEventScreen(workspace: workspace, initial: initial);
+      return LiveEventScreen(
+        workspace: workspace,
+        initial: initial,
+        door: door,
+      );
     }
-    final args = (workspace.id, initial);
+    final args = (
+      workspace.id,
+      _tabs.contains(initial) ? initial : EventTab.overview,
+      door,
+    );
     final state = ref.watch(eventControllerProvider(args));
     final actions = ref.read(eventControllerProvider(args).notifier);
     final view = ref.watch(eventViewProvider(workspace.id));
@@ -39,7 +60,8 @@ class EventHomeScreen extends ConsumerWidget {
       logo: view?.info?.fields['hosts'] == null
           ? null
           : kitPerson(view!.info!.fields['hosts']!).$1,
-      tabs: EventTab.values,
+      tabs: _tabs,
+      quickAdd: EventQuickAdd(onOpen: actions.open),
       selected: state.tab,
       label: (t) => c.tr('event.tabs.${t.name}'),
       onTab: actions.tab,
@@ -66,6 +88,7 @@ class EventHomeScreen extends ConsumerWidget {
                 state: state,
                 actions: actions,
               ),
+              EventTab.checklist || EventTab.notices => const SizedBox(),
             },
     );
   }

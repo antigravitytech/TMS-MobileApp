@@ -11,12 +11,14 @@ import 'package:sabi_pipu_tms/modules/authentication/application/account_session
 import 'package:sabi_pipu_tms/modules/authentication/data/auth_repository.dart';
 import 'package:sabi_pipu_tms/modules/authentication/domain/account.dart';
 import 'package:sabi_pipu_tms/modules/authentication/presentation/splash_screen.dart';
+import 'package:sabi_pipu_tms/modules/event/application/event_board.dart';
 import 'package:sabi_pipu_tms/modules/event/application/event_space.dart';
 import 'package:sabi_pipu_tms/modules/event/application/event_vendor_board.dart';
 import 'package:sabi_pipu_tms/modules/event/application/live_event_programme.dart';
 import 'package:sabi_pipu_tms/modules/event/domain/event_programme_item.dart';
 import 'package:sabi_pipu_tms/modules/workspace/domain/local_workspace.dart';
 import 'package:sabi_pipu_tms/modules/workspace/domain/workspace_kind.dart';
+import 'package:sabi_pipu_tms/shared/design/design_widgets.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../support/english_catalog.dart';
@@ -25,6 +27,7 @@ part 'event_fixture_transport.dart';
 part 'event_seating_cases.dart';
 part 'event_vendor_cases.dart';
 part 'event_programme_cases.dart';
+part 'event_home_cases.dart';
 
 final _event = AccountWorkspace.fromJson({
   'id': 'event',
@@ -65,7 +68,10 @@ void main() {
     container = ProviderContainer.test(
       overrides: [
         environmentProvider.overrideWithValue(
-          const AppEnvironment(source: DataSource.live),
+          const AppEnvironment(
+            source: DataSource.live,
+            publicWebUrl: 'https://web.example.test',
+          ),
         ),
         authRepositoryProvider.overrideWithValue(const _FixtureAuth()),
         accountWorkspacesProvider.overrideWith((_) async => [_event]),
@@ -238,7 +244,7 @@ void main() {
     expect(find.text('Check-in at the door'), findsOneWidget);
     expect(find.text('Share RSVP link'), findsNothing);
     await tap(find.textContaining('Chinwe Eke', findRichText: true));
-    await tap(find.widgetWithText(OutlinedButton, 'Attending'));
+    await tap(find.widgetWithText(DesignButton, 'Attending'));
     expect(transport.lastPost?['action'], 'set_rsvp');
     await tap(find.text('Check-in at the door'));
     final guest = find.byKey(const ValueKey('g-2'));
@@ -260,13 +266,19 @@ void main() {
     await tester.pumpAndSettle();
     await tap(find.text('Unassign seat'));
     expect(transport.lastPost?['table_id'], isNull);
+    // Overview goes back to Home, where the hero edits the details.
     await tap(find.text('Overview').first);
-    expect(find.text('Chinwe & Dayo\'s Wedding'), findsOneWidget);
-    expect(find.text('Edit event details'), findsOneWidget);
+    // In the header and the hero.
+    expect(find.text('Chinwe & Dayo\'s Wedding'), findsNWidgets(2));
+    expect(find.text('Seats confirmed'), findsOneWidget);
+    expect(find.text('Share invite'), findsOneWidget);
+    await tap(find.byTooltip('Edit event details'));
+    expect(find.text('Save details'), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
     container.dispose();
   });
   _testSeating(ready, guests, () => transport, () => container);
   _testVendors(() => (container, transport, catalog));
   _testProgramme(() => (container, transport, catalog));
+  _testHome(() => (container, transport, catalog));
 }

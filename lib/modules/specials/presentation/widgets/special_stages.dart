@@ -41,6 +41,7 @@ class SpecialStageList extends ConsumerStatefulWidget {
     this.reopenLabelKey = 'workspaces.reopen',
     this.onStage,
     this.recordActions,
+    this.personKey,
     this.busy = false,
   });
   final LocalWorkspace workspace;
@@ -56,6 +57,10 @@ class SpecialStageList extends ConsumerStatefulWidget {
   final String addLabelKey, reopenLabelKey;
   final void Function(WorkspaceRecord, int)? onStage;
   final Widget Function(WorkspaceRecord)? recordActions;
+
+  /// Copy key taking `name` for the person line, such as "Assigned to:
+  /// {name}". With it the date reads "Due {date}", as on the web.
+  final String? personKey;
   final bool busy;
   @override
   ConsumerState<SpecialStageList> createState() => _SpecialStageListState();
@@ -84,6 +89,27 @@ class _SpecialStageListState extends ConsumerState<SpecialStageList> {
     designToast(context, ok ? done : context.tr('workspaces.try_again'));
   }
 
+  /// Who it's with and when it's due, as the row's second line.
+  String _meta(BuildContext c, WorkspaceRecord x, DateFormat date) {
+    final key = widget.personKey;
+    return [
+      if (x.person.isNotEmpty)
+        key == null ? x.person : c.tr(key, namedArgs: {'name': x.person}),
+      if (x.date case final due?)
+        key == null
+            ? date.format(due)
+            : c.tr('specials.due_on', namedArgs: {'date': date.format(due)}),
+    ].join(' · ');
+  }
+
+  /// Still open and past its date.
+  bool _late(WorkspaceRecord x, int last) {
+    final due = x.date;
+    return due != null &&
+        x.stage < last &&
+        due.isBefore(DateUtils.dateOnly(DateTime.now()));
+  }
+
   @override
   Widget build(BuildContext c) {
     final issues = widget.records;
@@ -98,9 +124,9 @@ class _SpecialStageListState extends ConsumerState<SpecialStageList> {
       padding: const EdgeInsets.fromLTRB(20, 14, 20, DesignSpace.fabClearance),
       children: [
         specialIntro(c, '${widget.copy}.intro'),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
+        // One row that scrolls sideways, as the tab chips do.
+        TmsChipRow(
+          padding: 0,
           children: [
             TmsChip(
               label: c.tr('common.all'),
@@ -180,14 +206,13 @@ class _SpecialStageListState extends ConsumerState<SpecialStageList> {
                             if (widget.onStage != null &&
                                 (x.person.isNotEmpty || x.date != null))
                               Text(
-                                [
-                                      x.person,
-                                      if (x.date case final due?)
-                                        date.format(due),
-                                    ]
-                                    .where((value) => value.isNotEmpty)
-                                    .join(' · '),
-                                style: TextStyle(fontSize: 12, color: c.muted),
+                                _meta(c, x, date),
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  color: _late(x, last)
+                                      ? DesignColor.red
+                                      : c.muted,
+                                ),
                               ),
                             if (x.notes.isNotEmpty)
                               Padding(
@@ -235,7 +260,7 @@ class _SpecialStageListState extends ConsumerState<SpecialStageList> {
               ),
             ),
           ),
-        const SizedBox(height: 2),
+        const SizedBox(height: DesignSpace.item),
         if (widget.onAdd != null)
           DesignButton(
             c.tr(widget.addLabelKey),

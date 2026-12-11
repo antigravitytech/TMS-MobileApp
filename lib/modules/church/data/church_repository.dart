@@ -79,6 +79,8 @@ abstract interface class ChurchRepository {
     required String method,
     required DateTime date,
     String name,
+    String? memberId,
+    String note,
   });
   Future<ChurchSnapshot> deleteGiving(String workspaceId, String id);
   Future<ChurchSnapshot> saveFund(String workspaceId, FundDraft draft);

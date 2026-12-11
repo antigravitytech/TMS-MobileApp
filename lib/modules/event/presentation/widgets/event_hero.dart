@@ -1,8 +1,11 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:material_ui/material_ui.dart';
 import '../../../../shared/design/design_tokens.dart';
+import '../../../../shared/design/tms_icons.dart';
 
 /// `.ev-hero`: a sunset card with the countdown and invite actions.
+/// Without [days] (no date, today or past) [status] takes the countdown's
+/// place. [onGuestPage] defaults to [onShare]; [onEdit] adds an edit button.
 class EventHero extends StatelessWidget {
   const EventHero({
     super.key,
@@ -12,10 +15,13 @@ class EventHero extends StatelessWidget {
     required this.line,
     required this.style,
     required this.onShare,
+    this.status = '',
+    this.onGuestPage,
+    this.onEdit,
   });
-  final int days;
-  final String hosts, title, line, style;
-  final VoidCallback? onShare;
+  final int? days;
+  final String hosts, title, line, style, status;
+  final VoidCallback? onShare, onGuestPage, onEdit;
   @override
   Widget build(BuildContext c) => Container(
     padding: const EdgeInsets.all(18),
@@ -37,31 +43,45 @@ class EventHero extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.end,
             spacing: 14,
             children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    '$days',
+              if (days case final days?)
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      '$days',
+                      style: const TextStyle(
+                        fontSize: 56,
+                        height: .95,
+                        letterSpacing: -2.5,
+                        fontWeight: FontWeight.w800,
+                        color: Colors.white,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      c.plural('specials.days_to_go', days).toUpperCase(),
+                      style: const TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        letterSpacing: .7,
+                        color: Color(0xffffe7c2),
+                      ),
+                    ),
+                  ],
+                )
+              else
+                Flexible(
+                  child: Text(
+                    status,
                     style: const TextStyle(
-                      fontSize: 56,
-                      height: .95,
-                      letterSpacing: -2.5,
+                      fontSize: 22,
+                      height: 1.1,
+                      letterSpacing: -.5,
                       fontWeight: FontWeight.w800,
                       color: Colors.white,
                     ),
                   ),
-                  const SizedBox(height: 6),
-                  Text(
-                    c.plural('specials.days_to_go', days).toUpperCase(),
-                    style: const TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                      letterSpacing: .7,
-                      color: Color(0xffffe7c2),
-                    ),
-                  ),
-                ],
-              ),
+                ),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.end,
@@ -126,8 +146,27 @@ class EventHero extends StatelessWidget {
                   ),
                 ),
                 Expanded(
-                  child: HeroButton(c.tr('event.guest_page'), onTap: onShare!),
+                  child: HeroButton(
+                    c.tr('event.guest_page'),
+                    onTap: onGuestPage ?? onShare!,
+                  ),
                 ),
+                if (onEdit case final edit?)
+                  SizedBox.square(
+                    dimension: 44,
+                    child: IconButton(
+                      tooltip: c.tr('event.live.edit_details'),
+                      onPressed: edit,
+                      style: IconButton.styleFrom(
+                        backgroundColor: const Color(0x26ffffff),
+                        foregroundColor: Colors.white,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(13),
+                        ),
+                      ),
+                      icon: const Icon(TmsIcons.edit, size: 18),
+                    ),
+                  ),
               ],
             ),
         ],

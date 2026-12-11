@@ -8,10 +8,14 @@ class _GigStages extends StatelessWidget {
     required this.state,
     required this.form,
     required this.stageName,
+    required this.milestoneHint,
   });
   final NewGigState state;
   final NewGigController form;
   final String Function(int n) stageName;
+
+  /// Why mark a milestone, in the workspace's words.
+  final String milestoneHint;
 
   @override
   Widget build(BuildContext context) => Column(
@@ -50,6 +54,7 @@ class _GigStages extends StatelessWidget {
           stage: stage,
           form: form,
           removable: state.stages.length > 1,
+          milestoneHint: milestoneHint,
         ),
       Align(
         alignment: Alignment.centerLeft,
@@ -70,11 +75,13 @@ class _StageCard extends StatelessWidget {
     required this.stage,
     required this.form,
     required this.removable,
+    required this.milestoneHint,
   });
   final int number;
   final GigStageEdit stage;
   final NewGigController form;
   final bool removable;
+  final String milestoneHint;
 
   @override
   Widget build(BuildContext context) {
@@ -118,7 +125,7 @@ class _StageCard extends StatelessWidget {
                 ),
               ),
               Tooltip(
-                message: context.tr('individual.new_gig.milestone_hint'),
+                message: milestoneHint,
                 child: TmsChip(
                   label: context.tr('individual.new_gig.milestone'),
                   icon: TmsIcons.flag,
@@ -171,178 +178,6 @@ class _StageCard extends StatelessWidget {
               ],
             ),
           _AddTask(onAdd: (title) => form.addTask(stage.id, title)),
-        ],
-      ),
-    );
-  }
-}
-
-/// A borderless field with its own controller, so rebuilds keep the typing.
-class _InlineField extends StatefulWidget {
-  const _InlineField({
-    required this.value,
-    required this.hint,
-    required this.onChanged,
-    this.bold = false,
-  });
-  final String value, hint;
-  final ValueChanged<String> onChanged;
-  final bool bold;
-
-  @override
-  State<_InlineField> createState() => _InlineFieldState();
-}
-
-class _InlineFieldState extends State<_InlineField> {
-  late final _text = TextEditingController(text: widget.value);
-
-  @override
-  void didUpdateWidget(_InlineField old) {
-    super.didUpdateWidget(old);
-    if (widget.value != _text.text) _text.text = widget.value;
-  }
-
-  @override
-  void dispose() {
-    _text.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) => TextField(
-    controller: _text,
-    style: TextStyle(
-      fontSize: 14,
-      fontWeight: widget.bold ? FontWeight.w600 : FontWeight.w400,
-    ),
-    decoration: InputDecoration(
-      hintText: widget.hint,
-      border: InputBorder.none,
-      isDense: true,
-      contentPadding: const EdgeInsets.symmetric(vertical: 10),
-    ),
-    onChanged: widget.onChanged,
-  );
-}
-
-/// "Add a task": typing then Enter adds it to the stage.
-class _AddTask extends StatefulWidget {
-  const _AddTask({required this.onAdd});
-  final ValueChanged<String> onAdd;
-
-  @override
-  State<_AddTask> createState() => _AddTaskState();
-}
-
-class _AddTaskState extends State<_AddTask> {
-  final _text = TextEditingController();
-  final _focus = FocusNode();
-
-  @override
-  void initState() {
-    super.initState();
-    // Like the web, leaving the field adds what was typed.
-    _focus.addListener(() {
-      if (!_focus.hasFocus) _add(keepFocus: false);
-    });
-  }
-
-  @override
-  void dispose() {
-    _text.dispose();
-    _focus.dispose();
-    super.dispose();
-  }
-
-  void _add({bool keepFocus = true}) {
-    final title = _text.text.trim();
-    if (title.isEmpty) return;
-    widget.onAdd(title);
-    _text.clear();
-    if (keepFocus) _focus.requestFocus();
-  }
-
-  @override
-  Widget build(BuildContext context) => Row(
-    spacing: 6,
-    children: [
-      const SizedBox(width: 4),
-      Icon(TmsIcons.add, size: 16, color: context.muted),
-      Expanded(
-        child: TextField(
-          controller: _text,
-          focusNode: _focus,
-          style: const TextStyle(fontSize: 14),
-          textInputAction: TextInputAction.done,
-          decoration: InputDecoration(
-            hintText: context.tr('individual.new_gig.add_task'),
-            border: InputBorder.none,
-            isDense: true,
-            contentPadding: const EdgeInsets.symmetric(vertical: 12),
-          ),
-          onSubmitted: (_) => _add(),
-        ),
-      ),
-    ],
-  );
-}
-
-/// How long a task takes: − n days +, from 1 to 60.
-class _Days extends StatelessWidget {
-  const _Days({required this.days, required this.onChanged});
-  final int days;
-  final ValueChanged<int> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    Widget button(IconData icon, String label, int to, bool enabled) =>
-        Semantics(
-          button: true,
-          label: label,
-          child: InkWell(
-            onTap: enabled ? () => onChanged(to) : null,
-            customBorder: const CircleBorder(),
-            child: SizedBox.square(
-              dimension: 28,
-              child: Icon(
-                icon,
-                size: 13,
-                color: enabled ? context.foreground : context.muted,
-              ),
-            ),
-          ),
-        );
-    return Container(
-      decoration: BoxDecoration(
-        color: context.background.withValues(alpha: .6),
-        borderRadius: BorderRadius.circular(30),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          button(
-            TmsIcons.minus,
-            context.tr('family_plans.fewer_days'),
-            days - 1,
-            days > 1,
-          ),
-          SizedBox(
-            width: 50,
-            child: Text(
-              context.plural('family_plans.days', days),
-              textAlign: TextAlign.center,
-              style: const TextStyle(
-                fontSize: 11.5,
-                fontFeatures: [FontFeature.tabularFigures()],
-              ),
-            ),
-          ),
-          button(
-            TmsIcons.add,
-            context.tr('family_plans.more_days'),
-            days + 1,
-            days < 60,
-          ),
         ],
       ),
     );

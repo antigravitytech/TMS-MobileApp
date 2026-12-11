@@ -16,6 +16,9 @@ import 'widgets/workspace_vocab.dart';
 
 part 'widgets/workspace_tool_groups.dart';
 part 'widgets/workspace_tool_alumni.dart';
+part 'widgets/workspace_tool_church.dart';
+part 'widgets/workspace_tool_estate.dart';
+part 'widgets/workspace_tool_event.dart';
 part 'widgets/workspace_tool_individual.dart';
 
 typedef _Tool = (String, IconData, Color, Object);
@@ -84,6 +87,9 @@ class WorkspaceTools extends ConsumerWidget {
         WorkspaceKind.family => _family,
         WorkspaceKind.individual => _individual,
         WorkspaceKind.alumni => _alumni,
+        WorkspaceKind.church => _church,
+        WorkspaceKind.estate => _estate,
+        WorkspaceKind.event => _event,
         _ => _special,
       })
         (

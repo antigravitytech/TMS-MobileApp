@@ -2463,38 +2463,89 @@ status counts as Active.
   there, so a new invitee shows under Exco & roles but may not appear in the
   Directory until the backend links the two.
 
-## Specials · Estate levies, issues, notices and poll
+## Specials · Estate Home, levies, issues, notices and poll
 
-Approved Estate workspaces open a live screen with Levies, Facility issues,
-Notices and Poll tabs. All four read `GET /home/get-space/{workspace_id}/`.
-Home shows the levy, issue and poll cards. Quick add offers **Record levy**,
-**Report an issue**, **Post notice** and **New poll**. The levy target comes
-from the `levies` module's `target`, falling back to the sum of levies.
+**Home.** Live Estate Home has the standard workspace bar (Home, My tasks,
+Chat, Review, More), search in the header and the profile on the logo and
+name, as Alumni and Church do. The overview follows the prototype:
+
+- The hero reads `headline` from `GET /home/get-space/{workspace_id}/`: its
+  title, a countdown when `headline.date` is today or later, the date and
+  `headline.members` as residents.
+- Levies: collected against the `levies` target (or the sum of levies), and
+  how many still owe.
+- Gate passes today and soon: open passes (expected, waiting, admitted, on
+  hold, inside) dated today or later from
+  `GET /visitor/list-passes/{workspace_id}/`. Home shows `–` until it loads.
+- Facility issues open, and the newest poll's leading option and question
+  from `GET /poll/list-polls/{workspace_id}/` (now loaded for Estate Home).
+- "N of M exco sent today’s summary" from `GET /routine/list-summaries/` with
+  `days: 1`, which Home already loads; faces and the blockers count come from
+  the Reports team view. The card hides when nobody has a routine. Church
+  ("N of M workers…") and Alumni ("N of M sent…") Home use the same live
+  card; `live_church_home_test.dart` and `live_alumni_dues_test.dart` check
+  it.
+
+**Quick add** offers the prototype's six actions: New task (the task
+composer), New poll (the Poll API sheet), Post notice, Record levy, Report
+an issue and New gate pass.
+
+**More** follows the web sidebar: ESTATE (Levies, Gate passes, Facility
+issues, Notices, Poll), WORK (Estate projects, Shift attendance, My
+calendar, Journal, Reports, Performance, Files) and PEOPLE (Birthdays,
+Visitors, Residents), then the admin tools. Estate projects, Shift
+attendance and Residents are the estate's words for projects, attendance and
+teams. Estate projects keep the standard project wizard, as on the web.
+
+**Estate screen.** Levies, Facility issues and Notices read
+`GET /home/get-space/{workspace_id}/`; Gate passes use the Visitor API (below)
+and Poll uses the shared Poll board (`/poll/`), so both show even when the
+space fails to load. The screen keeps Home's header and bar.
 
 | Operation | Request to `POST /home/space-action/{workspace_id}/` |
 | --- | --- |
-| Add a house levy | `module: levies`, `action: add`, with the house in `fields.title` and `fields.amount` |
+| Add a levy | `module: levies`, `action: add`, once per picked resident, with `fields.title` (their name), `fields.member` (their user id), `fields.amount`, `fields.paid` (default 0) and, when set, `fields.due` (`YYYY-MM-DD`) and `fields.note` |
 | Record a payment | `module: levies`, `action: pay`, with `item` and `amount` |
-| Report an issue | `module: issues`, `action: add`, with the description in `fields.title` |
+| Remove a levy | `module: levies`, `action: remove`, with `item` after confirmation |
+| Report an issue | `module: issues`, `action: add`, with `fields.title` and, when set, `fields.owner` (the assignee's user id, as the web sends it), `fields.due` and `fields.note` |
 | Move an issue | `module: issues`, `action: status`, with `item` and `open` (reported), `doing` (being fixed) or `done` (fixed) |
 | Remove an issue | `module: issues`, `action: remove`, with `item` after confirmation |
 | Post a notice | `module: notices`, `action: add`, with the text in `fields.title` |
-| Start the poll | `module: poll`, `action: add`, with `fields.title` and comma-separated `fields.options` |
-| Cast or change a vote | `module: poll`, `action: vote`, with the zero-based `option` |
+| Remove a notice | `module: notices`, `action: remove`, with `item` after confirmation |
 
-Amounts are stored in kobo and sent as decimal naira strings. Before a
-payment, a stage change or a removal, the app reloads the space and confirms
-the row is unchanged; a payment also requires the same paid amount and a
-value within the outstanding balance. A refused or failed change refreshes the
-screen. The Space poll needs two to eight distinct options without
-commas, and one poll per estate.
+The levy form matches the web's: House / flat (a searchable picker of active
+members from `GET /workspace/list-members/{workspace_id}/?status=active`),
+Levy (₦), Already paid (₦), a due date and a note. The issue form asks
+What's wrong?, Assigned to (one member), a due date and a note. Issue rows
+show "Assigned to: name" (the owner id resolved against the member list) and
+the due date, in red once an open issue is late.
+
+Amounts are stored in kobo and sent as decimal naira strings. What's already
+paid can't be negative or more than the levy. Before a payment, a stage
+change or a removal, the app reloads the space and confirms the row is
+unchanged; a payment also requires the same paid amount and a value within
+the outstanding balance. A refused or failed change refreshes the screen.
+
+**Verification**
+
+- [`test/modules/estate/live_estate_test.dart`](../test/modules/estate/live_estate_test.dart)
+  checks the member list, a levy per resident with paid, due and note, levy
+  removal, a payment against a changed balance, an issue with its owner,
+  due date and note through every stage, and posting and removing notices.
+- [`test/modules/estate/live_estate_home_test.dart`](../test/modules/estate/live_estate_home_test.dart)
+  checks Home's hero, the four figures (including three open passes and the
+  Poll API poll), "3 of 6 exco sent today’s summary", the bar and header,
+  all six quick-add actions, reporting an assigned issue from Quick add, a
+  levy for a picked resident, removals with confirmation, and the More
+  labels.
+- Not yet run against the live backend or on a device.
 
 **Not yet integrated**
 
-- Gate pass counts on Home. Home still reads the Space `passes` module, so the
-  gate card stays hidden; the Gate passes tab reads the Visitor API.
 - Payment methods and payment history, which the money module doesn't store.
-- Closing or replacing the estate poll.
+- A levy `members` field. The web sends picked residents comma-joined in
+  `fields.members`; the app follows the documented `fields.member` with one
+  row each, as Alumni dues do.
 
 ## Specials · Estate gate passes
 
@@ -2562,10 +2613,14 @@ services, roster and trend without those tools; the server refuses their
 writes with 403. Roster members are chosen from
 `GET /workspace/list-members/{workspace_id}/?status=active` and shown by name.
 
-The attendance sheet records men, women, children and online. First-timers
-keep the count already recorded for that service, because the sheet has no
-first-timer step; the first-timer follow-up checkpoint owns that number.
-Head counts must be 0 to 100,000; a time must be 24-hour `HH:mm`.
+The attendance sheet records men, women, children and online, each typed or
+stepped, plus a first-timers count that is sent as `first_timers` and kept
+out of the total. Head counts must be 0 to 100,000; a time must be 24-hour
+`HH:mm`. The service hero offers **Record attendance** only on the day of the
+service and only to managers; earlier services are listed under **Past
+services** with their counts. Quick add's Record attendance opens the latest
+service on or before today, or explains that there is none and opens
+Services.
 
 Before editing, rostering, recording attendance or removing, the app reloads
 the payload and confirms the service still exists; a removal also requires
@@ -2593,8 +2648,8 @@ are skipped.
 
 **Not yet integrated**
 
-- Church notices. The Church API has unit notices but no church-wide notice
-  workflow, so that tab stays hidden in live mode.
+- Nothing for services. Church-wide notices now use the space API; see
+  [Church Home, quick add, notices and More](#specials--church-home-quick-add-notices-and-more).
 
 ## Specials · Church funds, giving and pledges
 
@@ -2605,10 +2660,10 @@ pledge and fund tools.
 
 | Screen action | `POST /church/action/{workspace_id}/` |
 | --- | --- |
-| Record giving | `action: record_giving`, `giving: {fund_id, amount, method, date, name?}`; `name` is the signed-in member's name, omitted when the gift is anonymous |
-| Add or edit a fund | `action: save_fund`, `id?`, `name`, `kind`, `target?`, `description?`; new funds use kind `project`, edits keep the fund's kind |
+| Record giving | `action: record_giving`, `giving: {fund_id, amount, method, date, member_id?, name?, note?}`; the form picks a fund, method (`transfer`, `cash`, `pos`, `card`), date, and either a member from the directory or a typed name; with neither the gift is anonymous |
+| Add or edit a fund | `action: save_fund`, `id?`, `name`, `kind`, `target?`, `description?`, `deadline?`; the form offers the web's kinds (`project`, `welfare`, `missions`, `funeral`, `wedding`, `event`, `other`), and built-in funds keep their kind |
 | Remove a fund | `action: delete_fund`, `id`, after confirmation; hidden for built-in funds |
-| Add a pledge | `action: add_pledge`, `fund_id`, `member_ids` (currently empty), `name`, `amount`, `due?` |
+| Add a pledge | `action: add_pledge`, `fund_id`, `member_ids` (picked from the directory), `name`, `amount`, `due?` |
 | Record a pledge payment | `action: pay_pledge`, `id`, `amount` (the outstanding balance) |
 
 **Amounts.** The app stores kobo and sends naira as JSON numbers, matching
@@ -2619,7 +2674,7 @@ decimal places (`2500.5`). Received amounts are read as naira.
 Giving tab's Tithes and Offerings totals.
 
 **Checks.** A gift needs an amount above zero, a known fund and a method of
-`transfer`, `cash` or `pos`; live mode no longer falls back to a default
+`transfer`, `cash`, `pos` or `card`; live mode no longer falls back to a default
 amount when the field is empty. Tithes and Offerings (`builtin`) can't be
 removed. Before editing or removing a fund, adding a pledge or recording a
 pledge payment, the app reloads the payload and confirms the fund or pledge
@@ -2628,7 +2683,10 @@ balance.
 
 **Assumed response shape.** As with services, the docs show `giving` and
 `pledges` without item examples. Gifts are read with `id`, `fund_id`,
-`amount`, `method`, `date` (or `created_at`) and `name`; pledges with `id`,
+`amount`, `method`, `date` (or `created_at`), `member_id`, `name` and `note`
+(a gift with only `member_id` is named from the directory); funds with `id`,
+`name`, `kind`, `target`, `description`, `deadline` and `builtin`; pledges
+with `id`,
 `fund_id`, `name`, `amount`, `paid`, `due` and `member_ids`. Confirm against
 the live backend.
 
@@ -2645,9 +2703,11 @@ the live backend.
 
 **Not yet integrated**
 
-- Removing a recorded gift (`delete_giving`) and linking a gift or pledge to a
-  member (`member_id`, `member_ids`) or a service (`service_id`).
-- Fund deadlines and pledge due dates in the forms.
+- Removing a recorded gift (`delete_giving`): there is no remove action on a
+  gift yet.
+- Linking a gift to a service (`service_id`).
+- "This month" totals are computed from the gifts' dates in the app; the
+  payload carries no monthly figure.
 
 ## Specials · Church units, prayer and first-timers
 
@@ -2659,16 +2719,18 @@ previews, so those screens are unchanged.
 
 | Screen action | `POST /church/action/{workspace_id}/` | Who |
 | --- | --- | --- |
-| Add or edit a unit | `save_unit` with `id?`, `name`, `description?`, `meets?` | Managers |
+| Add or edit a unit | `save_unit` with `id?`, `name`, `icon?`, `description?`, `meets?` | Managers |
 | Remove a unit | `delete_unit`, `id`, after confirmation | Managers |
 | Members & leader | `unit_members`, `id`, `leader_id`, `member_ids` (the leader is always included) | Managers |
 | Post or remove a unit notice | `unit_notice` (`id`, `text`, `urgent`) / `remove_unit_notice` (`id`, `notice_id`) | Managers and the unit's leader |
 | Add or remove a duty | `add_duty` (`id`, `date`, `duty`, `person_id?`) / `remove_duty` (`id`, `duty_id`) | Managers and the unit's leader |
 | Share a prayer request | `add_prayer`, `text`, `private` ("Only the pastors"), `anonymous` ("Don't show my name"), `name` unless anonymous | Any member |
 | I'll pray / Praying | `pray`, `id` (toggles) | Any member |
-| Mark answered | `answer_prayer`, `id` | The server decides |
-| Add a first-timer | `add_first_timer`, `first_timer: {name, first_visit: today}` | The server decides |
-| Move a first-timer on | `first_timer_stage`, `id`, `stage` (`new`, `contacted`, `visited`, `class`, `member`), then `first_timer_assign` with my user ID if nobody is following up | The server decides |
+| Mark answered | `answer_prayer`, `id`, `testimony?`; offered to managers and the request's author | The server decides |
+| Add a first-timer | `add_first_timer`, `first_timer: {name, phone?, email?, came_with?, first_visit, interest?}`; `first_visit` defaults to today | The server decides |
+| Move a first-timer on | `first_timer_stage`, `id`, `stage` (`new`, `contacted`, `visited`, `class`, `member`), from the row or the details stepper, then `first_timer_assign` with my user ID if nobody is following up | The server decides |
+| Choose who follows up | `first_timer_assign`, `id`, `user_id` picked from the directory | The server decides |
+| Add a follow-up note | `first_timer_note`, `id`, `text` | The server decides |
 
 **Roles.** `can_manage` shows unit set-up. A unit whose `leader_id` is my
 user ID shows that unit's notice and duty tools to me, and the card says "You
@@ -2679,16 +2741,24 @@ read-only. The server enforces each rule; a refusal shows a toast.
 Per the docs, private requests are omitted unless the caller is an admin or
 the author; the private badge shows on those that are returned.
 
-**First-timer stages.** The API's `contacted` stage shows as "Called".
+**Prayer filters.** The tab filters Open, Answered and Mine. "Mine" and
+"Praying" come from the web's fields: `by_id` is the author and `prayed_by`
+the list of user IDs praying, matched against the signed-in user.
+
+**First-timer stages.** The API's `contacted` stage shows as "Called". The
+tab filters by stage; a row opens details with the stage stepper, call,
+WhatsApp and email links (opened through `BrowserService`), the follow-up
+picker and the notes timeline.
 
 **Assumed response shapes.** The docs give no item examples. Units are read
 with `id`, `name`, `description`, `meets`, `leader_id`, `member_ids`,
 `notices[]` (`id`, `text`, `urgent`, `at`) and `duties[]` (`id`, `date`,
 `duty`, `person_id`). Prayers with `id`, `text`, `name`, `private`,
-`anonymous`, `praying` (a count or a list), `i_pray`/`prayed`, `answered` or
-`answered_at`, `testimony` and `created_at`. First-timers with `id`, `name`,
-`first_visit`, `stage`, `follow_up_id` and `interest`. Confirm against the
-live backend.
+`anonymous`, `by_id`, `prayed_by` (a list; `praying` as a count or list is
+also read), `i_pray`/`prayed`, `answered` or `answered_at`, `testimony` and
+`created_at`. First-timers with `id`, `name`, `phone`, `email`, `came_with`,
+`first_visit`, `stage`, `follow_up_id`, `interest` and `notes[]` (`at`,
+`text`, `by_id`). Units also read `icon`. Confirm against the live backend.
 
 **Verification**
 
@@ -2709,22 +2779,87 @@ live backend.
 
 **Not yet integrated**
 
-- Unit chat links (`set_unit_chat`), first-timer notes
-  (`first_timer_note`), reassigning follow-up to someone else, answered
-  testimonies in the form, and first-timer contact details (phone, email,
-  came with).
+- Unit chat links (`set_unit_chat`).
 
-## Specials · Event details, guest import and RSVP
+## Specials · Church Home, quick add, notices and More
 
-Approved Event workspaces open a live screen on the Event planner API. The
-**Overview** tab shows the event from `GET /event/get-event/{workspace_id}/`
-with **Edit event details**; the **Guest list** uses the designed list with
-guests from `GET /event/list-guests/{workspace_id}/`. Home keeps reading the
-same endpoints.
+Live Church Home now has the standard workspace bottom bar (Home,
+Assignments, Chat, Review, More) and a quick-add button, as the other
+workspaces do. The overview reads the Church payload directly
+(`churchLiveViewProvider`), so attendance, prayer status and first-timer
+stages are no longer lost in the generic projection.
+
+**Quick add** offers the prototype's six actions: New assignment (the task
+composer), Post notice, Prayer request, and, for managers only, Add
+first-timer, Record giving and Record attendance.
+
+**Notices.** The Church API has no church-wide notices, so the Notices tab
+uses the space module, as Club and Alumni do:
 
 | Screen action | Request |
 | --- | --- |
-| Edit event details | `PUT /event/update-event/{workspace_id}/` with `name`, `hosts`, `date`, `start_time`, `venue`, `address`, `dress_code`, `capacity`, `budget`, `rsvp_deadline`, `description`; an emptied field is sent as `null` |
+| Load | `GET /home/get-space/{workspace_id}/`, module `notices`, newest first |
+| Post | `POST /home/space-action/{workspace_id}/` `{module: 'notices', action: 'add', fields: {title}}`; at least two characters |
+| Remove | `{module: 'notices', action: 'remove', item}`, after confirmation |
+
+The Home section list includes Notices for Church.
+
+**More** follows the web sidebar: CHURCH (Services, Giving, Units, Prayer
+requests, First-timers, Notices), WORK (Programmes, Service check-in, My
+calendar, Journal, Reports, Performance, Files) and PEOPLE (Birthdays,
+Visitors, Members & units), then the admin tools. Programmes, Service
+check-in and Members & units are the church's words for projects, attendance
+and teams.
+
+**Programmes.** As on the web, a church's Programmes page has no health
+filters and opens with "Start a programme": the eight church templates
+(Harvest thanksgiving, Crusade or outreach, Youth camp, Church anniversary,
+Building project, Carol service, Convention or conference, Welfare drive).
+A card, or **+**, opens **New programme**: the New gig form with the
+church's wording and templates (template chips or Blank, name, what it's
+for, start and end dates, workers, stages and tasks with days and
+milestones). It replaces the project wizard for Church. Creating it calls
+`POST /project/create-project/{workspace_id}/` with `approval_policy: pm`,
+then `PUT /project/update-plan/{project_id}/` with the plan (the end date
+dates the last milestone), and opens the programme's page. Unlike a gig, no
+separate milestone rows are added, as on the web.
+
+**Verification**
+
+- [`test/modules/church/live_church_home_test.dart`](../test/modules/church/live_church_home_test.dart)
+  opens live Church Home as a manager and as a member, checks the bottom bar,
+  which quick-add actions each sees, posts a notice through the space API and
+  checks the More names. It also opens Programmes, starts Harvest
+  thanksgiving (9 tasks in 4 stages) and checks both create requests.
+- [`test/modules/individual/new_gig_test.dart`](../test/modules/individual/new_gig_test.dart)
+  checks the Harvest template's stages and milestones and that New programme
+  creates the project with its plan.
+- [`test/modules/church/church_live_records_test.dart`](../test/modules/church/church_live_records_test.dart)
+  covers `prayed_by` and `by_id`, first-timer contacts and notes, gifts named
+  from `member_id` with the monthly total, and notice load, post, validation
+  and removal.
+- Not run on a device or simulator, or against the live backend.
+
+**Not yet integrated**
+
+- The prototype's workers and daily-summaries card stays in previews; there
+  is no live reports data for it on Church Home.
+- Performance is listed for everyone, as for Alumni; the web may limit it to
+  admins.
+
+## Specials · Event details, guest import and RSVP
+
+Approved Event workspaces use the Event planner API. Home shows the event
+from `GET /event/get-event/{workspace_id}/` in the web planner's overview
+(see **Event Home** below), and its hero's edit button opens the details
+form. The event screen's **Guest list** uses the designed list with guests
+from `GET /event/list-guests/{workspace_id}/`. Its **Overview** tab goes back
+to Home.
+
+| Screen action | Request |
+| --- | --- |
+| Save details | `PUT /event/update-event/{workspace_id}/` with `name`, `hosts`, `tagline`, `date`, `start_time`, `venue`, `address`, `dress_code`, `capacity`, `budget`, `rsvp_deadline`, `description`, `meal_options` and `groups` (lists, from comma-separated text), `gift_note`, `faqs` (`[{q, a}]`, blank questions dropped) and `rsvp_open`; an emptied text field is sent as `null` |
+| Guests can RSVP (share sheet) | `PUT /event/update-event/{workspace_id}/` `{name, rsvp_open}`, as the web's share dialog sends it |
 | Import list | `POST /event/import-guests/{workspace_id}/` with `text`: one `name, phone-or-email, seats` per line |
 | Record their reply | `POST /event/guest-action/{workspace_id}/` `{action: set_rsvp, guest_ids: [id], rsvp}` with `attending`, `maybe`, `declined` or `invited` |
 | Mark invitation sent | `guest-action` `{action: invite, guest_ids: [id]}`, shown for guests not yet invited |
@@ -2741,25 +2876,79 @@ is naira, as in the API's examples: the form accepts separators such as
 0 to 100,000; a start time is 24-hour `HH:MM`. An import line needs a name,
 at most three parts, and 1 to 100 seats when seats are given.
 
-**Held back in this checkpoint**
-
-- **Share RSVP link** is hidden. Your plan requires the public guest page
-  (`/public/event/{share_token}/`) and vendor brief to be verified in a
-  signed-out browser before sharing is enabled from the app.
+**Sharing.** Home's **Share invite** opens the web's share sheet: the guest
+link `PUBLIC_WEB_URL/e/{share_token}` (as the web builds it) to copy, send
+through `https://wa.me/?text=` or open, the RSVP switch and the personal-links
+hint. **Guest page** opens the same link. Without a `PUBLIC_WEB_URL` https
+origin or a `share_token` the sheet says the link isn't ready. The guest
+list's own **Share RSVP link** stays hidden.
 
 **Verification**
 
 - [`test/modules/event/live_event_test.dart`](../test/modules/event/live_event_test.dart)
   maps RSVPs and party sizes, saves details (validation, separators, cleared
-  fields), imports guests, invites, records a reply, rejects an unknown reply,
-  refuses a stale removal, and walks the guest list and overview UI.
-- Not yet run against the live backend or on a device.
+  fields, the web-only fields and the RSVP switch), imports guests, invites,
+  records a reply, rejects an unknown reply, refuses a stale removal, and
+  walks the guest list, Home and the share sheet.
+- Not yet run against the live backend or on a device. The public guest page
+  (`/public/event/{share_token}/`) has not been checked in a signed-out
+  browser, which the earlier plan asked for before sharing from the app.
 
 **Not yet integrated**
 
 - Adding or editing one guest's contact, meal, dietary note or group
-  (`save-guest`), changing a guest's group (`set_group`), meal options,
-  groups, FAQs and the gift note in the details form.
+  (`save-guest`), changing a guest's group (`set_group`) and personal
+  per-guest links (`?code=`).
+
+## Specials · Event Home, quick add, checklist and notices
+
+Event Home matches the prototype and the web planner's overview: the
+header has search and profile-on-logo, the bottom bar (Home, My tasks, Chat,
+Review, More) and a quick add. The event screen keeps the same header, bar
+and quick add on every tab.
+
+- **Hero**: a countdown from `date` (or "Set a date", "It's today!",
+  "This event has passed"), hosts, name, date · start time · venue, tagline
+  and dress code, with Share invite, Guest page and edit.
+- **Tiles**: Seats confirmed (attending party sizes of `capacity`),
+  Awaiting reply (`invited` + `not_sent`, "RSVP by" the deadline), Budget
+  used (committed vendors of `budget`, cancelled excluded) and Next up (the
+  `live` programme item, else the first `pending` one, else the first, by
+  `start`).
+- **Cards**: RSVP progress, meal choices (attending guests' `meal`, by
+  party size), vendor payments due in two weeks and today's summaries from
+  `GET /routine/list-summaries/{workspace_id}/` (as on Church, Alumni and
+  Estate).
+- **Quick add** (the prototype's six): Check in guests opens the guest list
+  at the door (`mode=door`), Seat guests, Pay a vendor, Run the day (the
+  Programme tab; the run itself is a server write, so it isn't started
+  for you), Guest list and New task.
+- **More** follows the web sidebar: EVENT (Guest list, Seating, Vendors,
+  Programme, Checklist, Notices), WORK and PEOPLE, with the event's words for
+  Plans, Crew check-in and Planning team.
+
+The **Checklist** and **Notices** tabs use the Space API's `prep` and
+`notices` modules; Home doesn't load the space.
+
+| Screen action | Request |
+| --- | --- |
+| Load | `GET /home/get-space/{workspace_id}/` (fails as invalid if `prep` is missing) |
+| Add to-do | `POST /home/space-action/{workspace_id}/` `{module: prep, action: add, fields: {title, owner?, due?, note?}}`; `owner` is the picked member's user id, as the web sends it |
+| Move a to-do on | `{module: prep, action: status, item, status}` with `open`, `doing` or `done` |
+| Remove a to-do / notice | `{module: prep or notices, action: remove, item}`, after a confirmation |
+| Post a notice | `{module: notices, action: add, fields: {title}}` |
+| Who (picker) | `GET /workspace/list-members/{workspace_id}/?status=active`, every page |
+
+Status changes and removals reload first and stop if the row has gone or
+been renamed.
+
+**Verification**
+
+- `live_event_test.dart` (`event_home_cases.dart`) checks the checklist and
+  notice payloads, stale-row handling, Home's hero and tiles, the share
+  sheet's RSVP switch, all six quick add actions, door mode from Check in
+  guests, adding and moving a to-do, posting a notice and the More groups.
+- Not yet run against the live backend or on a device.
 
 ## Specials · Event seating and door check-in
 

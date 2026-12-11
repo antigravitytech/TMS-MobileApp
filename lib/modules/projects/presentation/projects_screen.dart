@@ -3,6 +3,9 @@ import '../../../shared/widgets/tms_chip.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../church/presentation/widgets/church_programme_ideas.dart';
+import '../../individual/presentation/new_gig_screen.dart' show openNewGig;
+import '../../workspace/domain/workspace_kind.dart';
 import '../../workspace/presentation/widgets/workspace_vocab.dart';
 import '../../workspace/application/active_workspace_kind.dart';
 import '../../../router/tms_routes.dart';
@@ -31,13 +34,22 @@ class _ProjectsScreenState extends ConsumerState<ProjectsScreen> {
   ProjectHealth? filter;
   String? expanded;
 
-  /// Opens the New project wizard.
-  void addProject() => TmsRoute.newProject.open(context);
+  /// Whether this is a church's Programmes, as on the web: template cards
+  /// and New programme instead of the project wizard, and no filters.
+  bool get _church =>
+      ref.read(activeWorkspaceKindProvider) == WorkspaceKind.church;
+
+  /// Opens the New project wizard, or New programme in a church.
+  void addProject({String? template}) => _church
+      ? openNewGig(context, null, template: template)
+      : TmsRoute.newProject.open(context);
 
   @override
   Widget build(BuildContext context) {
     final async = ref.watch(projectsProvider);
     final projects = async.value;
+    final church =
+        ref.watch(activeWorkspaceKindProvider) == WorkspaceKind.church;
     return DesignPage(
       title: workspaceWord(
         context,
@@ -57,7 +69,9 @@ class _ProjectsScreenState extends ConsumerState<ProjectsScreen> {
                 borderRadius: BorderRadius.circular(15),
               ),
             ),
-            tooltip: context.tr('projects.new_project'),
+            tooltip: context.tr(
+              church ? 'church.programme.title' : 'projects.new_project',
+            ),
             icon: const Icon(TmsIcons.add, size: 24),
             onPressed: projects == null ? null : addProject,
           ),
@@ -80,31 +94,46 @@ class _ProjectsScreenState extends ConsumerState<ProjectsScreen> {
             onPressed: () => ref.invalidate(projectsProvider),
           ),
         ] else ...[
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              spacing: 8,
-              children: [
-                for (final (i, health) in filters.indexed)
-                  _ProjectFilter(
-                    label: health == null
-                        ? context.tr('common.all')
-                        : context.tr('projects.${health.code}'),
-                    count: projects
-                        .where((p) => health == null || p.health == health)
-                        .length,
-                    color: [
-                      const Color(0xffc4bdf6),
-                      DesignColor.red,
-                      DesignColor.amber,
-                    ][i],
-                    selected: filter == health,
-                    onTap: () => setState(() => filter = health),
-                  ),
-              ],
+          if (church)
+            ChurchProgrammeIdeas(
+              onPick: (template) => addProject(template: template),
+            )
+          else
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                spacing: 8,
+                children: [
+                  for (final (i, health) in filters.indexed)
+                    _ProjectFilter(
+                      label: health == null
+                          ? context.tr('common.all')
+                          : context.tr('projects.${health.code}'),
+                      count: projects
+                          .where((p) => health == null || p.health == health)
+                          .length,
+                      color: [
+                        const Color(0xffc4bdf6),
+                        DesignColor.red,
+                        DesignColor.amber,
+                      ][i],
+                      selected: filter == health,
+                      onTap: () => setState(() => filter = health),
+                    ),
+                ],
+              ),
             ),
-          ),
-          if (projects.isEmpty)
+          if (projects.isEmpty && church) ...[
+            DesignEmpty(
+              context.tr('church.programme.empty_title'),
+              context.tr('church.programme.empty_body'),
+            ),
+            DesignButton(
+              context.tr('church.programme.title'),
+              secondary: true,
+              onPressed: addProject,
+            ),
+          ] else if (projects.isEmpty)
             DesignEmpty(
               context.tr('common.nothing_here'),
               context.tr('projects.empty'),

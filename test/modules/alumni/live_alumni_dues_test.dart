@@ -429,6 +429,7 @@ void main() {
       expect(find.textContaining('Dues of ₦250'), findsOneWidget);
       expectAlumniChrome();
       expect(find.text('Committees · 3 to-dos'), findsOneWidget);
+      expect(find.text('2 of 5 sent today’s summary'), findsOneWidget);
       await tap(find.byTooltip('Quick add'));
       await tap(find.text('Record dues'));
       expect(find.text('Target ₦250'), findsOneWidget);
@@ -696,6 +697,11 @@ class _DuesTransport implements NetworkCallsRepository {
       '/home/get-space/alumni/' => _space,
       '/poll/list-polls/alumni/' => {'items': polls, 'total_pages': 1},
       '/notification/get-unread-count/alumni/' => {'unread': 0},
+      '/routine/list-summaries/alumni/' => {
+        'items': [
+          for (var i = 0; i < 5; i++) {'user_id': 'u-$i', 'submitted': i < 2},
+        ],
+      },
       '/workspace/my-role/alumni/' => {'role': 'owner'},
       '/workspace/list-members/alumni/' => {
         'items': [

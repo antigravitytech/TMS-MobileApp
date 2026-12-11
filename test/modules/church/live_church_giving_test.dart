@@ -258,10 +258,14 @@ void main() {
             ),
             findsOneWidget,
           );
-          await tester.enterText(find.byType(TextField).last, '750');
+          final fields = find.byType(TextField);
+          await tester.enterText(fields.first, '750');
+          await tester.enterText(fields.last, 'Building fund');
           await tap(find.text('Record'));
           expect(transport.last?['action'], 'record_giving');
-          expect((transport.last?['giving'] as Map)['amount'], 750);
+          final gift = transport.last?['giving'] as Map;
+          expect(gift['amount'], 750);
+          expect(gift['note'], 'Building fund');
         }
         await tester.pumpWidget(const SizedBox());
         container.dispose();

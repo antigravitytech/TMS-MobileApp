@@ -9,6 +9,7 @@ import '../../../../shared/kit/kit_visuals.dart';
 import '../../../workspace/domain/local_workspace.dart';
 import '../../application/church_controller.dart';
 import 'church_compose.dart';
+import 'church_unit_forms.dart' show churchUnitIcon;
 
 class ChurchUnits extends StatelessWidget {
   const ChurchUnits({
@@ -44,10 +45,17 @@ class ChurchUnits extends StatelessWidget {
                   Row(
                     spacing: 10,
                     children: [
-                      SpecialInitialTile(
-                        u.title.characters.first,
-                        specialTints[i % specialTints.length],
-                      ),
+                      if (u.fields['icon'] case final icon?)
+                        KitTile(
+                          churchUnitIcon(icon),
+                          color: specialTints[i % specialTints.length],
+                          size: 38,
+                        )
+                      else
+                        SpecialInitialTile(
+                          u.title.characters.first,
+                          specialTints[i % specialTints.length],
+                        ),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -60,7 +68,24 @@ class ChurchUnits extends StatelessWidget {
                               ),
                             ),
                             Text(
-                              u.fields['when'] ?? '',
+                              [
+                                (u.fields['when'] ?? '').isEmpty &&
+                                        u.fields.containsKey('count')
+                                    ? c.tr('church.live.no_meeting')
+                                    : u.fields['when'] ?? '',
+                                if (u.person.isNotEmpty)
+                                  c.tr(
+                                    'church.live.led_by',
+                                    namedArgs: {'name': u.person},
+                                  )
+                                else if (u.fields.containsKey('count'))
+                                  c.tr('church.live.no_leader'),
+                                if (u.fields.containsKey('count'))
+                                  c.plural(
+                                    'church.live.members_count',
+                                    u.field('count'),
+                                  ),
+                              ].where((part) => part.isNotEmpty).join(' · '),
                               style: TextStyle(fontSize: 12, color: c.muted),
                             ),
                           ],
@@ -80,7 +105,9 @@ class ChurchUnits extends StatelessWidget {
                       style: TextStyle(fontSize: 12, color: c.muted),
                     ),
                   ],
-                  if ((u.fields['urgent'] ?? '').isNotEmpty)
+                  // Live units list every notice in their tools below.
+                  if (unitActions == null &&
+                      (u.fields['urgent'] ?? '').isNotEmpty)
                     ChurchUrgent(u.fields['urgent']!),
                   const SizedBox(height: 10),
                   Row(
@@ -92,7 +119,7 @@ class ChurchUnits extends StatelessWidget {
                       ]),
                       Expanded(
                         child: Text(
-                          u.fields['next'] ?? '',
+                          unitActions == null ? u.fields['next'] ?? '' : '',
                           style: const TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w600,

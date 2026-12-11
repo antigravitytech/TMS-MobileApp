@@ -7,8 +7,13 @@ import '../../individual/data/individual_space_repository.dart'
     show spaceAmount;
 import 'estate_space_repository.dart';
 
-/// Estate levies, facility issues, notices and the poll through the Space
-/// API (`/home/get-space/` and `/home/space-action/`).
+String _day(DateTime day) =>
+    '${day.year.toString().padLeft(4, '0')}-'
+    '${day.month.toString().padLeft(2, '0')}-'
+    '${day.day.toString().padLeft(2, '0')}';
+
+/// Estate levies, facility issues and notices through the Space API
+/// (`/home/get-space/` and `/home/space-action/`). The poll uses `/poll/`.
 class LiveEstateSpaceRepository implements EstateSpaceRepository {
   const LiveEstateSpaceRepository(this._network, this._workspace);
 
@@ -53,11 +58,58 @@ class LiveEstateSpaceRepository implements EstateSpaceRepository {
   }
 
   @override
-  Future<EstateSnapshot> addLevy(String workspaceId, String house, int kobo) =>
-      _action(workspaceId, 'levies', {
-        'action': 'add',
-        'fields': {'title': house, 'amount': spaceAmount(kobo)},
-      });
+  Future<List<EstateResident>> members(String workspaceId) async {
+    _active(workspaceId);
+    final id = Uri.encodeComponent(workspaceId);
+    final members = <EstateResident>[];
+    for (var page = 1; ; page++) {
+      final body = accountPayload(
+        await _network.get<Object?>(
+          '/workspace/list-members/$id/',
+          queryParameters: {'status': 'active', 'page': page, 'page_size': 100},
+        ),
+      );
+      if (body is! DashboardJson || body['items'] is! List) {
+        throw const AccountFailure(NetworkFailureType.invalidResponse);
+      }
+      for (final row in dashboardRows(body['items'])) {
+        final user = dashboardObject(row['user']);
+        final userId = dashboardText(user['id']);
+        if (userId.isEmpty) continue;
+        final name = [
+          dashboardText(user['first_name']),
+          dashboardText(user['last_name']),
+        ].where((part) => part.isNotEmpty).join(' ');
+        final email = dashboardText(user['email']);
+        members.add((
+          id: userId,
+          name: name.isEmpty ? (email.isEmpty ? userId : email) : name,
+          detail: dashboardText(row['job_title'], email),
+        ));
+      }
+      if (page >= dashboardInteger(body['total_pages'] ?? page)) {
+        return members;
+      }
+    }
+  }
+
+  /// One row per resident, linked through `member` as the docs describe.
+  @override
+  Future<EstateSnapshot> addLevy(
+    String workspaceId,
+    EstateResident resident,
+    EstateLevy levy,
+  ) => _action(workspaceId, 'levies', {
+    'action': 'add',
+    'fields': {
+      'title': resident.name,
+      'member': resident.id,
+      'amount': spaceAmount(levy.amount),
+      'paid': spaceAmount(levy.paid),
+      if (levy.due case final due?) 'due': _day(due),
+      if (levy.note.isNotEmpty) 'note': levy.note,
+    },
+  });
 
   @override
   Future<EstateSnapshot> payLevy(String workspaceId, String id, int kobo) =>
@@ -68,10 +120,20 @@ class LiveEstateSpaceRepository implements EstateSpaceRepository {
       });
 
   @override
-  Future<EstateSnapshot> addIssue(String workspaceId, String title) =>
+  Future<EstateSnapshot> removeLevy(String workspaceId, String id) =>
+      _action(workspaceId, 'levies', {'action': 'remove', 'item': id});
+
+  /// The assignee goes as their user id in `owner`, as the web sends it.
+  @override
+  Future<EstateSnapshot> addIssue(String workspaceId, EstateIssue issue) =>
       _action(workspaceId, 'issues', {
         'action': 'add',
-        'fields': {'title': title},
+        'fields': {
+          'title': issue.title,
+          'owner': ?issue.owner,
+          if (issue.due case final due?) 'due': _day(due),
+          if (issue.note.isNotEmpty) 'note': issue.note,
+        },
       });
 
   @override
@@ -97,18 +159,8 @@ class LiveEstateSpaceRepository implements EstateSpaceRepository {
       });
 
   @override
-  Future<EstateSnapshot> createPoll(
-    String workspaceId,
-    String question,
-    List<String> options,
-  ) => _action(workspaceId, 'poll', {
-    'action': 'add',
-    'fields': {'title': question, 'options': options.join(', ')},
-  });
-
-  @override
-  Future<EstateSnapshot> vote(String workspaceId, int option) =>
-      _action(workspaceId, 'poll', {'action': 'vote', 'option': option});
+  Future<EstateSnapshot> removeNotice(String workspaceId, String id) =>
+      _action(workspaceId, 'notices', {'action': 'remove', 'item': id});
 
   Future<EstateSnapshot> _action(
     String workspaceId,

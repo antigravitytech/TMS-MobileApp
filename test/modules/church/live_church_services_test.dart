@@ -96,10 +96,14 @@ void main() {
       expect(midweek.roster.map((s) => (s.role, s.personId, s.name)), [
         ('Worship', 'u-dayo', ''),
         ('Ushers', null, 'Grace'),
+        ('Media', null, ''),
       ]);
       expect(services.first.total, 210);
       final record = midweek.toRecord({'u-dayo': 'Dayo Bello'});
-      expect(record.fields['serve'], 'Dayo Bello|Worship\nGrace|Ushers');
+      expect(
+        record.fields['serve'],
+        'Dayo Bello|Worship\nGrace|Ushers\n|Media',
+      );
       expect(record.group, 'Hall B');
       expect(record.person, 'Pastor Ade');
     },
@@ -247,6 +251,9 @@ void main() {
         expect(find.text('Midweek service'), findsOneWidget);
         expect(find.text('Dayo Bello'), findsOneWidget);
         expect(find.text('Grace'), findsOneWidget);
+        // The open role asks for someone and isn't counted as filled.
+        expect(find.text('Pick someone'), findsOneWidget);
+        expect(find.text('2/3'), findsOneWidget);
         expect(
           find.text('+ Add service'),
           manager ? findsOneWidget : findsNothing,
@@ -289,6 +296,8 @@ class _ChurchTransport implements NetworkCallsRepository {
       'roster': [
         {'role': 'Worship', 'person_id': 'u-dayo'},
         {'role': 'Ushers', 'name': 'Grace'},
+        // A default role nobody fills yet, as the web starts them.
+        {'role': 'Media', 'person_id': null, 'name': null},
       ],
       'attendance': {
         'men': 38,

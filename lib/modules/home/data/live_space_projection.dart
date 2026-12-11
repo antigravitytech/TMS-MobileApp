@@ -88,9 +88,10 @@ LocalWorkspace projectLiveWorkspace(LiveHomeData data) {
     }
     _addPolls(records, data);
   }
-  // Alumni polls live on `/poll/`; newest last, so the overview's latest
-  // poll is the board's newest.
-  if (kind == WorkspaceKind.alumni && !data.failed.contains('polls')) {
+  // Alumni and Estate polls live on `/poll/`; newest last, so the
+  // overview's latest poll is the board's newest.
+  if ((kind == WorkspaceKind.alumni || kind == WorkspaceKind.estate) &&
+      !data.failed.contains('polls')) {
     records.removeWhere((record) => record.section == WorkspaceSection.poll);
     _addPolls(records, data, newestLast: true);
   }

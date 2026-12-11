@@ -135,8 +135,23 @@ void main() {
         'id': timer.id,
         'stage': 'visited',
       });
-      expect(await actions.addFirstTimer(' Kemi '), isTrue);
-      expect((transport.last?['first_timer'] as Map)['name'], 'Kemi');
+      expect(
+        await actions.addFirstTimer((
+          name: ' Kemi ',
+          phone: ' 0803 ',
+          email: '',
+          cameWith: 'Dayo',
+          firstVisit: DateTime(2030, 1, 5),
+          interest: '',
+        )),
+        isTrue,
+      );
+      final added = transport.last?['first_timer'] as Map;
+      expect(added['name'], 'Kemi');
+      expect(added['phone'], '0803');
+      expect(added['came_with'], 'Dayo');
+      expect(added['first_visit'], '2030-01-05');
+      expect(added.containsKey('email'), isFalse);
 
       final choir = snap(container).units.singleWhere((u) => u.name == 'Choir');
       final space = container.read(provider.notifier);
@@ -239,7 +254,7 @@ void main() {
       await tap(find.text('Units').first);
       expect(find.text('Choir'), findsOneWidget);
       expect(find.text('Rehearsal moved to 5pm'), findsOneWidget);
-      expect(find.text('Post notice'), switch (role) {
+      expect(find.text('Post announcement'), switch (role) {
         _Role.manager => findsNWidgets(2),
         _Role.leader => findsOneWidget,
         _Role.member => findsNothing,

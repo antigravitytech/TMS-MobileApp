@@ -150,7 +150,9 @@ void main() {
     expect(find.text('Check-in at the door'), findsOneWidget);
     expect(guest, findsOneWidget);
 
-    await tester.tap(find.byTooltip('Your account'));
+    // The event screen has Home's header and bar, so Account opens by route.
+    expect(find.byTooltip('Your account'), findsNothing);
+    router.push(NamedRoute(TmsRoute.account.name)).ignore();
     await tester.pumpAndSettle();
     final addWorkspace = find.text('Add a workspace');
     await tester.ensureVisible(addWorkspace);

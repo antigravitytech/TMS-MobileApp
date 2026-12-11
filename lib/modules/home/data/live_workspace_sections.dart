@@ -15,6 +15,8 @@ const liveWorkspaceSections = {
     WorkspaceSection.seating,
     WorkspaceSection.vendors,
     WorkspaceSection.programme,
+    WorkspaceSection.prep,
+    WorkspaceSection.notices,
   },
   WorkspaceKind.church: {
     WorkspaceSection.services,
@@ -22,6 +24,7 @@ const liveWorkspaceSections = {
     WorkspaceSection.units,
     WorkspaceSection.prayers,
     WorkspaceSection.firstTimers,
+    WorkspaceSection.notices,
   },
   WorkspaceKind.estate: {
     WorkspaceSection.levies,

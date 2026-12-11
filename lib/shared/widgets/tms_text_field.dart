@@ -34,6 +34,8 @@ class TmsTextField extends StatefulWidget {
     this.hideLabel = false,
     this.fillColor,
     this.focusNode,
+    this.maxLength,
+    this.textCapitalization = TextCapitalization.none,
   });
 
   /// Adds a red asterisk after the label.
@@ -66,6 +68,10 @@ class TmsTextField extends StatefulWidget {
 
   /// Lines for a longer answer, such as a description; one by default.
   final int? minLines, maxLines;
+
+  /// A character limit, shown as a counter under the box.
+  final int? maxLength;
+  final TextCapitalization textCapitalization;
 
   @override
   State<TmsTextField> createState() => _TmsTextFieldState();
@@ -123,6 +129,8 @@ class _TmsTextFieldState extends State<TmsTextField> {
             autocorrect: !widget.password,
             enableSuggestions: !widget.password,
             keyboardType: widget.keyboardType,
+            maxLength: widget.maxLength,
+            textCapitalization: widget.textCapitalization,
             autofillHints: widget.autofillHints,
             textInputAction:
                 widget.textInputAction ??

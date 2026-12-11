@@ -107,15 +107,14 @@ class _GatePassFormState extends ConsumerState<_GatePassForm> {
             style: const TextStyle(fontSize: 30, fontWeight: FontWeight.w800),
           ),
           DesignLabel(context.tr('estate.share_hint')),
-          FilledButton.icon(
+          TmsButton(
+            label: context.tr('visitors.copy_code'),
             onPressed: () async {
               await Clipboard.setData(ClipboardData(text: created.code));
               if (context.mounted) {
                 designToast(context, context.tr('visitors.invite_code_copied'));
               }
             },
-            icon: const Icon(TmsIcons.copy, size: 18),
-            label: Text(context.tr('visitors.copy_code')),
           ),
         ],
       );
@@ -123,8 +122,9 @@ class _GatePassFormState extends ConsumerState<_GatePassForm> {
     final desks =
         ref.watch(estateGateProvider(widget.workspaceId)).value?.desks ??
         const <VisitorDesk>[];
+    final desk = _desk ?? desks.where((d) => d.isDefault).firstOrNull?.id;
     return Column(
-      spacing: 12,
+      spacing: DesignSpace.section,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (_error case final error?)
@@ -132,74 +132,94 @@ class _GatePassFormState extends ConsumerState<_GatePassForm> {
             liveRegion: true,
             child: DesignLabel(_gateError(context, error)),
           ),
-        TextField(
+        TmsTextField(
+          label: context.tr('visitors.guests_name'),
+          hint: context.tr('estate.who_hint'),
           controller: _name,
           enabled: !_saving,
           autofocus: true,
-          decoration: InputDecoration(
-            labelText: context.tr('visitors.guests_name'),
-          ),
+          markRequired: true,
+          textInputAction: TextInputAction.next,
         ),
-        Row(
-          children: [
-            Expanded(child: Text(context.tr('estate.gate.party_size'))),
-            IconButton(
-              tooltip: context.tr('estate.gate.fewer'),
-              onPressed: _party > 1 ? () => setState(() => _party--) : null,
-              icon: const Icon(TmsIcons.minus, size: 18),
-            ),
-            Text('$_party'),
-            IconButton(
-              tooltip: context.tr('estate.gate.more'),
-              onPressed: _party < 50 ? () => setState(() => _party++) : null,
-              icon: const Icon(TmsIcons.add, size: 18),
-            ),
-          ],
+        TmsFormSection(
+          label: context.tr('estate.gate.party_size'),
+          child: Row(
+            children: [
+              IconButton(
+                tooltip: context.tr('estate.gate.fewer'),
+                onPressed: _party > 1 && !_saving
+                    ? () => setState(() => _party--)
+                    : null,
+                icon: const Icon(TmsIcons.minus, size: 18),
+              ),
+              SizedBox(
+                width: 32,
+                child: Text(
+                  '$_party',
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+              IconButton(
+                tooltip: context.tr('estate.gate.more'),
+                onPressed: _party < 50 && !_saving
+                    ? () => setState(() => _party++)
+                    : null,
+                icon: const Icon(TmsIcons.add, size: 18),
+              ),
+            ],
+          ),
         ),
         if (desks.length > 1)
-          DropdownButtonFormField<String>(
-            initialValue:
-                _desk ?? desks.where((d) => d.isDefault).firstOrNull?.id,
-            decoration: InputDecoration(
-              labelText: context.tr('estate.gate.desk'),
+          TmsFormSection(
+            label: context.tr('estate.gate.desk'),
+            child: TmsChipRow(
+              padding: 0,
+              children: [
+                for (final d in desks)
+                  TmsChip(
+                    label: d.name,
+                    selected: desk == d.id,
+                    onTap: _saving ? null : () => setState(() => _desk = d.id),
+                  ),
+              ],
             ),
-            items: [
-              for (final desk in desks)
-                DropdownMenuItem(value: desk.id, child: Text(desk.name)),
-            ],
-            onChanged: _saving ? null : (id) => setState(() => _desk = id),
           ),
         if (!widget.walkIn)
-          SegmentedButton<bool>(
-            segments: [
-              ButtonSegment(
-                value: false,
-                label: Text(context.tr('estate.days.today')),
-              ),
-              ButtonSegment(
-                value: true,
-                label: Text(context.tr('estate.gate.tomorrow')),
-              ),
-            ],
-            selected: {_tomorrow},
-            onSelectionChanged: (value) =>
-                setState(() => _tomorrow = value.single),
+          TmsFormSection(
+            label: context.tr('estate.when'),
+            child: TmsChipRow(
+              padding: 0,
+              children: [
+                for (final tomorrow in const [false, true])
+                  TmsChip(
+                    label: context.tr(
+                      tomorrow ? 'estate.gate.tomorrow' : 'estate.days.today',
+                    ),
+                    selected: _tomorrow == tomorrow,
+                    onTap: _saving
+                        ? null
+                        : () => setState(() => _tomorrow = tomorrow),
+                  ),
+              ],
+            ),
           ),
-        TextField(
+        TmsTextField(
+          label: context.tr('visitors.purpose'),
           controller: _purpose,
           enabled: !_saving,
           maxLength: 140,
-          decoration: InputDecoration(
-            labelText: context.tr('visitors.purpose'),
-          ),
         ),
-        FilledButton(
-          onPressed: _saving ? null : () => _save(desks),
-          child: Text(
-            context.tr(
-              widget.walkIn ? 'estate.gate.let_in' : 'estate.create_code',
-            ),
+        if (!widget.walkIn) DesignLabel(context.tr('estate.share_hint')),
+        TmsButton(
+          label: context.tr(
+            widget.walkIn ? 'estate.gate.let_in' : 'estate.create_code',
           ),
+          busy: _saving,
+          onPressed: () => _save(desks),
         ),
       ],
     );
@@ -261,20 +281,19 @@ class _FindPassFormState extends ConsumerState<_FindPassForm> {
       spacing: 12,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        TextField(
+        TmsTextField(
+          label: context.tr('estate.gate_code'),
+          hint: 'EST-4K7Q',
           controller: _code,
           autofocus: true,
           textCapitalization: TextCapitalization.characters,
           textInputAction: TextInputAction.search,
           onSubmitted: (_) => _find(),
-          decoration: InputDecoration(
-            labelText: context.tr('estate.gate_code'),
-            hintText: 'EST-4K7Q',
-          ),
         ),
-        FilledButton(
-          onPressed: _busy ? null : _find,
-          child: Text(context.tr('estate.gate.find')),
+        TmsButton(
+          label: context.tr('estate.gate.find'),
+          busy: _busy,
+          onPressed: _find,
         ),
         if (_error case final error?)
           Semantics(

@@ -24,9 +24,14 @@ class WorkspaceQuickAdd extends StatelessWidget {
     } else if (kind == WorkspaceKind.family &&
         section == WorkspaceSection.chores) {
       TmsRoute.familyTask.open(context);
-    } else if (kind == WorkspaceKind.alumni &&
+    } else if (const {
+          WorkspaceKind.alumni,
+          WorkspaceKind.church,
+          WorkspaceKind.estate,
+        }.contains(kind) &&
         section == WorkspaceSection.tasks) {
-      // "New task" opens the shared task composer, as in the prototype.
+      // "New task" and "New assignment" open the shared task composer, as
+      // in the prototype.
       TmsRoute.newTask.open(context);
     } else if (kind == WorkspaceKind.alumni &&
         section == WorkspaceSection.directory) {

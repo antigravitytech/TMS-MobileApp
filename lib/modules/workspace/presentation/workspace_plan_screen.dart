@@ -144,7 +144,13 @@ class WorkspacePlanScreen extends ConsumerWidget {
       );
     }
     // Live family visitors are the gate visitor, not guest passes.
-    final dedicated = usesHub ? null : sectionScreen(workspace, initial);
+    final dedicated = usesHub
+        ? null
+        : sectionScreen(
+            workspace,
+            initial,
+            mode: _query(context).getString('mode', ''),
+          );
     if (dedicated != null) {
       return KeyedSubtree(key: ValueKey(workspace.id), child: dedicated);
     }

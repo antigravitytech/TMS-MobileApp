@@ -12,7 +12,7 @@ import 'package:sabi_pipu_tms/modules/workspace/domain/workspace_kind.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   late ProviderContainer c;
-  const args = ('event', EventTab.overview);
+  const args = ('event', EventTab.overview, false);
 
   setUp(() async {
     SharedPreferences.setMockInitialValues({});

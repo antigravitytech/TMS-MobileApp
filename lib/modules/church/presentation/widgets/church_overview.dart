@@ -1,5 +1,6 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../shared/design/design_tokens.dart';
 import '../../../../shared/design/design_widgets.dart';
@@ -7,12 +8,22 @@ import '../../../../shared/design/tms_icons.dart';
 import '../../../specials/presentation/widgets/special_hero.dart';
 import '../../../workspace/presentation/widgets/workspace_ui.dart';
 import '../../application/church_controller.dart';
+import '../../application/church_live_view.dart';
 import '../../data/church_reference.dart';
 
 class ChurchOverview extends StatelessWidget {
-  const ChurchOverview({super.key, required this.view, required this.onTab});
+  const ChurchOverview({
+    super.key,
+    required this.view,
+    required this.onTab,
+    this.workers,
+  });
   final ChurchView view;
   final ValueChanged<ChurchTab> onTab;
+
+  /// Live Home's exco card from today's summaries; previews show the
+  /// sample card instead.
+  final Widget? workers;
   @override
   Widget build(BuildContext c) {
     final event = view.highlight;
@@ -74,7 +85,10 @@ class ChurchOverview extends StatelessWidget {
             ),
           ]),
         ),
-        if (demo) ...[
+        if (workers case final workers?) ...[
+          const SizedBox(height: 12),
+          DesignEntrance(order: 2, child: workers),
+        ] else if (demo) ...[
           const SizedBox(height: 12),
           DesignEntrance(
             order: 2,
@@ -87,4 +101,29 @@ class ChurchOverview extends StatelessWidget {
       ],
     );
   }
+}
+
+/// Live Church Home's overview, from the Church API once it has loaded;
+/// [fallback] (the Home payload) shows until then.
+class LiveChurchOverview extends ConsumerWidget {
+  const LiveChurchOverview({
+    super.key,
+    required this.fallback,
+    required this.onTab,
+    this.workers,
+  });
+  final ChurchView fallback;
+  final ValueChanged<ChurchTab> onTab;
+  final Widget? workers;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => ChurchOverview(
+    view:
+        ref.watch(
+          churchLiveViewProvider((fallback.space.id, fallback.space.name)),
+        ) ??
+        fallback,
+    onTab: onTab,
+    workers: workers,
+  );
 }

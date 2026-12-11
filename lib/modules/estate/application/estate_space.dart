@@ -6,21 +6,30 @@ import '../../authentication/domain/account.dart';
 import '../../home/application/live_home.dart';
 import '../../workspace/domain/local_workspace.dart';
 import '../../workspace/domain/workspace_amount.dart';
-import '../../workspace/domain/workspace_kind.dart';
 import '../data/estate_space_repository.dart';
 
 enum EstateInputError implements Exception {
+  /// No house or resident picked for a levy.
   house,
   amount,
+  paid,
   changed,
   issue,
   notice,
-  question,
-  options,
-  existingPoll,
 }
 
 typedef EstateSpaceState = ({EstateSnapshot snapshot, bool saving});
+
+/// Active workspace members, for picking who a levy is for and who fixes
+/// an issue.
+final estateMembersProvider = FutureProvider.autoDispose
+    .family<List<EstateResident>, String>(
+      (ref, workspaceId) => guardSession(
+        ref,
+        () => ref.read(estateSpaceRepositoryProvider).members(workspaceId),
+      ),
+      retry: (_, _) => null,
+    );
 
 final estateSpaceProvider = AsyncNotifierProvider.autoDispose
     .family<EstateSpace, EstateSpaceState, String>(
@@ -28,7 +37,7 @@ final estateSpaceProvider = AsyncNotifierProvider.autoDispose
       retry: (_, _) => null,
     );
 
-/// Live Estate levies, facility issues, notices and poll.
+/// Live Estate levies, facility issues and notices.
 class EstateSpace extends AsyncNotifier<EstateSpaceState> {
   EstateSpace(this.workspaceId);
 
@@ -42,12 +51,30 @@ class EstateSpace extends AsyncNotifier<EstateSpaceState> {
     return (snapshot: snapshot, saving: false);
   }
 
-  Future<void> addLevy(String house, String amount) async {
-    final name = house.trim();
-    if (name.isEmpty) throw EstateInputError.house;
+  /// Adds a levy for each of [residents], one row each, as the web does.
+  /// [paid] may be blank for nothing paid yet.
+  Future<void> addLevy(
+    List<EstateResident> residents, {
+    required String amount,
+    String paid = '',
+    DateTime? due,
+    String note = '',
+  }) async {
+    if (residents.isEmpty) throw EstateInputError.house;
     final kobo = parseWorkspaceAmount(amount);
     if (kobo == null || kobo <= 0) throw EstateInputError.amount;
-    await _write((repo) => repo.addLevy(workspaceId, name, kobo));
+    final already = paid.trim().isEmpty ? 0 : parseWorkspaceAmount(paid);
+    if (already == null || already < 0 || already > kobo) {
+      throw EstateInputError.paid;
+    }
+    final levy = (amount: kobo, paid: already, due: due, note: note.trim());
+    await _write((repo) async {
+      EstateSnapshot? last;
+      for (final resident in {for (final r in residents) r.id: r}.values) {
+        last = await repo.addLevy(workspaceId, resident, levy);
+      }
+      return last!;
+    });
   }
 
   /// Records [kobo] against [quote] if its balance is unchanged on the server.
@@ -63,10 +90,22 @@ class EstateSpace extends AsyncNotifier<EstateSpaceState> {
         return repo.payLevy(workspaceId, levy.id, kobo);
       });
 
-  Future<void> addIssue(String input) async {
+  Future<void> removeLevy(WorkspaceRecord levy) => _withLatest((repo, latest) {
+    _row(latest, levy);
+    return repo.removeLevy(workspaceId, levy.id);
+  });
+
+  /// Reports an issue, optionally assigned to [owner] (a user id).
+  Future<void> addIssue(
+    String input, {
+    String? owner,
+    DateTime? due,
+    String note = '',
+  }) async {
     final title = input.trim();
     if (title.isEmpty) throw EstateInputError.issue;
-    await _write((repo) => repo.addIssue(workspaceId, title));
+    final issue = (title: title, owner: owner, due: due, note: note.trim());
+    await _write((repo) => repo.addIssue(workspaceId, issue));
   }
 
   Future<void> setIssueStage(WorkspaceRecord issue, int stage) =>
@@ -90,48 +129,11 @@ class EstateSpace extends AsyncNotifier<EstateSpaceState> {
     await _write((repo) => repo.postNotice(workspaceId, text));
   }
 
-  /// Starts the estate poll; [optionLines] holds one option per line. The
-  /// API takes them comma-separated, so options may not contain commas.
-  Future<void> createPoll(String input, String optionLines) async {
-    final question = input.trim();
-    if (question.isEmpty) throw EstateInputError.question;
-    final options = [
-      for (final line in optionLines.split('\n'))
-        if (line.trim().isNotEmpty) line.trim(),
-    ];
-    final distinct = {for (final option in options) option.toLowerCase()};
-    if (options.length < 2 ||
-        options.length > 8 ||
-        distinct.length != options.length ||
-        options.any((option) => option.contains(','))) {
-      throw EstateInputError.options;
-    }
-    await _withLatest((repo, latest) {
-      if (latest.workspace.items(WorkspaceSection.poll).isNotEmpty) {
-        throw EstateInputError.existingPoll;
-      }
-      return repo.createPoll(workspaceId, question, options);
-    });
-  }
-
-  /// Casts or changes the caller's vote on [poll], if it is still current.
-  Future<void> vote(WorkspaceRecord poll, int option) => _write((repo) async {
-    final current = state.requireValue.snapshot;
-    final live = current.workspace
-        .items(WorkspaceSection.poll)
-        .where((row) => row.id == poll.id)
-        .firstOrNull;
-    if (live == null ||
-        live.title != poll.title ||
-        option < 0 ||
-        option >= live.options.length ||
-        option >= poll.options.length ||
-        live.options[option] != poll.options[option]) {
-      throw const AccountFailure(NetworkFailureType.conflict);
-    }
-    if (live.vote == option) return current;
-    return repo.vote(workspaceId, option);
-  });
+  Future<void> removeNotice(WorkspaceRecord notice) =>
+      _withLatest((repo, latest) {
+        _row(latest, notice);
+        return repo.removeNotice(workspaceId, notice.id);
+      });
 
   WorkspaceRecord _row(EstateSnapshot latest, WorkspaceRecord quote) {
     final row = latest.workspace

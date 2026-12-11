@@ -1,0 +1,109 @@
+part of '../workspace_tools.dart';
+
+/// Church's More, as the web sidebar lists it: the church sections, then
+/// work and people tools. Home, Assignments, Chat and Review are tabs.
+/// Programmes, Service check-in and Members & units take the church's
+/// words from the workspace vocabulary.
+const _church = <(String, List<_Tool>)>[
+  (
+    'more.tools.church',
+    [
+      (
+        'workspaces.sections.services.title',
+        TmsIcons.calendar,
+        DesignColor.purple,
+        WorkspaceSection.services,
+      ),
+      (
+        'workspaces.sections.giving.title',
+        TmsIcons.giving,
+        DesignColor.amber,
+        WorkspaceSection.giving,
+      ),
+      (
+        'workspaces.sections.units.title',
+        TmsIcons.people,
+        DesignColor.teal,
+        WorkspaceSection.units,
+      ),
+      (
+        'workspaces.sections.prayers.title',
+        TmsIcons.heart,
+        DesignColor.blue,
+        WorkspaceSection.prayers,
+      ),
+      (
+        'workspaces.sections.firstTimers.title',
+        TmsIcons.addPerson,
+        DesignColor.rose,
+        WorkspaceSection.firstTimers,
+      ),
+      (
+        'workspaces.sections.notices.title',
+        TmsIcons.announcement,
+        DesignColor.amber,
+        WorkspaceSection.notices,
+      ),
+    ],
+  ),
+  (
+    'more.tools.work',
+    [
+      (
+        'more.tools.projects',
+        TmsIcons.work,
+        DesignColor.purple,
+        TmsRoute.projects,
+      ),
+      (
+        'more.tools.attendance',
+        TmsIcons.clock,
+        DesignColor.green,
+        TmsRoute.attendance,
+      ),
+      (
+        'more.tools.calendar',
+        TmsIcons.calendar,
+        DesignColor.teal,
+        TmsRoute.calendar,
+      ),
+      (
+        'more.tools.journal',
+        TmsIcons.note,
+        DesignColor.purple,
+        TmsRoute.journal,
+      ),
+      (
+        'more.tools.reports',
+        TmsIcons.report,
+        DesignColor.teal,
+        TmsRoute.reports,
+      ),
+      (
+        'more.tools.performance',
+        TmsIcons.insights,
+        DesignColor.amber,
+        TmsRoute.performance,
+      ),
+      ('more.tools.files', TmsIcons.folder, DesignColor.blue, TmsRoute.files),
+    ],
+  ),
+  (
+    'more.tools.people',
+    [
+      (
+        'more.tools.birthdays',
+        TmsIcons.birthday,
+        DesignColor.rose,
+        TmsRoute.birthdays,
+      ),
+      (
+        'more.tools.visitors',
+        TmsIcons.badge,
+        DesignColor.amber,
+        TmsRoute.visitors,
+      ),
+      ('more.tools.teams', TmsIcons.groups, DesignColor.teal, TmsRoute.teams),
+    ],
+  ),
+];

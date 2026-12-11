@@ -16,27 +16,60 @@ import '../../../shared/widgets/tms_text_field.dart';
 import '../../admin/application/admin_controller.dart';
 import '../../admin/presentation/widgets/invite_sheet.dart';
 import '../../projects/application/new_project_controller.dart';
+import '../../projects/application/project_detail_controller.dart';
 import '../../projects/domain/project_templates.dart';
 import '../../projects/presentation/widgets/new_project_template_card.dart';
 import '../../tasks/application/individual_task_extras.dart';
+import '../../tasks/presentation/tasks_screen.dart' show taskErrorMessage;
+import '../../workspace/application/active_workspace_kind.dart';
+import '../../workspace/domain/workspace_kind.dart';
 import '../application/gigs_controller.dart';
 import '../application/new_gig.dart';
 import 'widgets/gig_edit_sheet.dart' show gigOutcomeText;
 
+part 'widgets/new_gig_fields.dart';
 part 'widgets/new_gig_stages.dart';
 
+/// Keys a church words its own way, as the web's `projects:church` copy.
+const _programmeKeys = {
+  'title',
+  'name',
+  'brief',
+  'outcome_hint',
+  'people',
+  'people_hint_short',
+  'people_hint',
+  'milestone_hint',
+  'create',
+  'created',
+};
+
+/// The copy key for [key]: Church's programme wording where it differs,
+/// otherwise the gig form's.
+String newGigKey(bool programme, String key) =>
+    programme && _programmeKeys.contains(key)
+    ? 'church.programme.$key'
+    : 'individual.new_gig.$key';
+
 /// Opens New gig for [workspaceId], starting from [template] when given.
-void openNewGig(BuildContext context, String workspaceId, {String? template}) =>
-    context.router.pushPath(
-      Uri(
-        path: TmsRoute.newGig.path,
-        queryParameters: {'workspace': workspaceId, 'template': ?template},
-      ).toString(),
-    );
+/// In a Church workspace it is New programme.
+/// The active workspace when [workspaceId] is null.
+void openNewGig(
+  BuildContext context,
+  String? workspaceId, {
+  String? template,
+}) => context.router.pushPath(
+  Uri(
+    path: TmsRoute.newGig.path,
+    queryParameters: {'workspace': ?workspaceId, 'template': ?template},
+  ).toString(),
+);
 
 /// The web's New gig form, full screen: a gig template or blank, the name
 /// and what will be delivered, start and end dates, the people on it, and
-/// stages of tasks. Creating it adds the gig to the top of Gigs.
+/// stages of tasks. Creating it adds the gig to the top of Gigs. A church
+/// gets New programme: its templates and wording, and creating it opens the
+/// programme's page, as on the web.
 class NewGigScreen extends ConsumerStatefulWidget {
   const NewGigScreen({super.key, this.workspaceId, this.template});
 
@@ -56,7 +89,12 @@ class _NewGigScreenState extends ConsumerState<NewGigScreen> {
   late final String _id =
       widget.workspaceId ?? ref.read(activeWorkspaceIdProvider) ?? '';
 
+  late final bool _programme =
+      ref.read(activeWorkspaceKindProvider) == WorkspaceKind.church;
+
   NewGigController get _form => ref.read(newGigProvider(_id).notifier);
+
+  String _key(String key) => newGigKey(_programme, key);
 
   @override
   void initState() {
@@ -113,16 +151,36 @@ class _NewGigScreenState extends ConsumerState<NewGigScreen> {
     if (mounted) ref.invalidate(projectPeopleProvider);
   }
 
+  Future<void> _createProgramme(String name, String templateName) async {
+    try {
+      final project = await _form.createProgramme(
+        stageName: _stageName,
+        templateName: templateName,
+      );
+      if (project == null || !mounted) return;
+      designToast(
+        context,
+        context.tr(_key('created'), namedArgs: {'name': name}),
+      );
+      ref.read(openedProjectProvider.notifier).open(project.id, project.name);
+      await context.router.replacePath(TmsRoute.project.path);
+    } catch (error) {
+      if (mounted) designToast(context, taskErrorMessage(context, error));
+    }
+  }
+
   Future<void> _create() async {
     FocusScope.of(context).unfocus();
     final state = ref.read(newGigProvider(_id));
     final name = state.name.trim();
     final template = state.template;
+    final templateName = template == null
+        ? ''
+        : context.tr('projects.templates.$template.name');
+    if (_programme) return _createProgramme(name, templateName);
     final outcome = await _form.create(
       stageName: _stageName,
-      templateName: template == null
-          ? ''
-          : context.tr('projects.templates.$template.name'),
+      templateName: templateName,
     );
     if (!mounted) return;
     designToast(context, switch (outcome) {
@@ -146,7 +204,7 @@ class _NewGigScreenState extends ConsumerState<NewGigScreen> {
     final people = ref.watch(projectPeopleProvider);
     final me = form.me;
     return DesignPage(
-      title: context.tr('individual.new_gig.title'),
+      title: context.tr(_key('title')),
       headerTop: 12,
       gap: DesignSpace.section,
       leading: DesignIcon(
@@ -170,7 +228,7 @@ class _NewGigScreenState extends ConsumerState<NewGigScreen> {
               label: context.tr(
                 state.taskCount == 0
                     ? 'individual.new_gig.need_tasks'
-                    : 'individual.new_gig.create',
+                    : _key('create'),
               ),
               busy: state.busy,
               busyLabel: context.tr('individual.new_gig.creating'),
@@ -186,7 +244,10 @@ class _NewGigScreenState extends ConsumerState<NewGigScreen> {
             spacing: 8,
             runSpacing: 8,
             children: [
-              for (final t in [...gigTemplates, null])
+              for (final t in [
+                ...(_programme ? churchTemplates : gigTemplates),
+                null,
+              ])
                 TmsChip(
                   label: t == null
                       ? context.tr('individual.new_gig.blank')
@@ -203,18 +264,18 @@ class _NewGigScreenState extends ConsumerState<NewGigScreen> {
           spacing: DesignSpace.label,
           children: [
             TmsTextField(
-              label: context.tr('individual.new_gig.name'),
+              label: context.tr(_key('name')),
               hideLabel: true,
               controller: _name,
-              hint: context.tr('individual.new_gig.name'),
+              hint: context.tr(_key('name')),
               textInputAction: TextInputAction.next,
               onChanged: form.setName,
             ),
             TmsTextField(
-              label: context.tr('individual.new_gig.brief'),
+              label: context.tr(_key('brief')),
               hideLabel: true,
               controller: _outcome,
-              hint: context.tr('individual.new_gig.outcome_hint'),
+              hint: context.tr(_key('outcome_hint')),
               minLines: 2,
               maxLines: 4,
               onChanged: form.setOutcome,
@@ -256,12 +317,12 @@ class _NewGigScreenState extends ConsumerState<NewGigScreen> {
           ],
         ),
         TmsFormSection(
-          label: context.tr('individual.new_gig.people'),
-          helper: context.tr('individual.new_gig.people_hint'),
+          label: context.tr(_key('people')),
+          helper: context.tr(_key('people_hint')),
           child: switch (people) {
             AsyncValue(value: final list?) => TmsMemberPicker(
-              title: context.tr('individual.new_gig.people'),
-              placeholder: context.tr('individual.new_gig.people_hint_short'),
+              title: context.tr(_key('people')),
+              placeholder: context.tr(_key('people_hint_short')),
               people: list,
               selected: state.people,
               meId: me,
@@ -274,7 +335,12 @@ class _NewGigScreenState extends ConsumerState<NewGigScreen> {
             _ => const LinearProgressIndicator(),
           },
         ),
-        _GigStages(state: state, form: form, stageName: _stageName),
+        _GigStages(
+          state: state,
+          form: form,
+          stageName: _stageName,
+          milestoneHint: context.tr(_key('milestone_hint')),
+        ),
       ],
     );
   }

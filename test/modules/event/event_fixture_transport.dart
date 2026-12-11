@@ -22,6 +22,25 @@ class _EventTransport implements NetworkCallsRepository {
     'share_token': 'secret',
     'rsvp_open': true,
   };
+  final prep = <Map<String, dynamic>>[
+    {
+      'id': 'todo-1',
+      'title': 'Book the DJ',
+      'owner': 'u-ada',
+      'status': 'open',
+    },
+  ];
+  final notices = <Map<String, dynamic>>[];
+  final spaceWrites = <Map<String, dynamic>>[];
+  Map<String, dynamic> get space => {
+    'kind': 'specials',
+    'subtype': 'event',
+    'headline': {'title': 'Fixture wedding', 'date': null, 'members': 2},
+    'modules': [
+      {'type': 'checklist', 'key': 'prep', 'items': prep},
+      {'type': 'notices', 'key': 'notices', 'items': notices},
+    ],
+  };
   final guests = <Map<String, dynamic>>[
     {
       'id': 'g-1',
@@ -52,6 +71,16 @@ class _EventTransport implements NetworkCallsRepository {
       '/event/list-vendors/event/' => {'items': vendors},
       '/event/list-programme/event/' => {'items': programme},
       '/notification/get-unread-count/event/' => {'unread': 0},
+      '/home/get-space/event/' => space,
+      '/workspace/list-members/event/' => {
+        'items': [
+          {
+            'user': {'id': 'u-ada', 'first_name': 'Ada', 'last_name': 'Obi'},
+            'job_title': 'Planner',
+          },
+        ],
+        'total_pages': 1,
+      },
       _ => <String, dynamic>{},
     };
     return ApiResponse.success(payload as T);
@@ -95,6 +124,30 @@ class _EventTransport implements NetworkCallsRepository {
   }) async {
     final request = Map<String, dynamic>.from(data as Map);
     lastPost = request;
+    if (path == '/home/space-action/event/') {
+      spaceWrites.add(request);
+      final rows = request['module'] == 'prep' ? prep : notices;
+      switch (request['action']) {
+        case 'add':
+          final fields = Map<String, dynamic>.from(request['fields'] as Map);
+          rows.add({
+            'id': '${request['module']}-${spaceWrites.length}',
+            if (request['module'] == 'notices') ...{
+              'text': fields['title'],
+              'at': '2026-12-11T09:00:00Z',
+            } else ...{
+              ...fields,
+              'status': 'open',
+            },
+          });
+        case 'status':
+          rows.singleWhere((row) => row['id'] == request['item'])['status'] =
+              request['status'];
+        case 'remove':
+          rows.removeWhere((row) => row['id'] == request['item']);
+      }
+      return ApiResponse.success(space as T);
+    }
     if (path == '/event/save-programme-item/event/') {
       programmeWrites.add(request);
       final id = request['id'];

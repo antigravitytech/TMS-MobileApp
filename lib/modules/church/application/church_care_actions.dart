@@ -54,22 +54,38 @@ extension ChurchCareActions on ChurchSpace {
 
   // First-timers.
 
-  Future<void> addFirstTimer(String input, {String interest = ''}) async {
-    final name = input.trim();
+  /// Adds a first-timer from the welcome card. They start as New.
+  Future<void> addFirstTimer(FirstTimerDraft draft) async {
+    final name = draft.name.trim();
     if (name.isEmpty) throw ChurchInputError.name;
-    final now = DateTime.now();
+    final day = draft.firstVisit ?? DateTime.now();
+    String? text(String value) => value.trim().isEmpty ? null : value.trim();
     await _write(
       (repo) => repo.act(workspaceId, {
         'action': 'add_first_timer',
         'first_timer': {
           'name': name,
+          'phone': ?text(draft.phone),
+          'email': ?text(draft.email),
+          'came_with': ?text(draft.cameWith),
           'first_visit': DateFormat(
             'yyyy-MM-dd',
-          ).format(DateTime(now.year, now.month, now.day)),
-          if (interest.trim().isNotEmpty) 'interest': interest.trim(),
+          ).format(DateTime(day.year, day.month, day.day)),
+          'interest': ?text(draft.interest),
         },
       }),
     );
+  }
+
+  /// Adds a follow-up note to a first-timer's timeline.
+  Future<void> addFirstTimerNote(String id, String input) async {
+    final text = input.trim();
+    if (text.isEmpty) throw ChurchInputError.text;
+    await _onRow(_firstTimers, id, {
+      'action': 'first_timer_note',
+      'id': id,
+      'text': text,
+    });
   }
 
   /// Moves a first-timer to [stage] (an index of [firstTimerApiStages]).
@@ -96,6 +112,7 @@ extension ChurchCareActions on ChurchSpace {
   Future<void> saveUnit({
     ChurchUnit? existing,
     required String name,
+    String? icon,
     String description = '',
     String meets = '',
   }) async {
@@ -105,6 +122,7 @@ extension ChurchCareActions on ChurchSpace {
       'action': 'save_unit',
       'id': ?existing?.id,
       'name': title,
+      'icon': ?(icon ?? existing?.icon),
       if (description.trim().isNotEmpty) 'description': description.trim(),
       if (meets.trim().isNotEmpty) 'meets': meets.trim(),
     };

@@ -2,9 +2,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/config/environment.dart';
 import '../../authentication/application/account_session.dart';
+import '../../projects/application/projects_controller.dart';
+import '../../projects/data/projects_repository.dart';
 import '../../projects/domain/project.dart';
 import '../../projects/domain/project_templates.dart';
 import '../../projects/domain/project_wizard.dart';
+import '../../tasks/application/tasks_controller.dart';
 import '../../workspace/application/workspace_preview.dart';
 import 'gigs_controller.dart';
 
@@ -22,6 +25,7 @@ typedef GigStageEdit = ({
 
 /// The New gig form, as on the web: a template or blank, a name and what
 /// will be delivered, the dates, the people on it, and stages of tasks.
+/// Church uses the same form as New programme, with its own templates.
 class NewGigState {
   const NewGigState({
     required this.start,
@@ -108,7 +112,10 @@ class NewGigController extends Notifier<NewGigState> {
   /// Starts again from a template, or from one empty milestone stage for
   /// Blank. [stageName] names the blank stage.
   void pick(String? key, GigTemplateText? text, String stageName) {
-    final t = gigTemplates.where((t) => t.key == key).firstOrNull;
+    final t = [
+      ...gigTemplates,
+      ...churchTemplates,
+    ].where((t) => t.key == key).firstOrNull;
     state = state.copyWith(
       template: () => t?.key,
       name: text?.name ?? '',
@@ -288,6 +295,33 @@ class NewGigController extends Notifier<NewGigState> {
         for (final m in built.milestones) (id: null, name: m.name, due: m.date),
       ],
     );
+  }
+
+  /// Creates a church programme as the web does: the project and its plan,
+  /// approved by the programme lead. Programmes reloads to show it.
+  /// Returns null when the form isn't ready.
+  Future<ProjectItem?> createProgramme({
+    required String Function(int n) stageName,
+    String templateName = '',
+  }) async {
+    if (!state.ready) return null;
+    state = state.copyWith(busy: true);
+    try {
+      final request = plan(
+        stageName: stageName,
+        templateName: templateName,
+      ).project;
+      final project = await guardSession(
+        ref,
+        () => ref.read(projectsRepositoryProvider).createWithPlan(request),
+      );
+      ref
+        ..invalidate(projectsProvider)
+        ..invalidate(taskOptionsProvider);
+      return project;
+    } finally {
+      if (ref.mounted) state = state.copyWith(busy: false);
+    }
   }
 
   /// Creates the gig and adds it to the Gigs list.

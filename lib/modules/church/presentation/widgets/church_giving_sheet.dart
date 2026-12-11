@@ -4,19 +4,17 @@ part of 'church_giving.dart';
 Future<void> showGivingSheet(
   BuildContext context,
   ChurchView view,
-  ChurchController? actions, [
-  GiftSaver? save,
-]) => designSheet<void>(
+  ChurchController actions,
+) => designSheet<void>(
   context,
   title: context.tr('church.record_giving'),
-  builder: (_) => _GivingForm(view: view, actions: actions, save: save),
+  builder: (_) => _GivingForm(view: view, actions: actions),
 );
 
 class _GivingForm extends ConsumerStatefulWidget {
-  const _GivingForm({required this.view, this.actions, this.save});
+  const _GivingForm({required this.view, required this.actions});
   final ChurchView view;
-  final ChurchController? actions;
-  final GiftSaver? save;
+  final ChurchController actions;
   @override
   ConsumerState<_GivingForm> createState() => _GivingFormState();
 }
@@ -38,21 +36,6 @@ class _GivingFormState extends ConsumerState<_GivingForm> {
   }
 
   Future<void> _save() async {
-    if (widget.save case final save?) {
-      setState(() => _error = null);
-      final failure = await save(fund, _amount.text, method, anonymous);
-      if (!mounted) return;
-      if (failure != null) return setState(() => _error = failure);
-      designToast(
-        context,
-        context.tr(
-          'church.gift_saved',
-          namedArgs: {'amount': _amount.text.trim(), 'fund': fund.title},
-        ),
-      );
-      Navigator.pop(context);
-      return;
-    }
     final me = ref.read(currentNameProvider);
     final naira = int.tryParse(_amount.text.replaceAll(RegExp('[^0-9]'), ''));
     final kobo = (naira == null || naira == 0 ? 20000 : naira) * 100;
@@ -63,7 +46,7 @@ class _GivingFormState extends ConsumerState<_GivingForm> {
       namedArgs: {'amount': nairaOf(context, kobo), 'fund': fund.title},
     );
     final failed = context.tr('workspaces.try_again');
-    final ok = await widget.actions!.recordGift(
+    final ok = await widget.actions.recordGift(
       fund,
       kobo: kobo,
       method: method,

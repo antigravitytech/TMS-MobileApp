@@ -1,51 +1,17 @@
 part of '../live_estate_screen.dart';
 
-/// A field of [_EstateForm]: copy key, keyboard and line count.
-typedef _EstateField = ({String label, TextInputType? keyboard, int lines});
-
 Future<void> _showLevyForm(BuildContext context, String workspaceId) =>
     designSheet<void>(
       context,
-      title: context.tr('estate.add_house').replaceFirst('+ ', ''),
-      builder: (_) => _EstateForm(
-        workspaceId: workspaceId,
-        fields: const [
-          (label: 'estate.live.house', keyboard: null, lines: 1),
-          (
-            label: 'estate.live.levy_amount',
-            keyboard: TextInputType.numberWithOptions(decimal: true),
-            lines: 1,
-          ),
-        ],
-        save: (space, values) => space.addLevy(values[0], values[1]),
-      ),
+      title: context.tr('estate.live.add_levy'),
+      builder: (_) => _EstateLevyForm(workspaceId: workspaceId),
     );
 
 Future<void> _showIssueForm(BuildContext context, String workspaceId) =>
     designSheet<void>(
       context,
       title: context.tr('workspace_quick_add.report_issue'),
-      builder: (_) => _EstateForm(
-        workspaceId: workspaceId,
-        fields: const [(label: 'estate.issues.hint', keyboard: null, lines: 2)],
-        save: (space, values) => space.addIssue(values[0]),
-      ),
-    );
-
-Future<void> _showPollForm(BuildContext context, String workspaceId) =>
-    designSheet<void>(
-      context,
-      title: context.tr('workspace_quick_add.new_poll'),
-      builder: (_) => _EstateForm(
-        workspaceId: workspaceId,
-        blockedWhen: (space) => space.items(WorkspaceSection.poll).isNotEmpty,
-        blockedLabel: 'estate.live.existing_poll',
-        fields: const [
-          (label: 'estate.live.poll_question', keyboard: null, lines: 1),
-          (label: 'workspaces.options_per_line', keyboard: null, lines: 4),
-        ],
-        save: (space, values) => space.createPoll(values[0], values[1]),
-      ),
+      builder: (_) => _EstateIssueForm(workspaceId: workspaceId),
     );
 
 Future<void> _showNoticeForm(BuildContext context, String workspaceId) =>
@@ -60,96 +26,128 @@ Future<void> _showNoticeForm(BuildContext context, String workspaceId) =>
       ),
     );
 
-/// A small form that saves its trimmed field values through [EstateSpace].
-class _EstateForm extends ConsumerStatefulWidget {
-  const _EstateForm({
+/// The residents picker shared by the levy and issue forms.
+class _EstatePeople extends ConsumerWidget {
+  const _EstatePeople({
     required this.workspaceId,
-    required this.fields,
-    required this.save,
-    this.blockedWhen,
-    this.blockedLabel,
+    required this.title,
+    required this.selected,
+    required this.onChanged,
+    required this.enabled,
+    this.multiple = true,
   });
 
-  final String workspaceId;
-  final List<_EstateField> fields;
-  final Future<void> Function(EstateSpace, List<String>) save;
-
-  /// When true for the loaded space, the form shows [blockedLabel] instead.
-  final bool Function(LocalWorkspace)? blockedWhen;
-  final String? blockedLabel;
+  final String workspaceId, title;
+  final Set<String> selected;
+  final ValueChanged<Set<String>> onChanged;
+  final bool enabled, multiple;
 
   @override
-  ConsumerState<_EstateForm> createState() => _EstateFormState();
+  Widget build(BuildContext context, WidgetRef ref) {
+    final provider = estateMembersProvider(workspaceId);
+    return ref
+        .watch(provider)
+        .when(
+          loading: () => const LinearProgressIndicator(),
+          error: (error, _) => _estateLoadFeedback(
+            context,
+            error,
+            () => ref.invalidate(provider),
+          ),
+          data: (people) => TmsMemberPicker(
+            title: title,
+            people: people,
+            selected: selected,
+            multiple: multiple,
+            meId: ref.watch(accountSessionProvider.select((a) => a?.id)),
+            onInvite: ref.watch(canManageWorkspaceProvider)
+                ? () => showInviteSheet(context)
+                : null,
+            enabled: enabled,
+            onChanged: onChanged,
+          ),
+        );
+  }
 }
 
-class _EstateFormState extends ConsumerState<_EstateForm> {
-  late final _controllers = [
-    for (final _ in widget.fields) TextEditingController(),
-  ];
-  Object? _error;
+/// A due date that can be picked or cleared.
+class _EstateDue extends StatelessWidget {
+  const _EstateDue({required this.due, required this.onChanged});
 
-  @override
-  void dispose() {
-    for (final controller in _controllers) {
-      controller.dispose();
-    }
-    super.dispose();
-  }
+  final DateTime? due;
+  final ValueChanged<DateTime?> onChanged;
 
-  Future<void> _save() async {
-    FocusScope.of(context).unfocus();
-    setState(() => _error = null);
-    try {
-      await widget.save(
-        ref.read(estateSpaceProvider(widget.workspaceId).notifier),
-        [for (final controller in _controllers) controller.text],
-      );
-      if (mounted) Navigator.pop(context);
-    } on Exception catch (error) {
-      if (mounted) setState(() => _error = error);
-    }
+  Future<void> _pick(BuildContext context) async {
+    final today = DateUtils.dateOnly(DateTime.now());
+    final day = await showDatePicker(
+      context: context,
+      initialDate: due ?? today.add(const Duration(days: 7)),
+      firstDate: DateTime(today.year - 1),
+      lastDate: DateTime(today.year + 3),
+      switchToInputEntryModeIcon: const Icon(TmsIcons.keyboard),
+      switchToCalendarEntryModeIcon: const Icon(TmsIcons.calendar),
+    );
+    if (day != null) onChanged(day);
   }
 
   @override
-  Widget build(BuildContext context) {
-    final provider = estateSpaceProvider(widget.workspaceId);
-    final snapshot = ref.watch(provider);
-    final busy = snapshot.isLoading || snapshot.value?.saving == true;
-    final space = snapshot.value?.snapshot.workspace;
-    if (space != null && widget.blockedWhen?.call(space) == true) {
-      return DesignLabel(context.tr(widget.blockedLabel!));
-    }
-    return Column(
-      spacing: 12,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (snapshot.error case final error?)
-          _estateLoadFeedback(context, error, () => ref.invalidate(provider)),
-        if (_error case final error?)
-          Semantics(
-            liveRegion: true,
-            child: DesignLabel(_estateError(context, error)),
-          ),
-        for (final (i, field) in widget.fields.indexed)
-          TextField(
-            controller: _controllers[i],
-            enabled: !busy,
-            autofocus: i == 0,
-            keyboardType: field.keyboard,
-            minLines: field.lines,
-            maxLines: field.lines == 1 ? 1 : field.lines + 4,
-            decoration: InputDecoration(
-              labelText: context.tr(field.label),
-              alignLabelWithHint: field.lines > 1,
+  Widget build(BuildContext c) {
+    final due = this.due;
+    return TmsFormSection(
+      label: c.tr('estate.live.due'),
+      child: Row(
+        spacing: 8,
+        children: [
+          Expanded(
+            child: TmsPickerBox(
+              icon: TmsIcons.calendar,
+              text: due == null
+                  ? c.tr('estate.live.no_due')
+                  : DateFormat.yMMMd(c.locale.toString()).format(due),
+              onTap: () => _pick(c),
             ),
           ),
-        FilledButton(
-          onPressed: busy || space == null ? null : _save,
-          child: Text(context.tr('workspaces.save')),
-        ),
-      ],
+          if (due != null)
+            IconButton(
+              tooltip: c.tr('estate.live.clear_due'),
+              icon: const Icon(TmsIcons.close, size: 16),
+              onPressed: () => onChanged(null),
+            ),
+        ],
+      ),
     );
   }
+}
+
+/// Shared save handling: a form error, or the sheet closes with a toast.
+mixin _EstateSave<T extends ConsumerStatefulWidget> on ConsumerState<T> {
+  Object? error;
+
+  Future<void> save(Future<void> Function() action, String done) async {
+    FocusScope.of(context).unfocus();
+    setState(() => error = null);
+    try {
+      await action();
+      if (mounted && ModalRoute.isCurrentOf(context) == true) {
+        designToast(context, context.tr(done));
+        Navigator.pop(context);
+      }
+    } on Exception catch (failure) {
+      if (mounted) setState(() => error = failure);
+    }
+  }
+
+  String? fieldError(EstateInputError field) =>
+      error == field ? _estateError(context, field) : null;
+
+  /// Errors that don't belong to a field, such as a failed request.
+  Widget? formError(Set<EstateInputError> fields) => switch (error) {
+    final Object failure when !fields.contains(failure) => Semantics(
+      liveRegion: true,
+      child: DesignLabel(_estateError(context, failure)),
+    ),
+    _ => null,
+  };
 }
 
 /// Posts an estate notice; shown on the Notices tab and from Quick add.

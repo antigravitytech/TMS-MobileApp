@@ -1,8 +1,35 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sabi_pipu_tms/modules/individual/application/new_gig.dart';
+import 'package:sabi_pipu_tms/modules/projects/data/projects_repository.dart';
+import 'package:sabi_pipu_tms/modules/projects/domain/project.dart';
 
 const _brand = (name: 'Logo & brand identity', purpose: 'A brand pack');
+const _harvest = (
+  name: 'Harvest thanksgiving',
+  purpose: 'Plan the service, bazaar and the account afterwards.',
+);
+
+/// Records the programme New programme creates.
+class _Projects implements ProjectsRepository {
+  NewProjectRequest? created;
+
+  @override
+  Future<ProjectItem> createWithPlan(NewProjectRequest request) async {
+    created = request;
+    return ProjectItem(
+      id: 'p-1',
+      name: request.name,
+      health: ProjectHealth.onTrack,
+      owner: request.ownerId,
+      progress: 0,
+    );
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
 String _stage(int n) => 'Stage $n';
 
 void main() {
@@ -94,5 +121,43 @@ void main() {
     ]);
     // The end date dates the last milestone.
     expect(plan.milestones.last.due, state().end);
+  });
+
+  test('a church template fills the programme, as on the web', () {
+    form().pick('harvest', _harvest, 'Stage 1');
+    final s = state();
+    expect(s.name, 'Harvest thanksgiving');
+    expect(s.stages.map((x) => x.name), [
+      'Plan agreed',
+      'Church ready',
+      'Thanksgiving day',
+      'Money counted and shared',
+    ]);
+    expect(s.stages.map((x) => x.milestone), [false, false, true, true]);
+    // The web shows "9 tasks · 4 stages".
+    expect(s.taskCount, 9);
+  });
+
+  test('New programme creates the project and its plan', () async {
+    final projects = _Projects();
+    c = ProviderContainer.test(
+      overrides: [projectsRepositoryProvider.overrideWithValue(projects)],
+    );
+    c.listen(newGigProvider('ws'), (_, _) {});
+    expect(await form().createProgramme(stageName: _stage), isNull);
+    expect(projects.created, isNull);
+
+    form().pick('harvest', _harvest, 'Stage 1');
+    final project = await form().createProgramme(
+      stageName: _stage,
+      templateName: 'Harvest thanksgiving',
+    );
+    expect(project?.id, 'p-1');
+    final request = projects.created!;
+    expect(request.name, 'Harvest thanksgiving');
+    expect(request.approvalPolicy, 'pm');
+    expect(request.target, state().end);
+    expect(request.plan['tasks'], hasLength(9));
+    expect(state().busy, isFalse);
   });
 }

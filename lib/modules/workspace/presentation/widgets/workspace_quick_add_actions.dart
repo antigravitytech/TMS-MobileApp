@@ -49,33 +49,6 @@ List<QuickAddAction> quickAddActions(WorkspaceKind kind) {
             WorkspaceSection.chores,
           ),
         ]
-      : kind == WorkspaceKind.event
-      ? const [
-          (
-            'workspace_quick_add.check_in',
-            TmsIcons.checkSquare,
-            Color(0xffb3a8f2),
-            WorkspaceSection.guests,
-          ),
-          (
-            'workspace_quick_add.seat_guests',
-            TmsIcons.seat,
-            DesignColor.teal,
-            WorkspaceSection.seating,
-          ),
-          (
-            'workspace_quick_add.pay_vendor',
-            TmsIcons.card,
-            DesignColor.blue,
-            WorkspaceSection.vendors,
-          ),
-          (
-            'workspace_quick_add.run_day',
-            TmsIcons.timer,
-            DesignColor.amber,
-            WorkspaceSection.programme,
-          ),
-        ]
       : kind == WorkspaceKind.club
       ? const [
           (
@@ -134,13 +107,13 @@ List<QuickAddAction> quickAddActions(WorkspaceKind kind) {
       ? const [
           (
             'workspace_quick_add.new_gate_pass',
-            TmsIcons.badge,
+            TmsIcons.key,
             Color(0xffb3a8f2),
             WorkspaceSection.passes,
           ),
           (
             'workspace_quick_add.report_issue',
-            TmsIcons.edit,
+            TmsIcons.wrench,
             DesignColor.teal,
             WorkspaceSection.issues,
           ),
@@ -161,6 +134,12 @@ List<QuickAddAction> quickAddActions(WorkspaceKind kind) {
             TmsIcons.barChart,
             DesignColor.rose,
             WorkspaceSection.poll,
+          ),
+          (
+            'workspace_quick_add.new_task',
+            TmsIcons.checkSquare,
+            DesignColor.green,
+            WorkspaceSection.tasks,
           ),
         ]
       : kind == WorkspaceKind.alumni
@@ -233,6 +212,12 @@ List<QuickAddAction> quickAddActions(WorkspaceKind kind) {
             TmsIcons.announcement,
             DesignColor.rose,
             WorkspaceSection.notices,
+          ),
+          (
+            'workspace_quick_add.new_assignment',
+            TmsIcons.checkSquare,
+            DesignColor.green,
+            WorkspaceSection.tasks,
           ),
         ]
       : kind == WorkspaceKind.individual

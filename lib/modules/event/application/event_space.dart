@@ -55,6 +55,8 @@ class EventSpace extends AsyncNotifier<EventSpaceState> {
 
   /// Saves the event details form. Text fields are sent trimmed (an empty
   /// optional field clears it); [capacity] is whole guests and [budget] naira.
+  /// [mealOptions] and [groups] are comma-separated; FAQs without a question
+  /// are dropped. Fields left null are not sent.
   Future<void> updateDetails({
     required String name,
     required String hosts,
@@ -67,6 +69,12 @@ class EventSpace extends AsyncNotifier<EventSpaceState> {
     required String budget,
     required DateTime? rsvpDeadline,
     required String description,
+    String? tagline,
+    String? mealOptions,
+    String? groups,
+    String? giftNote,
+    List<(String, String)>? faqs,
+    bool? rsvpOpen,
   }) async {
     final title = name.trim();
     if (title.isEmpty) throw EventInputError.name;
@@ -85,6 +93,10 @@ class EventSpace extends AsyncNotifier<EventSpaceState> {
     String? day(DateTime? d) =>
         d == null ? null : DateFormat('yyyy-MM-dd').format(d);
     String? text(String value) => value.trim().isEmpty ? null : value.trim();
+    List<String> list(String value) => [
+      for (final part in value.split(','))
+        if (part.trim().isNotEmpty) part.trim(),
+    ];
     await _write(
       (repo) => repo.updateEvent(workspaceId, {
         'name': title,
@@ -102,7 +114,26 @@ class EventSpace extends AsyncNotifier<EventSpaceState> {
             : double.parse((kobo / 100).toStringAsFixed(2)),
         'rsvp_deadline': day(rsvpDeadline),
         'description': text(description),
+        if (tagline != null) 'tagline': text(tagline),
+        if (mealOptions != null) 'meal_options': list(mealOptions),
+        if (groups != null) 'groups': list(groups),
+        if (giftNote != null) 'gift_note': text(giftNote),
+        if (faqs != null)
+          'faqs': [
+            for (final (q, a) in faqs)
+              if (q.trim().isNotEmpty) {'q': q.trim(), 'a': a.trim()},
+          ],
+        'rsvp_open': ?rsvpOpen,
       }),
+    );
+  }
+
+  /// Opens or closes RSVPs from the share link, as the web's switch does.
+  Future<void> setRsvpOpen(bool open) {
+    final name = dashboardText(state.value?.snapshot.event['name']);
+    return _write(
+      (repo) =>
+          repo.updateEvent(workspaceId, {'name': name, 'rsvp_open': open}),
     );
   }
 

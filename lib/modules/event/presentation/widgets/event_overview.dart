@@ -57,7 +57,7 @@ class EventOverview extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               spacing: 10,
               children: [
-                _Stat(
+                EventStat(
                   label: c.tr('event.seats_confirmed'),
                   value: '${view.seatsConfirmed}',
                   suffix: space.eventCapacity > 0
@@ -74,7 +74,7 @@ class EventOverview extends StatelessWidget {
                   ),
                   onTap: () => onTab(EventTab.guests),
                 ),
-                _Stat(
+                EventStat(
                   label: c.tr('event.budget_used'),
                   value: budget == 0
                       ? '–'
@@ -94,7 +94,7 @@ class EventOverview extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 12),
-        DesignEntrance(order: 2, child: _RsvpCard(view: view)),
+        DesignEntrance(order: 2, child: EventRsvpCard(view: view)),
         if (view.dueSoon.isNotEmpty) ...[
           Padding(
             padding: const EdgeInsets.fromLTRB(0, 18, 0, 10),
@@ -133,8 +133,9 @@ class EventOverview extends StatelessWidget {
 }
 
 /// `.kpi` with the label first, as on the Event overview.
-class _Stat extends StatelessWidget {
-  const _Stat({
+class EventStat extends StatelessWidget {
+  const EventStat({
+    super.key,
     required this.label,
     required this.value,
     required this.sub,
@@ -188,8 +189,8 @@ class _Stat extends StatelessWidget {
 }
 
 /// RSVP progress: a segmented bar and a count per reply.
-class _RsvpCard extends StatelessWidget {
-  const _RsvpCard({required this.view});
+class EventRsvpCard extends StatelessWidget {
+  const EventRsvpCard({super.key, required this.view});
   final EventView view;
   @override
   Widget build(BuildContext c) {

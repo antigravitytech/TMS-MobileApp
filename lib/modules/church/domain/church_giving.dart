@@ -5,7 +5,19 @@ import '../../workspace/domain/workspace_entry.dart';
 import '../../workspace/domain/workspace_kind.dart';
 
 /// Gift methods the API accepts.
-const churchGiftMethods = ['transfer', 'cash', 'pos'];
+const churchGiftMethods = ['transfer', 'cash', 'pos', 'card'];
+
+/// What a fund raises money for, as `save_fund` names it. Tithes and
+/// offerings are built in.
+const churchFundKinds = [
+  'project',
+  'welfare',
+  'missions',
+  'funeral',
+  'wedding',
+  'event',
+  'other',
+];
 
 /// A fund from `GET /church/get-church/`. [target] is in kobo (0 = none).
 class ChurchFund {
@@ -44,7 +56,10 @@ class ChurchFund {
   /// The record the Giving tab renders. The API's `tithe` and `offering`
   /// kinds become the tab's `tithes` and `offerings`; [gifts] are the fund's
   /// payments, newest first.
-  WorkspaceRecord toRecord(List<ChurchGift> gifts) {
+  WorkspaceRecord toRecord(
+    List<ChurchGift> gifts, [
+    Map<String, String> names = const {},
+  ]) {
     final own = [
       for (final gift in gifts)
         if (gift.fundId == id) gift,
@@ -59,6 +74,9 @@ class ChurchFund {
       paid: own.fold(0, (sum, gift) => sum + gift.amount),
       points: 0,
       fields: {
+        // Giving this month, for the "This month" and KPI totals.
+        'month':
+            '${own.where((gift) => _sameMonth(gift.date, DateTime.now())).fold(0, (sum, gift) => sum + gift.amount)}',
         'kind': switch (kind) {
           'tithe' => 'tithes',
           'offering' => 'offerings',
@@ -71,7 +89,7 @@ class ChurchFund {
           WorkspaceEntry(
             kind: EntryKind.payment,
             date: gift.date,
-            name: gift.name,
+            name: gift.name.isNotEmpty ? gift.name : names[gift.memberId] ?? '',
             method: gift.method,
             amount: gift.amount,
           ),
@@ -80,7 +98,11 @@ class ChurchFund {
   }
 }
 
-/// A recorded gift. Fields follow the `record_giving` payload.
+bool _sameMonth(DateTime a, DateTime b) =>
+    a.year == b.year && a.month == b.month;
+
+/// A recorded gift. Fields follow the `record_giving` payload; [memberId]
+/// is the member who gave, when they were picked.
 typedef ChurchGift = ({
   String id,
   String fundId,
@@ -88,6 +110,8 @@ typedef ChurchGift = ({
   String method,
   DateTime date,
   String name,
+  String? memberId,
+  String note,
 });
 
 ChurchGift? parseChurchGift(DashboardJson row) {
@@ -102,6 +126,11 @@ ChurchGift? parseChurchGift(DashboardJson row) {
     method: dashboardText(row['method'], 'cash'),
     date: date,
     name: dashboardText(row['name']),
+    memberId: switch (dashboardText(row['member_id'])) {
+      '' => null,
+      final member => member,
+    },
+    note: dashboardText(row['note']),
   );
 }
 

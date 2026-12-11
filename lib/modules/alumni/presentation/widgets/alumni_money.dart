@@ -17,9 +17,14 @@ class AlumniOverview extends StatelessWidget {
     required this.view,
     required this.onTab,
     this.board,
+    this.workers,
   });
   final AlumniView view;
   final ValueChanged<AlumniTab> onTab;
+
+  /// Live Home's exco card from today's summaries; previews show the
+  /// sample card instead.
+  final Widget? workers;
 
   /// The live committee board; previews use the committee records instead.
   final List<AlumniCommittee>? board;
@@ -107,7 +112,10 @@ class AlumniOverview extends StatelessWidget {
             ),
           ]),
         ),
-        if (demo) ...[
+        if (workers case final workers?) ...[
+          const SizedBox(height: 12),
+          DesignEntrance(order: 2, child: workers),
+        ] else if (demo) ...[
           const SizedBox(height: 12),
           DesignEntrance(
             order: 2,

@@ -34,34 +34,45 @@ class _LiveEstateGate extends ConsumerWidget {
               .then<void>((_) {}, onError: (Object _, StackTrace _) {}),
           child: ListView(
             physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.fromLTRB(20, 14, 20, 110),
+            padding: const EdgeInsets.fromLTRB(
+              20,
+              14,
+              20,
+              DesignSpace.fabClearance,
+            ),
             children: [
               specialIntro(
                 context,
                 gate.desk ? 'estate.gate.desk_intro' : 'estate.passes_intro',
               ),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  if (gate.desk) ...[
-                    FilledButton.icon(
-                      onPressed: () => _showFindPass(context, workspaceId),
-                      icon: const Icon(TmsIcons.search, size: 18),
-                      label: Text(context.tr('estate.gate.find_code')),
+              if (gate.desk)
+                Row(
+                  spacing: 8,
+                  children: [
+                    Expanded(
+                      child: TmsButton(
+                        label: context.tr('estate.gate.find_code'),
+                        onPressed: () => _showFindPass(context, workspaceId),
+                      ),
                     ),
-                    OutlinedButton(
-                      onPressed: () =>
-                          _showGatePassForm(context, workspaceId, walkIn: true),
-                      child: Text(context.tr('estate.gate.walk_in')),
+                    Expanded(
+                      child: TmsButton(
+                        label: context.tr('estate.gate.walk_in'),
+                        outlined: true,
+                        onPressed: () => _showGatePassForm(
+                          context,
+                          workspaceId,
+                          walkIn: true,
+                        ),
+                      ),
                     ),
-                  ] else
-                    FilledButton(
-                      onPressed: () => _showGatePassForm(context, workspaceId),
-                      child: Text(context.tr('estate.new_pass_title')),
-                    ),
-                ],
-              ),
+                  ],
+                )
+              else
+                TmsButton(
+                  label: context.tr('estate.new_pass_title'),
+                  onPressed: () => _showGatePassForm(context, workspaceId),
+                ),
               const SizedBox(height: 16),
               if (waiting.isNotEmpty) ...[
                 _GateHeading(context.tr('visitors.waiting_for_you')),

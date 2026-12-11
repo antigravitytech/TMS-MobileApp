@@ -16,29 +16,20 @@ import '../../application/church_controller.dart';
 
 part 'church_giving_sheet.dart';
 
-/// Saves a gift: fund, the typed amount, method and whether it's anonymous.
-/// Returns null when saved, otherwise the message to show.
-typedef GiftSaver =
-    Future<String?> Function(
-      WorkspaceRecord fund,
-      String amount,
-      String method,
-      bool anonymous,
-    );
-
 class ChurchGiving extends StatelessWidget {
   const ChurchGiving({
     super.key,
     required this.view,
     this.actions,
-    this.saveGift,
+    this.onRecord,
     this.footer,
   });
   final ChurchView view;
 
-  /// Preview changes; live screens pass [saveGift] instead.
+  /// Preview changes; live screens pass [onRecord] instead, or neither
+  /// for someone who doesn't record giving.
   final ChurchController? actions;
-  final GiftSaver? saveGift;
+  final VoidCallback? onRecord;
 
   /// Shown after the gifts, for example pledges and fund management.
   final Widget? footer;
@@ -59,7 +50,7 @@ class ChurchGiving extends StatelessWidget {
     if (view.funds.isEmpty) {
       return ListView(
         padding: const EdgeInsets.fromLTRB(20, 14, 20, 110),
-        children: const [SpecialEmpty('giving')],
+        children: [const SpecialEmpty('giving'), ?footer],
       );
     }
     return ListView(
@@ -225,11 +216,13 @@ class ChurchGiving extends StatelessWidget {
               ),
           ],
         ),
-        const SizedBox(height: 12),
-        DesignButton(
-          c.tr('church.record_giving'),
-          onPressed: () => showGivingSheet(c, view, actions, saveGift),
-        ),
+        if (onRecord != null || actions != null) ...[
+          const SizedBox(height: 12),
+          DesignButton(
+            c.tr('church.record_giving'),
+            onPressed: onRecord ?? () => showGivingSheet(c, view, actions!),
+          ),
+        ],
         ?footer,
       ],
     );

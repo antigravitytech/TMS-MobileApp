@@ -152,6 +152,8 @@ class LiveChurchRepository implements ChurchRepository {
     required String method,
     required DateTime date,
     String name = '',
+    String? memberId,
+    String note = '',
   }) => _action(workspaceId, {
     'action': 'record_giving',
     'giving': {
@@ -159,7 +161,9 @@ class LiveChurchRepository implements ChurchRepository {
       'amount': churchAmount(kobo),
       'method': method,
       'date': _day(date),
+      'member_id': ?memberId,
       if (name.isNotEmpty) 'name': name,
+      if (note.isNotEmpty) 'note': note,
     },
   });
 

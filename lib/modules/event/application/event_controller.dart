@@ -6,7 +6,17 @@ import '../../workspace/domain/event_seating.dart';
 import '../../workspace/domain/local_workspace.dart';
 import '../../workspace/domain/workspace_kind.dart';
 
-enum EventTab { overview, guests, seating, vendors, programme }
+enum EventTab {
+  overview,
+  guests,
+  seating,
+  vendors,
+  programme,
+
+  /// The space `prep` checklist and `notices`, as the web sidebar lists them.
+  checklist,
+  notices,
+}
 
 /// RSVP filters and the order they show in, with their statuses.
 const rsvpOrder = [
@@ -175,26 +185,33 @@ class EventState {
   );
 }
 
+/// Workspace id, the tab the screen opens on and whether guests open at
+/// door check-in.
+typedef EventScreenArgs = (String, EventTab, bool);
+
 final eventControllerProvider = NotifierProvider.autoDispose
-    .family<EventController, EventState, (String, EventTab)>(
-      EventController.new,
-    );
+    .family<EventController, EventState, EventScreenArgs>(EventController.new);
 
 /// Holds Event UI state and changes guests, tables and vendors.
 class EventController extends Notifier<EventState> {
   EventController(this.args);
 
-  /// Workspace id and the tab the screen opened on.
-  final (String, EventTab) args;
+  final EventScreenArgs args;
   String get _id => args.$1;
 
   @override
-  EventState build() => EventState(tab: args.$2);
+  EventState build() => EventState(tab: args.$2, door: args.$3);
 
   SpecialActions get _actions => ref.read(specialActionsProvider(_id));
   LocalWorkspaces get _directory => ref.read(localWorkspacesProvider.notifier);
 
   void tab(EventTab value) => state = state.copyWith(tab: value);
+
+  /// Opens [value]; the guest list opens at the door when [door] is set.
+  void open(EventTab value, {bool door = false}) =>
+      state = value == EventTab.guests
+      ? state.copyWith(tab: value, door: door, filter: door ? () => null : null)
+      : state.copyWith(tab: value);
   void filter(WorkspaceStatus? value) =>
       state = state.copyWith(filter: () => value);
   void door(bool value) =>

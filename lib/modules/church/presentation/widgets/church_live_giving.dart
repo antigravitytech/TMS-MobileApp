@@ -1,9 +1,25 @@
-part of '../live_church_screen.dart';
+import 'package:easy_localization/easy_localization.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// Under the gifts: pledges for everyone, and pledge and fund management
-/// for managers.
-class _LiveGivingFooter extends ConsumerWidget {
-  const _LiveGivingFooter({
+import '../../../../shared/design/design_tokens.dart';
+import '../../../../shared/design/design_widgets.dart';
+import '../../../../shared/design/tms_icons.dart';
+import '../../../../shared/kit/kit.dart';
+import '../../../../shared/kit/kit_visuals.dart';
+import '../../../workspace/presentation/widgets/workspace_ui.dart'
+    show workspaceAmount;
+import '../../application/church_services.dart';
+import '../../data/church_repository.dart';
+import '../../domain/church_giving.dart';
+import 'church_feedback.dart';
+import 'church_giving_forms.dart';
+
+/// Under the gifts: pledges for everyone, with payments, new pledges and
+/// fund management for those who run the church.
+class ChurchLiveGivingFooter extends ConsumerWidget {
+  const ChurchLiveGivingFooter({
+    super.key,
     required this.workspaceId,
     required this.snapshot,
     required this.busy,
@@ -17,15 +33,20 @@ class _LiveGivingFooter extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final manage = snapshot.canManage;
     final funds = {for (final f in snapshot.funds) f.id: f};
-    final controller = ref.read(churchServicesProvider(workspaceId).notifier);
+    final names = {
+      for (final m in churchPickerMembers(ref, workspaceId)) m.id: m.name,
+    };
+    final locale = context.locale.toString();
+    final space = ref.read(churchServicesProvider(workspaceId).notifier);
     Widget heading(String key) => Padding(
       padding: const EdgeInsets.fromLTRB(0, 22, 0, 10),
       child: Text(
         context.tr(key).toUpperCase(),
-        style: const TextStyle(
+        style: TextStyle(
           fontSize: 11.5,
           fontWeight: FontWeight.w600,
           letterSpacing: 1,
+          color: context.muted,
         ),
       ),
     );
@@ -41,96 +62,109 @@ class _LiveGivingFooter extends ConsumerWidget {
             padding: const EdgeInsets.only(bottom: 8),
             child: KitCard(
               child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                spacing: 4,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: 6,
                 children: [
-                  Text(
-                    pledge.name.isEmpty
-                        ? context.tr('church.anonymous')
-                        : pledge.name,
-                    style: const TextStyle(fontWeight: FontWeight.w600),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          [
+                            if (pledge.name.isNotEmpty) pledge.name,
+                            for (final id in pledge.memberIds) ?names[id],
+                          ].join(', ').ifEmpty(context.tr('church.anonymous')),
+                          style: const TextStyle(fontWeight: FontWeight.w600),
+                        ),
+                      ),
+                      if (pledge.outstanding == 0)
+                        KitStatus(
+                          context.tr('church.live.fulfilled'),
+                          KitColor.done,
+                        ),
+                    ],
                   ),
                   DesignLabel(
-                    context.tr(
-                      'church.live.pledge_line',
-                      namedArgs: {
-                        'fund': funds[pledge.fundId]?.name ?? '',
-                        'paid': nairaOf(context, pledge.paid),
-                        'amount': nairaOf(context, pledge.amount),
-                      },
-                    ),
+                    [
+                      context.tr(
+                        'church.live.pledge_line',
+                        namedArgs: {
+                          'fund': funds[pledge.fundId]?.name ?? '',
+                          'paid': workspaceAmount(context, pledge.paid),
+                          'amount': workspaceAmount(context, pledge.amount),
+                        },
+                      ),
+                      if (pledge.due case final due?)
+                        context.tr(
+                          'church.live.due_by',
+                          namedArgs: {
+                            'date': DateFormat.MMMd(locale).format(due),
+                          },
+                        ),
+                    ].join(' · '),
                   ),
-                  LinearProgressIndicator(
+                  KitBar(
                     value: pledge.amount == 0
                         ? 0
                         : pledge.paid.clamp(0, pledge.amount) / pledge.amount,
+                    color: DesignColor.teal,
                   ),
                   if (manage && pledge.outstanding > 0)
-                    TextButton(
-                      onPressed: busy
-                          ? null
-                          : () => _payPledge(context, controller, pledge),
-                      child: Text(context.tr('church.live.pay_pledge')),
+                    Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: TextButton(
+                        onPressed: busy
+                            ? null
+                            : () => showChurchPledgePayment(
+                                context,
+                                workspaceId,
+                                pledge,
+                              ),
+                        child: Text(context.tr('church.live.pay_pledge')),
+                      ),
                     ),
                 ],
               ),
             ),
           ),
         if (manage) ...[
-          OutlinedButton(
+          const SizedBox(height: 4),
+          DesignButton(
+            context.tr('church.live.add_pledge'),
+            secondary: true,
             onPressed: busy || funds.isEmpty
                 ? null
-                : () => _showPledgeForm(context, workspaceId, snapshot.funds),
-            child: Text(context.tr('church.live.add_pledge')),
+                : () => showChurchPledgeForm(
+                    context,
+                    workspaceId,
+                    snapshot.funds,
+                  ),
           ),
           heading('church.live.manage_funds'),
-          for (final fund in snapshot.funds)
-            ListTile(
-              key: ValueKey(fund.id),
-              contentPadding: EdgeInsets.zero,
-              title: Text(fund.name),
-              subtitle: fund.target > 0
-                  ? Text(
-                      context
-                          .tr(
-                            'church.of_target',
-                            namedArgs: {
-                              'target': nairaOf(context, fund.target),
-                            },
-                          )
-                          .trim(),
-                    )
-                  : null,
-              trailing: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  IconButton(
-                    tooltip: context.tr('church.live.edit_fund'),
-                    icon: const Icon(TmsIcons.edit, size: 17),
-                    onPressed: busy
-                        ? null
-                        : () => _showFundForm(context, workspaceId, fund),
-                  ),
-                  if (!fund.builtin)
-                    IconButton(
-                      tooltip: context.tr('workspaces.remove'),
-                      icon: const Icon(TmsIcons.delete, size: 17),
-                      onPressed: busy
-                          ? null
-                          : () => _confirmAnd(
-                              context,
-                              fund.name,
-                              () => controller.deleteFund(fund),
-                            ),
-                    ),
-                ],
-              ),
-            ),
-          OutlinedButton(
+          KitList(
+            children: [
+              for (final fund in snapshot.funds)
+                _FundRow(
+                  key: ValueKey(fund.id),
+                  fund: fund,
+                  busy: busy,
+                  onEdit: () => showChurchFundForm(context, workspaceId, fund),
+                  onRemove: fund.builtin
+                      ? null
+                      : () => confirmChurchRemove(
+                          context,
+                          fund.name,
+                          () => space.deleteFund(fund),
+                        ),
+                ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          DesignButton(
+            context.tr('church.live.new_fund'),
+            secondary: true,
             onPressed: busy
                 ? null
-                : () => _showFundForm(context, workspaceId, null),
-            child: Text(context.tr('church.live.add_fund')),
+                : () => showChurchFundForm(context, workspaceId),
           ),
         ],
       ],
@@ -138,211 +172,79 @@ class _LiveGivingFooter extends ConsumerWidget {
   }
 }
 
-Future<void> _confirmAnd(
-  BuildContext context,
-  String title,
-  Future<void> Function() action,
-) async {
-  final confirmed = await showDialog<bool>(
-    context: context,
-    builder: (dialog) => AlertDialog(
-      title: Text(dialog.tr('workspaces.remove')),
-      content: Text(
-        dialog.tr('workspaces.remove_prompt', namedArgs: {'title': title}),
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(dialog, false),
-          child: Text(dialog.tr('workspaces.cancel')),
-        ),
-        FilledButton(
-          onPressed: () => Navigator.pop(dialog, true),
-          child: Text(dialog.tr('workspaces.remove')),
-        ),
-      ],
-    ),
-  );
-  if (confirmed != true || !context.mounted) return;
-  try {
-    await action();
-  } on Exception catch (error) {
-    if (context.mounted) designToast(context, _churchError(context, error));
-  }
-}
-
-Future<void> _payPledge(
-  BuildContext context,
-  ChurchSpace controller,
-  ChurchPledge pledge,
-) async {
-  final paid = await showDialog<bool>(
-    context: context,
-    builder: (dialog) => AlertDialog(
-      title: Text(dialog.tr('church.live.pay_pledge')),
-      content: Text(
-        dialog.tr(
-          'church.live.pay_outstanding',
-          namedArgs: {'amount': nairaOf(dialog, pledge.outstanding)},
-        ),
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(dialog, false),
-          child: Text(dialog.tr('workspaces.cancel')),
-        ),
-        FilledButton(
-          onPressed: () => Navigator.pop(dialog, true),
-          child: Text(dialog.tr('church.record')),
-        ),
-      ],
-    ),
-  );
-  if (paid != true || !context.mounted) return;
-  try {
-    await controller.payPledge(pledge, pledge.outstanding);
-  } on Exception catch (error) {
-    if (context.mounted) designToast(context, _churchError(context, error));
-  }
-}
-
-Future<void> _showFundForm(
-  BuildContext context,
-  String workspaceId,
-  ChurchFund? fund,
-) => designSheet<void>(
-  context,
-  title: context.tr(
-    fund == null ? 'church.live.add_fund' : 'church.live.edit_fund',
-  ),
-  builder: (_) => _ChurchFieldsForm(
-    workspaceId: workspaceId,
-    fields: [
-      ('church.live.fund_name', fund?.name ?? '', TextInputType.text),
-      (
-        'church.live.fund_target',
-        fund == null || fund.target == 0 ? '' : '${churchAmount(fund.target)}',
-        const TextInputType.numberWithOptions(decimal: true),
-      ),
-      ('church.live.description', fund?.description ?? '', TextInputType.text),
-    ],
-    save: (space, values, [_]) => space.saveFund(
-      existing: fund,
-      name: values[0],
-      target: values[1],
-      description: values[2],
-    ),
-  ),
-);
-
-Future<void> _showPledgeForm(
-  BuildContext context,
-  String workspaceId,
-  List<ChurchFund> funds,
-) => designSheet<void>(
-  context,
-  title: context.tr('church.live.add_pledge'),
-  builder: (_) => _ChurchFieldsForm(
-    workspaceId: workspaceId,
-    funds: funds,
-    fields: const [
-      ('church.live.pledger', '', TextInputType.name),
-      (
-        'church.live.pledge_amount',
-        '',
-        TextInputType.numberWithOptions(decimal: true),
-      ),
-    ],
-    save: (space, values, [fundId]) =>
-        space.addPledge(fundId: fundId!, name: values[0], amount: values[1]),
-  ),
-);
-
-/// Text fields (and, with [funds], a fund picker) saved through the
-/// Church controller. [save] receives the field values and the fund ID.
-class _ChurchFieldsForm extends ConsumerStatefulWidget {
-  const _ChurchFieldsForm({
-    required this.workspaceId,
-    required this.fields,
-    required this.save,
-    this.funds = const [],
+class _FundRow extends StatelessWidget {
+  const _FundRow({
+    super.key,
+    required this.fund,
+    required this.busy,
+    required this.onEdit,
+    this.onRemove,
   });
-
-  final String workspaceId;
-  final List<(String, String, TextInputType)> fields;
-  final List<ChurchFund> funds;
-  final Future<void> Function(ChurchSpace, List<String>, [String?]) save;
+  final ChurchFund fund;
+  final bool busy;
+  final VoidCallback onEdit;
+  final VoidCallback? onRemove;
 
   @override
-  ConsumerState<_ChurchFieldsForm> createState() => _ChurchFieldsFormState();
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.fromLTRB(16, 6, 6, 6),
+    child: Row(
+      children: [
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                fund.name,
+                style: const TextStyle(fontWeight: FontWeight.w600),
+              ),
+              Text(
+                [
+                  context.tr(
+                    'church.fund_kinds.${switch (fund.kind) {
+                      'tithe' => 'tithes',
+                      'offering' => 'offerings',
+                      final kind => kind,
+                    }}',
+                  ),
+                  if (fund.target > 0)
+                    context.tr(
+                      'church.live.target',
+                      namedArgs: {
+                        'target': workspaceAmount(context, fund.target),
+                      },
+                    ),
+                  if (fund.deadline case final deadline?)
+                    context.tr(
+                      'church.live.due_by',
+                      namedArgs: {
+                        'date': DateFormat.MMMd(
+                          context.locale.toString(),
+                        ).format(deadline),
+                      },
+                    ),
+                ].join(' · '),
+                style: TextStyle(fontSize: 12, color: context.muted),
+              ),
+            ],
+          ),
+        ),
+        IconButton(
+          tooltip: context.tr('church.live.edit_fund'),
+          icon: const Icon(TmsIcons.edit, size: 18),
+          onPressed: busy ? null : onEdit,
+        ),
+        if (onRemove case final remove?)
+          IconButton(
+            tooltip: context.tr('workspaces.remove'),
+            icon: const Icon(TmsIcons.delete, size: 18),
+            onPressed: busy ? null : remove,
+          ),
+      ],
+    ),
+  );
 }
 
-class _ChurchFieldsFormState extends ConsumerState<_ChurchFieldsForm> {
-  late final _controllers = [
-    for (final (_, value, _) in widget.fields)
-      TextEditingController(text: value),
-  ];
-  late String? _fund = widget.funds.firstOrNull?.id;
-  Object? _error;
-
-  @override
-  void dispose() {
-    for (final c in _controllers) {
-      c.dispose();
-    }
-    super.dispose();
-  }
-
-  Future<void> _save() async {
-    FocusScope.of(context).unfocus();
-    setState(() => _error = null);
-    try {
-      await widget.save(
-        ref.read(churchServicesProvider(widget.workspaceId).notifier),
-        [for (final c in _controllers) c.text],
-        _fund,
-      );
-      if (mounted) Navigator.pop(context);
-    } on Exception catch (error) {
-      if (mounted) setState(() => _error = error);
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final busy =
-        ref.watch(churchServicesProvider(widget.workspaceId)).value?.saving ==
-        true;
-    return Column(
-      spacing: 12,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (_error case final error?)
-          Semantics(
-            liveRegion: true,
-            child: DesignLabel(_churchError(context, error)),
-          ),
-        if (widget.funds.isNotEmpty)
-          DropdownButtonFormField<String>(
-            initialValue: _fund,
-            decoration: InputDecoration(labelText: context.tr('church.funds')),
-            items: [
-              for (final f in widget.funds)
-                DropdownMenuItem(value: f.id, child: Text(f.name)),
-            ],
-            onChanged: busy ? null : (id) => setState(() => _fund = id),
-          ),
-        for (final (i, (label, _, keyboard)) in widget.fields.indexed)
-          TextField(
-            controller: _controllers[i],
-            enabled: !busy,
-            keyboardType: keyboard,
-            decoration: InputDecoration(labelText: context.tr(label)),
-          ),
-        FilledButton(
-          onPressed: busy ? null : _save,
-          child: Text(context.tr('workspaces.save')),
-        ),
-      ],
-    );
-  }
+extension on String {
+  String ifEmpty(String fallback) => isEmpty ? fallback : this;
 }

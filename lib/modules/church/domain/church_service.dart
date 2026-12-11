@@ -133,6 +133,8 @@ class ChurchService {
         },
       );
 
+  /// Who fills [slot]; empty while nobody does, as a new service's
+  /// default roles start out.
   static String _who(RosterSlot slot, Map<String, String> names) =>
-      slot.name.isNotEmpty ? slot.name : names[slot.personId] ?? slot.role;
+      slot.name.isNotEmpty ? slot.name : names[slot.personId] ?? '';
 }

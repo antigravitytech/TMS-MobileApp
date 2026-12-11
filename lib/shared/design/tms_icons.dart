@@ -13,6 +13,8 @@ abstract final class TmsIcons {
   static const download = LucideIcons.download;
   // Iconsax has no broken-link glyph.
   static const unlink = LucideIcons.unlink;
+  // Iconsax has no wrench; facility issues use Lucide's.
+  static const wrench = LucideIcons.wrench;
   static const biometric = Iconsax.scan_copy;
   static const fingerprint = Iconsax.finger_scan_copy;
   static const flag = Iconsax.flag_copy;

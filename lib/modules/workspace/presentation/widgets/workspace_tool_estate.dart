@@ -1,0 +1,103 @@
+part of '../workspace_tools.dart';
+
+/// Estate's More, as the web sidebar lists it: the estate sections, then
+/// work and people tools. Home, My tasks, Chat and Review are tabs. Estate
+/// projects, Shift attendance and Residents take the estate's words from
+/// the workspace vocabulary.
+const _estate = <(String, List<_Tool>)>[
+  (
+    'more.tools.estate',
+    [
+      (
+        'workspaces.sections.levies.title',
+        TmsIcons.card,
+        DesignColor.green,
+        WorkspaceSection.levies,
+      ),
+      (
+        'workspaces.sections.passes.title',
+        TmsIcons.key,
+        DesignColor.amber,
+        WorkspaceSection.passes,
+      ),
+      (
+        'workspaces.sections.issues.title',
+        TmsIcons.wrench,
+        DesignColor.red,
+        WorkspaceSection.issues,
+      ),
+      (
+        'workspaces.sections.notices.title',
+        TmsIcons.announcement,
+        DesignColor.blue,
+        WorkspaceSection.notices,
+      ),
+      (
+        'estate.tabs.poll',
+        TmsIcons.barChart,
+        DesignColor.purple,
+        WorkspaceSection.poll,
+      ),
+    ],
+  ),
+  (
+    'more.tools.work',
+    [
+      (
+        'more.tools.projects',
+        TmsIcons.work,
+        DesignColor.purple,
+        TmsRoute.projects,
+      ),
+      (
+        'more.tools.attendance',
+        TmsIcons.clock,
+        DesignColor.green,
+        TmsRoute.attendance,
+      ),
+      (
+        'more.tools.calendar',
+        TmsIcons.calendar,
+        DesignColor.teal,
+        TmsRoute.calendar,
+      ),
+      (
+        'more.tools.journal',
+        TmsIcons.note,
+        DesignColor.purple,
+        TmsRoute.journal,
+      ),
+      (
+        'more.tools.reports',
+        TmsIcons.report,
+        DesignColor.teal,
+        TmsRoute.reports,
+      ),
+      (
+        'more.tools.performance',
+        TmsIcons.insights,
+        DesignColor.amber,
+        TmsRoute.performance,
+      ),
+      ('more.tools.files', TmsIcons.folder, DesignColor.blue, TmsRoute.files),
+    ],
+  ),
+  (
+    'more.tools.people',
+    [
+      (
+        'more.tools.birthdays',
+        TmsIcons.birthday,
+        DesignColor.rose,
+        TmsRoute.birthdays,
+      ),
+      (
+        'more.tools.visitors',
+        TmsIcons.badge,
+        DesignColor.amber,
+        TmsRoute.visitors,
+      ),
+      ('more.tools.teams', TmsIcons.groups, DesignColor.teal, TmsRoute.teams),
+    ],
+  ),
+];

@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/config/environment.dart';
@@ -12,6 +14,9 @@ export '../../specials/presentation/widgets/special_stages.dart'
 import '../../workspace/domain/local_workspace.dart';
 import '../../workspace/domain/workspace_entry.dart';
 import '../../workspace/domain/workspace_kind.dart';
+import '../domain/church_care.dart';
+
+part 'church_follow_up.dart';
 
 enum ChurchTab {
   overview,
@@ -28,7 +33,10 @@ const firstTimerStages = ['new', 'called', 'visited', 'class', 'member'];
 
 /// Attendance groups on the record sheet, and gift methods.
 const attendanceGroups = ['men', 'women', 'children', 'online'];
-const giftMethods = ['transfer', 'cash', 'pos'];
+const giftMethods = ['transfer', 'cash', 'pos', 'card'];
+
+/// The prayer wall's filters: open requests, answered ones, and mine.
+enum PrayerFilter { open, answered, mine }
 
 extension ChurchRecord on WorkspaceRecord {
   int field(String key) => int.tryParse(fields[key] ?? '') ?? 0;
@@ -69,6 +77,17 @@ class ChurchView {
   List<WorkspaceRecord> get upcoming =>
       services.where((s) => !s.date!.isBefore(today)).toList();
 
+  /// Services already held (and today's once counted), newest first.
+  List<WorkspaceRecord> get past => services
+      .where(
+        (s) =>
+            s.date!.isBefore(today) ||
+            (!s.date!.isAfter(today) && s.field('attendance') > 0),
+      )
+      .toList()
+      .reversed
+      .toList();
+
   /// Today's (or the next) service, which attendance is recorded for.
   WorkspaceRecord? get nextService => upcoming.firstOrNull;
 
@@ -89,10 +108,14 @@ class ChurchView {
           ?.field('attendance') ??
       0;
 
+  /// Giving this month: live funds carry it in `month`; previews keep the
+  /// month's total as the fund's paid amount.
+  static int _month(WorkspaceRecord f) =>
+      f.fields.containsKey('month') ? f.field('month') : f.paid;
   int givingOf(String kind) => funds
       .where((f) => f.fields['kind'] == kind)
-      .fold(0, (s, f) => s + f.paid);
-  int get givingTotal => funds.fold(0, (s, f) => s + f.paid);
+      .fold(0, (s, f) => s + _month(f));
+  int get givingTotal => funds.fold(0, (s, f) => s + _month(f));
 
   /// Funds with a target, for the progress cards.
   List<WorkspaceRecord> get targetFunds =>
@@ -133,23 +156,23 @@ class ChurchState {
     this.tab = ChurchTab.overview,
     this.pastorsOnly = false,
     this.hideName = false,
-    this.showAnswered = false,
+    this.prayers = PrayerFilter.open,
   });
   final ChurchTab tab;
   final bool pastorsOnly, hideName;
 
-  /// Whether the prayer wall lists answered requests instead of open ones.
-  final bool showAnswered;
+  /// Which requests the prayer wall lists.
+  final PrayerFilter prayers;
   ChurchState copyWith({
     ChurchTab? tab,
     bool? pastorsOnly,
     bool? hideName,
-    bool? showAnswered,
+    PrayerFilter? prayers,
   }) => ChurchState(
     tab: tab ?? this.tab,
     pastorsOnly: pastorsOnly ?? this.pastorsOnly,
     hideName: hideName ?? this.hideName,
-    showAnswered: showAnswered ?? this.showAnswered,
+    prayers: prayers ?? this.prayers,
   );
 }
 
@@ -175,12 +198,15 @@ class ChurchController extends Notifier<ChurchState> {
       ? ref.read(churchServicesProvider(_id).notifier)
       : null;
 
+  /// The signed-in user's ID, for live follow-up.
+  String? get _myId => ref.read(accountSessionProvider)?.id;
+
   void tab(ChurchTab value) => state = state.copyWith(tab: value);
   void togglePastorsOnly() =>
       state = state.copyWith(pastorsOnly: !state.pastorsOnly);
   void toggleHideName() => state = state.copyWith(hideName: !state.hideName);
-  void showAnsweredPrayers(bool answered) =>
-      state = state.copyWith(showAnswered: answered);
+  void filterPrayers(PrayerFilter filter) =>
+      state = state.copyWith(prayers: filter);
 
   Future<bool> _try(Future<void> Function() action) async {
     try {
@@ -206,7 +232,8 @@ class ChurchController extends Notifier<ChurchState> {
       fields: {
         ...r.fields,
         for (final MapEntry(:key, :value) in counts.entries) key: '$value',
-        'attendance': '${counts.values.fold(0, (a, b) => a + b)}',
+        'attendance':
+            '${attendanceGroups.fold(0, (a, g) => a + (counts[g] ?? 0))}',
       },
     ),
   );
@@ -231,18 +258,23 @@ class ChurchController extends Notifier<ChurchState> {
     ),
   );
 
-  /// Shares a prayer request. Returns false when nothing was saved.
-  Future<bool> sharePrayer(String text, String me) {
+  /// Shares a prayer request, for the pastors only or without my name as
+  /// the composer's chips (or [private] and [anonymous]) say. Returns false
+  /// when nothing was saved.
+  Future<bool> sharePrayer(
+    String text,
+    String me, {
+    bool? private,
+    bool? anonymous,
+  }) {
     final body = text.trim();
     if (body.isEmpty) return Future.value(false);
+    final pastors = private ?? state.pastorsOnly;
+    final hidden = anonymous ?? state.hideName;
     if (_live case final live?) {
       return _try(
-        () => live.addPrayer(
-          body,
-          private: state.pastorsOnly,
-          anonymous: state.hideName,
-          name: me,
-        ),
+        () =>
+            live.addPrayer(body, private: pastors, anonymous: hidden, name: me),
       );
     }
     return _try(
@@ -252,13 +284,14 @@ class ChurchController extends Notifier<ChurchState> {
           id: '',
           section: WorkspaceSection.prayers,
           title: body,
-          person: state.hideName ? '' : me,
+          person: hidden ? '' : me,
           date: DateTime.now(),
           points: 0,
           fields: {
             'praying': '0',
-            'private': '${state.pastorsOnly}',
-            'anonymous': '${state.hideName}',
+            'private': '$pastors',
+            'anonymous': '$hidden',
+            'mine': 'true',
           },
         ),
       ),
@@ -269,15 +302,19 @@ class ChurchController extends Notifier<ChurchState> {
   Future<bool?> togglePraying(WorkspaceRecord p) async {
     if (_live case final live?) {
       if (!await _try(() => live.pray(p.id))) return null;
-      return ref
-              .read(churchServicesProvider(_id))
-              .value
-              ?.snapshot
-              .prayers
-              .where((r) => r.id == p.id)
-              .firstOrNull
-              ?.flag('iPray') ??
-          false;
+      final latest = ref
+          .read(churchServicesProvider(_id))
+          .value
+          ?.snapshot
+          .prayers
+          .where((r) => r.id == p.id)
+          .firstOrNull;
+      return latest != null &&
+          resolveChurchPrayer(
+            latest,
+            const {},
+            ref.read(accountSessionProvider)?.id,
+          ).flag('iPray');
     }
     final on = !p.flag('iPray');
     final ok = await _update(
@@ -293,58 +330,18 @@ class ChurchController extends Notifier<ChurchState> {
     return ok ? on : null;
   }
 
-  Future<bool> markAnswered(WorkspaceRecord p) => switch (_live) {
-    final live? => _try(() => live.answerPrayer(p.id)),
-    null => _update(p, (r) => r.copyWith(status: WorkspaceStatus.done)),
-  };
-
-  /// Moves a first-timer to the next stage; unassigned ones go to [me].
-  Future<bool> advance(WorkspaceRecord f, String me) async {
-    if (_live case final live?) {
-      final next = (f.stage + 1).clamp(0, firstTimerStages.length - 1);
-      final myId = ref.read(accountSessionProvider)?.id;
-      return _try(() async {
-        await live.setFirstTimerStage(f.id, next);
-        if ((f.fields['followUpId'] ?? '').isEmpty && myId != null) {
-          await live.assignFirstTimer(f.id, myId);
-        }
-      });
-    }
-    return _advanceLocally(f, me);
-  }
-
-  Future<bool> _advanceLocally(WorkspaceRecord f, String me) => _update(f, (r) {
-    final next = (r.stage + 1).clamp(0, firstTimerStages.length - 1);
-    return r.copyWith(
-      status: next == firstTimerStages.length - 1
-          ? WorkspaceStatus.done
-          : WorkspaceStatus.pending,
-      fields: {
-        ...r.fields,
-        'stage': '$next',
-        if ((r.fields['followsUp'] ?? '').isEmpty) 'followsUp': me,
-      },
-    );
-  });
-
-  /// Adds a first-timer from the welcome card.
-  Future<bool> addFirstTimer(String name) {
-    final who = name.trim();
-    if (who.isEmpty) return Future.value(false);
-    if (_live case final live?) return _try(() => live.addFirstTimer(who));
-    return _try(
-      () => _directory.saveRecord(
-        _id,
-        WorkspaceRecord(
-          id: '',
-          section: WorkspaceSection.firstTimers,
-          title: who,
-          date: DateTime.now(),
-          points: 0,
-          status: WorkspaceStatus.pending,
-          fields: const {'stage': '0', 'followsUp': ''},
+  /// Marks a request answered, with an optional [testimony].
+  Future<bool> markAnswered(WorkspaceRecord p, {String testimony = ''}) =>
+      switch (_live) {
+        final live? => _try(
+          () => live.answerPrayer(p.id, testimony: testimony),
         ),
-      ),
-    );
-  }
+        null => _update(
+          p,
+          (r) => r.copyWith(
+            status: WorkspaceStatus.done,
+            notes: testimony.trim().isEmpty ? null : testimony.trim(),
+          ),
+        ),
+      };
 }

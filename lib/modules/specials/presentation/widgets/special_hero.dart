@@ -48,7 +48,8 @@ class SpecialHeroChip extends StatelessWidget {
   );
 }
 
-/// The Overview hero: a big countdown, the event and an intro line.
+/// The Overview hero: a big countdown, the event and an intro line. With
+/// no [days] (nothing dated ahead) it shows just the event and the intro.
 class SpecialCountdownHero extends StatelessWidget {
   const SpecialCountdownHero({
     super.key,
@@ -58,7 +59,7 @@ class SpecialCountdownHero extends StatelessWidget {
     required this.line,
     required this.intro,
   });
-  final int days;
+  final int? days;
   final String chip, title, line, intro;
   @override
   Widget build(BuildContext c) => KitHero(
@@ -69,40 +70,43 @@ class SpecialCountdownHero extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.end,
           spacing: 14,
           children: [
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  '$days',
-                  style: const TextStyle(
-                    fontSize: 56,
-                    height: .95,
-                    letterSpacing: -2.5,
-                    fontWeight: FontWeight.w800,
-                    color: specialLight,
+            if (days case final days?)
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    '$days',
+                    style: const TextStyle(
+                      fontSize: 56,
+                      height: .95,
+                      letterSpacing: -2.5,
+                      fontWeight: FontWeight.w800,
+                      color: specialLight,
+                    ),
                   ),
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  c.plural('specials.days_to_go', days).toUpperCase(),
-                  style: const TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                    letterSpacing: .7,
-                    color: specialSoft,
+                  const SizedBox(height: 6),
+                  Text(
+                    c.plural('specials.days_to_go', days).toUpperCase(),
+                    style: const TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      letterSpacing: .7,
+                      color: specialSoft,
+                    ),
                   ),
-                ),
-              ],
-            ),
+                ],
+              ),
             Expanded(
               child: Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
+                crossAxisAlignment: days == null
+                    ? CrossAxisAlignment.start
+                    : CrossAxisAlignment.end,
                 children: [
                   SpecialHeroChip(chip),
                   const SizedBox(height: 8),
                   Text(
                     title,
-                    textAlign: TextAlign.end,
+                    textAlign: days == null ? TextAlign.start : TextAlign.end,
                     style: const TextStyle(
                       fontSize: 17,
                       fontWeight: FontWeight.w700,
@@ -111,7 +115,7 @@ class SpecialCountdownHero extends StatelessWidget {
                   ),
                   Text(
                     line,
-                    textAlign: TextAlign.end,
+                    textAlign: days == null ? TextAlign.start : TextAlign.end,
                     style: const TextStyle(fontSize: 12, color: specialSoft),
                   ),
                 ],
@@ -128,67 +132,84 @@ class SpecialCountdownHero extends StatelessWidget {
 
 /// One Overview card: value, label, icon tint and what tapping does.
 /// "N of M sent today's summary" with faces and a Reports button.
-/// Demo workspaces only: nothing tracks daily summaries yet.
 class SpecialWorkersCard extends StatelessWidget {
   const SpecialWorkersCard({
     super.key,
     required this.title,
     required this.blockers,
+    this.faces,
+    this.extra = 3,
   });
-  final String title, blockers;
+  final String title;
+
+  /// The blockers line; hidden when null.
+  final String? blockers;
+
+  /// Initials and colours to stack; the demo faces when null.
+  final List<(String, Color)>? faces;
+
+  /// How many more people the "+N" bubble counts; none when zero.
+  final int extra;
   @override
-  Widget build(BuildContext c) => KitCard(
-    child: Row(
-      spacing: 12,
-      children: [
-        SizedBox(
-          width: 72,
-          height: 28,
-          child: Stack(
-            children: [
-              for (final (i, (who, color)) in [
-                ('DC', KitColor.avatar(2)),
-                ('CE', KitColor.avatar(4)),
-                ('+3', c.raised),
-              ].indexed)
-                Positioned(
-                  left: i * 20.0,
-                  child: Container(
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      border: Border.all(color: c.panel, width: 2),
+  Widget build(BuildContext c) {
+    final stack = [
+      ...faces ?? [('DC', KitColor.avatar(2)), ('CE', KitColor.avatar(4))],
+      if (extra > 0) ('+$extra', c.raised),
+    ];
+    return KitCard(
+      child: Row(
+        spacing: 12,
+        children: [
+          if (stack.isNotEmpty)
+            SizedBox(
+              width: 28 + (stack.length - 1) * 20.0,
+              height: 28,
+              child: Stack(
+                children: [
+                  for (final (i, (who, color)) in stack.indexed)
+                    Positioned(
+                      left: i * 20.0,
+                      child: Container(
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          border: Border.all(color: c.panel, width: 2),
+                        ),
+                        child: DesignAvatar(who, size: 28, color: color),
+                      ),
                     ),
-                    child: DesignAvatar(who, size: 28, color: color),
+                ],
+              ),
+            ),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: const TextStyle(
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
-            ],
+                if (blockers case final blockers?)
+                  Text(
+                    blockers,
+                    style: const TextStyle(
+                      fontSize: 12,
+                      color: Color(0xffee9a6a),
+                    ),
+                  ),
+              ],
+            ),
           ),
-        ),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                title,
-                style: const TextStyle(
-                  fontSize: 13.5,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              Text(
-                blockers,
-                style: const TextStyle(fontSize: 12, color: Color(0xffee9a6a)),
-              ),
-            ],
+          KitMiniButton(
+            c.tr('specials.reports'),
+            onPressed: () => TmsRoute.reports.open(c),
           ),
-        ),
-        KitMiniButton(
-          c.tr('specials.reports'),
-          onPressed: () => TmsRoute.reports.open(c),
-        ),
-      ],
-    ),
-  );
+        ],
+      ),
+    );
+  }
 }
 
 /// Money hero: an amount, its target, a ring and three small stats.

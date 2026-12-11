@@ -14,6 +14,7 @@ import '../../alumni/presentation/widgets/alumni_money.dart';
 import '../../authentication/domain/account.dart';
 import '../../church/application/church_controller.dart';
 import '../../church/presentation/widgets/church_overview.dart';
+import '../../church/presentation/widgets/church_quick_add.dart';
 import '../../club/application/club_controller.dart';
 import '../../club/presentation/live_club_screen.dart';
 import '../../club/presentation/widgets/club_tabs.dart';
@@ -23,10 +24,10 @@ import '../../committee/presentation/widgets/committee_add_sheet.dart';
 import '../../estate/data/estate_space_repository.dart';
 import '../../estate/presentation/live_estate_screen.dart';
 import '../../estate/application/estate_controller.dart';
-import '../../estate/presentation/widgets/estate_tabs.dart';
+import '../../estate/presentation/widgets/live_estate_overview.dart';
 import '../../event/application/event_controller.dart';
 import '../../event/presentation/live_event_screen.dart';
-import '../../event/presentation/widgets/event_overview.dart';
+import '../../event/presentation/widgets/live_event_overview.dart';
 import '../../family/presentation/live_family_overview.dart';
 import '../../family/presentation/widgets/live_family_quick_add.dart';
 import '../../individual/application/gigs_controller.dart' show gigToWatch;
@@ -38,6 +39,7 @@ import '../../individual/presentation/widgets/live_individual_quick_add.dart';
 import '../../individual/presentation/widgets/live_quick_task_entry.dart';
 import '../../notifications/presentation/widgets/live_notification_bell.dart';
 import '../../specials/presentation/special_home_shell.dart';
+import '../../specials/presentation/widgets/special_live_workers.dart';
 import '../../tasks/domain/task.dart';
 import '../../workspace/domain/local_workspace.dart';
 import '../../workspace/domain/workspace_kind.dart';
@@ -83,6 +85,7 @@ class _LiveSpaceDashboardState extends State<LiveSpaceDashboard> {
     final estate = workspace.kind == WorkspaceKind.estate;
     final church = workspace.kind == WorkspaceKind.church;
     final event = workspace.kind == WorkspaceKind.event;
+    final withNav = individual || family || alumni || church || estate || event;
     final liveTabsOnly =
         committee || club || alumni || estate || church || event;
     final available = liveWorkspaceSections[workspace.kind] ?? const {};
@@ -110,16 +113,12 @@ class _LiveSpaceDashboardState extends State<LiveSpaceDashboard> {
               context.locale.toString(),
             ).format(DateTime.now())
           : null,
-      // Individual, Family and Alumni open the profile from the logo and
-      // name, so search takes the profile's spot.
-      profileAction: individual || family || alumni
-          ? const SpecialSearchButton()
-          : null,
-      onIdentityTap: individual || family || alumni
-          ? () => TmsRoute.profile.open(context)
-          : null,
+      // Individual, Family, Alumni, Church, Estate and Event open the
+      // profile from the logo and name, so search takes the profile's spot.
+      profileAction: withNav ? const SpecialSearchButton() : null,
+      onIdentityTap: withNav ? () => TmsRoute.profile.open(context) : null,
       openAccount: individual ? null : () => TmsRoute.profile.open(context),
-      navigation: individual || family || alumni
+      navigation: withNav
           ? WorkspaceNavigation(kind: workspace.kind, active: TmsRoute.home)
           : null,
       quickAdd: individual
@@ -136,6 +135,8 @@ class _LiveSpaceDashboardState extends State<LiveSpaceDashboard> {
           ? EstateQuickAdd(workspaceId: workspace.id)
           : event
           ? const EventQuickAdd()
+          : church
+          ? ChurchQuickAdd(workspaceId: workspace.id)
           : null,
       notificationBell: LiveNotificationBell(workspaceId: workspace.id),
       tabs: individual ? const [] : [null, ...sections],
@@ -191,9 +192,13 @@ class _LiveSpaceDashboardState extends State<LiveSpaceDashboard> {
     }
 
     return switch (workspace.kind) {
-      WorkspaceKind.church => ChurchOverview(
-        view: ChurchView(workspace, now),
+      WorkspaceKind.church => LiveChurchOverview(
+        fallback: ChurchView(workspace, now),
         onTab: selectTab,
+        workers: SpecialLiveWorkers(
+          data: widget.data,
+          title: 'church.live.workers',
+        ),
       ),
       WorkspaceKind.alumni => AlumniOverview(
         view: AlumniView(
@@ -203,20 +208,24 @@ class _LiveSpaceDashboardState extends State<LiveSpaceDashboard> {
         ),
         onTab: selectTab,
         board: parseAlumniBoard(alumniBoardModule(widget.data)),
+        workers: SpecialLiveWorkers(
+          data: widget.data,
+          title: 'alumni.live.workers',
+        ),
       ),
-      WorkspaceKind.estate => EstateOverview(
+      WorkspaceKind.estate => LiveEstateOverview(
         view: EstateView(
           workspace,
           now,
           levyTarget: estateLevyTarget(widget.data),
         ),
+        data: widget.data,
         onTab: selectTab,
-        showPasses: false,
       ),
-      WorkspaceKind.event => EventOverview(
+      WorkspaceKind.event => LiveEventOverview(
         view: EventView(workspace, now, live: true),
+        data: widget.data,
         onTab: selectTab,
-        readOnly: true,
       ),
       WorkspaceKind.committee => CommitteeOverview(
         view: CommitteeView(workspace, now),

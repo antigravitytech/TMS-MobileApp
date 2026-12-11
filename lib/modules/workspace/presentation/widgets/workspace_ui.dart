@@ -62,7 +62,8 @@ extension WorkspaceSectionUi on WorkspaceSection {
     WorkspaceSection.giving => TmsIcons.giving,
     WorkspaceSection.prayers => TmsIcons.heart,
     WorkspaceSection.school => TmsIcons.school,
-    WorkspaceSection.passes => TmsIcons.badge,
+    WorkspaceSection.passes => TmsIcons.key,
+    WorkspaceSection.issues => TmsIcons.wrench,
     WorkspaceSection.seating => TmsIcons.seat,
     _ => switch (view) {
       WorkspaceView.checklist || WorkspaceView.review => TmsIcons.checkSquare,
@@ -144,11 +145,14 @@ extension WorkspaceSectionUi on WorkspaceSection {
   }.contains(this);
 
   /// Pushes the section so back returns to the caller. Pass [replace] for
-  /// tab-bar switches, which select the retained section tab.
+  /// tab-bar switches, which select the retained section tab. [mode] opens
+  /// a section's screen in a particular state, such as `door` for Event
+  /// check-in.
   void open(
     BuildContext context, {
     WorkspaceStatus? filter,
     String? recordId,
+    String? mode,
     bool replace = false,
   }) {
     if (replace) {
@@ -160,6 +164,7 @@ extension WorkspaceSectionUi on WorkspaceSection {
       queryParameters: {
         'section': name,
         'item': ?recordId,
+        'mode': ?mode,
         if (filter != null) 'status': filter.name,
       },
     ).toString();

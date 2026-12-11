@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import '../../home/data/live_dashboard_data.dart';
 import '../../workspace/domain/local_workspace.dart';
 import '../../workspace/domain/workspace_kind.dart';
@@ -21,6 +23,61 @@ List<String> _ids(Object? value) => value is List
       ]
     : const [];
 
+/// A first-timer from the welcome card. Fields follow `add_first_timer`;
+/// [firstVisit] defaults to today and [interest] names a unit.
+typedef FirstTimerDraft = ({
+  String name,
+  String phone,
+  String email,
+  String cameWith,
+  DateTime? firstVisit,
+  String interest,
+});
+
+/// A follow-up note on a first-timer. Fields follow `first_timer_note`.
+typedef FirstTimerNote = ({DateTime? at, String text, String? byId});
+
+/// The notes stored on a first-timer record, oldest first.
+List<FirstTimerNote> firstTimerNotes(WorkspaceRecord record) {
+  final raw = record.fields['notes'] ?? '';
+  if (raw.isEmpty) return const [];
+  final rows = jsonDecode(raw);
+  return [
+    if (rows is List)
+      for (final row in rows)
+        if (row is Map)
+          (
+            at: DateTime.tryParse('${row['at'] ?? ''}')?.toLocal(),
+            text: '${row['text'] ?? ''}',
+            byId: _id(row['by']),
+          ),
+  ];
+}
+
+String _encodeNotes(Iterable<DashboardJson> rows) => jsonEncode([
+  for (final note in rows)
+    if (dashboardText(note['text']) case final text when text.isNotEmpty)
+      {
+        'at': dashboardText(note['at']),
+        'text': text,
+        'by': ?_id(note['by_id']),
+      },
+]);
+
+/// Unit icons, as `save_unit` names them.
+const churchUnitIcons = [
+  'Music',
+  'HandHeart',
+  'Baby',
+  'Video',
+  'HeartHandshake',
+  'Megaphone',
+  'BookOpen',
+  'Camera',
+  'Shield',
+  'Sparkles',
+];
+
 /// A unit notice. Fields follow `unit_notice`.
 typedef UnitNotice = ({String id, String text, bool urgent, DateTime? at});
 
@@ -33,6 +90,7 @@ class ChurchUnit {
   const ChurchUnit({
     required this.id,
     required this.name,
+    this.icon,
     this.description = '',
     this.meets = '',
     this.leaderId,
@@ -42,6 +100,9 @@ class ChurchUnit {
   });
 
   final String id, name, description, meets;
+
+  /// One of [churchUnitIcons], when set.
+  final String? icon;
   final String? leaderId;
   final List<String> memberIds;
   final List<UnitNotice> notices;
@@ -54,6 +115,7 @@ class ChurchUnit {
     return ChurchUnit(
       id: id,
       name: name,
+      icon: _id(row['icon']),
       description: dashboardText(row['description']),
       meets: dashboardText(row['meets']),
       leaderId: _id(row['leader_id'] ?? dashboardObject(row['leader'])['id']),
@@ -106,6 +168,8 @@ class ChurchUnit {
       points: 0,
       fields: {
         'when': meets,
+        'icon': ?icon,
+        'count': '${memberIds.length}',
         'members': [
           for (final member in memberIds) names[member] ?? '',
         ].where((name) => name.isNotEmpty).join('\n'),
@@ -133,7 +197,12 @@ WorkspaceRecord? churchPrayerRecord(DashboardJson row) {
       row['answered'] == true ||
       row['answered_at'] != null ||
       dashboardText(row['status']) == 'answered';
-  final praying = row['praying'] ?? row['prayer_count'] ?? row['supporters'];
+  final praying =
+      row['prayed_by'] ??
+      row['praying'] ??
+      row['prayer_count'] ??
+      row['supporters'];
+  final prayedBy = _ids(row['prayed_by']);
   return WorkspaceRecord(
     id: id,
     section: WorkspaceSection.prayers,
@@ -149,6 +218,29 @@ WorkspaceRecord? churchPrayerRecord(DashboardJson row) {
       'praying':
           '${praying is List ? praying.length : dashboardInteger(praying)}',
       'iPray': '${row['i_pray'] == true || row['prayed'] == true}',
+      'byId': ?_id(row['by_id']),
+      if (prayedBy.isNotEmpty) 'prayedBy': prayedBy.join(','),
+    },
+  );
+}
+
+/// Names a prayer's author from [names] and marks whether [me] wrote it
+/// (`mine`) and prays for it (`iPray`), from the IDs the API sends.
+WorkspaceRecord resolveChurchPrayer(
+  WorkspaceRecord prayer,
+  Map<String, String> names,
+  String? me,
+) {
+  final by = prayer.fields['byId'];
+  final prayedBy = (prayer.fields['prayedBy'] ?? '').split(',');
+  return prayer.copyWith(
+    person: prayer.person.isEmpty && prayer.fields['anonymous'] != 'true'
+        ? names[by] ?? ''
+        : null,
+    fields: {
+      ...prayer.fields,
+      'mine': '${me != null && by == me}',
+      if (me != null && prayedBy.contains(me)) 'iPray': 'true',
     },
   );
 }
@@ -181,6 +273,11 @@ WorkspaceRecord? churchFirstTimerRecord(
       'stage': '$stage',
       'followsUp': followUp == null ? '' : names[followUp] ?? '',
       'followUpId': ?followUp,
+      'phone': ?_id(row['phone']),
+      'email': ?_id(row['email']),
+      'cameWith': ?_id(row['came_with']),
+      if (dashboardRows(row['notes']) case final notes when notes.isNotEmpty)
+        'notes': _encodeNotes(notes),
     },
   );
 }

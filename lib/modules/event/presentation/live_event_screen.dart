@@ -4,125 +4,152 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../router/tms_routes.dart';
+import '../../../shared/design/design_tokens.dart';
 import '../../../shared/design/design_widgets.dart';
-import '../../../shared/design/tms_icons.dart';
 import '../../../shared/kit/kit.dart';
-import '../../../shared/kit/kit_visuals.dart';
-import '../../authentication/domain/account.dart';
-import '../../authentication/presentation/widgets/account_action_form.dart';
-import '../../bills/presentation/widgets/bills_widgets.dart' show naira;
-import '../../home/data/live_dashboard_data.dart';
-import '../../home/data/live_space_projection.dart' show dashboardKobo;
+import '../../../shared/widgets/tms_button.dart';
+import '../../notifications/presentation/widgets/live_notification_bell.dart';
 import '../../specials/presentation/special_home_shell.dart';
 import '../../workspace/domain/local_workspace.dart';
 import '../../workspace/domain/workspace_kind.dart';
-import '../../workspace/presentation/widgets/workspace_quick_add.dart';
 import '../application/event_controller.dart';
 import '../application/event_space.dart';
+import 'widgets/event_details_form.dart';
 import 'widgets/event_guests.dart';
+import 'widgets/event_quick_add.dart';
 import 'widgets/event_seating.dart';
+import 'widgets/live_event_board.dart';
 import 'widgets/live_event_vendor_board.dart';
 import 'widgets/live_event_programme_screen.dart';
+
+export 'widgets/event_quick_add.dart';
 
 part 'widgets/event_live_forms.dart';
 part 'widgets/event_live_seating_forms.dart';
 
-class EventQuickAdd extends StatelessWidget {
-  const EventQuickAdd({super.key});
-
-  @override
-  Widget build(BuildContext context) => const WorkspaceQuickAdd(
-    kind: WorkspaceKind.event,
-    sections: {WorkspaceSection.vendors, WorkspaceSection.programme},
-  );
-}
-
-/// Live event details, guest import and RSVP from the Event planner API.
-/// Includes seating and door check-in.
+/// Live event guests, seating, vendors and programme from the Event
+/// planner API, with the checklist and notices from the Space API. Opens
+/// with the same header, quick add and bar as the event's Home.
 class LiveEventScreen extends ConsumerWidget {
   const LiveEventScreen({
     super.key,
     required this.workspace,
-    this.initial = EventTab.overview,
+    this.initial = EventTab.guests,
+    this.door = false,
   });
 
   final LocalWorkspace workspace;
   final EventTab initial;
 
+  /// Opens the guest list at door check-in.
+  final bool door;
+
+  /// Overview goes back to Home, where the event's overview lives.
   static const tabs = [
     EventTab.overview,
     EventTab.guests,
     EventTab.seating,
     EventTab.vendors,
     EventTab.programme,
+    EventTab.checklist,
+    EventTab.notices,
   ];
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final tabState = eventControllerProvider((
       workspace.id,
-      tabs.contains(initial) ? initial : EventTab.overview,
+      tabs.contains(initial) && initial != EventTab.overview
+          ? initial
+          : EventTab.guests,
+      door,
     ));
     final ui = ref.watch(tabState);
     final actions = ref.read(tabState.notifier);
     final provider = eventSpaceProvider(workspace.id);
+    Future<void> back() async {
+      if (!await context.router.maybePop() && context.mounted) {
+        TmsRoute.home.reset(context);
+      }
+    }
 
     return SpecialHomeShell<EventTab>(
       workspace: workspace,
       logoColor: KitColor.avatar(4),
-      leading: DesignIcon(
-        icon: TmsIcons.chevronBack,
-        label: context.tr('common.back'),
-        onPressed: () async {
-          if (!await context.router.maybePop() && context.mounted) {
-            TmsRoute.home.reset(context);
-          }
-        },
-      ),
-      openAccount: () => TmsRoute.account.open(context),
+      notificationBell: LiveNotificationBell(workspaceId: workspace.id),
+      profileAction: const SpecialSearchButton(),
+      onIdentityTap: () => TmsRoute.profile.open(context),
+      quickAdd: EventQuickAdd(onOpen: actions.open),
       tabs: tabs,
       selected: ui.tab,
       label: (tab) => context.tr('event.tabs.${tab.name}'),
-      onTab: actions.tab,
-      body: ui.tab == EventTab.vendors
-          ? LiveEventVendorBoard(workspaceId: workspace.id)
-          : ui.tab == EventTab.programme
-          ? LiveEventProgrammeScreen(workspaceId: workspace.id)
-          : Consumer(
-              builder: (context, ref, _) {
-                final snapshot = ref.watch(provider);
-                final controller = ref.read(provider.notifier);
-                return snapshot.when(
-                  loading: () =>
-                      const Center(child: CircularProgressIndicator()),
-                  error: (error, _) => ListView(
-                    padding: const EdgeInsets.all(20),
-                    children: [
-                      DesignLabel(_eventError(context, error)),
-                      OutlinedButton(
-                        onPressed: () => ref.invalidate(provider),
-                        child: Text(context.tr('workspaces.try_again')),
-                      ),
-                    ],
+      onTab: (tab) => tab == EventTab.overview ? back() : actions.tab(tab),
+      body: switch (ui.tab) {
+        EventTab.vendors => LiveEventVendorBoard(workspaceId: workspace.id),
+        EventTab.programme => LiveEventProgrammeScreen(
+          workspaceId: workspace.id,
+        ),
+        EventTab.checklist => LiveEventBoard(workspaceId: workspace.id),
+        EventTab.notices => LiveEventBoard(
+          workspaceId: workspace.id,
+          notices: true,
+        ),
+        _ => Consumer(
+          builder: (context, ref, _) {
+            final snapshot = ref.watch(provider);
+            final controller = ref.read(provider.notifier);
+            return snapshot.when(
+              loading: () => const Center(child: CircularProgressIndicator()),
+              error: (error, _) => ListView(
+                padding: const EdgeInsets.all(DesignSpace.page),
+                children: [
+                  DesignLabel(eventErrorMessage(context, error)),
+                  const SizedBox(height: DesignSpace.item),
+                  TmsButton(
+                    label: context.tr('workspaces.try_again'),
+                    outlined: true,
+                    onPressed: () => ref.invalidate(provider),
                   ),
-                  data: (state) {
-                    final busy = state.saving || snapshot.isLoading;
-                    final view = EventView(
-                      state.snapshot.workspace,
-                      DateTime.now(),
-                      live: true,
-                    );
-                    return RefreshIndicator(
-                      onRefresh: () => busy
-                          ? Future.value()
-                          : ref
-                                .refresh(provider.future)
-                                .then<void>(
-                                  (_) {},
-                                  onError: (Object _, StackTrace _) {},
-                                ),
-                      child: switch (ui.tab) {
-                        EventTab.guests => EventGuests(
+                ],
+              ),
+              data: (state) {
+                final busy = state.saving || snapshot.isLoading;
+                final view = EventView(
+                  state.snapshot.workspace,
+                  DateTime.now(),
+                  live: true,
+                );
+                return RefreshIndicator(
+                  onRefresh: () => busy
+                      ? Future.value()
+                      : ref
+                            .refresh(provider.future)
+                            .then<void>(
+                              (_) {},
+                              onError: (Object _, StackTrace _) {},
+                            ),
+                  child: ui.tab == EventTab.seating
+                      ? EventSeating(
+                          view: view,
+                          state: ui,
+                          actions: actions,
+                          busy: busy,
+                          onSeat: (guest, table) => _runSeatingAction(
+                            context,
+                            () => controller.setTable(guest, table.id),
+                          ),
+                          onUnseat: (guest) => _runSeatingAction(
+                            context,
+                            () => controller.setTable(guest, null),
+                          ),
+                          onAddTable: () =>
+                              _showTableForm(context, workspace.id),
+                          onEditTable: (table) =>
+                              _showTableForm(context, workspace.id, table),
+                          onRemoveTable: (table) =>
+                              _confirmTableRemoval(context, table, controller),
+                        )
+                      : EventGuests(
                           view: view,
                           state: ui,
                           actions: actions,
@@ -143,38 +170,12 @@ class LiveEventScreen extends ConsumerWidget {
                           onGuest: (guest) =>
                               _showGuestSheet(context, workspace.id, guest),
                         ),
-                        EventTab.seating => EventSeating(
-                          view: view,
-                          state: ui,
-                          actions: actions,
-                          busy: busy,
-                          onSeat: (guest, table) => _runSeatingAction(
-                            context,
-                            () => controller.setTable(guest, table.id),
-                          ),
-                          onUnseat: (guest) => _runSeatingAction(
-                            context,
-                            () => controller.setTable(guest, null),
-                          ),
-                          onAddTable: () =>
-                              _showTableForm(context, workspace.id),
-                          onEditTable: (table) =>
-                              _showTableForm(context, workspace.id, table),
-                          onRemoveTable: (table) =>
-                              _confirmTableRemoval(context, table, controller),
-                        ),
-                        _ => _EventDetails(
-                          workspaceId: workspace.id,
-                          event: state.snapshot.event,
-                          view: view,
-                          busy: busy,
-                        ),
-                      },
-                    );
-                  },
                 );
               },
-            ),
+            );
+          },
+        ),
+      },
     );
   }
 }
@@ -192,21 +193,5 @@ Future<bool> _runSeatingAction(
   }
 }
 
-String _eventError(BuildContext context, Object error) => switch (error) {
-  EventInputError.name => context.tr('event.live.name_required'),
-  EventInputError.capacity => context.tr('event.live.capacity_invalid'),
-  EventInputError.budget => context.tr('event.live.budget_invalid'),
-  EventInputError.time => context.tr('church.live.time_invalid'),
-  EventInputError.guests => context.tr('workspaces.invalid_guest_list'),
-  EventInputError.rsvp ||
-  EventInputError.changed => context.tr('event.live.changed'),
-  EventInputError.tableName => context.tr('event.live.table_name_required'),
-  EventInputError.tableSeats => context.tr('event.live.table_seats_required'),
-  EventInputError.tablePosition => context.tr(
-    'event.live.table_position_invalid',
-  ),
-  EventInputError.tableFull => context.tr('workspaces.table_full'),
-  EventInputError.tableOccupied => context.tr('event.live.table_occupied'),
-  AccountFailure() => accountErrorMessage(context, error),
-  _ => context.tr('workspaces.try_again'),
-};
+String _eventError(BuildContext context, Object error) =>
+    eventErrorMessage(context, error);

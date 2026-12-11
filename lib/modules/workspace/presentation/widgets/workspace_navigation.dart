@@ -49,7 +49,15 @@ class WorkspaceNavigation extends ConsumerWidget {
       ],
       _ => [
         home,
-        (TmsRoute.tasks, 'navigation.my_tasks', TmsIcons.checkSquare, 0),
+        (
+          TmsRoute.tasks,
+          // Churches give assignments, as the web calls them.
+          kind == WorkspaceKind.church
+              ? 'navigation.assignments'
+              : 'navigation.my_tasks',
+          TmsIcons.checkSquare,
+          0,
+        ),
         chat,
         (TmsRoute.approvals, 'more.tools.review', TmsIcons.checkCircle, 0),
         more,

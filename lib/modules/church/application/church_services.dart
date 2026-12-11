@@ -125,7 +125,8 @@ class ChurchSpace extends AsyncNotifier<ChurchServicesState> {
     });
   }
 
-  /// Records head counts per group; first-timers keep their recorded count.
+  /// Records head counts per group. A missing `firstTimers` count keeps
+  /// the one already recorded.
   Future<void> recordAttendance(
     String serviceId,
     Map<String, int> counts,
@@ -140,32 +141,39 @@ class ChurchSpace extends AsyncNotifier<ChurchServicesState> {
         women: counts['women'] ?? 0,
         children: counts['children'] ?? 0,
         online: counts['online'] ?? 0,
-        firstTimers: service.attendance?.firstTimers ?? 0,
+        firstTimers:
+            counts['firstTimers'] ?? service.attendance?.firstTimers ?? 0,
       ));
     });
   }
 
-  /// Records a gift to [fundId]; [giver] is empty for an anonymous gift.
+  /// Records a gift to [fundId] on [date] (today when null). A gift with
+  /// neither [memberId] nor [giver] is anonymous.
   Future<void> recordGift({
     required String fundId,
     required String amount,
     required String method,
     String giver = '',
+    String? memberId,
+    DateTime? date,
+    String note = '',
   }) async {
     final kobo = parseWorkspaceAmount(amount);
     if (kobo == null || kobo <= 0) throw ChurchInputError.amount;
     if (!churchGiftMethods.contains(method)) throw ChurchInputError.changed;
     final funds = state.value?.snapshot.funds ?? const <ChurchFund>[];
     if (!funds.any((fund) => fund.id == fundId)) throw ChurchInputError.fund;
-    final now = DateTime.now();
+    final day = date ?? DateTime.now();
     await _write(
       (repo) => repo.recordGiving(
         workspaceId,
         fundId: fundId,
         kobo: kobo,
         method: method,
-        date: DateTime(now.year, now.month, now.day),
-        name: giver.trim(),
+        date: DateTime(day.year, day.month, day.day),
+        name: memberId == null ? giver.trim() : '',
+        memberId: memberId,
+        note: note.trim(),
       ),
     );
   }
@@ -174,20 +182,25 @@ class ChurchSpace extends AsyncNotifier<ChurchServicesState> {
   Future<void> saveFund({
     ChurchFund? existing,
     required String name,
+    String? kind,
     String target = '',
     String description = '',
+    DateTime? deadline,
   }) async {
     final title = name.trim();
     if (title.isEmpty) throw ChurchInputError.fund;
     final kobo = target.trim().isEmpty ? 0 : parseWorkspaceAmount(target);
     if (kobo == null || kobo < 0) throw ChurchInputError.amount;
+    // Built-in funds keep their kind; others take the one picked.
     final draft = (
       id: existing?.id,
       name: title,
-      kind: existing?.kind ?? 'project',
+      kind: existing?.builtin == true
+          ? existing!.kind
+          : kind ?? existing?.kind ?? 'project',
       target: kobo,
       description: description.trim(),
-      deadline: existing?.deadline,
+      deadline: deadline,
     );
     if (existing == null) {
       await _write((repo) => repo.saveFund(workspaceId, draft));
@@ -208,7 +221,8 @@ class ChurchSpace extends AsyncNotifier<ChurchServicesState> {
     });
   }
 
-  /// Adds a pledge for a named person and, optionally, linked members.
+  /// Adds a pledge for linked members, or a named person who isn't on the
+  /// app.
   Future<void> addPledge({
     required String fundId,
     required String name,
