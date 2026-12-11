@@ -11,9 +11,10 @@ Color _taskColor(PlanTaskState s) => switch (s) {
 };
 
 class _Work extends StatefulWidget {
-  const _Work({required this.project, required this.onOpen});
+  const _Work({required this.project, required this.onOpen, this.focus});
   final ProjectDetail project;
   final ValueChanged<PlanTask> onOpen;
+  final FocusNode? focus;
   @override
   State<_Work> createState() => _WorkState();
 }
@@ -40,6 +41,7 @@ class _WorkState extends State<_Work> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 12,
       children: [
+        _QuickAdd(project: p, focus: widget.focus),
         TmsChipRow(
           padding: 0,
           children: [
@@ -95,100 +97,6 @@ class _WorkState extends State<_Work> {
               ],
             ),
           ],
-      ],
-    );
-  }
-}
-
-/// Milestones and task due dates, soonest first.
-class _Dates extends StatelessWidget {
-  const _Dates({required this.project});
-  final ProjectDetail project;
-  @override
-  Widget build(BuildContext context) {
-    final p = project;
-    final rows = <(DateTime, bool, String, String)>[
-      for (final m in p.milestones)
-        if (m.date case final date?) (date, true, m.name, ''),
-      for (final t in p.tasks)
-        if (t.state != PlanTaskState.cancelled)
-          (t.end, false, t.title, p.nameOf(t.owner)),
-    ]..sort((a, b) => a.$1.compareTo(b.$1));
-    if (rows.isEmpty) {
-      return DesignEmpty(
-        context.tr('common.nothing_here'),
-        context.tr('project.dates_empty'),
-        icon: TmsIcons.calendar,
-      );
-    }
-    final month = DateFormat('MMMM y', context.locale.toString());
-    final day = DateFormat('EEE d', context.locale.toString());
-    final today = DateUtils.dateOnly(DateTime.now());
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 8,
-      children: [
-        for (final (i, (date, milestone, title, who)) in rows.indexed) ...[
-          if (i == 0 || rows[i - 1].$1.month != date.month)
-            Padding(
-              padding: EdgeInsets.only(top: i == 0 ? 0 : 10),
-              child: Text(
-                month.format(date),
-                style: const TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ),
-          DesignCard(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
-            color: milestone
-                ? Color.alphaBlend(
-                    DesignColor.purple.withValues(alpha: .1),
-                    context.panel,
-                  )
-                : null,
-            child: Row(
-              spacing: 12,
-              children: [
-                SizedBox(
-                  width: 52,
-                  child: Text(
-                    day.format(date),
-                    style: TextStyle(
-                      fontSize: 12.5,
-                      fontWeight: FontWeight.w700,
-                      color: date.isBefore(today)
-                          ? context.muted
-                          : context.lavender,
-                    ),
-                  ),
-                ),
-                Icon(
-                  milestone ? TmsIcons.flag : TmsIcons.checkSquare,
-                  size: 17,
-                  color: milestone ? DesignColor.purple : context.muted,
-                ),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        title,
-                        style: TextStyle(
-                          fontWeight: milestone
-                              ? FontWeight.w700
-                              : FontWeight.w500,
-                        ),
-                      ),
-                      if (who.isNotEmpty) DesignLabel(who),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
       ],
     );
   }

@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../shared/design/design_tokens.dart';
 import '../../../../shared/design/tms_icons.dart';
 import '../../../workspace/domain/local_workspace.dart';
+import '../../../workspace/domain/workspace_kind.dart';
 import '../../../../shared/kit/kit.dart';
 import '../../../../shared/kit/kit_visuals.dart';
 import '../../application/individual_home.dart';
@@ -232,7 +233,14 @@ class IndividualTaskRow extends StatelessWidget {
           : f['project']!,
       if ((f['key'] ?? '').isNotEmpty) f['key']!,
       if ((f['priority'] ?? '').isNotEmpty)
-        c.tr('individual.priority.${f['priority']}'),
+        // The server says medium and critical; the preview, med and urgent.
+        c.tr(
+          'individual.priority.${switch (f['priority']) {
+            'medium' => 'med',
+            'critical' => 'urgent',
+            final code => code,
+          }}',
+        ),
     ].join(' · ');
     return InkWell(
       onTap: onTap,
@@ -284,7 +292,21 @@ class IndividualTaskRow extends StatelessWidget {
                 ],
               ),
             ),
-            KitStatus(c.tr('individual.not_started'), c.muted),
+            switch (task.status) {
+              WorkspaceStatus.inProgress => KitStatus(
+                c.tr('common.in_progress'),
+                DesignColor.blue,
+              ),
+              WorkspaceStatus.submitted => KitStatus(
+                c.tr('common.submitted'),
+                KitColor.submitted,
+              ),
+              WorkspaceStatus.returned => KitStatus(
+                c.tr('common.returned'),
+                DesignColor.red,
+              ),
+              _ => KitStatus(c.tr('individual.not_started'), c.muted),
+            },
           ],
         ),
       ),

@@ -45,6 +45,35 @@ extension GigView on WorkspaceRecord {
 
   double get acceptedDelivery =>
       (int.tryParse(fields['accepted'] ?? '') ?? 0) / 100;
+
+  /// When the next open milestone is due: the server's next milestone, or
+  /// the first one not yet done.
+  DateTime? get nextDue {
+    if (DateTime.tryParse(fields['nextDue'] ?? '') case final due?) return due;
+    for (final (i, name) in milestones.indexed) {
+      if (todos[name] != true) return milestoneDate(i);
+    }
+    return null;
+  }
+
+  int get overdueTasks => int.tryParse(fields['overdue'] ?? '') ?? 0;
+}
+
+/// The gig Home asks you to watch: one at risk first, then the one with
+/// the most overdue tasks, then the one whose next milestone is soonest.
+/// Null when no gig is running.
+WorkspaceRecord? gigToWatch(Iterable<WorkspaceRecord> gigs) {
+  final running = gigs.where((g) => g.status != WorkspaceStatus.done).toList();
+  if (running.isEmpty) return null;
+  final later = DateTime(9999);
+  int rank(WorkspaceRecord a, WorkspaceRecord b) {
+    if (a.atRisk != b.atRisk) return a.atRisk ? -1 : 1;
+    final overdue = b.overdueTasks.compareTo(a.overdueTasks);
+    if (overdue != 0) return overdue;
+    return (a.nextDue ?? later).compareTo(b.nextDue ?? later);
+  }
+
+  return running.reduce((best, g) => rank(g, best) < 0 ? g : best);
 }
 
 /// Running gigs, newest first. Loads once; starting or ticking replaces the

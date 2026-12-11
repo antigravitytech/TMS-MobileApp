@@ -56,31 +56,7 @@ class IndividualHomeScreen extends ConsumerWidget {
       VoidCallback? go,
     }) => Padding(
       padding: const EdgeInsets.fromLTRB(20, 26, 20, 12),
-      child: Row(
-        children: [
-          Text(
-            title,
-            style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
-          ),
-          if (count != null) ...[
-            const SizedBox(width: 8),
-            IndividualCount(count),
-          ],
-          const Spacer(),
-          if (link != null)
-            GestureDetector(
-              onTap: go,
-              child: Text(
-                link,
-                style: TextStyle(
-                  fontSize: 13.5,
-                  fontWeight: FontWeight.w500,
-                  color: c.lavender,
-                ),
-              ),
-            ),
-        ],
-      ),
+      child: IndividualHeading(title, count: count, link: link, onLink: go),
     );
 
     return Scaffold(
@@ -240,7 +216,7 @@ class IndividualHomeScreen extends ConsumerWidget {
                         padding: const EdgeInsets.symmetric(horizontal: 20),
                         child: IndividualGigWatch(
                           gig: gig,
-                          onTap: () => WorkspaceSection.gigs.open(c),
+                          onTap: () => openGig(c, gig),
                         ),
                       ),
                     ],

@@ -232,3 +232,51 @@ Future<void> showCloseProjectSheet(BuildContext context, ProjectDetail p) {
     ),
   );
 }
+
+/// "+ Milestone": a name and a date, by default a week from today.
+Future<void> showAddMilestoneSheet(BuildContext context, ProjectDetail p) {
+  final container = ProviderScope.containerOf(context, listen: false);
+  final toast = context.tr('project.add_milestone.added');
+  final today = DateUtils.dateOnly(DateTime.now());
+  var date = today.add(const Duration(days: 7));
+  return designSheet<void>(
+    context,
+    title: context.tr('project.add_milestone.title'),
+    builder: (sheet) => _TextForm(
+      fields: [
+        (
+          context.tr('project.add_milestone.name'),
+          context.tr('project.add_milestone.name_hint'),
+        ),
+      ],
+      extra: StatefulBuilder(
+        builder: (context, update) => TmsFormSection(
+          label: context.tr('project.add_milestone.date'),
+          child: TmsPickerBox(
+            icon: TmsIcons.calendar,
+            text: MaterialLocalizations.of(context).formatMediumDate(date),
+            onTap: () async {
+              final picked = await showDatePicker(
+                context: context,
+                initialDate: date,
+                firstDate: DateTime(today.year - 1),
+                lastDate: DateTime(today.year + 5),
+              );
+              if (picked != null) update(() => date = picked);
+            },
+          ),
+        ),
+      ),
+      button: context.tr('project.add_milestone.title'),
+      save: (v) async {
+        final error = projectChangeError(name: v.first);
+        if (error != null) return error;
+        await container
+            .read(projectDetailProvider(p.id).notifier)
+            .addMilestone(title: v.first, date: date);
+        if (sheet.mounted) designToast(sheet, toast);
+        return null;
+      },
+    ),
+  );
+}

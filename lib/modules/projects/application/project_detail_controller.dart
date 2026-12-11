@@ -4,6 +4,7 @@ import '../../../core/network/api_response.dart';
 import '../../authentication/application/account_session.dart';
 import '../../authentication/domain/account.dart';
 import '../data/project_detail_repository.dart';
+import '../domain/plan_task_rules.dart';
 import '../domain/project_plan.dart';
 import '../domain/project_reviews.dart';
 import '../domain/project_rules.dart';
@@ -127,6 +128,35 @@ class ProjectDetailController extends AsyncNotifier<ProjectDetail> {
       now: now,
     ),
   );
+
+  /// Adds a task under a deliverable, as the Work tab's quick add does.
+  /// Without one, the task goes under a deliverable named after the
+  /// project, made in the same save.
+  Future<void> addTask({
+    required String title,
+    String? deliverable,
+    required String owner,
+  }) => _change((p, now) {
+    final made = 'd${now.microsecondsSinceEpoch}';
+    final plan = deliverable == null ? p.withDeliverable(made) : p;
+    return plan.addPlanTask(
+      't${now.microsecondsSinceEpoch}',
+      title: title,
+      deliverable: deliverable ?? made,
+      owner: owner,
+      now: now,
+    );
+  });
+
+  Future<void> addMilestone({required String title, required DateTime date}) =>
+      _change(
+        (p, now) => p.addMilestone(
+          'm${now.microsecondsSinceEpoch}',
+          title: title,
+          date: date,
+          now: now,
+        ),
+      );
 
   Future<void> close(String lesson) =>
       _change((p, now) => p.close(lesson.trim(), now));

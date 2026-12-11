@@ -18,6 +18,7 @@ import '../../projects/presentation/widgets/new_project_template_card.dart';
 import 'new_gig_screen.dart';
 import 'widgets/gig_card.dart';
 import 'widgets/gig_edit_sheet.dart';
+import 'widgets/individual_gig_watch.dart' show openGig;
 import 'widgets/project_sharing_sheet.dart';
 
 /// Template tile tints, in template order (`null` is the lavender tile).
@@ -177,6 +178,7 @@ class GigsScreen extends ConsumerWidget {
                         order: i,
                         child: GigCard(
                           gig: gig,
+                          onOpen: () => openGig(c, gig),
                           onEdit: () async {
                             final edit = await showGigEditSheet(c, gig);
                             if (edit == null || !c.mounted) return;

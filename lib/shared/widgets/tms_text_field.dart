@@ -33,6 +33,7 @@ class TmsTextField extends StatefulWidget {
     this.markRequired = false,
     this.hideLabel = false,
     this.fillColor,
+    this.focusNode,
   });
 
   /// Adds a red asterisk after the label.
@@ -44,6 +45,9 @@ class TmsTextField extends StatefulWidget {
   /// The box's fill; the panel colour by default. Pass the page background
   /// for a field on a panel-coloured sheet so the box stands out.
   final Color? fillColor;
+
+  /// Lets a screen move focus here, such as after an "Add" action.
+  final FocusNode? focusNode;
 
   final String label;
   final String? hint, initialValue, errorText;
@@ -112,6 +116,7 @@ class _TmsTextFieldState extends State<TmsTextField> {
             onFieldSubmitted: widget.onSubmitted,
             enabled: widget.enabled,
             autofocus: widget.autofocus,
+            focusNode: widget.focusNode,
             obscureText: _hidden,
             minLines: widget.password ? null : widget.minLines,
             maxLines: widget.password ? 1 : widget.maxLines,

@@ -98,24 +98,33 @@ class IndividualRhythm extends ConsumerWidget {
             ],
           ),
         ),
-        KitCard(
-          color: context.dark
-              ? const Color(0xff2a2846)
-              : context.lavender.withValues(alpha: .10),
-          child: Row(
-            spacing: 12,
-            children: [
-              const KitTile(TmsIcons.people),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    DesignTitle(context.tr('individual.invite_title')),
-                    DesignLabel(context.tr('individual.invite_body')),
-                  ],
-                ),
+        // Collaborators is where people and clients are invited.
+        Semantics(
+          button: true,
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: () => TmsRoute.collaborators.open(context),
+            child: KitCard(
+              color: context.dark
+                  ? const Color(0xff2a2846)
+                  : context.lavender.withValues(alpha: .10),
+              child: Row(
+                spacing: 12,
+                children: [
+                  const KitTile(TmsIcons.people),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        DesignTitle(context.tr('individual.invite_title')),
+                        DesignLabel(context.tr('individual.invite_body')),
+                      ],
+                    ),
+                  ),
+                  Icon(TmsIcons.chevronNext, size: 18, color: context.muted),
+                ],
               ),
-            ],
+            ),
           ),
         ),
       ],

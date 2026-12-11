@@ -1,5 +1,7 @@
 part of '../live_space_dashboard.dart';
 
+final _later = DateTime(9999);
+
 class _LivePersonalOverview extends StatelessWidget {
   const _LivePersonalOverview({
     required this.workspace,
@@ -29,9 +31,15 @@ class _LivePersonalOverview extends StatelessWidget {
             section: WorkspaceSection.tasks,
             title: task.title,
             date: task.due,
+            fields: {
+              if (task.reference.isNotEmpty) 'key': task.reference,
+              'priority': task.priority.code,
+              if (task.project.isNotEmpty) 'project': task.project,
+            },
           ),
       ...fromServer,
-    ].take(5);
+    ]..sort((a, b) => (a.date ?? _later).compareTo(b.date ?? _later));
+    final watch = gigToWatch(workspace.items(WorkspaceSection.gigs));
     final metricSections = [
       (WorkspaceSection.clients, TmsIcons.person, DesignColor.blue),
       (WorkspaceSection.invoices, TmsIcons.card, DesignColor.green),
@@ -89,17 +97,39 @@ class _LivePersonalOverview extends StatelessWidget {
               ),
           ],
         ),
+        if (watch != null) ...[
+          const SizedBox(height: 22),
+          IndividualHeading(
+            context.tr('individual.gig_to_watch'),
+            link: context.tr('individual.all_gigs'),
+            onLink: () => onSelect(WorkspaceSection.gigs),
+          ),
+          const SizedBox(height: 12),
+          IndividualGigWatch(gig: watch, onTap: () => openGig(context, watch)),
+        ],
         const SizedBox(height: 22),
-        DesignTitle(context.tr('individual.coming_up')),
+        IndividualHeading(
+          context.tr('individual.coming_up'),
+          count: attention.length,
+          link: context.tr('individual.view_all'),
+          onLink: () => onSelect(WorkspaceSection.tasks),
+        ),
         const SizedBox(height: 12),
-        if (attention.isEmpty) DesignLabel(context.tr('home.live_empty')),
-        for (final record in attention)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 8),
-            child: InkWell(
-              onTap: () => onSelect(WorkspaceSection.tasks),
-              child: _LiveRecordCard(record),
-            ),
+        if (attention.isEmpty)
+          DesignCard(
+            padding: const EdgeInsets.symmetric(vertical: 20),
+            child: DesignLabel(context.tr('home.live_empty'), centered: true),
+          )
+        else
+          KitList(
+            children: [
+              for (final record in attention.take(5))
+                IndividualTaskRow(
+                  key: ValueKey(record.id),
+                  task: record,
+                  onTap: () => onSelect(WorkspaceSection.tasks),
+                ),
+            ],
           ),
         const SizedBox(height: 16),
         const IndividualRhythm(),

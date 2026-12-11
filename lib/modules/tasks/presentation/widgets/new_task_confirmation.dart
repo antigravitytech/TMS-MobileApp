@@ -1,7 +1,17 @@
-part of '../task_forms.dart';
+import 'dart:ui' as ui;
 
-class _TaskConfirmation extends StatelessWidget {
-  const _TaskConfirmation({
+import 'package:easy_localization/easy_localization.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../../router/tms_routes.dart';
+import '../../../../shared/design/design_tokens.dart';
+import '../../../../shared/design/design_widgets.dart';
+
+/// The moment after a task is created: its reference, who has it and when
+/// it's due, with a way to add another.
+class NewTaskConfirmation extends StatelessWidget {
+  const NewTaskConfirmation({
+    super.key,
     required this.id,
     required this.person,
     required this.due,

@@ -2176,6 +2176,16 @@
       "client_hint": "Added to your Clients. With an email, they're invited too.",
       "pick_existing": "Pick existing",
       "client_line": "Client: {name}",
+      "title": "Task title",
+      "description_hint": "Describe the outcome you expect and how you'll judge it",
+      "image": "Image",
+      "dates": "Start and end date",
+      "start": "Start date",
+      "end": "End date",
+      "attached": {
+        "one": "{} file attached · add more",
+        "other": "{} files attached · add more"
+      },
       "sent": {
         "one": "Invite sent",
         "other": "{} invites sent"
@@ -4274,6 +4284,13 @@
     "billable_week": "Billable {amount} this week",
     "open_proposals": "Open proposals",
     "gig_to_watch": "Gig to watch",
+    "watch_next": "Next: “{step}”, due {date}",
+    "watch_next_undated": "Next: “{step}”",
+    "watch_progress": "{n}% of tasks done",
+    "watch_overdue": {
+      "one": "{} overdue task",
+      "other": "{} overdue tasks"
+    },
     "all_gigs": "All gigs",
     "at_risk": "At risk",
     "watch_line": {
@@ -4476,7 +4493,8 @@
         "one": "{} milestone wasn’t saved",
         "other": "{} milestones weren’t saved"
       },
-      "retry": "Retry"
+      "retry": "Retry",
+      "open": "Open gig"
     },
     "new_gig": {
       "title": "New gig",
@@ -6095,6 +6113,26 @@
       "empty": "No tasks here."
     },
     "dates_empty": "Nothing dated yet.",
+    "dates": {
+      "previous": "Previous month",
+      "next": "Next month",
+      "month_empty": "Nothing is due this month.",
+      "day_empty": "Nothing is due on this day."
+    },
+    "add_milestone": {
+      "title": "Add milestone",
+      "name": "Milestone",
+      "name_hint": "For example, Design approved",
+      "date": "Date",
+      "added": "Milestone added"
+    },
+    "quick_add": {
+      "hint": "Add a task",
+      "added": "Added “{name}”",
+      "deliverable": "Deliverable",
+      "owner": "Who does it",
+      "under": "Goes under {name}"
+    },
     "files_title": "Files and evidence",
     "files_empty": "No files yet. Attach evidence to a deliverable when you submit it.",
     "open_files": "Open all files",

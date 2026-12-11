@@ -105,3 +105,26 @@ Future<String?> _pickMode(BuildContext context, String current) =>
         ],
       ),
     );
+
+class _Banner extends StatelessWidget {
+  const _Banner({required this.color, required this.text});
+  final Color color;
+  final String text;
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.all(14),
+    decoration: BoxDecoration(
+      color: color.withValues(alpha: .12),
+      border: Border.all(color: color.withValues(alpha: .35)),
+      borderRadius: BorderRadius.circular(16),
+    ),
+    child: Row(
+      spacing: 10,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Icon(TmsIcons.warning, size: 18, color: color),
+        Expanded(child: Text(text, style: const TextStyle(height: 1.4))),
+      ],
+    ),
+  );
+}

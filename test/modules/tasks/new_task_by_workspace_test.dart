@@ -8,6 +8,7 @@ import 'package:sabi_pipu_tms/modules/tasks/application/individual_task_extras.d
 import 'package:sabi_pipu_tms/modules/tasks/application/tasks_controller.dart';
 import 'package:sabi_pipu_tms/modules/tasks/domain/task.dart';
 import 'package:sabi_pipu_tms/modules/tasks/presentation/family_task_form.dart';
+import 'package:sabi_pipu_tms/modules/tasks/presentation/individual_task_form.dart';
 import 'package:sabi_pipu_tms/modules/workspace/application/active_workspace_kind.dart';
 import 'package:sabi_pipu_tms/modules/workspace/domain/workspace_kind.dart';
 import 'package:sabi_pipu_tms/router/router_config.dart';
@@ -108,15 +109,45 @@ void main() {
     expect(find.byType(FamilyTaskForm), findsNothing);
     expect(find.text('Type'), findsNothing);
     expect(find.text('Assign to'), findsNothing);
+    expect(find.byType(IndividualTaskForm), findsOneWidget);
     expect(find.text('Invite people'), findsOneWidget);
     expect(find.text('Client'), findsOneWidget);
+    expect(find.text('Start and end date'), findsOneWidget);
+    expect(find.text('Confidential'), findsNothing);
 
     await tester.enterText(find.byType(TextField).first, 'Draft the brief');
+    await tester.enterText(find.byType(TextField).at(1), 'One page');
+    await tester.tap(find.text('High'));
     await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Create task'));
     await tester.tap(find.text('Create task'));
     await tester.pumpAndSettle();
-    expect(drafts.single.assignee.id, 'me');
-    expect(drafts.single.confidential, isFalse);
+    final draft = drafts.single;
+    final today = DateUtils.dateOnly(DateTime.now());
+    expect(draft.assignee.id, 'me');
+    expect(draft.type, TaskType.standalone);
+    expect(draft.confidential, isFalse);
+    expect(draft.priority, TaskPriority.high);
+    expect(draft.description, 'One page');
+    expect(draft.start, today);
+    expect(draft.due, today.add(const Duration(days: 3)));
+    expect(draft.imageIds, isEmpty);
+  });
+
+  test('Individual descriptions carry their pictures', () {
+    const extras = IndividualTaskExtras(
+      images: [
+        (name: 'shot.png', url: 'https://x.test/shot.png', id: 'f1'),
+        (name: 'old.png', url: 'https://x.test/old.png', id: null),
+      ],
+    );
+    expect(
+      extras.describe(' Fix the header '),
+      'Fix the header\n\n![shot.png](https://x.test/shot.png)\n\n'
+      '![old.png](https://x.test/old.png)',
+    );
+    expect(extras.describe(''), startsWith('![shot.png]'));
+    expect(extras.imageIds, ['f1']);
   });
 
   testWidgets('Business keeps the full form', (tester) async {

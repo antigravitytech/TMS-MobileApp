@@ -13,6 +13,7 @@ _Json _taskCreationPayload(TaskDraft draft) => {
   'due_date': DateFormat('yyyy-MM-dd').format(draft.due),
   if (draft.type == TaskType.project) 'project_id': draft.projectId,
   if (draft.type == TaskType.team) 'team_id': draft.teamId,
+  if (draft.imageIds.isNotEmpty) 'file_ids': draft.imageIds,
   // The prototype's recurring option is "every weekday by 5:00 pm".
   if (draft.type == TaskType.recurring) ...{
     'repeat_frequency': 'weekdays',

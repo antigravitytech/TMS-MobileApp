@@ -125,15 +125,18 @@ class _Deliverables extends ConsumerWidget {
                     ),
                     Row(
                       children: [
-                        Flexible(
-                          child: TmsChip(
-                            label: context.tr('project.del.${d.state.code}'),
-                            color: color,
-                            dot: true,
-                            compact: true,
+                        // The chip takes all the room the button leaves.
+                        Expanded(
+                          child: Align(
+                            alignment: AlignmentDirectional.centerStart,
+                            child: TmsChip(
+                              label: context.tr('project.del.${d.state.code}'),
+                              color: color,
+                              dot: true,
+                              compact: true,
+                            ),
                           ),
                         ),
-                        const Spacer(),
                         if (review)
                           KitMiniButton(
                             context.tr('project.review'),

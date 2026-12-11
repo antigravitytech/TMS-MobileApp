@@ -4,7 +4,11 @@ import '../../../core/config/environment.dart';
 import '../../../core/network/network_calls_repository.dart';
 import '../../authentication/application/account_session.dart';
 import '../../home/application/live_home.dart' show activeLiveWorkspaceProvider;
+import '../../workspace/application/local_workspaces.dart';
 import '../../workspace/application/workspace_preview.dart';
+import '../../workspace/domain/local_workspace.dart';
+import '../../workspace/domain/workspace_kind.dart';
+import '../domain/project.dart';
 import '../domain/project_plan.dart';
 import '../domain/project_reviews.dart';
 import '../domain/project_rules.dart';
@@ -28,10 +32,32 @@ final projectDetailRepositoryProvider = Provider<ProjectDetailRepository>((
     );
   }
   final preview = ref.read(workspacePreviewProvider);
+  final me = '${preview.firstName} ${preview.lastName}';
   return MockProjectDetailRepository(
     ref.watch(projectsRepositoryProvider),
-    me: '${preview.firstName} ${preview.lastName}',
+    me: me,
     store: ref.watch(mockProjectPlansProvider),
+    // An Individual workspace's gigs are kept on the device; each opens
+    // with a preview plan of its own.
+    extra: (id) {
+      final spaces = ref.read(localWorkspacesProvider).value?.workspaces;
+      for (final gig in [
+        for (final space in spaces ?? const <LocalWorkspace>[])
+          ...space.items(WorkspaceSection.gigs),
+      ]) {
+        if (gig.id != id) continue;
+        return ProjectItem(
+          id: gig.id,
+          name: gig.title,
+          owner: me,
+          mode: 'Simple',
+          health: gig.fields['health'] == 'risk'
+              ? ProjectHealth.atRisk
+              : ProjectHealth.onTrack,
+        );
+      }
+      return null;
+    },
   );
 });
 

@@ -50,6 +50,56 @@ class IndividualCount extends StatelessWidget {
   );
 }
 
+/// A Home section's title, with an optional count and a link on the right.
+class IndividualHeading extends StatelessWidget {
+  const IndividualHeading(
+    this.title, {
+    super.key,
+    this.count,
+    this.link,
+    this.onLink,
+  });
+  final String title;
+  final int? count;
+  final String? link;
+  final VoidCallback? onLink;
+
+  @override
+  Widget build(BuildContext c) => Row(
+    children: [
+      Flexible(
+        child: Semantics(
+          header: true,
+          child: Text(
+            title,
+            style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
+          ),
+        ),
+      ),
+      if (count case final n?) ...[
+        const SizedBox(width: 8),
+        IndividualCount(n),
+      ],
+      const Spacer(),
+      if (link case final text?)
+        Semantics(
+          button: true,
+          child: GestureDetector(
+            onTap: onLink,
+            child: Text(
+              text,
+              style: TextStyle(
+                fontSize: 13.5,
+                fontWeight: FontWeight.w500,
+                color: c.lavender,
+              ),
+            ),
+          ),
+        ),
+    ],
+  );
+}
+
 final individualHeaderColor = KitColor.avatar(5);
 
 /// `.ws-logo` square with the workspace's initials.

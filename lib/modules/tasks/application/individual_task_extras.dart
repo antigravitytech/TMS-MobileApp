@@ -1,9 +1,12 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/config/environment.dart';
+import '../../../core/services/media_service.dart';
 import '../../admin/application/onboarding_controller.dart';
 import '../../admin/domain/admin.dart';
+import '../../authentication/application/account_session.dart';
 import '../../home/application/live_home.dart';
+import '../../home/data/live_home_repository.dart';
 import '../../home/data/live_space_projection.dart';
 import '../../individual/domain/client_stage.dart';
 import '../../individual/application/individual_space.dart';
@@ -36,6 +39,8 @@ class IndividualTaskExtras {
     this.client = '',
     this.newClient = false,
     this.clientEmail = '',
+    this.images = const [],
+    this.uploading = false,
   });
 
   /// People to invite into the workspace with the task.
@@ -49,19 +54,38 @@ class IndividualTaskExtras {
   final bool newClient;
   final String clientEmail;
 
+  /// Pictures uploaded for the description, shown inline in the task.
+  final List<ReportFile> images;
+
+  /// An image is on its way to the server.
+  final bool uploading;
+
   IndividualTaskExtras copyWith({
     List<String>? emails,
     bool? badEmail,
     String? client,
     bool? newClient,
     String? clientEmail,
+    List<ReportFile>? images,
+    bool? uploading,
   }) => IndividualTaskExtras(
     emails: emails ?? this.emails,
     badEmail: badEmail ?? this.badEmail,
     client: client ?? this.client,
     newClient: newClient ?? this.newClient,
     clientEmail: clientEmail ?? this.clientEmail,
+    images: images ?? this.images,
+    uploading: uploading ?? this.uploading,
   );
+
+  /// The description with each picture written in as `![name](url)`.
+  String describe(String text) => [
+    text.trim(),
+    for (final image in images) '![${image.name}](${image.url})',
+  ].where((line) => line.isNotEmpty).join('\n\n');
+
+  /// The uploaded pictures' file ids, sent with the task.
+  List<String> get imageIds => [for (final image in images) ?image.id];
 
   /// Everyone who gets an invite: the typed emails and the new client's.
   List<String> get invites => {
@@ -116,6 +140,32 @@ class IndividualTaskExtrasController extends Notifier<IndividualTaskExtras> {
 
   void newClient(bool value) =>
       state = state.copyWith(newClient: value, client: '', clientEmail: '');
+
+  /// Picks an image and uploads it to the workspace's files. Images need
+  /// the server to host them, so mock previews have none. Returns false
+  /// when nothing was picked.
+  Future<bool> addImage() async {
+    final workspaceId = ref.read(activeWorkspaceIdProvider);
+    if (state.uploading || workspaceId == null) return false;
+    final bytes = await MediaService.pickImageBytes();
+    if (bytes == null || !ref.mounted) return false;
+    state = state.copyWith(uploading: true);
+    try {
+      final image = await guardSession(
+        ref,
+        () => ref
+            .read(liveHomeRepositoryProvider)
+            .uploadImage(workspaceId, bytes),
+      );
+      if (ref.mounted) state = state.copyWith(images: [...state.images, image]);
+      return true;
+    } finally {
+      if (ref.mounted) state = state.copyWith(uploading: false);
+    }
+  }
+
+  void removeImage(ReportFile image) =>
+      state = state.copyWith(images: [...state.images]..remove(image));
 
   void clientName(String name) => state = state.copyWith(client: name);
   void clientEmail(String email) => state = state.copyWith(clientEmail: email);

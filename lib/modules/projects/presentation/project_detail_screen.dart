@@ -17,6 +17,7 @@ import '../../tasks/data/tasks_repository.dart';
 import '../../tasks/presentation/tasks_screen.dart' show taskErrorMessage;
 import '../application/project_detail_controller.dart';
 import '../domain/project.dart';
+import '../domain/plan_task_rules.dart';
 import '../domain/project_plan.dart';
 import '../domain/controls_rules.dart';
 import '../domain/controls_workflow.dart';
@@ -31,6 +32,8 @@ import 'widgets/project_sheets.dart';
 part 'widgets/project_overview.dart';
 part 'widgets/project_deliverables.dart';
 part 'widgets/project_work.dart';
+part 'widgets/project_quick_add.dart';
+part 'widgets/project_dates.dart';
 part 'widgets/project_schedule.dart';
 part 'widgets/project_people.dart';
 part 'widgets/project_money.dart';
@@ -68,6 +71,21 @@ class ProjectDetailScreen extends ConsumerStatefulWidget {
 
 class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
   _Tab? _tab;
+  final _addFocus = FocusNode();
+
+  @override
+  void dispose() {
+    _addFocus.dispose();
+    super.dispose();
+  }
+
+  /// Work's quick add, so a task made here belongs to this project.
+  void _addTask() {
+    setState(() => _tab = _Tab.work);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _addFocus.requestFocus();
+    });
+  }
 
   /// Opens the real task behind a plan row. The row's own id belongs to
   /// the plan, so the task is found by `task_id`, or for older rows by its
@@ -119,13 +137,20 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
             title: context.tr('project.add_task'),
             onTap: () => Navigator.pop(sheet, 'task'),
           ),
-          if (p.canManage && !p.closed)
+          if (p.canManage && !p.closed) ...[
             DesignTile(
               icon: TmsIcons.add,
               color: DesignColor.teal,
               title: context.tr('project.add_deliverable.title'),
               onTap: () => Navigator.pop(sheet, 'deliverable'),
             ),
+            DesignTile(
+              icon: TmsIcons.flag,
+              color: DesignColor.amber,
+              title: context.tr('project.add_milestone.title'),
+              onTap: () => Navigator.pop(sheet, 'milestone'),
+            ),
+          ],
           if (p.canManage && !p.closed)
             DesignTile(
               icon: TmsIcons.dashboard,
@@ -149,7 +174,9 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
     if (!mounted || choice == null) return;
     switch (choice) {
       case 'task':
-        TmsRoute.newTask.open(context);
+        _addTask();
+      case 'milestone':
+        await showAddMilestoneSheet(context, p);
       case 'deliverable':
         await showAddDeliverableSheet(context, p);
       case 'close':
@@ -279,7 +306,9 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
             ),
           ...switch (tab) {
             _Tab.overview => _overview(context, p, health!),
-            _Tab.work => [_Work(project: p, onOpen: _openTask)],
+            _Tab.work => [
+              _Work(project: p, onOpen: _openTask, focus: _addFocus),
+            ],
             _Tab.dates => [_Dates(project: p)],
             _Tab.files => [_Files(project: p)],
             _Tab.plan => [_Schedule(project: p)],
@@ -313,27 +342,4 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
       ],
     );
   }
-}
-
-class _Banner extends StatelessWidget {
-  const _Banner({required this.color, required this.text});
-  final Color color;
-  final String text;
-  @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.all(14),
-    decoration: BoxDecoration(
-      color: color.withValues(alpha: .12),
-      border: Border.all(color: color.withValues(alpha: .35)),
-      borderRadius: BorderRadius.circular(16),
-    ),
-    child: Row(
-      spacing: 10,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Icon(TmsIcons.warning, size: 18, color: color),
-        Expanded(child: Text(text, style: const TextStyle(height: 1.4))),
-      ],
-    ),
-  );
 }

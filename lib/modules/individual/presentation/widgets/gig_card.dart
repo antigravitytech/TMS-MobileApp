@@ -17,6 +17,7 @@ class GigCard extends StatelessWidget {
     this.onShare,
     this.onEdit,
     this.onRetry,
+    this.onOpen,
   });
   final WorkspaceRecord gig;
   final ValueChanged<String> onMilestone;
@@ -27,6 +28,9 @@ class GigCard extends StatelessWidget {
 
   /// Adds milestones that weren't saved when the gig was created or edited.
   final VoidCallback? onRetry;
+
+  /// Opens the whole gig: overview, work, dates and files.
+  final VoidCallback? onOpen;
   @override
   Widget build(BuildContext c) {
     final day = DateFormat.MMMd(c.locale.toString());
@@ -95,11 +99,14 @@ class GigCard extends StatelessWidget {
           Row(
             children: [
               Expanded(
-                child: Text(
-                  gig.title,
-                  style: const TextStyle(
-                    fontSize: 17,
-                    fontWeight: FontWeight.w600,
+                child: GestureDetector(
+                  onTap: onOpen,
+                  child: Text(
+                    gig.title,
+                    style: const TextStyle(
+                      fontSize: 17,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
               ),
@@ -182,6 +189,34 @@ class GigCard extends StatelessWidget {
                       : day.format(gig.milestoneDate(i)!),
               },
               onTap: () => onMilestone(name),
+            ),
+          ],
+          if (onOpen case final open?) ...[
+            Divider(height: 1, color: c.foreground.withValues(alpha: .08)),
+            Semantics(
+              button: true,
+              child: InkWell(
+                onTap: open,
+                child: Padding(
+                  padding: const EdgeInsets.only(top: 12),
+                  child: Row(
+                    spacing: 6,
+                    children: [
+                      Expanded(
+                        child: Text(
+                          c.tr('individual.gig.open'),
+                          style: TextStyle(
+                            fontSize: 13.5,
+                            fontWeight: FontWeight.w600,
+                            color: c.lavender,
+                          ),
+                        ),
+                      ),
+                      Icon(TmsIcons.chevronNext, size: 16, color: c.lavender),
+                    ],
+                  ),
+                ),
+              ),
             ),
           ],
         ],

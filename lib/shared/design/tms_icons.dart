@@ -49,6 +49,9 @@ abstract final class TmsIcons {
   static const rocket = LucideIcons.rocket;
   static const arrowForward = Iconsax.arrow_right_1_copy;
   static const attachment = Iconsax.paperclip_2_copy;
+  // Task priorities, as on the web: down, level, up and a flame.
+  static const priorityLow = Iconsax.arrow_down_copy;
+  static const priorityHigh = Iconsax.arrow_up_copy;
   static const badge = Iconsax.personalcard_copy;
   static const barChart = Iconsax.chart_1_copy;
   static const birthday = Iconsax.cake_copy;
@@ -175,6 +178,8 @@ abstract final class TmsIcons {
   static const dot = LucideIcons.dot;
   static const emptyList = LucideIcons.listX;
   static const flame = LucideIcons.flame;
+  // Iconsax has no equals sign for medium priority.
+  static const priorityMedium = LucideIcons.equal;
   static const laptop = LucideIcons.laptop;
   static const pin = LucideIcons.pin;
   // Neither Iconsax nor Lucide has a filled pin for the pinned state.

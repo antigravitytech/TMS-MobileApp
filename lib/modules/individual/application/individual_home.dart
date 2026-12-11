@@ -9,6 +9,7 @@ import '../../tasks/domain/task.dart' as tasks;
 import '../../workspace/application/local_workspaces.dart';
 import '../../workspace/domain/local_workspace.dart';
 import '../../workspace/domain/workspace_kind.dart';
+import 'gigs_controller.dart';
 
 /// Live numbers for the Individual home cards.
 class IndividualSummary {
@@ -81,10 +82,7 @@ final individualSummaryProvider = Provider.autoDispose
             .items(WorkspaceSection.proposals)
             .where((p) => p.status != WorkspaceStatus.done)
             .length,
-        watch: space
-            .items(WorkspaceSection.gigs)
-            .where((g) => g.fields['health'] == 'risk')
-            .firstOrNull,
+        watch: gigToWatch(space.items(WorkspaceSection.gigs)),
         upcoming: upcoming,
       );
     });

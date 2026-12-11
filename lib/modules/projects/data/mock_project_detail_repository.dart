@@ -12,10 +12,14 @@ class MockProjectDetailRepository implements ProjectDetailRepository {
     this._projects, {
     required this.me,
     Map<String, ProjectDetail>? store,
+    this.extra,
   }) : _saved = store ?? {};
 
   final ProjectsRepository _projects;
   final String me;
+
+  /// Finds a project the preview list doesn't hold, such as a gig.
+  final ProjectItem? Function(String id)? extra;
 
   /// Saved plans by project id.
   final Map<String, ProjectDetail> _saved;
@@ -23,9 +27,10 @@ class MockProjectDetailRepository implements ProjectDetailRepository {
   @override
   Future<ProjectDetail> load(String projectId) async {
     if (_saved[projectId] case final saved?) return saved;
-    final project = (await _projects.list()).firstWhere(
-      (p) => p.id == projectId,
-    );
+    final project =
+        (await _projects.list()).where((p) => p.id == projectId).firstOrNull ??
+        extra?.call(projectId) ??
+        (throw StateError('No project $projectId'));
     return _saved[projectId] = _seed(project);
   }
 

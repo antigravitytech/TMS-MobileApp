@@ -9,6 +9,7 @@ import 'package:sabi_pipu_tms/modules/home/application/live_home.dart';
 import 'package:sabi_pipu_tms/modules/individual/application/gigs_controller.dart';
 import 'package:sabi_pipu_tms/modules/individual/data/gigs_repository.dart';
 import 'package:sabi_pipu_tms/modules/projects/domain/project.dart';
+import 'package:sabi_pipu_tms/modules/workspace/domain/local_workspace.dart';
 
 const _draft = (
   name: 'Logo design',
@@ -69,6 +70,29 @@ void main() {
     expect(gig.milestoneDate(1), DateTime(2026, 12, 4));
     expect((gig.tasksDone, gig.acceptedDelivery), (.4, .75));
   });
+
+  test(
+    'Home watches the riskiest, then the most overdue, then the soonest',
+    () {
+      WorkspaceRecord gig(String id, Map<String, dynamic> extra) =>
+          gigFromJson({'id': id, 'name': id, ...extra}, const []);
+      final soon = gig('soon', {
+        'next_milestone': {'name': 'A', 'due_date': '2026-12-12'},
+      });
+      final later = gig('later', {
+        'next_milestone': {'name': 'B', 'due_date': '2026-12-30'},
+      });
+      final behind = gig('behind', {
+        'stats': {'overdue_tasks': 3},
+      });
+      final risky = gig('risky', {'health': 'off_track'});
+      expect(gigToWatch(const []), isNull);
+      expect(gigToWatch([later, soon])?.id, 'soon');
+      expect(gigToWatch([soon, behind])?.id, 'behind');
+      expect(gigToWatch([soon, behind, risky])?.id, 'risky');
+      expect(soon.nextDue, DateTime(2026, 12, 12));
+    },
+  );
 
   group('live gigs', () {
     late _Transport transport;

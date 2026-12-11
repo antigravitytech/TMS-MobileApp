@@ -1,0 +1,5267 @@
+{
+  "schema_version": 1,
+  "name": "sabi_pipu_tms.voice_destinations",
+  "updated": "2026-12-10",
+  "about": "Every place the Sabi Pipu TMS mobile app can open from a voice request, with what each place can do. The backend gives the transcript and this catalog to the language model, which answers with one destination key, an optional action key and params. The app looks the key up here and opens the route.",
+  "contract": {
+    "request_from_app": {
+      "transcript": "What the user said, as text.",
+      "locale": "The app language, such as en or yo.",
+      "timezone": "The device time zone, such as Africa/Lagos.",
+      "now": "The device's current local time, ISO 8601.",
+      "workspace_kind": "The active workspace's kind.",
+      "roles": "The user's roles in it, from the roles list.",
+      "live": "True when the app runs against the backend."
+    },
+    "response_to_app": {
+      "destination": "A destination key from this catalog, or null when nothing fits.",
+      "action": "An action key of that destination, or null to only open it.",
+      "params": "Values for the destination's and action's params, keyed by param name.",
+      "confidence": "0 to 1.",
+      "clarify": "A short question when the request is ambiguous or a required param is missing; destination may then be null.",
+      "reply": "One short sentence the app can show or speak, in the request's locale."
+    },
+    "rules": [
+      "Use only destination, action and param keys from this catalog.",
+      "Choose only destinations whose workspace_kinds include the request's workspace_kind and whose roles the user has. When live is true, skip destinations with live false and sections whose live_workspace_kinds leave out the workspace kind.",
+      "Enum params take one of the listed values exactly.",
+      "Dates are YYYY-MM-DD and times HH:mm (24-hour), worked out from now and timezone: 'tomorrow', 'Friday', 'next week'.",
+      "person, task, project, team, conversation, meeting, record and workspace params carry the name or reference as the user said it ('me' for the speaker). The app resolves them to IDs.",
+      "Actions with requires_confirmation true change data. The app shows them and waits for the user before acting. Others only open or fill a form.",
+      "Never delete, pay, sign out or remove anyone from voice. Route to the page and let the user finish.",
+      "When unsure between two destinations, answer with clarify, naming both, instead of guessing."
+    ],
+    "example_responses": [
+      {
+        "transcript": "mark my attendance for today",
+        "destination": "attendance",
+        "action": "clock_in",
+        "params": {},
+        "confidence": 0.95,
+        "reply": "Clocking you in for today."
+      },
+      {
+        "transcript": "assign Tunde the sales report by Friday",
+        "destination": "new_task",
+        "action": "prefill",
+        "params": {
+          "title": "Sales report",
+          "assignee": "Tunde",
+          "due": "2026-12-11"
+        },
+        "confidence": 0.9,
+        "reply": "Here's the task for Tunde, due Friday."
+      },
+      {
+        "transcript": "show work that was sent back to me",
+        "destination": "tasks",
+        "action": null,
+        "params": {
+          "scope": "mine",
+          "status": "returned"
+        },
+        "confidence": 0.9,
+        "reply": "Your returned tasks."
+      },
+      {
+        "transcript": "add milk to the shopping list",
+        "destination": "family_task",
+        "action": null,
+        "params": {
+          "type": "shopping",
+          "title": "Milk"
+        },
+        "confidence": 0.9,
+        "reply": "Adding milk to the list."
+      },
+      {
+        "transcript": "open my invoices",
+        "destination": "section.invoices",
+        "action": null,
+        "params": {},
+        "confidence": 0.9,
+        "reply": "Your invoices."
+      },
+      {
+        "transcript": "open the project",
+        "destination": null,
+        "action": null,
+        "params": {},
+        "confidence": 0.3,
+        "clarify": "Which project do you want to open?"
+      }
+    ]
+  },
+  "workspace_kinds": {
+    "business": "A company: tasks, approvals, projects, teams, attendance, reports.",
+    "individual": "A freelancer: gigs, clients, invoices, time, proposals.",
+    "family": "A household: chores, school, shopping, bills, errands, plans, rewards.",
+    "event": "A wedding or event: guests, seating, vendors, programme.",
+    "church": "A church: services, giving, units, prayers, first-timers.",
+    "alumni": "An alumni group: dues, committees, polls, notices, directory.",
+    "estate": "A residential estate: levies, gate passes, issues, notices, polls.",
+    "committee": "A committee: meetings, action items, minutes, decisions.",
+    "club": "A club: sessions, fees, attendance, notices."
+  },
+  "roles": {
+    "member": "Anyone in the workspace.",
+    "admin": "The workspace owner or an admin.",
+    "desk_staff": "Staff who run the visitor front desk.",
+    "family_parent": "A parent or head of a family workspace.",
+    "family_child": "A child in a family workspace."
+  },
+  "param_types": {
+    "string": "Free text.",
+    "integer": "A whole number.",
+    "enum": "One of the param's values.",
+    "date": "YYYY-MM-DD.",
+    "time": "HH:mm, 24-hour.",
+    "person": "A person's name, or 'me'.",
+    "person_list": "Several names.",
+    "task": "A task title or reference such as TK-133.",
+    "project": "A project name.",
+    "team": "A team name.",
+    "conversation": "A person's or group's name.",
+    "meeting": "A meeting title.",
+    "record": "A record's title within the section.",
+    "workspace": "A workspace's name or kind."
+  },
+  "global_actions": [
+    {
+      "key": "go_back",
+      "description": "Returns to the previous page.",
+      "params": {},
+      "requires_confirmation": false,
+      "examples": [
+        "go back"
+      ]
+    },
+    {
+      "key": "sign_out",
+      "description": "Opens the sign-out confirmation.",
+      "params": {},
+      "requires_confirmation": true,
+      "examples": [
+        "sign me out",
+        "log out"
+      ]
+    }
+  ],
+  "destinations": [
+    {
+      "key": "home",
+      "route": "home",
+      "path": "/home",
+      "query": {},
+      "title": "Home",
+      "category": "navigation",
+      "description": "The workspace dashboard: today's tasks, reviews, the daily report, attendance and the workspace's own summary.",
+      "workspace_kinds": [
+        "business",
+        "individual",
+        "family",
+        "event",
+        "church",
+        "alumni",
+        "estate",
+        "committee",
+        "club"
+      ],
+      "roles": [
+        "member"
+      ],
+      "live": true,
+      "params": {},
+      "actions": [],
+      "synonyms": [
+        "dashboard",
+        "overview",
+        "today"
+      ],
+      "examples": [
+        "take me home",
+        "open my dashboard",
+        "what's on today",
+        "go to the home page"
+      ]
+    },
+    {
+      "key": "kid_home",
+      "route": "kidHome",
+      "path": "/family/kid",
+      "query": {},
+      "title": "Kid view",
+      "category": "family",
+      "description": "A child's own home in a family workspace: their chores, points and rewards.",
+      "workspace_kinds": [
+        "family"
+      ],
+      "roles": [
+        "family_child",
+        "family_parent"
+      ],
+      "live": true,
+      "params": {},
+      "actions": [],
+      "synonyms": [],
+      "examples": [
+        "open the kid view",
+        "show my chores and points",
+        "open my kid page"
+      ]
+    },
+    {
+      "key": "search",
+      "route": "search",
+      "path": "/search",
+      "query": {},
+      "title": "Search",
+      "category": "navigation",
+      "description": "Searches tasks, people, projects and files, with quick actions.",
+      "workspace_kinds": [
+        "business",
+        "individual",
+        "family",
+        "event",
+        "church",
+        "alumni",
+        "estate",
+        "committee",
+        "club"
+      ],
+      "roles": [
+        "member"
+      ],
+      "live": true,
+      "params": {
+        "query": {
+          "type": "string",
+          "description": "What to search for, as the user said it."
+        }
+      },
+      "actions": [],
+      "synonyms": [
+        "find",
+        "look up",
+        "look for"
+      ],
+      "examples": [
+        "search for the onboarding task",
+        "find Tunde",
+        "look for the budget file"
+      ]
+    },
+    {
+      "key": "notifications",
+      "route": "notifications",
+      "path": "/notifications",
+      "query": {},
+      "title": "Notifications",
+      "category": "navigation",
+      "description": "Alerts about tasks, reviews, mentions, birthdays and the workspace.",
+      "workspace_kinds": [
+        "business",
+        "individual",
+        "family",
+        "event",
+        "church",
+        "alumni",
+        "estate",
+        "committee",
+        "club"
+      ],
+      "roles": [
+        "member"
+      ],
+      "live": true,
+      "params": {},
+      "actions": [],
+      "synonyms": [
+        "alerts",
+        "updates",
+        "inbox"
+      ],
+      "examples": [
+        "show my notifications",
+        "any updates?",
+        "what did I miss",
+        "open my alerts"
+      ]
+    },
+    {
+      "key": "more",
+      "route": "more",
+      "path": "/more",
+      "query": {},
+      "title": "More",
+      "category": "navigation",
+      "description": "Every tool in the workspace, grouped, plus Settings.",
+      "workspace_kinds": [
+        "business",
+        "individual",
+        "family",
+        "event",
+        "church",
+        "alumni",
+        "estate",
+        "committee",
+        "club"
+      ],
+      "roles": [
+        "member"
+      ],
+      "live": true,
+      "params": {},
+      "actions": [],
+      "synonyms": [],
+      "examples": [
+        "open the more menu",
+        "show all tools",
+        "what else can I do"
+      ]
+    },
+    {
+      "key": "calendar",
+      "route": "calendar",
+      "path": "/calendar",
+      "query": {},
+      "title": "Calendar",
+      "category": "work",
+      "description": "Meetings, task due dates, milestones, birthdays and workspace events by day.",
+      "workspace_kinds": [
+        "business",
+        "individual",
+        "family",
+        "event",
+        "church",
+        "alumni",
+        "estate",
+        "committee",
+        "club"
+      ],
+      "roles": [
+        "member"
+      ],
+      "live": true,
+      "params": {
+        "meeting": {
+          "type": "meeting",
+          "description": "A meeting to open, by its title.",
+          "resolve": "meeting"
+        }
+      },
+      "actions": [
+        {
+          "key": "create",
+          "description": "Opens New: book a meeting (where the workspace supports meetings) or set a reminder, filled in.",
+          "params": {
+            "kind": {
+              "type": "enum",
+              "description": "What to add.",
+              "values": [
+                "meeting",
+                "reminder"
+              ],
+              "default": "meeting"
+            },
+            "title": {
+              "type": "string",
+              "description": "What it is called."
+            },
+            "date": {
+              "type": "date",
+              "description": "The day."
+            },
+            "time": {
+              "type": "time",
+              "description": "Start time."
+            },
+            "people": {
+              "type": "person_list",
+              "description": "Who to invite to a meeting.",
+              "resolve": "person"
+            }
+          },
+          "requires_confirmation": false,
+          "examples": [
+            "schedule a meeting with the design team at 3pm",
+            "remind me to call the bank on Friday"
+          ]
+        }
+      ],
+      "synonyms": [
+        "schedule",
+        "agenda",
+        "diary"
+      ],
+      "examples": [
+        "open my calendar",
+        "what's on my calendar this week",
+        "show tomorrow's meetings",
+        "schedule a meeting"
+      ]
+    },
+    {
+      "key": "chat",
+      "route": "chat",
+      "path": "/chat",
+      "query": {},
+      "title": "Chat",
+      "category": "work",
+      "description": "Direct and group conversations.",
+      "workspace_kinds": [
+        "business",
+        "individual",
+        "family",
+        "event",
+        "church",
+        "alumni",
+        "estate",
+        "committee",
+        "club"
+      ],
+      "roles": [
+        "member"
+      ],
+      "live": true,
+      "params": {},
+      "actions": [
+        {
+          "key": "new_conversation",
+          "description": "Starts a direct conversation with someone.",
+          "params": {
+            "person": {
+              "type": "person",
+              "description": "Who to talk to.",
+              "resolve": "person"
+            }
+          },
+          "requires_confirmation": false,
+          "examples": [
+            "start a chat with Amaka"
+          ]
+        },
+        {
+          "key": "new_group",
+          "description": "Starts a group with several people.",
+          "params": {
+            "people": {
+              "type": "person_list",
+              "description": "Who to add.",
+              "resolve": "person"
+            }
+          },
+          "requires_confirmation": false,
+          "examples": [
+            "create a group with Tunde and Ada"
+          ]
+        }
+      ],
+      "synonyms": [
+        "messages",
+        "inbox",
+        "DMs"
+      ],
+      "examples": [
+        "open chat",
+        "show my messages",
+        "start a group chat"
+      ]
+    },
+    {
+      "key": "conversation",
+      "route": "conversation",
+      "path": "/chat/conversation",
+      "query": {},
+      "title": "Conversation",
+      "category": "work",
+      "description": "One conversation, direct or group.",
+      "workspace_kinds": [
+        "business",
+        "individual",
+        "family",
+        "event",
+        "church",
+        "alumni",
+        "estate",
+        "committee",
+        "club"
+      ],
+      "roles": [
+        "member"
+      ],
+      "live": true,
+      "params": {
+        "conversation": {
+          "type": "conversation",
+          "description": "The person or group, by name.",
+          "resolve": "conversation",
+          "required": true
+        }
+      },
+      "actions": [
+        {
+          "key": "send_message",
+          "description": "Fills the composer with a message; the user sends it.",
+          "params": {
+            "text": {
+              "type": "string",
+              "description": "The message.",
+              "required": true
+            }
+          },
+          "requires_confirmation": true,
+          "examples": [
+            "tell Ada the report is ready"
+          ]
+        }
+      ],
+      "synonyms": [],
+      "examples": [
+        "message Tunde",
+        "open the design team chat",
+        "tell Ada the report is ready"
+      ]
+    },
+    {
+      "key": "tasks",
+      "route": "tasks",
+      "path": "/tasks",
+      "query": {},
+      "title": "Tasks",
+      "category": "work",
+      "description": "Task lists: mine, ones I requested, my team's and all, with status, priority and project filters.",
+      "workspace_kinds": [
+        "business",
+        "event",
+        "church",
+        "alumni",
+        "estate",
+        "committee",
+        "club"
+      ],
+      "roles": [
+        "member"
+      ],
+      "live": true,
+      "params": {
+        "scope": {
+          "type": "enum",
+          "description": "Which list.",
+          "values": [
+            "mine",
+            "requests",
+            "team",
+            "all"
+          ],
+          "default": "mine"
+        },
+        "status": {
+          "type": "enum",
+          "description": "Only tasks in this state. 'returned' means sent back for changes.",
+          "values": [
+            "not_started",
+            "in_progress",
+            "submitted",
+            "returned",
+            "completed"
+          ]
+        },
+        "priority": {
+          "type": "enum",
+          "description": "Only this priority.",
+          "values": [
+            "low",
+            "medium",
+            "high",
+            "critical"
+          ]
+        },
+        "project": {
+          "type": "project",
+          "description": "Only tasks in this project.",
+          "resolve": "project"
+        }
+      },
+      "actions": [],
+      "synonyms": [
+        "to-dos",
+        "my work",
+        "assignments"
+      ],
+      "examples": [
+        "show my tasks",
+        "what's overdue",
+        "tasks I assigned to others",
+        "show work that was sent back to me",
+        "my team's tasks",
+        "show high priority tasks"
+      ]
+    },
+    {
+      "key": "task",
+      "route": "task",
+      "path": "/tasks/detail",
+      "query": {},
+      "title": "Task",
+      "category": "work",
+      "description": "One task: details, activity, comments and files, with its next step.",
+      "workspace_kinds": [
+        "business",
+        "individual",
+        "family",
+        "event",
+        "church",
+        "alumni",
+        "estate",
+        "committee",
+        "club"
+      ],
+      "roles": [
+        "member"
+      ],
+      "live": true,
+      "params": {
+        "task": {
+          "type": "task",
+          "description": "The task, by title or reference such as TK-133.",
+          "resolve": "task",
+          "required": true
+        },
+        "tab": {
+          "type": "enum",
+          "description": "Which part to show.",
+          "values": [
+            "details",
+            "activity",
+            "comments",
+            "files"
+          ],
+          "default": "details"
+        }
+      },
+      "actions": [
+        {
+          "key": "start",
+          "description": "Starts the task.",
+          "params": {},
+          "requires_confirmation": true,
+          "examples": [
+            "start the logo task"
+          ]
+        },
+        {
+          "key": "submit_for_review",
+          "description": "Opens Submit for review; the note is required.",
+          "params": {
+            "note": {
+              "type": "string",
+              "description": "What was done."
+            }
+          },
+          "requires_confirmation": true,
+          "examples": [
+            "submit the budget task, I attached the sheet"
+          ]
+        },
+        {
+          "key": "mark_complete",
+          "description": "Marks a task that needs no review as done.",
+          "params": {},
+          "requires_confirmation": true,
+          "examples": [
+            "mark the website task as done"
+          ]
+        },
+        {
+          "key": "comment",
+          "description": "Fills a comment; the user sends it. @names mention people.",
+          "params": {
+            "text": {
+              "type": "string",
+              "description": "The comment.",
+              "required": true
+            }
+          },
+          "requires_confirmation": true,
+          "examples": [
+            "comment on the logo task: please use the new colours"
+          ]
+        }
+      ],
+      "synonyms": [],
+      "examples": [
+        "open the onboarding task",
+        "show TK-133",
+        "start working on the logo task",
+        "submit the budget task",
+        "comment on the website task"
+      ]
+    },
+    {
+      "key": "new_task",
+      "route": "newTask",
+      "path": "/tasks/new",
+      "query": {},
+      "title": "New task",
+      "category": "work",
+      "description": "Creates a task. Family workspaces get the family form (chores, homework, errands, reminders); Individual gets its own.",
+      "workspace_kinds": [
+        "business",
+        "individual",
+        "family",
+        "event",
+        "church",
+        "alumni",
+        "estate",
+        "committee",
+        "club"
+      ],
+      "roles": [
+        "member"
+      ],
+      "live": true,
+      "params": {
+        "title": {
+          "type": "string",
+          "description": "What needs doing."
+        },
+        "description": {
+          "type": "string",
+          "description": "More detail."
+        },
+        "assignee": {
+          "type": "person",
+          "description": "Who does it; 'me' for the speaker.",
+          "resolve": "person"
+        },
+        "due": {
+          "type": "date",
+          "description": "Target date."
+        },
+        "priority": {
+          "type": "enum",
+          "description": "Priority.",
+          "values": [
+            "low",
+            "medium",
+            "high",
+            "critical"
+          ]
+        },
+        "type": {
+          "type": "enum",
+          "description": "Where it belongs.",
+          "values": [
+            "standalone",
+            "project",
+            "team",
+            "recurring"
+          ]
+        },
+        "project": {
+          "type": "project",
+          "description": "For type 'project'.",
+          "resolve": "project"
+        },
+        "team": {
+          "type": "team",
+          "description": "For type 'team'.",
+          "resolve": "team"
+        }
+      },
+      "actions": [
+        {
+          "key": "prefill",
+          "description": "Opens the form filled in; the user creates it.",
+          "params": {},
+          "requires_confirmation": false,
+          "examples": []
+        }
+      ],
+      "synonyms": [
+        "add a task",
+        "assign",
+        "delegate"
+      ],
+      "examples": [
+        "create a task",
+        "assign Tunde the sales report by Friday",
+        "remind me to call the bank tomorrow",
+        "new task for the design project"
+      ]
+    },
+    {
+      "key": "family_task",
+      "route": "familyTask",
+      "path": "/family/task/new",
+      "query": {},
+      "title": "Add to the family",
+      "category": "family",
+      "description": "Quick add for a family: a chore, school item, errand, shopping item, bill or task.",
+      "workspace_kinds": [
+        "family"
+      ],
+      "roles": [
+        "family_parent"
+      ],
+      "live": true,
+      "params": {
+        "type": {
+          "type": "enum",
+          "description": "What to add.",
+          "values": [
+            "chore",
+            "school",
+            "errand",
+            "shopping",
+            "bill",
+            "task"
+          ],
+          "default": "chore"
+        },
+        "title": {
+          "type": "string",
+          "description": "What it is."
+        },
+        "assignee": {
+          "type": "person",
+          "description": "Who it's for.",
+          "resolve": "person"
+        },
+        "due": {
+          "type": "date",
+          "description": "When."
+        }
+      },
+      "actions": [],
+      "synonyms": [],
+      "examples": [
+        "add a chore for Ada to tidy her room",
+        "add milk to the shopping list",
+        "add a school item",
+        "add the electricity bill"
+      ]
+    },
+    {
+      "key": "approvals",
+      "route": "approvals",
+      "path": "/approvals",
+      "query": {},
+      "title": "Review",
+      "category": "work",
+      "description": "Work waiting for my approval: submitted tasks to approve or return, and project deliverables to accept.",
+      "workspace_kinds": [
+        "business",
+        "family",
+        "event",
+        "church",
+        "alumni",
+        "estate",
+        "committee",
+        "club"
+      ],
+      "roles": [
+        "member"
+      ],
+      "live": true,
+      "params": {
+        "person": {
+          "type": "person",
+          "description": "Only work from this person.",
+          "resolve": "person"
+        },
+        "project": {
+          "type": "project",
+          "description": "Only work in this project.",
+          "resolve": "project"
+        }
+      },
+      "actions": [
+        {
+          "key": "approve",
+          "description": "Approves a task, with an optional closing comment.",
+          "params": {
+            "task": {
+              "type": "task",
+              "description": "Which task.",
+              "resolve": "task",
+              "required": true
+            },
+            "comment": {
+              "type": "string",
+              "description": "Closing comment."
+            }
+          },
+          "requires_confirmation": true,
+          "examples": [
+            "approve the onboarding task"
+          ]
+        },
+        {
+          "key": "return",
+          "description": "Returns a task for changes; a note is required.",
+          "params": {
+            "task": {
+              "type": "task",
+              "description": "Which task.",
+              "resolve": "task",
+              "required": true
+            },
+            "note": {
+              "type": "string",
+              "description": "What needs to change.",
+              "required": true
+            }
+          },
+          "requires_confirmation": true,
+          "examples": [
+            "send the budget back, the totals are wrong"
+          ]
+        }
+      ],
+      "synonyms": [
+        "approvals",
+        "reviews",
+        "sign off"
+      ],
+      "examples": [
+        "what needs my approval",
+        "review submissions",
+        "approve Tunde's task",
+        "return the budget task, the totals are wrong"
+      ]
+    },
+    {
+      "key": "projects",
+      "route": "projects",
+      "path": "/projects",
+      "query": {},
+      "title": "Projects",
+      "category": "work",
+      "description": "Project cards with health, progress, accepted delivery and the next milestone.",
+      "workspace_kinds": [
+        "business",
+        "alumni"
+      ],
+      "roles": [
+        "member"
+      ],
+      "live": true,
+      "params": {
+        "health": {
+          "type": "enum",
+          "description": "Only projects in this state.",
+          "values": [
+            "off_track",
+            "at_risk"
+          ]
+        }
+      },
+      "actions": [],
+      "synonyms": [],
+      "examples": [
+        "show my projects",
+        "which projects are off track",
+        "open projects"
+      ]
+    },
+    {
+      "key": "project",
+      "route": "project",
+      "path": "/projects/detail",
+      "query": {},
+      "title": "Project",
+      "category": "work",
+      "description": "One project's plan: work, deliverables, milestones, files and people. Intermediate and Advanced projects add plan, money and governance.",
+      "workspace_kinds": [
+        "business",
+        "alumni"
+      ],
+      "roles": [
+        "member"
+      ],
+      "live": true,
+      "params": {
+        "project": {
+          "type": "project",
+          "description": "The project, by name.",
+          "resolve": "project",
+          "required": true
+        },
+        "section": {
+          "type": "enum",
+          "description": "Which part to open.",
+          "values": [
+            "work",
+            "files",
+            "people"
+          ]
+        }
+      },
+      "actions": [],
+      "synonyms": [],
+      "examples": [
+        "open the website redesign project",
+        "show the people on the POS project",
+        "open the files for the launch project"
+      ]
+    },
+    {
+      "key": "new_project",
+      "route": "newProject",
+      "path": "/projects/new",
+      "query": {},
+      "title": "New project",
+      "category": "work",
+      "description": "The New project wizard, from a template or blank.",
+      "workspace_kinds": [
+        "business",
+        "alumni"
+      ],
+      "roles": [
+        "member"
+      ],
+      "live": true,
+      "params": {
+        "name": {
+          "type": "string",
+          "description": "The project's name."
+        }
+      },
+      "actions": [
+        {
+          "key": "prefill",
+          "description": "Opens the wizard with the name filled in.",
+          "params": {},
+          "requires_confirmation": false,
+          "examples": []
+        }
+      ],
+      "synonyms": [],
+      "examples": [
+        "start a new project",
+        "create a project called office move"
+      ]
+    },
+    {
+      "key": "teams",
+      "route": "teams",
+      "path": "/teams",
+      "query": {},
+      "title": "Teams",
+      "category": "work",
+      "description": "Teams and their members. Specials call these members or committees.",
+      "workspace_kinds": [
+        "business",
+        "event",
+        "church",
+        "alumni",
+        "estate",
+        "committee",
+        "club"
+      ],
+      "roles": [
+        "member"
+      ],
+      "live": true,
+      "params": {},
+      "actions": [],
+      "synonyms": [
+        "departments",
+        "groups",
+        "members"
+      ],
+      "examples": [
+        "show my teams",
+        "open members",
+        "who's on the sales team"
+      ]
+    },
+    {
+      "key": "team",
+      "route": "team",
+      "path": "/teams/detail",
+      "query": {},
+      "title": "Team",
+      "category": "work",
+      "description": "One team: lanes, members and its work.",
+      "workspace_kinds": [
+        "business",
+        "event",
+        "church",
+        "alumni",
+        "estate",
+        "committee",
+        "club"
+      ],
+      "roles": [
+        "member"
+      ],
+      "live": true,
+      "params": {
+        "team": {
+          "type": "team",
+          "description": "The team, by name.",
+          "resolve": "team",
+          "required": true
+        }
+      },
+      "actions": [],
+      "synonyms": [],
+      "examples": [
+        "open the sales team",
+        "show the design team"
+      ]
+    },
+    {
+      "key": "files",
+      "route": "files",
+      "path": "/files",
+      "query": {},
+      "title": "Files",
+      "category": "work",
+      "description": "Files shared in tasks and projects, with previews.",
+      "workspace_kinds": [
+        "business",
+        "individual",
+        "family",
+        "event",
+        "church",
+        "alumni",
+        "estate",
+        "committee",
+        "club"
+      ],
+      "roles": [
+        "member"
+      ],
+      "live": true,
+      "params": {
+        "query": {
+          "type": "string",
+          "description": "A file name to look for."
+        }
+      },
+      "actions": [
+        {
+          "key": "upload",
+          "description": "Opens the picker to upload a file.",
+          "params": {},
+          "requires_confirmation": false,
+          "examples": []
+        }
+      ],
+      "synonyms": [
+        "documents",
+        "attachments",
+        "uploads"
+      ],
+      "examples": [
+        "open files",
+        "show my documents",
+        "upload a file",
+        "find the contract PDF"
+      ]
+    },
+    {
+      "key": "journal",
+      "route": "journal",
+      "path": "/journal",
+      "query": {},
+      "title": "Journal",
+      "category": "work",
+      "description": "Private notes and reflections.",
+      "workspace_kinds": [
+        "business",
+        "individual",
+        "family",
+        "event",
+        "church",
+        "alumni",
+        "estate",
+        "committee",
+        "club"
+      ],
+      "roles": [
+        "member"
+      ],
+      "live": true,
+      "params": {},
+      "actions": [
+        {
+          "key": "new_note",
+          "description": "Opens a new note, filled in.",
+          "params": {
+            "text": {
+              "type": "string",
+              "description": "The note."
+            }
+          },
+          "requires_confirmation": false,
+          "examples": []
+        }
+      ],
+      "synonyms": [
+        "notes",
+        "notebook",
+        "diary"
+      ],
+      "examples": [
+        "open my journal",
+        "write a note",
+        "take a note: call the supplier on Monday"
+      ]
+    },
+    {
+      "key": "birthdays",
+      "route": "birthdays",
+      "path": "/birthdays",
+      "query": {},
+      "title": "Birthdays",
+      "category": "people",
+      "description": "Upcoming birthdays, cards and wishes.",
+      "workspace_kinds": [
+        "business",
+        "individual",
+        "family",
+        "event",
+        "church",
+        "alumni",
+        "estate",
+        "committee",
+        "club"
+      ],
+      "roles": [
+        "member"
+      ],
+      "live": true,
+      "params": {},
+      "actions": [
+        {
+          "key": "send_card",
+          "description": "Opens a birthday card for someone.",
+          "params": {
+            "person": {
+              "type": "person",
+              "description": "Who.",
+              "resolve": "person",
+              "required": true
+            }
+          },
+          "requires_confirmation": true,
+          "examples": [
+            "send Ada a birthday card"
+          ]
+        },
+        {
+          "key": "mark_wished",
+          "description": "Marks someone as wished.",
+          "params": {
+            "person": {
+              "type": "person",
+              "description": "Who.",
+              "resolve": "person",
+              "required": true
+            }
+          },
+          "requires_confirmation": true,
+          "examples": []
+        }
+      ],
+      "synonyms": [],
+      "examples": [
+        "whose birthday is it",
+        "send Ada a birthday card",
+        "upcoming birthdays"
+      ]
+    },
+    {
+      "key": "attendance",
+      "route": "attendance",
+      "path": "/attendance",
+      "query": {},
+      "title": "Attendance",
+      "category": "work",
+      "description": "Clocking in and out, my history, the team board and (admins) attendance settings. Individual calls it Work log; Family, Check-ins; Specials, e.g. Meeting attendance.",
+      "workspace_kinds": [
+        "business",
+        "individual",
+        "family",
+        "event",
+        "church",
+        "alumni",
+        "estate",
+        "committee",
+        "club"
+      ],
+      "roles": [
+        "member"
+      ],
+      "live": true,
+      "params": {
+        "tab": {
+          "type": "enum",
+          "description": "Which tab. 'settings' is for admins.",
+          "values": [
+            "today",
+            "history",
+            "team",
+            "settings"
+          ],
+          "default": "today"
+        }
+      },
+      "actions": [
+        {
+          "key": "clock_in",
+          "description": "Clocks in for today, using location when the workspace asks for it.",
+          "params": {},
+          "requires_confirmation": true,
+          "examples": [
+            "mark my attendance",
+            "clock me in",
+            "I'm at work"
+          ]
+        },
+        {
+          "key": "clock_out",
+          "description": "Clocks out for today.",
+          "params": {},
+          "requires_confirmation": true,
+          "examples": [
+            "clock me out",
+            "I'm done for the day"
+          ]
+        }
+      ],
+      "synonyms": [
+        "clock in",
+        "check in",
+        "sign in for work",
+        "work log",
+        "check-ins",
+        "register"
+      ],
+      "examples": [
+        "mark my attendance",
+        "clock me in",
+        "I've arrived at work",
+        "clock me out, I'm leaving",
+        "who's in today",
+        "show my attendance history"
+      ]
+    },
+    {
+      "key": "reports",
+      "route": "reports",
+      "path": "/reports",
+      "query": {},
+      "title": "Reports",
+      "category": "work",
+      "description": "Today's daily report and my team's summaries.",
+      "workspace_kinds": [
+        "business",
+        "individual",
+        "family",
+        "alumni"
+      ],
+      "roles": [
+        "member"
+      ],
+      "live": true,
+      "params": {
+        "tab": {
+          "type": "enum",
+          "description": "Which tab.",
+          "values": [
+            "today",
+            "team"
+          ],
+          "default": "today"
+        }
+      },
+      "actions": [
+        {
+          "key": "log_report",
+          "description": "Opens today's report form; the user answers and sends it.",
+          "params": {},
+          "requires_confirmation": false,
+          "examples": [
+            "log today's report",
+            "fill my daily report"
+          ]
+        }
+      ],
+      "synonyms": [
+        "daily report",
+        "status update",
+        "standup",
+        "summary"
+      ],
+      "examples": [
+        "log today's report",
+        "submit my daily report",
+        "who hasn't sent their report",
+        "show team summaries"
+      ]
+    },
+    {
+      "key": "performance",
+      "route": "performance",
+      "path": "/performance",
+      "query": {},
+      "title": "Performance",
+      "category": "work",
+      "description": "My or my team's scores: tasks completed, on-time rate, first-time right, recurring compliance and more.",
+      "workspace_kinds": [
+        "business",
+        "individual",
+        "family",
+        "alumni"
+      ],
+      "roles": [
+        "member"
+      ],
+      "live": true,
+      "params": {
+        "tab": {
+          "type": "enum",
+          "description": "Whose numbers.",
+          "values": [
+            "me",
+            "team"
+          ],
+          "default": "me"
+        },
+        "period": {
+          "type": "enum",
+          "description": "Which period.",
+          "values": [
+            "this_week",
+            "this_month",
+            "last_month",
+            "this_quarter"
+          ],
+          "default": "this_month"
+        }
+      },
+      "actions": [],
+      "synonyms": [
+        "stats",
+        "scores",
+        "KPIs",
+        "appraisal"
+      ],
+      "examples": [
+        "how am I doing",
+        "show my performance this month",
+        "team performance this quarter"
+      ]
+    },
+    {
+      "key": "visitors",
+      "route": "visitors",
+      "path": "/visitors",
+      "query": {},
+      "title": "Visitors",
+      "category": "people",
+      "description": "Guests I've invited and their passes. In live Family workspaces this is the visitor log section.",
+      "workspace_kinds": [
+        "business",
+        "event",
+        "church",
+        "alumni",
+        "estate",
+        "committee",
+        "club"
+      ],
+      "roles": [
+        "member"
+      ],
+      "live": true,
+      "params": {},
+      "actions": [
+        {
+          "key": "invite_guest",
+          "description": "Opens Invite a guest, filled in; the user creates the pass.",
+          "params": {
+            "name": {
+              "type": "string",
+              "description": "The guest's name."
+            },
+            "phone": {
+              "type": "string",
+              "description": "Their phone number."
+            },
+            "date": {
+              "type": "date",
+              "description": "The visit day; today or later."
+            },
+            "time": {
+              "type": "time",
+              "description": "Expected arrival; not in the past."
+            },
+            "party_size": {
+              "type": "integer",
+              "description": "How many people.",
+              "default": 1
+            },
+            "purpose": {
+              "type": "string",
+              "description": "What the visit is for."
+            }
+          },
+          "requires_confirmation": true,
+          "examples": [
+            "invite Mr Okafor tomorrow at 10am for the interview"
+          ]
+        }
+      ],
+      "synonyms": [
+        "guests",
+        "visitor pass",
+        "gate pass",
+        "invite"
+      ],
+      "examples": [
+        "invite a guest",
+        "expect a visitor tomorrow at 2pm",
+        "show my visitors",
+        "who's visiting today"
+      ]
+    },
+    {
+      "key": "front_desk",
+      "route": "frontDesk",
+      "path": "/visitors/desk",
+      "query": {},
+      "title": "Front desk",
+      "category": "people",
+      "description": "The reception view: expected guests, arrivals and walk-ins.",
+      "workspace_kinds": [
+        "business",
+        "event",
+        "church",
+        "alumni",
+        "estate",
+        "committee",
+        "club"
+      ],
+      "roles": [
+        "admin",
+        "desk_staff"
+      ],
+      "live": true,
+      "params": {},
+      "actions": [
+        {
+          "key": "walk_in",
+          "description": "Registers a guest who arrived without a code.",
+          "params": {
+            "name": {
+              "type": "string",
+              "description": "The guest's name."
+            }
+          },
+          "requires_confirmation": true,
+          "examples": []
+        }
+      ],
+      "synonyms": [],
+      "examples": [
+        "open the front desk",
+        "show today's arrivals",
+        "register a walk-in"
+      ]
+    },
+    {
+      "key": "visitor_setup",
+      "route": "visitorSetup",
+      "path": "/visitors/setup",
+      "query": {},
+      "title": "Visitor setup",
+      "category": "admin",
+      "description": "Desks, locations, limits and the check-in QR.",
+      "workspace_kinds": [
+        "business",
+        "event",
+        "church",
+        "alumni",
+        "estate",
+        "committee",
+        "club"
+      ],
+      "roles": [
+        "admin"
+      ],
+      "live": true,
+      "params": {},
+      "actions": [],
+      "synonyms": [],
+      "examples": [
+        "set up visitor management",
+        "change the visitor desks"
+      ]
+    },
+    {
+      "key": "self_checkin",
+      "route": "selfCheckin",
+      "path": "/visitors/check-ins",
+      "query": {},
+      "title": "Self check-in",
+      "category": "people",
+      "description": "The kiosk QR guests scan to check themselves in.",
+      "workspace_kinds": [
+        "business",
+        "event",
+        "church",
+        "alumni",
+        "estate",
+        "committee",
+        "club"
+      ],
+      "roles": [
+        "admin",
+        "desk_staff"
+      ],
+      "live": true,
+      "params": {},
+      "actions": [],
+      "synonyms": [],
+      "examples": [
+        "show the check-in QR code",
+        "open self check-in"
+      ]
+    },
+    {
+      "key": "members",
+      "route": "members",
+      "path": "/workspace/members",
+      "query": {},
+      "title": "Members",
+      "category": "admin",
+      "description": "Workspace members, invitations and bulk invites.",
+      "workspace_kinds": [
+        "business",
+        "individual",
+        "family",
+        "event",
+        "church",
+        "alumni",
+        "estate",
+        "committee",
+        "club"
+      ],
+      "roles": [
+        "admin"
+      ],
+      "live": true,
+      "params": {},
+      "actions": [
+        {
+          "key": "invite_member",
+          "description": "Opens an invitation, filled in.",
+          "params": {
+            "email": {
+              "type": "string",
+              "description": "Their email."
+            },
+            "name": {
+              "type": "string",
+              "description": "Their name."
+            }
+          },
+          "requires_confirmation": true,
+          "examples": []
+        }
+      ],
+      "synonyms": [],
+      "examples": [
+        "invite someone to the workspace",
+        "show workspace members",
+        "add a new staff member"
+      ]
+    },
+    {
+      "key": "routines",
+      "route": "routines",
+      "path": "/workspace/routines",
+      "query": {},
+      "title": "Routines",
+      "category": "admin",
+      "description": "Recurring routines such as the daily report, and their questions.",
+      "workspace_kinds": [
+        "business",
+        "individual",
+        "family",
+        "event",
+        "church",
+        "alumni",
+        "estate",
+        "committee",
+        "club"
+      ],
+      "roles": [
+        "admin"
+      ],
+      "live": true,
+      "params": {},
+      "actions": [],
+      "synonyms": [],
+      "examples": [
+        "set up the daily report",
+        "manage routines",
+        "change the report questions"
+      ]
+    },
+    {
+      "key": "approval_types",
+      "route": "approvalTypes",
+      "path": "/workspace/approval-types",
+      "query": {},
+      "title": "Approval types",
+      "category": "admin",
+      "description": "Who approves which kind of request.",
+      "workspace_kinds": [
+        "business"
+      ],
+      "roles": [
+        "admin"
+      ],
+      "live": true,
+      "params": {},
+      "actions": [],
+      "synonyms": [],
+      "examples": [
+        "manage approval types",
+        "change who approves expenses"
+      ]
+    },
+    {
+      "key": "organogram",
+      "route": "organogram",
+      "path": "/workspace/organogram",
+      "query": {},
+      "title": "Organogram",
+      "category": "admin",
+      "description": "Who reports to whom.",
+      "workspace_kinds": [
+        "business"
+      ],
+      "roles": [
+        "admin"
+      ],
+      "live": true,
+      "params": {},
+      "actions": [],
+      "synonyms": [],
+      "examples": [
+        "show the org chart",
+        "open the organogram",
+        "who does Tunde report to"
+      ]
+    },
+    {
+      "key": "workspace_settings",
+      "route": "workspaceSettings",
+      "path": "/workspace/settings",
+      "query": {},
+      "title": "Workspace settings",
+      "category": "admin",
+      "description": "The workspace's name, logo, hours and policies.",
+      "workspace_kinds": [
+        "business",
+        "individual",
+        "family",
+        "event",
+        "church",
+        "alumni",
+        "estate",
+        "committee",
+        "club"
+      ],
+      "roles": [
+        "admin"
+      ],
+      "live": true,
+      "params": {},
+      "actions": [],
+      "synonyms": [],
+      "examples": [
+        "open workspace settings",
+        "change the workspace name"
+      ]
+    },
+    {
+      "key": "account",
+      "route": "account",
+      "path": "/account",
+      "query": {},
+      "title": "Workspaces",
+      "category": "account",
+      "description": "My workspaces: switch to another or add one.",
+      "workspace_kinds": [
+        "business",
+        "individual",
+        "family",
+        "event",
+        "church",
+        "alumni",
+        "estate",
+        "committee",
+        "club"
+      ],
+      "roles": [
+        "member"
+      ],
+      "live": true,
+      "params": {},
+      "actions": [
+        {
+          "key": "switch_workspace",
+          "description": "Switches to another workspace.",
+          "params": {
+            "workspace": {
+              "type": "workspace",
+              "description": "Which one, by name or kind.",
+              "resolve": "workspace",
+              "required": true
+            }
+          },
+          "requires_confirmation": true,
+          "examples": [
+            "switch to my church workspace"
+          ]
+        }
+      ],
+      "synonyms": [],
+      "examples": [
+        "switch workspace",
+        "go to my family workspace",
+        "show my workspaces"
+      ]
+    },
+    {
+      "key": "new_workspace",
+      "route": "setup",
+      "path": "/setup",
+      "query": {
+        "from": "switch"
+      },
+      "title": "New workspace",
+      "category": "account",
+      "description": "Creates another workspace: Business, Individual, Family or a Special (event, church, alumni, estate, committee, club).",
+      "workspace_kinds": [
+        "business",
+        "individual",
+        "family",
+        "event",
+        "church",
+        "alumni",
+        "estate",
+        "committee",
+        "club"
+      ],
+      "roles": [
+        "member"
+      ],
+      "live": true,
+      "params": {
+        "kind": {
+          "type": "enum",
+          "description": "What kind.",
+          "values": [
+            "business",
+            "individual",
+            "family",
+            "event",
+            "church",
+            "alumni",
+            "estate",
+            "committee",
+            "club"
+          ]
+        }
+      },
+      "actions": [],
+      "synonyms": [],
+      "examples": [
+        "create a new workspace",
+        "set up a family workspace",
+        "start a church workspace"
+      ]
+    },
+    {
+      "key": "profile",
+      "route": "profile",
+      "path": "/profile",
+      "query": {},
+      "title": "Profile",
+      "category": "account",
+      "description": "My profile, streaks, level and appraisal export.",
+      "workspace_kinds": [
+        "business",
+        "individual",
+        "family",
+        "event",
+        "church",
+        "alumni",
+        "estate",
+        "committee",
+        "club"
+      ],
+      "roles": [
+        "member"
+      ],
+      "live": true,
+      "params": {},
+      "actions": [
+        {
+          "key": "export_appraisal",
+          "description": "Exports my appraisal as CSV.",
+          "params": {},
+          "requires_confirmation": false,
+          "examples": []
+        }
+      ],
+      "synonyms": [],
+      "examples": [
+        "open my profile",
+        "show my streak",
+        "export my appraisal"
+      ]
+    },
+    {
+      "key": "settings",
+      "route": "settings",
+      "path": "/settings",
+      "query": {},
+      "title": "Settings",
+      "category": "settings",
+      "description": "All settings: account, notifications, appearance and more.",
+      "workspace_kinds": [
+        "business",
+        "individual",
+        "family",
+        "event",
+        "church",
+        "alumni",
+        "estate",
+        "committee",
+        "club"
+      ],
+      "roles": [
+        "member"
+      ],
+      "live": true,
+      "params": {},
+      "actions": [
+        {
+          "key": "set_theme",
+          "description": "Changes the app theme.",
+          "params": {
+            "theme": {
+              "type": "enum",
+              "description": "Which theme.",
+              "values": [
+                "light",
+                "dark",
+                "system"
+              ],
+              "required": true
+            }
+          },
+          "requires_confirmation": false,
+          "examples": [
+            "switch to dark mode"
+          ]
+        }
+      ],
+      "synonyms": [],
+      "examples": [
+        "open settings",
+        "change the theme to dark mode"
+      ]
+    },
+    {
+      "key": "settings_profile",
+      "route": "profileSettings",
+      "path": "/settings/profile",
+      "query": {},
+      "title": "Edit profile",
+      "category": "settings",
+      "description": "Name, job title, department, phone and photo.",
+      "workspace_kinds": [
+        "business",
+        "individual",
+        "family",
+        "event",
+        "church",
+        "alumni",
+        "estate",
+        "committee",
+        "club"
+      ],
+      "roles": [
+        "member"
+      ],
+      "live": true,
+      "params": {},
+      "actions": [],
+      "synonyms": [],
+      "examples": [
+        "change my name",
+        "update my phone number",
+        "change my profile photo"
+      ]
+    },
+    {
+      "key": "settings_security",
+      "route": "securitySettings",
+      "path": "/settings/security",
+      "query": {},
+      "title": "Password & email",
+      "category": "settings",
+      "description": "Change password or email.",
+      "workspace_kinds": [
+        "business",
+        "individual",
+        "family",
+        "event",
+        "church",
+        "alumni",
+        "estate",
+        "committee",
+        "club"
+      ],
+      "roles": [
+        "member"
+      ],
+      "live": true,
+      "params": {},
+      "actions": [],
+      "synonyms": [],
+      "examples": [
+        "change my password",
+        "change my email address"
+      ]
+    },
+    {
+      "key": "settings_birthday",
+      "route": "birthdaySettings",
+      "path": "/settings/birthday",
+      "query": {},
+      "title": "Birthday",
+      "category": "settings",
+      "description": "My birthday and who can see it.",
+      "workspace_kinds": [
+        "business",
+        "individual",
+        "family",
+        "event",
+        "church",
+        "alumni",
+        "estate",
+        "committee",
+        "club"
+      ],
+      "roles": [
+        "member"
+      ],
+      "live": true,
+      "params": {},
+      "actions": [],
+      "synonyms": [],
+      "examples": [
+        "set my birthday",
+        "hide my birthday"
+      ]
+    },
+    {
+      "key": "settings_notifications",
+      "route": "notificationSettings",
+      "path": "/settings/notifications",
+      "query": {},
+      "title": "Notification settings",
+      "category": "settings",
+      "description": "Which alerts arrive in the app, by email and on WhatsApp, and the daily digest.",
+      "workspace_kinds": [
+        "business",
+        "individual",
+        "family",
+        "event",
+        "church",
+        "alumni",
+        "estate",
+        "committee",
+        "club"
+      ],
+      "roles": [
+        "member"
+      ],
+      "live": true,
+      "params": {},
+      "actions": [],
+      "synonyms": [],
+      "examples": [
+        "turn off email notifications",
+        "change my notification settings",
+        "set my digest time"
+      ]
+    },
+    {
+      "key": "settings_whatsapp",
+      "route": "whatsappSettings",
+      "path": "/settings/whatsapp",
+      "query": {},
+      "title": "WhatsApp",
+      "category": "settings",
+      "description": "Link a WhatsApp number to get alerts and use the bot.",
+      "workspace_kinds": [
+        "business",
+        "individual",
+        "family",
+        "event",
+        "church",
+        "alumni",
+        "estate",
+        "committee",
+        "club"
+      ],
+      "roles": [
+        "member"
+      ],
+      "live": true,
+      "params": {},
+      "actions": [],
+      "synonyms": [],
+      "examples": [
+        "link my WhatsApp",
+        "connect WhatsApp",
+        "unlink WhatsApp"
+      ]
+    },
+    {
+      "key": "settings_sounds",
+      "route": "alertSettings",
+      "path": "/settings/sounds",
+      "query": {},
+      "title": "Sounds & alerts",
+      "category": "settings",
+      "description": "Alert tones on this device.",
+      "workspace_kinds": [
+        "business",
+        "individual",
+        "family",
+        "event",
+        "church",
+        "alumni",
+        "estate",
+        "committee",
+        "club"
+      ],
+      "roles": [
+        "member"
+      ],
+      "live": true,
+      "params": {},
+      "actions": [],
+      "synonyms": [],
+      "examples": [
+        "change my notification sound",
+        "turn off sounds"
+      ]
+    },
+    {
+      "key": "settings_blocked",
+      "route": "blockedPeople",
+      "path": "/settings/blocked",
+      "query": {},
+      "title": "Blocked people",
+      "category": "settings",
+      "description": "People I've blocked.",
+      "workspace_kinds": [
+        "business",
+        "individual",
+        "family",
+        "event",
+        "church",
+        "alumni",
+        "estate",
+        "committee",
+        "club"
+      ],
+      "roles": [
+        "member"
+      ],
+      "live": true,
+      "params": {},
+      "actions": [],
+      "synonyms": [],
+      "examples": [
+        "show blocked people",
+        "unblock someone"
+      ]
+    },
+    {
+      "key": "settings_language",
+      "route": "language",
+      "path": "/settings/language",
+      "query": {},
+      "title": "Language",
+      "category": "settings",
+      "description": "The app's language.",
+      "workspace_kinds": [
+        "business",
+        "individual",
+        "family",
+        "event",
+        "church",
+        "alumni",
+        "estate",
+        "committee",
+        "club"
+      ],
+      "roles": [
+        "member"
+      ],
+      "live": true,
+      "params": {
+        "language": {
+          "type": "enum",
+          "description": "Language code: English, Hausa, Yoruba, Igbo, Nigerian Pidgin, Fulfulde, Kanuri, Tiv, Efik, Ibibio, Bini, Edo, Urhobo, Ijaw, Nupe, Idoma, Gwari (kcg), Gbagyi (gbr).",
+          "values": [
+            "en",
+            "ha",
+            "yo",
+            "ig",
+            "pcm",
+            "ff",
+            "kr",
+            "tiv",
+            "efi",
+            "ibb",
+            "bin",
+            "edo",
+            "urh",
+            "ijc",
+            "nup",
+            "idu",
+            "kcg",
+            "gbr"
+          ]
+        }
+      },
+      "actions": [],
+      "synonyms": [],
+      "examples": [
+        "change the language",
+        "switch to Yoruba"
+      ]
+    },
+    {
+      "key": "settings_delete_account",
+      "route": "deleteAccount",
+      "path": "/settings/delete-account",
+      "query": {},
+      "title": "Delete account",
+      "category": "settings",
+      "description": "Requests account deletion. Voice only opens the page; the user completes it.",
+      "workspace_kinds": [
+        "business",
+        "individual",
+        "family",
+        "event",
+        "church",
+        "alumni",
+        "estate",
+        "committee",
+        "club"
+      ],
+      "roles": [
+        "member"
+      ],
+      "live": true,
+      "params": {},
+      "actions": [],
+      "synonyms": [],
+      "examples": [
+        "delete my account",
+        "close my account"
+      ]
+    },
+    {
+      "key": "household",
+      "route": "household",
+      "path": "/family/household",
+      "query": {},
+      "title": "Household",
+      "category": "family",
+      "description": "Family members, roles and kids' access.",
+      "workspace_kinds": [
+        "family"
+      ],
+      "roles": [
+        "family_parent"
+      ],
+      "live": true,
+      "params": {},
+      "actions": [],
+      "synonyms": [],
+      "examples": [
+        "manage my household",
+        "add a family member",
+        "show my family"
+      ]
+    },
+    {
+      "key": "new_family_plan",
+      "route": "newFamilyPlan",
+      "path": "/family/plans/new",
+      "query": {},
+      "title": "New family plan",
+      "category": "family",
+      "description": "A plan such as a holiday, party or move.",
+      "workspace_kinds": [
+        "family"
+      ],
+      "roles": [
+        "family_parent"
+      ],
+      "live": true,
+      "params": {
+        "template": {
+          "type": "string",
+          "description": "A template name, if mentioned."
+        }
+      },
+      "actions": [],
+      "synonyms": [],
+      "examples": [
+        "plan a family trip",
+        "create a family plan for the birthday party"
+      ]
+    },
+    {
+      "key": "new_gig",
+      "route": "newGig",
+      "path": "/gigs/new",
+      "query": {},
+      "title": "New gig",
+      "category": "individual",
+      "description": "A freelance job for a client.",
+      "workspace_kinds": [
+        "individual"
+      ],
+      "roles": [
+        "member"
+      ],
+      "live": true,
+      "params": {
+        "template": {
+          "type": "string",
+          "description": "A template name, if mentioned."
+        }
+      },
+      "actions": [],
+      "synonyms": [],
+      "examples": [
+        "add a new gig",
+        "start a gig for Acme"
+      ]
+    },
+    {
+      "key": "collaborators",
+      "route": "collaborators",
+      "path": "/collaborators",
+      "query": {},
+      "title": "Collaborators",
+      "category": "individual",
+      "description": "People I work with on gigs and projects.",
+      "workspace_kinds": [
+        "individual"
+      ],
+      "roles": [
+        "member"
+      ],
+      "live": true,
+      "params": {},
+      "actions": [],
+      "synonyms": [],
+      "examples": [
+        "show my collaborators",
+        "invite a collaborator"
+      ]
+    },
+    {
+      "key": "section.gigs",
+      "route": "workspacePlan",
+      "path": "/workspace/plan",
+      "query": {
+        "section": "gigs"
+      },
+      "title": "Gigs",
+      "category": "workspace_section",
+      "description": "Freelance jobs and their stages.",
+      "workspace_kinds": [
+        "individual"
+      ],
+      "roles": [
+        "member"
+      ],
+      "live": true,
+      "live_workspace_kinds": [
+        "individual"
+      ],
+      "params": {
+        "item": {
+          "type": "record",
+          "description": "One record to open, by its title.",
+          "resolve": "record",
+          "query_key": "item"
+        },
+        "status": {
+          "type": "enum",
+          "description": "Only records in this state.",
+          "values": [
+            "todo",
+            "inProgress",
+            "submitted",
+            "returned",
+            "done",
+            "pending",
+            "confirmed",
+            "declined",
+            "maybe",
+            "notInvited",
+            "contacted",
+            "visited",
+            "membershipClass"
+          ],
+          "query_key": "status"
+        }
+      },
+      "actions": [
+        {
+          "key": "add",
+          "description": "Opens 'Add gig', filled in where possible.",
+          "params": {
+            "title": {
+              "type": "string",
+              "description": "What to add."
+            }
+          },
+          "requires_confirmation": false,
+          "examples": []
+        }
+      ],
+      "synonyms": [
+        "jobs",
+        "contracts"
+      ],
+      "examples": [
+        "show my gigs",
+        "open gigs"
+      ]
+    },
+    {
+      "key": "section.clients",
+      "route": "workspacePlan",
+      "path": "/workspace/plan",
+      "query": {
+        "section": "clients"
+      },
+      "title": "Clients",
+      "category": "workspace_section",
+      "description": "Clients and their contact details.",
+      "workspace_kinds": [
+        "individual"
+      ],
+      "roles": [
+        "member"
+      ],
+      "live": true,
+      "live_workspace_kinds": [
+        "individual"
+      ],
+      "params": {
+        "item": {
+          "type": "record",
+          "description": "One record to open, by its title.",
+          "resolve": "record",
+          "query_key": "item"
+        },
+        "status": {
+          "type": "enum",
+          "description": "Only records in this state.",
+          "values": [
+            "todo",
+            "inProgress",
+            "submitted",
+            "returned",
+            "done",
+            "pending",
+            "confirmed",
+            "declined",
+            "maybe",
+            "notInvited",
+            "contacted",
+            "visited",
+            "membershipClass"
+          ],
+          "query_key": "status"
+        }
+      },
+      "actions": [
+        {
+          "key": "add",
+          "description": "Opens 'Add client', filled in where possible.",
+          "params": {
+            "title": {
+              "type": "string",
+              "description": "What to add."
+            }
+          },
+          "requires_confirmation": false,
+          "examples": []
+        }
+      ],
+      "synonyms": [
+        "customers"
+      ],
+      "examples": [
+        "show my clients",
+        "add a client called Acme"
+      ]
+    },
+    {
+      "key": "section.invoices",
+      "route": "workspacePlan",
+      "path": "/workspace/plan",
+      "query": {
+        "section": "invoices"
+      },
+      "title": "Invoices",
+      "category": "workspace_section",
+      "description": "Invoices and payments.",
+      "workspace_kinds": [
+        "individual"
+      ],
+      "roles": [
+        "member"
+      ],
+      "live": true,
+      "live_workspace_kinds": [
+        "individual"
+      ],
+      "params": {
+        "item": {
+          "type": "record",
+          "description": "One record to open, by its title.",
+          "resolve": "record",
+          "query_key": "item"
+        },
+        "status": {
+          "type": "enum",
+          "description": "Only records in this state.",
+          "values": [
+            "todo",
+            "inProgress",
+            "submitted",
+            "returned",
+            "done",
+            "pending",
+            "confirmed",
+            "declined",
+            "maybe",
+            "notInvited",
+            "contacted",
+            "visited",
+            "membershipClass"
+          ],
+          "query_key": "status"
+        }
+      },
+      "actions": [
+        {
+          "key": "add",
+          "description": "Opens 'New invoice', filled in where possible.",
+          "params": {
+            "title": {
+              "type": "string",
+              "description": "What to add."
+            }
+          },
+          "requires_confirmation": false,
+          "examples": []
+        }
+      ],
+      "synonyms": [
+        "bills",
+        "billing"
+      ],
+      "examples": [
+        "open my invoices",
+        "create an invoice for Acme"
+      ]
+    },
+    {
+      "key": "section.time",
+      "route": "workspacePlan",
+      "path": "/workspace/plan",
+      "query": {
+        "section": "time"
+      },
+      "title": "Time",
+      "category": "workspace_section",
+      "description": "Time tracked on gigs.",
+      "workspace_kinds": [
+        "individual"
+      ],
+      "roles": [
+        "member"
+      ],
+      "live": true,
+      "live_workspace_kinds": [
+        "individual"
+      ],
+      "params": {
+        "item": {
+          "type": "record",
+          "description": "One record to open, by its title.",
+          "resolve": "record",
+          "query_key": "item"
+        },
+        "status": {
+          "type": "enum",
+          "description": "Only records in this state.",
+          "values": [
+            "todo",
+            "inProgress",
+            "submitted",
+            "returned",
+            "done",
+            "pending",
+            "confirmed",
+            "declined",
+            "maybe",
+            "notInvited",
+            "contacted",
+            "visited",
+            "membershipClass"
+          ],
+          "query_key": "status"
+        }
+      },
+      "actions": [
+        {
+          "key": "add",
+          "description": "Opens 'Log time', filled in where possible.",
+          "params": {
+            "title": {
+              "type": "string",
+              "description": "What to add."
+            }
+          },
+          "requires_confirmation": false,
+          "examples": []
+        }
+      ],
+      "synonyms": [
+        "timesheet",
+        "hours"
+      ],
+      "examples": [
+        "log two hours on the Acme gig",
+        "show my timesheet"
+      ]
+    },
+    {
+      "key": "section.proposals",
+      "route": "workspacePlan",
+      "path": "/workspace/plan",
+      "query": {
+        "section": "proposals"
+      },
+      "title": "Proposals",
+      "category": "workspace_section",
+      "description": "Proposals and quotes for clients.",
+      "workspace_kinds": [
+        "individual"
+      ],
+      "roles": [
+        "member"
+      ],
+      "live": true,
+      "live_workspace_kinds": [
+        "individual"
+      ],
+      "params": {
+        "item": {
+          "type": "record",
+          "description": "One record to open, by its title.",
+          "resolve": "record",
+          "query_key": "item"
+        },
+        "status": {
+          "type": "enum",
+          "description": "Only records in this state.",
+          "values": [
+            "todo",
+            "inProgress",
+            "submitted",
+            "returned",
+            "done",
+            "pending",
+            "confirmed",
+            "declined",
+            "maybe",
+            "notInvited",
+            "contacted",
+            "visited",
+            "membershipClass"
+          ],
+          "query_key": "status"
+        }
+      },
+      "actions": [
+        {
+          "key": "add",
+          "description": "Opens 'New proposal', filled in where possible.",
+          "params": {
+            "title": {
+              "type": "string",
+              "description": "What to add."
+            }
+          },
+          "requires_confirmation": false,
+          "examples": []
+        }
+      ],
+      "synonyms": [
+        "quotes"
+      ],
+      "examples": [
+        "write a proposal for Acme",
+        "show my proposals"
+      ]
+    },
+    {
+      "key": "section.tasks",
+      "route": "workspacePlan",
+      "path": "/workspace/plan",
+      "query": {
+        "section": "tasks"
+      },
+      "title": "Tasks",
+      "category": "workspace_section",
+      "description": "My own tasks.",
+      "workspace_kinds": [
+        "individual"
+      ],
+      "roles": [
+        "member"
+      ],
+      "live": true,
+      "live_workspace_kinds": [
+        "individual"
+      ],
+      "params": {
+        "item": {
+          "type": "record",
+          "description": "One record to open, by its title.",
+          "resolve": "record",
+          "query_key": "item"
+        },
+        "status": {
+          "type": "enum",
+          "description": "Only records in this state.",
+          "values": [
+            "todo",
+            "inProgress",
+            "submitted",
+            "returned",
+            "done",
+            "pending",
+            "confirmed",
+            "declined",
+            "maybe",
+            "notInvited",
+            "contacted",
+            "visited",
+            "membershipClass"
+          ],
+          "query_key": "status"
+        }
+      },
+      "actions": [
+        {
+          "key": "add",
+          "description": "Opens 'Add task', filled in where possible.",
+          "params": {
+            "title": {
+              "type": "string",
+              "description": "What to add."
+            }
+          },
+          "requires_confirmation": false,
+          "examples": []
+        }
+      ],
+      "synonyms": [
+        "to-dos"
+      ],
+      "examples": [
+        "show my tasks",
+        "add a task"
+      ]
+    },
+    {
+      "key": "section.chores",
+      "route": "workspacePlan",
+      "path": "/workspace/plan",
+      "query": {
+        "section": "chores"
+      },
+      "title": "Chores",
+      "category": "workspace_section",
+      "description": "Household chores and who does them.",
+      "workspace_kinds": [
+        "family"
+      ],
+      "roles": [
+        "member"
+      ],
+      "live": true,
+      "live_workspace_kinds": [
+        "family"
+      ],
+      "params": {
+        "item": {
+          "type": "record",
+          "description": "One record to open, by its title.",
+          "resolve": "record",
+          "query_key": "item"
+        },
+        "status": {
+          "type": "enum",
+          "description": "Only records in this state.",
+          "values": [
+            "todo",
+            "inProgress",
+            "submitted",
+            "returned",
+            "done",
+            "pending",
+            "confirmed",
+            "declined",
+            "maybe",
+            "notInvited",
+            "contacted",
+            "visited",
+            "membershipClass"
+          ],
+          "query_key": "status"
+        }
+      },
+      "actions": [
+        {
+          "key": "add",
+          "description": "Opens 'Add chore', filled in where possible.",
+          "params": {
+            "title": {
+              "type": "string",
+              "description": "What to add."
+            }
+          },
+          "requires_confirmation": false,
+          "examples": []
+        }
+      ],
+      "synonyms": [
+        "housework"
+      ],
+      "examples": [
+        "show the chores",
+        "what chores are left"
+      ]
+    },
+    {
+      "key": "section.school",
+      "route": "workspacePlan",
+      "path": "/workspace/plan",
+      "query": {
+        "section": "school"
+      },
+      "title": "School",
+      "category": "workspace_section",
+      "description": "Homework, school events and reminders.",
+      "workspace_kinds": [
+        "family"
+      ],
+      "roles": [
+        "member"
+      ],
+      "live": true,
+      "live_workspace_kinds": [
+        "family"
+      ],
+      "params": {
+        "item": {
+          "type": "record",
+          "description": "One record to open, by its title.",
+          "resolve": "record",
+          "query_key": "item"
+        },
+        "status": {
+          "type": "enum",
+          "description": "Only records in this state.",
+          "values": [
+            "todo",
+            "inProgress",
+            "submitted",
+            "returned",
+            "done",
+            "pending",
+            "confirmed",
+            "declined",
+            "maybe",
+            "notInvited",
+            "contacted",
+            "visited",
+            "membershipClass"
+          ],
+          "query_key": "status"
+        }
+      },
+      "actions": [
+        {
+          "key": "add",
+          "description": "Opens 'Add school item', filled in where possible.",
+          "params": {
+            "title": {
+              "type": "string",
+              "description": "What to add."
+            }
+          },
+          "requires_confirmation": false,
+          "examples": []
+        }
+      ],
+      "synonyms": [
+        "homework"
+      ],
+      "examples": [
+        "show school items",
+        "any homework due"
+      ]
+    },
+    {
+      "key": "section.shopping",
+      "route": "workspacePlan",
+      "path": "/workspace/plan",
+      "query": {
+        "section": "shopping"
+      },
+      "title": "Shopping list",
+      "category": "workspace_section",
+      "description": "The family shopping list.",
+      "workspace_kinds": [
+        "family"
+      ],
+      "roles": [
+        "member"
+      ],
+      "live": true,
+      "live_workspace_kinds": [
+        "family"
+      ],
+      "params": {
+        "item": {
+          "type": "record",
+          "description": "One record to open, by its title.",
+          "resolve": "record",
+          "query_key": "item"
+        },
+        "status": {
+          "type": "enum",
+          "description": "Only records in this state.",
+          "values": [
+            "todo",
+            "inProgress",
+            "submitted",
+            "returned",
+            "done",
+            "pending",
+            "confirmed",
+            "declined",
+            "maybe",
+            "notInvited",
+            "contacted",
+            "visited",
+            "membershipClass"
+          ],
+          "query_key": "status"
+        }
+      },
+      "actions": [
+        {
+          "key": "add",
+          "description": "Opens 'Add shopping item', filled in where possible.",
+          "params": {
+            "title": {
+              "type": "string",
+              "description": "What to add."
+            }
+          },
+          "requires_confirmation": false,
+          "examples": []
+        }
+      ],
+      "synonyms": [
+        "groceries"
+      ],
+      "examples": [
+        "open the shopping list",
+        "what do we need to buy"
+      ]
+    },
+    {
+      "key": "section.bills",
+      "route": "workspacePlan",
+      "path": "/workspace/plan",
+      "query": {
+        "section": "bills"
+      },
+      "title": "Bills",
+      "category": "workspace_section",
+      "description": "Household bills and due dates.",
+      "workspace_kinds": [
+        "family"
+      ],
+      "roles": [
+        "member"
+      ],
+      "live": true,
+      "live_workspace_kinds": [
+        "family"
+      ],
+      "params": {
+        "item": {
+          "type": "record",
+          "description": "One record to open, by its title.",
+          "resolve": "record",
+          "query_key": "item"
+        },
+        "status": {
+          "type": "enum",
+          "description": "Only records in this state.",
+          "values": [
+            "todo",
+            "inProgress",
+            "submitted",
+            "returned",
+            "done",
+            "pending",
+            "confirmed",
+            "declined",
+            "maybe",
+            "notInvited",
+            "contacted",
+            "visited",
+            "membershipClass"
+          ],
+          "query_key": "status"
+        }
+      },
+      "actions": [
+        {
+          "key": "add",
+          "description": "Opens 'Add bill', filled in where possible.",
+          "params": {
+            "title": {
+              "type": "string",
+              "description": "What to add."
+            }
+          },
+          "requires_confirmation": false,
+          "examples": []
+        }
+      ],
+      "synonyms": [
+        "payments"
+      ],
+      "examples": [
+        "show the bills",
+        "which bills are due"
+      ]
+    },
+    {
+      "key": "section.errands",
+      "route": "workspacePlan",
+      "path": "/workspace/plan",
+      "query": {
+        "section": "errands"
+      },
+      "title": "Errands",
+      "category": "workspace_section",
+      "description": "Errands to run.",
+      "workspace_kinds": [
+        "family"
+      ],
+      "roles": [
+        "member"
+      ],
+      "live": true,
+      "live_workspace_kinds": [
+        "family"
+      ],
+      "params": {
+        "item": {
+          "type": "record",
+          "description": "One record to open, by its title.",
+          "resolve": "record",
+          "query_key": "item"
+        },
+        "status": {
+          "type": "enum",
+          "description": "Only records in this state.",
+          "values": [
+            "todo",
+            "inProgress",
+            "submitted",
+            "returned",
+            "done",
+            "pending",
+            "confirmed",
+            "declined",
+            "maybe",
+            "notInvited",
+            "contacted",
+            "visited",
+            "membershipClass"
+          ],
+          "query_key": "status"
+        }
+      },
+      "actions": [
+        {
+          "key": "add",
+          "description": "Opens 'Add errand', filled in where possible.",
+          "params": {
+            "title": {
+              "type": "string",
+              "description": "What to add."
+            }
+          },
+          "requires_confirmation": false,
+          "examples": []
+        }
+      ],
+      "synonyms": [
+        "runs"
+      ],
+      "examples": [
+        "show errands"
+      ]
+    },
+    {
+      "key": "section.plans",
+      "route": "workspacePlan",
+      "path": "/workspace/plan",
+      "query": {
+        "section": "plans"
+      },
+      "title": "Family plans",
+      "category": "workspace_section",
+      "description": "Family plans such as trips and parties.",
+      "workspace_kinds": [
+        "family"
+      ],
+      "roles": [
+        "member"
+      ],
+      "live": true,
+      "live_workspace_kinds": [
+        "family"
+      ],
+      "params": {
+        "item": {
+          "type": "record",
+          "description": "One record to open, by its title.",
+          "resolve": "record",
+          "query_key": "item"
+        },
+        "status": {
+          "type": "enum",
+          "description": "Only records in this state.",
+          "values": [
+            "todo",
+            "inProgress",
+            "submitted",
+            "returned",
+            "done",
+            "pending",
+            "confirmed",
+            "declined",
+            "maybe",
+            "notInvited",
+            "contacted",
+            "visited",
+            "membershipClass"
+          ],
+          "query_key": "status"
+        }
+      },
+      "actions": [
+        {
+          "key": "add",
+          "description": "Opens 'New family plan', filled in where possible.",
+          "params": {
+            "title": {
+              "type": "string",
+              "description": "What to add."
+            }
+          },
+          "requires_confirmation": false,
+          "examples": []
+        }
+      ],
+      "synonyms": [
+        "trips",
+        "events"
+      ],
+      "examples": [
+        "show our family plans"
+      ]
+    },
+    {
+      "key": "section.household",
+      "route": "workspacePlan",
+      "path": "/workspace/plan",
+      "query": {
+        "section": "household"
+      },
+      "title": "Household members",
+      "category": "workspace_section",
+      "description": "Who lives in the home.",
+      "workspace_kinds": [
+        "family"
+      ],
+      "roles": [
+        "member"
+      ],
+      "live": true,
+      "live_workspace_kinds": [
+        "family"
+      ],
+      "params": {
+        "item": {
+          "type": "record",
+          "description": "One record to open, by its title.",
+          "resolve": "record",
+          "query_key": "item"
+        },
+        "status": {
+          "type": "enum",
+          "description": "Only records in this state.",
+          "values": [
+            "todo",
+            "inProgress",
+            "submitted",
+            "returned",
+            "done",
+            "pending",
+            "confirmed",
+            "declined",
+            "maybe",
+            "notInvited",
+            "contacted",
+            "visited",
+            "membershipClass"
+          ],
+          "query_key": "status"
+        }
+      },
+      "actions": [
+        {
+          "key": "add",
+          "description": "Opens 'Add household member', filled in where possible.",
+          "params": {
+            "title": {
+              "type": "string",
+              "description": "What to add."
+            }
+          },
+          "requires_confirmation": false,
+          "examples": []
+        }
+      ],
+      "synonyms": [],
+      "examples": [
+        "show household members"
+      ]
+    },
+    {
+      "key": "section.visitors",
+      "route": "workspacePlan",
+      "path": "/workspace/plan",
+      "query": {
+        "section": "visitors"
+      },
+      "title": "Visitor log",
+      "category": "workspace_section",
+      "description": "Expected and past visitors to the home.",
+      "workspace_kinds": [
+        "family"
+      ],
+      "roles": [
+        "member"
+      ],
+      "live": true,
+      "live_workspace_kinds": [
+        "family"
+      ],
+      "params": {
+        "item": {
+          "type": "record",
+          "description": "One record to open, by its title.",
+          "resolve": "record",
+          "query_key": "item"
+        },
+        "status": {
+          "type": "enum",
+          "description": "Only records in this state.",
+          "values": [
+            "todo",
+            "inProgress",
+            "submitted",
+            "returned",
+            "done",
+            "pending",
+            "confirmed",
+            "declined",
+            "maybe",
+            "notInvited",
+            "contacted",
+            "visited",
+            "membershipClass"
+          ],
+          "query_key": "status"
+        }
+      },
+      "actions": [
+        {
+          "key": "add",
+          "description": "Opens 'Expect a visitor', filled in where possible.",
+          "params": {
+            "title": {
+              "type": "string",
+              "description": "What to add."
+            }
+          },
+          "requires_confirmation": false,
+          "examples": []
+        }
+      ],
+      "synonyms": [
+        "guests"
+      ],
+      "examples": [
+        "we're expecting a visitor",
+        "show the visitor log"
+      ]
+    },
+    {
+      "key": "section.rewards",
+      "route": "workspacePlan",
+      "path": "/workspace/plan",
+      "query": {
+        "section": "rewards"
+      },
+      "title": "Rewards",
+      "category": "workspace_section",
+      "description": "Points and rewards for the kids.",
+      "workspace_kinds": [
+        "family"
+      ],
+      "roles": [
+        "member"
+      ],
+      "live": true,
+      "live_workspace_kinds": [
+        "family"
+      ],
+      "params": {
+        "item": {
+          "type": "record",
+          "description": "One record to open, by its title.",
+          "resolve": "record",
+          "query_key": "item"
+        },
+        "status": {
+          "type": "enum",
+          "description": "Only records in this state.",
+          "values": [
+            "todo",
+            "inProgress",
+            "submitted",
+            "returned",
+            "done",
+            "pending",
+            "confirmed",
+            "declined",
+            "maybe",
+            "notInvited",
+            "contacted",
+            "visited",
+            "membershipClass"
+          ],
+          "query_key": "status"
+        }
+      },
+      "actions": [
+        {
+          "key": "add",
+          "description": "Opens 'Add reward', filled in where possible.",
+          "params": {
+            "title": {
+              "type": "string",
+              "description": "What to add."
+            }
+          },
+          "requires_confirmation": false,
+          "examples": []
+        }
+      ],
+      "synonyms": [
+        "points",
+        "prizes"
+      ],
+      "examples": [
+        "show rewards",
+        "add a reward"
+      ]
+    },
+    {
+      "key": "section.guests",
+      "route": "workspacePlan",
+      "path": "/workspace/plan",
+      "query": {
+        "section": "guests"
+      },
+      "title": "Guest list",
+      "category": "workspace_section",
+      "description": "Event guests, RSVPs and sides.",
+      "workspace_kinds": [
+        "event"
+      ],
+      "roles": [
+        "member"
+      ],
+      "live": true,
+      "live_workspace_kinds": [
+        "event"
+      ],
+      "params": {
+        "item": {
+          "type": "record",
+          "description": "One record to open, by its title.",
+          "resolve": "record",
+          "query_key": "item"
+        },
+        "status": {
+          "type": "enum",
+          "description": "Only records in this state.",
+          "values": [
+            "todo",
+            "inProgress",
+            "submitted",
+            "returned",
+            "done",
+            "pending",
+            "confirmed",
+            "declined",
+            "maybe",
+            "notInvited",
+            "contacted",
+            "visited",
+            "membershipClass"
+          ],
+          "query_key": "status"
+        }
+      },
+      "actions": [
+        {
+          "key": "add",
+          "description": "Opens 'Add guest', filled in where possible.",
+          "params": {
+            "title": {
+              "type": "string",
+              "description": "What to add."
+            }
+          },
+          "requires_confirmation": false,
+          "examples": []
+        }
+      ],
+      "synonyms": [
+        "RSVP"
+      ],
+      "examples": [
+        "show the guest list",
+        "add a guest",
+        "who has RSVPed"
+      ]
+    },
+    {
+      "key": "section.seating",
+      "route": "workspacePlan",
+      "path": "/workspace/plan",
+      "query": {
+        "section": "seating"
+      },
+      "title": "Seating",
+      "category": "workspace_section",
+      "description": "The seating plan.",
+      "workspace_kinds": [
+        "event"
+      ],
+      "roles": [
+        "member"
+      ],
+      "live": true,
+      "live_workspace_kinds": [
+        "event"
+      ],
+      "params": {
+        "item": {
+          "type": "record",
+          "description": "One record to open, by its title.",
+          "resolve": "record",
+          "query_key": "item"
+        },
+        "status": {
+          "type": "enum",
+          "description": "Only records in this state.",
+          "values": [
+            "todo",
+            "inProgress",
+            "submitted",
+            "returned",
+            "done",
+            "pending",
+            "confirmed",
+            "declined",
+            "maybe",
+            "notInvited",
+            "contacted",
+            "visited",
+            "membershipClass"
+          ],
+          "query_key": "status"
+        }
+      },
+      "actions": [],
+      "synonyms": [
+        "tables"
+      ],
+      "examples": [
+        "open the seating plan"
+      ]
+    },
+    {
+      "key": "section.vendors",
+      "route": "workspacePlan",
+      "path": "/workspace/plan",
+      "query": {
+        "section": "vendors"
+      },
+      "title": "Vendors",
+      "category": "workspace_section",
+      "description": "Vendors, costs and payments.",
+      "workspace_kinds": [
+        "event"
+      ],
+      "roles": [
+        "member"
+      ],
+      "live": true,
+      "live_workspace_kinds": [
+        "event"
+      ],
+      "params": {
+        "item": {
+          "type": "record",
+          "description": "One record to open, by its title.",
+          "resolve": "record",
+          "query_key": "item"
+        },
+        "status": {
+          "type": "enum",
+          "description": "Only records in this state.",
+          "values": [
+            "todo",
+            "inProgress",
+            "submitted",
+            "returned",
+            "done",
+            "pending",
+            "confirmed",
+            "declined",
+            "maybe",
+            "notInvited",
+            "contacted",
+            "visited",
+            "membershipClass"
+          ],
+          "query_key": "status"
+        }
+      },
+      "actions": [
+        {
+          "key": "add",
+          "description": "Opens 'Add vendor', filled in where possible.",
+          "params": {
+            "title": {
+              "type": "string",
+              "description": "What to add."
+            }
+          },
+          "requires_confirmation": false,
+          "examples": []
+        }
+      ],
+      "synonyms": [
+        "suppliers"
+      ],
+      "examples": [
+        "show vendors",
+        "add the caterer"
+      ]
+    },
+    {
+      "key": "section.programme",
+      "route": "workspacePlan",
+      "path": "/workspace/plan",
+      "query": {
+        "section": "programme"
+      },
+      "title": "Programme",
+      "category": "workspace_section",
+      "description": "The order of events.",
+      "workspace_kinds": [
+        "event"
+      ],
+      "roles": [
+        "member"
+      ],
+      "live": true,
+      "live_workspace_kinds": [
+        "event"
+      ],
+      "params": {
+        "item": {
+          "type": "record",
+          "description": "One record to open, by its title.",
+          "resolve": "record",
+          "query_key": "item"
+        },
+        "status": {
+          "type": "enum",
+          "description": "Only records in this state.",
+          "values": [
+            "todo",
+            "inProgress",
+            "submitted",
+            "returned",
+            "done",
+            "pending",
+            "confirmed",
+            "declined",
+            "maybe",
+            "notInvited",
+            "contacted",
+            "visited",
+            "membershipClass"
+          ],
+          "query_key": "status"
+        }
+      },
+      "actions": [
+        {
+          "key": "add",
+          "description": "Opens 'Add programme item', filled in where possible.",
+          "params": {
+            "title": {
+              "type": "string",
+              "description": "What to add."
+            }
+          },
+          "requires_confirmation": false,
+          "examples": []
+        }
+      ],
+      "synonyms": [
+        "running order",
+        "schedule"
+      ],
+      "examples": [
+        "show the programme"
+      ]
+    },
+    {
+      "key": "section.prep",
+      "route": "workspacePlan",
+      "path": "/workspace/plan",
+      "query": {
+        "section": "prep"
+      },
+      "title": "Checklist",
+      "category": "workspace_section",
+      "description": "Preparation checklist.",
+      "workspace_kinds": [
+        "event"
+      ],
+      "roles": [
+        "member"
+      ],
+      "live": false,
+      "live_workspace_kinds": [],
+      "params": {
+        "item": {
+          "type": "record",
+          "description": "One record to open, by its title.",
+          "resolve": "record",
+          "query_key": "item"
+        },
+        "status": {
+          "type": "enum",
+          "description": "Only records in this state.",
+          "values": [
+            "todo",
+            "inProgress",
+            "submitted",
+            "returned",
+            "done",
+            "pending",
+            "confirmed",
+            "declined",
+            "maybe",
+            "notInvited",
+            "contacted",
+            "visited",
+            "membershipClass"
+          ],
+          "query_key": "status"
+        }
+      },
+      "actions": [
+        {
+          "key": "add",
+          "description": "Opens 'Add checklist item', filled in where possible.",
+          "params": {
+            "title": {
+              "type": "string",
+              "description": "What to add."
+            }
+          },
+          "requires_confirmation": false,
+          "examples": []
+        }
+      ],
+      "synonyms": [
+        "to-dos"
+      ],
+      "examples": [
+        "open the event checklist"
+      ]
+    },
+    {
+      "key": "section.services",
+      "route": "workspacePlan",
+      "path": "/workspace/plan",
+      "query": {
+        "section": "services"
+      },
+      "title": "Services",
+      "category": "workspace_section",
+      "description": "Church services and attendance.",
+      "workspace_kinds": [
+        "church"
+      ],
+      "roles": [
+        "member"
+      ],
+      "live": true,
+      "live_workspace_kinds": [
+        "church"
+      ],
+      "params": {
+        "item": {
+          "type": "record",
+          "description": "One record to open, by its title.",
+          "resolve": "record",
+          "query_key": "item"
+        },
+        "status": {
+          "type": "enum",
+          "description": "Only records in this state.",
+          "values": [
+            "todo",
+            "inProgress",
+            "submitted",
+            "returned",
+            "done",
+            "pending",
+            "confirmed",
+            "declined",
+            "maybe",
+            "notInvited",
+            "contacted",
+            "visited",
+            "membershipClass"
+          ],
+          "query_key": "status"
+        }
+      },
+      "actions": [
+        {
+          "key": "add",
+          "description": "Opens 'Add service', filled in where possible.",
+          "params": {
+            "title": {
+              "type": "string",
+              "description": "What to add."
+            }
+          },
+          "requires_confirmation": false,
+          "examples": []
+        }
+      ],
+      "synonyms": [],
+      "examples": [
+        "show services",
+        "add Sunday service"
+      ]
+    },
+    {
+      "key": "section.giving",
+      "route": "workspacePlan",
+      "path": "/workspace/plan",
+      "query": {
+        "section": "giving"
+      },
+      "title": "Giving",
+      "category": "workspace_section",
+      "description": "Funds, offerings and pledges.",
+      "workspace_kinds": [
+        "church"
+      ],
+      "roles": [
+        "member"
+      ],
+      "live": true,
+      "live_workspace_kinds": [
+        "church"
+      ],
+      "params": {
+        "item": {
+          "type": "record",
+          "description": "One record to open, by its title.",
+          "resolve": "record",
+          "query_key": "item"
+        },
+        "status": {
+          "type": "enum",
+          "description": "Only records in this state.",
+          "values": [
+            "todo",
+            "inProgress",
+            "submitted",
+            "returned",
+            "done",
+            "pending",
+            "confirmed",
+            "declined",
+            "maybe",
+            "notInvited",
+            "contacted",
+            "visited",
+            "membershipClass"
+          ],
+          "query_key": "status"
+        }
+      },
+      "actions": [
+        {
+          "key": "add",
+          "description": "Opens 'Add fund', filled in where possible.",
+          "params": {
+            "title": {
+              "type": "string",
+              "description": "What to add."
+            }
+          },
+          "requires_confirmation": false,
+          "examples": []
+        }
+      ],
+      "synonyms": [
+        "offerings",
+        "tithes",
+        "donations"
+      ],
+      "examples": [
+        "show giving",
+        "open offerings"
+      ]
+    },
+    {
+      "key": "section.units",
+      "route": "workspacePlan",
+      "path": "/workspace/plan",
+      "query": {
+        "section": "units"
+      },
+      "title": "Units",
+      "category": "workspace_section",
+      "description": "Church units and departments.",
+      "workspace_kinds": [
+        "church"
+      ],
+      "roles": [
+        "member"
+      ],
+      "live": true,
+      "live_workspace_kinds": [
+        "church"
+      ],
+      "params": {
+        "item": {
+          "type": "record",
+          "description": "One record to open, by its title.",
+          "resolve": "record",
+          "query_key": "item"
+        },
+        "status": {
+          "type": "enum",
+          "description": "Only records in this state.",
+          "values": [
+            "todo",
+            "inProgress",
+            "submitted",
+            "returned",
+            "done",
+            "pending",
+            "confirmed",
+            "declined",
+            "maybe",
+            "notInvited",
+            "contacted",
+            "visited",
+            "membershipClass"
+          ],
+          "query_key": "status"
+        }
+      },
+      "actions": [
+        {
+          "key": "add",
+          "description": "Opens 'Add unit', filled in where possible.",
+          "params": {
+            "title": {
+              "type": "string",
+              "description": "What to add."
+            }
+          },
+          "requires_confirmation": false,
+          "examples": []
+        }
+      ],
+      "synonyms": [
+        "departments",
+        "ministries"
+      ],
+      "examples": [
+        "show units"
+      ]
+    },
+    {
+      "key": "section.prayers",
+      "route": "workspacePlan",
+      "path": "/workspace/plan",
+      "query": {
+        "section": "prayers"
+      },
+      "title": "Prayer requests",
+      "category": "workspace_section",
+      "description": "Prayer requests.",
+      "workspace_kinds": [
+        "church"
+      ],
+      "roles": [
+        "member"
+      ],
+      "live": true,
+      "live_workspace_kinds": [
+        "church"
+      ],
+      "params": {
+        "item": {
+          "type": "record",
+          "description": "One record to open, by its title.",
+          "resolve": "record",
+          "query_key": "item"
+        },
+        "status": {
+          "type": "enum",
+          "description": "Only records in this state.",
+          "values": [
+            "todo",
+            "inProgress",
+            "submitted",
+            "returned",
+            "done",
+            "pending",
+            "confirmed",
+            "declined",
+            "maybe",
+            "notInvited",
+            "contacted",
+            "visited",
+            "membershipClass"
+          ],
+          "query_key": "status"
+        }
+      },
+      "actions": [
+        {
+          "key": "add",
+          "description": "Opens 'Add prayer request', filled in where possible.",
+          "params": {
+            "title": {
+              "type": "string",
+              "description": "What to add."
+            }
+          },
+          "requires_confirmation": false,
+          "examples": []
+        }
+      ],
+      "synonyms": [],
+      "examples": [
+        "add a prayer request",
+        "show prayer requests"
+      ]
+    },
+    {
+      "key": "section.firstTimers",
+      "route": "workspacePlan",
+      "path": "/workspace/plan",
+      "query": {
+        "section": "firstTimers"
+      },
+      "title": "First-timers",
+      "category": "workspace_section",
+      "description": "First-time visitors to follow up.",
+      "workspace_kinds": [
+        "church"
+      ],
+      "roles": [
+        "member"
+      ],
+      "live": true,
+      "live_workspace_kinds": [
+        "church"
+      ],
+      "params": {
+        "item": {
+          "type": "record",
+          "description": "One record to open, by its title.",
+          "resolve": "record",
+          "query_key": "item"
+        },
+        "status": {
+          "type": "enum",
+          "description": "Only records in this state.",
+          "values": [
+            "todo",
+            "inProgress",
+            "submitted",
+            "returned",
+            "done",
+            "pending",
+            "confirmed",
+            "declined",
+            "maybe",
+            "notInvited",
+            "contacted",
+            "visited",
+            "membershipClass"
+          ],
+          "query_key": "status"
+        }
+      },
+      "actions": [
+        {
+          "key": "add",
+          "description": "Opens 'Add first-timer', filled in where possible.",
+          "params": {
+            "title": {
+              "type": "string",
+              "description": "What to add."
+            }
+          },
+          "requires_confirmation": false,
+          "examples": []
+        }
+      ],
+      "synonyms": [
+        "new members"
+      ],
+      "examples": [
+        "show first-timers",
+        "add a first-timer"
+      ]
+    },
+    {
+      "key": "section.congregation",
+      "route": "workspacePlan",
+      "path": "/workspace/plan",
+      "query": {
+        "section": "congregation"
+      },
+      "title": "Members & units",
+      "category": "workspace_section",
+      "description": "The congregation.",
+      "workspace_kinds": [
+        "church"
+      ],
+      "roles": [
+        "member"
+      ],
+      "live": false,
+      "live_workspace_kinds": [],
+      "params": {
+        "item": {
+          "type": "record",
+          "description": "One record to open, by its title.",
+          "resolve": "record",
+          "query_key": "item"
+        },
+        "status": {
+          "type": "enum",
+          "description": "Only records in this state.",
+          "values": [
+            "todo",
+            "inProgress",
+            "submitted",
+            "returned",
+            "done",
+            "pending",
+            "confirmed",
+            "declined",
+            "maybe",
+            "notInvited",
+            "contacted",
+            "visited",
+            "membershipClass"
+          ],
+          "query_key": "status"
+        }
+      },
+      "actions": [
+        {
+          "key": "add",
+          "description": "Opens 'Add church member', filled in where possible.",
+          "params": {
+            "title": {
+              "type": "string",
+              "description": "What to add."
+            }
+          },
+          "requires_confirmation": false,
+          "examples": []
+        }
+      ],
+      "synonyms": [
+        "congregation"
+      ],
+      "examples": [
+        "show church members"
+      ]
+    },
+    {
+      "key": "section.dues",
+      "route": "workspacePlan",
+      "path": "/workspace/plan",
+      "query": {
+        "section": "dues"
+      },
+      "title": "Dues & pledges",
+      "category": "workspace_section",
+      "description": "Dues and pledges.",
+      "workspace_kinds": [
+        "alumni"
+      ],
+      "roles": [
+        "member"
+      ],
+      "live": true,
+      "live_workspace_kinds": [
+        "alumni"
+      ],
+      "params": {
+        "item": {
+          "type": "record",
+          "description": "One record to open, by its title.",
+          "resolve": "record",
+          "query_key": "item"
+        },
+        "status": {
+          "type": "enum",
+          "description": "Only records in this state.",
+          "values": [
+            "todo",
+            "inProgress",
+            "submitted",
+            "returned",
+            "done",
+            "pending",
+            "confirmed",
+            "declined",
+            "maybe",
+            "notInvited",
+            "contacted",
+            "visited",
+            "membershipClass"
+          ],
+          "query_key": "status"
+        }
+      },
+      "actions": [
+        {
+          "key": "add",
+          "description": "Opens 'Add pledge', filled in where possible.",
+          "params": {
+            "title": {
+              "type": "string",
+              "description": "What to add."
+            }
+          },
+          "requires_confirmation": false,
+          "examples": []
+        }
+      ],
+      "synonyms": [
+        "levies"
+      ],
+      "examples": [
+        "show dues",
+        "who hasn't paid dues"
+      ]
+    },
+    {
+      "key": "section.committees",
+      "route": "workspacePlan",
+      "path": "/workspace/plan",
+      "query": {
+        "section": "committees"
+      },
+      "title": "Committees",
+      "category": "workspace_section",
+      "description": "Alumni committees.",
+      "workspace_kinds": [
+        "alumni"
+      ],
+      "roles": [
+        "member"
+      ],
+      "live": true,
+      "live_workspace_kinds": [
+        "alumni"
+      ],
+      "params": {
+        "item": {
+          "type": "record",
+          "description": "One record to open, by its title.",
+          "resolve": "record",
+          "query_key": "item"
+        },
+        "status": {
+          "type": "enum",
+          "description": "Only records in this state.",
+          "values": [
+            "todo",
+            "inProgress",
+            "submitted",
+            "returned",
+            "done",
+            "pending",
+            "confirmed",
+            "declined",
+            "maybe",
+            "notInvited",
+            "contacted",
+            "visited",
+            "membershipClass"
+          ],
+          "query_key": "status"
+        }
+      },
+      "actions": [
+        {
+          "key": "add",
+          "description": "Opens 'Add committee', filled in where possible.",
+          "params": {
+            "title": {
+              "type": "string",
+              "description": "What to add."
+            }
+          },
+          "requires_confirmation": false,
+          "examples": []
+        }
+      ],
+      "synonyms": [],
+      "examples": [
+        "show committees"
+      ]
+    },
+    {
+      "key": "section.poll",
+      "route": "workspacePlan",
+      "path": "/workspace/plan",
+      "query": {
+        "section": "poll"
+      },
+      "title": "Polls",
+      "category": "workspace_section",
+      "description": "Polls and votes.",
+      "workspace_kinds": [
+        "alumni",
+        "estate"
+      ],
+      "roles": [
+        "member"
+      ],
+      "live": true,
+      "live_workspace_kinds": [
+        "alumni",
+        "estate"
+      ],
+      "params": {
+        "item": {
+          "type": "record",
+          "description": "One record to open, by its title.",
+          "resolve": "record",
+          "query_key": "item"
+        },
+        "status": {
+          "type": "enum",
+          "description": "Only records in this state.",
+          "values": [
+            "todo",
+            "inProgress",
+            "submitted",
+            "returned",
+            "done",
+            "pending",
+            "confirmed",
+            "declined",
+            "maybe",
+            "notInvited",
+            "contacted",
+            "visited",
+            "membershipClass"
+          ],
+          "query_key": "status"
+        }
+      },
+      "actions": [
+        {
+          "key": "add",
+          "description": "Opens 'Start a poll', filled in where possible.",
+          "params": {
+            "title": {
+              "type": "string",
+              "description": "What to add."
+            }
+          },
+          "requires_confirmation": false,
+          "examples": []
+        }
+      ],
+      "synonyms": [
+        "vote",
+        "survey"
+      ],
+      "examples": [
+        "start a poll",
+        "show polls"
+      ]
+    },
+    {
+      "key": "section.directory",
+      "route": "workspacePlan",
+      "path": "/workspace/plan",
+      "query": {
+        "section": "directory"
+      },
+      "title": "Directory",
+      "category": "workspace_section",
+      "description": "Classmates and their details.",
+      "workspace_kinds": [
+        "alumni"
+      ],
+      "roles": [
+        "member"
+      ],
+      "live": true,
+      "live_workspace_kinds": [
+        "alumni"
+      ],
+      "params": {
+        "item": {
+          "type": "record",
+          "description": "One record to open, by its title.",
+          "resolve": "record",
+          "query_key": "item"
+        },
+        "status": {
+          "type": "enum",
+          "description": "Only records in this state.",
+          "values": [
+            "todo",
+            "inProgress",
+            "submitted",
+            "returned",
+            "done",
+            "pending",
+            "confirmed",
+            "declined",
+            "maybe",
+            "notInvited",
+            "contacted",
+            "visited",
+            "membershipClass"
+          ],
+          "query_key": "status"
+        }
+      },
+      "actions": [
+        {
+          "key": "add",
+          "description": "Opens 'Add classmate', filled in where possible.",
+          "params": {
+            "title": {
+              "type": "string",
+              "description": "What to add."
+            }
+          },
+          "requires_confirmation": false,
+          "examples": []
+        }
+      ],
+      "synonyms": [
+        "classmates"
+      ],
+      "examples": [
+        "open the directory",
+        "find a classmate"
+      ]
+    },
+    {
+      "key": "section.notices",
+      "route": "workspacePlan",
+      "path": "/workspace/plan",
+      "query": {
+        "section": "notices"
+      },
+      "title": "Notices",
+      "category": "workspace_section",
+      "description": "Announcements.",
+      "workspace_kinds": [
+        "event",
+        "church",
+        "alumni",
+        "estate",
+        "club"
+      ],
+      "roles": [
+        "member"
+      ],
+      "live": true,
+      "live_workspace_kinds": [
+        "alumni",
+        "estate",
+        "club"
+      ],
+      "params": {
+        "item": {
+          "type": "record",
+          "description": "One record to open, by its title.",
+          "resolve": "record",
+          "query_key": "item"
+        },
+        "status": {
+          "type": "enum",
+          "description": "Only records in this state.",
+          "values": [
+            "todo",
+            "inProgress",
+            "submitted",
+            "returned",
+            "done",
+            "pending",
+            "confirmed",
+            "declined",
+            "maybe",
+            "notInvited",
+            "contacted",
+            "visited",
+            "membershipClass"
+          ],
+          "query_key": "status"
+        }
+      },
+      "actions": [
+        {
+          "key": "add",
+          "description": "Opens 'Post a notice', filled in where possible.",
+          "params": {
+            "title": {
+              "type": "string",
+              "description": "What to add."
+            }
+          },
+          "requires_confirmation": false,
+          "examples": []
+        }
+      ],
+      "synonyms": [
+        "announcements"
+      ],
+      "examples": [
+        "post a notice",
+        "show notices"
+      ]
+    },
+    {
+      "key": "section.levies",
+      "route": "workspacePlan",
+      "path": "/workspace/plan",
+      "query": {
+        "section": "levies"
+      },
+      "title": "Levies",
+      "category": "workspace_section",
+      "description": "Estate levies and payments.",
+      "workspace_kinds": [
+        "estate"
+      ],
+      "roles": [
+        "member"
+      ],
+      "live": true,
+      "live_workspace_kinds": [
+        "estate"
+      ],
+      "params": {
+        "item": {
+          "type": "record",
+          "description": "One record to open, by its title.",
+          "resolve": "record",
+          "query_key": "item"
+        },
+        "status": {
+          "type": "enum",
+          "description": "Only records in this state.",
+          "values": [
+            "todo",
+            "inProgress",
+            "submitted",
+            "returned",
+            "done",
+            "pending",
+            "confirmed",
+            "declined",
+            "maybe",
+            "notInvited",
+            "contacted",
+            "visited",
+            "membershipClass"
+          ],
+          "query_key": "status"
+        }
+      },
+      "actions": [
+        {
+          "key": "add",
+          "description": "Opens 'Add levy', filled in where possible.",
+          "params": {
+            "title": {
+              "type": "string",
+              "description": "What to add."
+            }
+          },
+          "requires_confirmation": false,
+          "examples": []
+        }
+      ],
+      "synonyms": [
+        "service charge",
+        "dues"
+      ],
+      "examples": [
+        "show levies",
+        "who owes levies"
+      ]
+    },
+    {
+      "key": "section.passes",
+      "route": "workspacePlan",
+      "path": "/workspace/plan",
+      "query": {
+        "section": "passes"
+      },
+      "title": "Gate passes",
+      "category": "workspace_section",
+      "description": "Gate passes for visitors.",
+      "workspace_kinds": [
+        "estate"
+      ],
+      "roles": [
+        "member"
+      ],
+      "live": true,
+      "live_workspace_kinds": [
+        "estate"
+      ],
+      "params": {
+        "item": {
+          "type": "record",
+          "description": "One record to open, by its title.",
+          "resolve": "record",
+          "query_key": "item"
+        },
+        "status": {
+          "type": "enum",
+          "description": "Only records in this state.",
+          "values": [
+            "todo",
+            "inProgress",
+            "submitted",
+            "returned",
+            "done",
+            "pending",
+            "confirmed",
+            "declined",
+            "maybe",
+            "notInvited",
+            "contacted",
+            "visited",
+            "membershipClass"
+          ],
+          "query_key": "status"
+        }
+      },
+      "actions": [
+        {
+          "key": "add",
+          "description": "Opens 'New gate pass', filled in where possible.",
+          "params": {
+            "title": {
+              "type": "string",
+              "description": "What to add."
+            }
+          },
+          "requires_confirmation": false,
+          "examples": []
+        }
+      ],
+      "synonyms": [
+        "visitor pass"
+      ],
+      "examples": [
+        "create a gate pass",
+        "show gate passes"
+      ]
+    },
+    {
+      "key": "section.issues",
+      "route": "workspacePlan",
+      "path": "/workspace/plan",
+      "query": {
+        "section": "issues"
+      },
+      "title": "Facility issues",
+      "category": "workspace_section",
+      "description": "Facility issues and repairs.",
+      "workspace_kinds": [
+        "estate"
+      ],
+      "roles": [
+        "member"
+      ],
+      "live": true,
+      "live_workspace_kinds": [
+        "estate"
+      ],
+      "params": {
+        "item": {
+          "type": "record",
+          "description": "One record to open, by its title.",
+          "resolve": "record",
+          "query_key": "item"
+        },
+        "status": {
+          "type": "enum",
+          "description": "Only records in this state.",
+          "values": [
+            "todo",
+            "inProgress",
+            "submitted",
+            "returned",
+            "done",
+            "pending",
+            "confirmed",
+            "declined",
+            "maybe",
+            "notInvited",
+            "contacted",
+            "visited",
+            "membershipClass"
+          ],
+          "query_key": "status"
+        }
+      },
+      "actions": [
+        {
+          "key": "add",
+          "description": "Opens 'Report an issue', filled in where possible.",
+          "params": {
+            "title": {
+              "type": "string",
+              "description": "What to add."
+            }
+          },
+          "requires_confirmation": false,
+          "examples": []
+        }
+      ],
+      "synonyms": [
+        "complaints",
+        "repairs"
+      ],
+      "examples": [
+        "report a broken streetlight",
+        "show facility issues"
+      ]
+    },
+    {
+      "key": "section.meetings",
+      "route": "workspacePlan",
+      "path": "/workspace/plan",
+      "query": {
+        "section": "meetings"
+      },
+      "title": "Meetings",
+      "category": "workspace_section",
+      "description": "Committee meetings.",
+      "workspace_kinds": [
+        "committee"
+      ],
+      "roles": [
+        "member"
+      ],
+      "live": true,
+      "live_workspace_kinds": [
+        "committee"
+      ],
+      "params": {
+        "item": {
+          "type": "record",
+          "description": "One record to open, by its title.",
+          "resolve": "record",
+          "query_key": "item"
+        },
+        "status": {
+          "type": "enum",
+          "description": "Only records in this state.",
+          "values": [
+            "todo",
+            "inProgress",
+            "submitted",
+            "returned",
+            "done",
+            "pending",
+            "confirmed",
+            "declined",
+            "maybe",
+            "notInvited",
+            "contacted",
+            "visited",
+            "membershipClass"
+          ],
+          "query_key": "status"
+        }
+      },
+      "actions": [
+        {
+          "key": "add",
+          "description": "Opens 'Schedule meeting', filled in where possible.",
+          "params": {
+            "title": {
+              "type": "string",
+              "description": "What to add."
+            }
+          },
+          "requires_confirmation": false,
+          "examples": []
+        }
+      ],
+      "synonyms": [],
+      "examples": [
+        "schedule a meeting",
+        "show meetings"
+      ]
+    },
+    {
+      "key": "section.actions",
+      "route": "workspacePlan",
+      "path": "/workspace/plan",
+      "query": {
+        "section": "actions"
+      },
+      "title": "Action items",
+      "category": "workspace_section",
+      "description": "Actions from meetings.",
+      "workspace_kinds": [
+        "committee"
+      ],
+      "roles": [
+        "member"
+      ],
+      "live": true,
+      "live_workspace_kinds": [
+        "committee"
+      ],
+      "params": {
+        "item": {
+          "type": "record",
+          "description": "One record to open, by its title.",
+          "resolve": "record",
+          "query_key": "item"
+        },
+        "status": {
+          "type": "enum",
+          "description": "Only records in this state.",
+          "values": [
+            "todo",
+            "inProgress",
+            "submitted",
+            "returned",
+            "done",
+            "pending",
+            "confirmed",
+            "declined",
+            "maybe",
+            "notInvited",
+            "contacted",
+            "visited",
+            "membershipClass"
+          ],
+          "query_key": "status"
+        }
+      },
+      "actions": [
+        {
+          "key": "add",
+          "description": "Opens 'Add action item', filled in where possible.",
+          "params": {
+            "title": {
+              "type": "string",
+              "description": "What to add."
+            }
+          },
+          "requires_confirmation": false,
+          "examples": []
+        }
+      ],
+      "synonyms": [
+        "follow-ups"
+      ],
+      "examples": [
+        "show action items",
+        "add an action item"
+      ]
+    },
+    {
+      "key": "section.minutes",
+      "route": "workspacePlan",
+      "path": "/workspace/plan",
+      "query": {
+        "section": "minutes"
+      },
+      "title": "Minutes",
+      "category": "workspace_section",
+      "description": "Meeting minutes.",
+      "workspace_kinds": [
+        "committee"
+      ],
+      "roles": [
+        "member"
+      ],
+      "live": true,
+      "live_workspace_kinds": [
+        "committee"
+      ],
+      "params": {
+        "item": {
+          "type": "record",
+          "description": "One record to open, by its title.",
+          "resolve": "record",
+          "query_key": "item"
+        },
+        "status": {
+          "type": "enum",
+          "description": "Only records in this state.",
+          "values": [
+            "todo",
+            "inProgress",
+            "submitted",
+            "returned",
+            "done",
+            "pending",
+            "confirmed",
+            "declined",
+            "maybe",
+            "notInvited",
+            "contacted",
+            "visited",
+            "membershipClass"
+          ],
+          "query_key": "status"
+        }
+      },
+      "actions": [
+        {
+          "key": "add",
+          "description": "Opens 'Record minutes', filled in where possible.",
+          "params": {
+            "title": {
+              "type": "string",
+              "description": "What to add."
+            }
+          },
+          "requires_confirmation": false,
+          "examples": []
+        }
+      ],
+      "synonyms": [],
+      "examples": [
+        "record the minutes",
+        "show minutes"
+      ]
+    },
+    {
+      "key": "section.decisions",
+      "route": "workspacePlan",
+      "path": "/workspace/plan",
+      "query": {
+        "section": "decisions"
+      },
+      "title": "Decisions",
+      "category": "workspace_section",
+      "description": "Questions put to the committee and votes.",
+      "workspace_kinds": [
+        "committee"
+      ],
+      "roles": [
+        "member"
+      ],
+      "live": true,
+      "live_workspace_kinds": [
+        "committee"
+      ],
+      "params": {
+        "item": {
+          "type": "record",
+          "description": "One record to open, by its title.",
+          "resolve": "record",
+          "query_key": "item"
+        },
+        "status": {
+          "type": "enum",
+          "description": "Only records in this state.",
+          "values": [
+            "todo",
+            "inProgress",
+            "submitted",
+            "returned",
+            "done",
+            "pending",
+            "confirmed",
+            "declined",
+            "maybe",
+            "notInvited",
+            "contacted",
+            "visited",
+            "membershipClass"
+          ],
+          "query_key": "status"
+        }
+      },
+      "actions": [
+        {
+          "key": "add",
+          "description": "Opens 'Put a question', filled in where possible.",
+          "params": {
+            "title": {
+              "type": "string",
+              "description": "What to add."
+            }
+          },
+          "requires_confirmation": false,
+          "examples": []
+        }
+      ],
+      "synonyms": [
+        "votes"
+      ],
+      "examples": [
+        "put a question to the committee",
+        "show decisions"
+      ]
+    },
+    {
+      "key": "section.sessions",
+      "route": "workspacePlan",
+      "path": "/workspace/plan",
+      "query": {
+        "section": "sessions"
+      },
+      "title": "Sessions",
+      "category": "workspace_section",
+      "description": "Club sessions.",
+      "workspace_kinds": [
+        "club"
+      ],
+      "roles": [
+        "member"
+      ],
+      "live": true,
+      "live_workspace_kinds": [
+        "club"
+      ],
+      "params": {
+        "item": {
+          "type": "record",
+          "description": "One record to open, by its title.",
+          "resolve": "record",
+          "query_key": "item"
+        },
+        "status": {
+          "type": "enum",
+          "description": "Only records in this state.",
+          "values": [
+            "todo",
+            "inProgress",
+            "submitted",
+            "returned",
+            "done",
+            "pending",
+            "confirmed",
+            "declined",
+            "maybe",
+            "notInvited",
+            "contacted",
+            "visited",
+            "membershipClass"
+          ],
+          "query_key": "status"
+        }
+      },
+      "actions": [
+        {
+          "key": "add",
+          "description": "Opens 'Add session', filled in where possible.",
+          "params": {
+            "title": {
+              "type": "string",
+              "description": "What to add."
+            }
+          },
+          "requires_confirmation": false,
+          "examples": []
+        }
+      ],
+      "synonyms": [
+        "training",
+        "meetups"
+      ],
+      "examples": [
+        "show sessions",
+        "add a training session"
+      ]
+    },
+    {
+      "key": "section.fees",
+      "route": "workspacePlan",
+      "path": "/workspace/plan",
+      "query": {
+        "section": "fees"
+      },
+      "title": "Fees",
+      "category": "workspace_section",
+      "description": "Membership fees.",
+      "workspace_kinds": [
+        "club"
+      ],
+      "roles": [
+        "member"
+      ],
+      "live": true,
+      "live_workspace_kinds": [
+        "club"
+      ],
+      "params": {
+        "item": {
+          "type": "record",
+          "description": "One record to open, by its title.",
+          "resolve": "record",
+          "query_key": "item"
+        },
+        "status": {
+          "type": "enum",
+          "description": "Only records in this state.",
+          "values": [
+            "todo",
+            "inProgress",
+            "submitted",
+            "returned",
+            "done",
+            "pending",
+            "confirmed",
+            "declined",
+            "maybe",
+            "notInvited",
+            "contacted",
+            "visited",
+            "membershipClass"
+          ],
+          "query_key": "status"
+        }
+      },
+      "actions": [
+        {
+          "key": "add",
+          "description": "Opens 'Add membership fee', filled in where possible.",
+          "params": {
+            "title": {
+              "type": "string",
+              "description": "What to add."
+            }
+          },
+          "requires_confirmation": false,
+          "examples": []
+        }
+      ],
+      "synonyms": [
+        "dues"
+      ],
+      "examples": [
+        "show fees",
+        "who hasn't paid fees"
+      ]
+    },
+    {
+      "key": "section.attendance",
+      "route": "workspacePlan",
+      "path": "/workspace/plan",
+      "query": {
+        "section": "attendance"
+      },
+      "title": "Attendance",
+      "category": "workspace_section",
+      "description": "Club session attendance.",
+      "workspace_kinds": [
+        "club"
+      ],
+      "roles": [
+        "member"
+      ],
+      "live": true,
+      "live_workspace_kinds": [
+        "club"
+      ],
+      "params": {
+        "item": {
+          "type": "record",
+          "description": "One record to open, by its title.",
+          "resolve": "record",
+          "query_key": "item"
+        },
+        "status": {
+          "type": "enum",
+          "description": "Only records in this state.",
+          "values": [
+            "todo",
+            "inProgress",
+            "submitted",
+            "returned",
+            "done",
+            "pending",
+            "confirmed",
+            "declined",
+            "maybe",
+            "notInvited",
+            "contacted",
+            "visited",
+            "membershipClass"
+          ],
+          "query_key": "status"
+        }
+      },
+      "actions": [
+        {
+          "key": "add",
+          "description": "Opens 'Add attendance record', filled in where possible.",
+          "params": {
+            "title": {
+              "type": "string",
+              "description": "What to add."
+            }
+          },
+          "requires_confirmation": false,
+          "examples": []
+        }
+      ],
+      "synonyms": [
+        "register"
+      ],
+      "examples": [
+        "mark attendance for today's session"
+      ]
+    }
+  ],
+  "not_voice_routes": {
+    "splash": "Launch screen.",
+    "welcome": "Shown signed out.",
+    "signIn": "Shown signed out.",
+    "forgotPassword": "Shown signed out.",
+    "resetPassword": "Needs the token from the email link.",
+    "verifyEmail": "Needs the token from the email link.",
+    "confirmEmailChange": "Needs the token from the email link.",
+    "unsubscribe": "Opened from an email link.",
+    "oauthCallback": "Google or Microsoft sign-in return.",
+    "personalize": "Part of workspace setup.",
+    "building": "Part of workspace setup.",
+    "profileSetup": "Part of sign-up.",
+    "businessReady": "Part of sign-up.",
+    "publicPass": "A guest's public pass page; needs its code."
+  }
+}

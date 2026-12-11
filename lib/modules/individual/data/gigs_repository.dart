@@ -14,6 +14,10 @@ import '../../workspace/application/local_workspaces.dart';
 import '../../workspace/domain/local_workspace.dart';
 import '../../workspace/domain/workspace_kind.dart';
 
+import 'gig_json.dart';
+
+export 'gig_json.dart';
+
 part 'live_gigs_repository.dart';
 part 'mock_gigs_repository.dart';
 

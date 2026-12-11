@@ -2916,3 +2916,39 @@ The bot's number is `AppConstants.whatsappBotNumber` in [`lib/core/constants/con
 ### Not yet integrated
 
 - **Server-sent codes:** the web has a "send me a code" option waiting on Meta's message template. Like the web, the app only offers messaging LINK to the bot.
+
+## Individual · Gig pages and new tasks
+
+**Code:** [`lib/modules/projects/presentation/project_detail_screen.dart`](../lib/modules/projects/presentation/project_detail_screen.dart) for gig pages, and [`lib/modules/tasks/presentation/individual_task_form.dart`](../lib/modules/tasks/presentation/individual_task_form.dart) for new tasks. Ported from the web's `features/projects/components/pm/tabsSimple.tsx`, `features/tasks/components/CreateTaskDialog.tsx` and `InviteAndClient.tsx`.
+
+A gig is a project, so a gig card's **Open gig**, and Home's **Gig to watch**, open the project page on its Simple tabs: Overview, Work, Dates and Files. The page's **Add task** goes to Work's quick add, so the task belongs to the gig.
+
+### Live mode
+
+| Screen action | Endpoint |
+|---|---|
+| Open gig | `GET /project/get-plan/{project_id}/` (through `ProjectDetailRepository`) |
+| Work › Add a task | `PUT /project/update-plan/{project_id}/` with a new task row (`deliverable`, `owner`, one day from today, `todo`). New work on an accepted deliverable reopens it as `changed` with the next version, as on the web. A gig with no deliverables (a quick gig) gets one named after the gig in the same save. |
+| Add milestone | `PUT /project/update-plan/{project_id}/` with a new milestone row (`name`, `date`) |
+| Home › Gig to watch | The `list-projects` rows Home already loads: `health`, `next_milestone` (`name`, `due_date`) and `stats` (`progress`, `overdue_tasks`). `gigToWatch` picks an at-risk gig first, then the most overdue tasks, then the soonest next milestone. |
+| Home › Coming up | The `list-tasks` rows Home already loads, now with `reference`, `priority`, `project.name` and `status` on each row |
+| New task › Image | `POST /file/upload/{workspace_id}/`, then the description gets `![name](url)` and the create request carries `file_ids` |
+| New task › Create | `POST /task/create-task/{workspace_id}/` (or `create-task-with-files`) with `type: standalone`, the owner as assignee, `start_date` and `due_date` |
+
+- **Who can add work:** managers can add to any deliverable; anyone else only to the deliverables they own (`PlanTaskEdits.addableFor`).
+- **Routing:** `project` was already on the live router allowlist.
+
+### Mock mode
+
+Gigs are kept on the device, so `MockProjectDetailRepository` falls back to a local gig's name and health and seeds its usual preview plan. The Image button is live only, because mock mode has no server to host the picture.
+
+### Tests
+
+- [`test/modules/projects/project_work_test.dart`](../test/modules/projects/project_work_test.dart) covers the add rules, adding a task for someone under a chosen deliverable, and the Dates calendar.
+- [`test/modules/tasks/new_task_by_workspace_test.dart`](../test/modules/tasks/new_task_by_workspace_test.dart) covers the Individual form's draft and the description pictures.
+
+### Not yet integrated
+
+- **Plan rows to tasks:** the contract doesn't say whether the server creates a real task for a new plan row (filling `task_id`). Like the web, the app saves the row and opens the task once it has one.
+- **Board and checklist views:** the web's Work tab also has these. The app shows the list grouped by deliverable.
+- **Gig to watch promise dates:** the web's "now looks like X, promised Y" line needs the plan's forecast. Home shows the next milestone and its due date instead, without loading every plan.

@@ -2,10 +2,12 @@ import '../../../core/network/api_response.dart';
 import '../../authentication/domain/account.dart';
 import '../../workspace/domain/local_workspace.dart';
 import '../../workspace/domain/workspace_kind.dart';
+import '../../individual/data/gig_json.dart';
 import 'live_dashboard_data.dart';
 
 export 'live_workspace_sections.dart';
 
+part 'live_gig_projection.dart';
 part 'live_space_polls.dart';
 
 LocalWorkspace projectLiveWorkspace(LiveHomeData data) {
@@ -72,7 +74,7 @@ LocalWorkspace projectLiveWorkspace(LiveHomeData data) {
   }
 
   if (kind == WorkspaceKind.individual) {
-    replace('projects', WorkspaceSection.gigs);
+    _addGigs(records, data);
     replace('tasks', WorkspaceSection.tasks);
   }
   if (kind == WorkspaceKind.family) {
@@ -288,6 +290,14 @@ void _add(
           for (final key in ['read', 'of'])
             if (dashboardCount(row[key]) case final count? when count >= 0)
               key: '$count',
+        if (section == WorkspaceSection.tasks) ...{
+          if (row['reference'] case final String key when key.isNotEmpty)
+            'key': key,
+          if (row['priority'] case final String priority) 'priority': priority,
+          if (dashboardText(dashboardObject(row['project'])['name'])
+              case final project when project.isNotEmpty)
+            'project': project,
+        },
         if (section == WorkspaceSection.clients) ...{
           if (row['member_id'] case final String member when member.isNotEmpty)
             'memberId': member,

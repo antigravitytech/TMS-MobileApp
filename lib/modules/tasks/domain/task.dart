@@ -235,6 +235,7 @@ class TaskDraft {
     this.projectId,
     this.teamId,
     this.attachments = const [],
+    this.imageIds = const [],
   });
   final String title, description;
   final TaskType type;
@@ -250,6 +251,9 @@ class TaskDraft {
   final bool confidential;
   final String? projectId, teamId;
   final List<PickedFile> attachments;
+
+  /// Workspace files the description shows inline as `![name](url)`.
+  final List<String> imageIds;
 
   List<TaskPerson> get assignees => [assignee, ...coAssignees];
 }
