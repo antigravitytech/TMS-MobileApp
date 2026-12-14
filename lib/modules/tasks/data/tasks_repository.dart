@@ -13,8 +13,12 @@ import '../../home/application/live_home.dart';
 import '../../files/domain/file_item.dart';
 import '../../workspace/application/workspace_preview.dart';
 import '../domain/task.dart';
+import '../domain/task_detail.dart';
 
+part 'live_task_edits_repository.dart';
 part 'live_tasks_repository.dart';
+part 'mock_task_edits_repository.dart';
+part 'task_edits_repository.dart';
 part 'mock_tasks_repository.dart';
 part 'task_creation_payload.dart';
 part 'task_json.dart';

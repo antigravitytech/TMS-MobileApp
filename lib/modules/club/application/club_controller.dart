@@ -4,7 +4,6 @@ import '../../specials/application/special_actions.dart';
 import '../../workspace/application/local_workspaces.dart';
 import '../../workspace/domain/local_workspace.dart';
 import '../../workspace/domain/workspace_kind.dart';
-import '../domain/club_attendance_mark.dart';
 
 enum ClubTab { overview, sessions, fees, attendance, notices }
 
@@ -14,7 +13,8 @@ const sessionReplies = ['in', 'maybe', 'out'];
 extension ClubRecord on WorkspaceRecord {
   bool get isMeta => fields['meta'] == 'true';
 
-  /// Index into [ClubAttendanceMark.values] in the local preview.
+  /// Index of the attendance mark (present, maybe, absent) in the local
+  /// preview.
   int get mark => int.tryParse(fields['mark'] ?? '') ?? 0;
 }
 
@@ -57,13 +57,7 @@ class ClubView {
       ? season!.amount
       : fees.fold(0, (s, f) => s + f.amount);
   int get owing => fees.where((f) => f.outstanding > 0).length;
-  int marked(int mark, {bool live = false}) => attendance
-      .where(
-        (a) => live
-            ? a.status == ClubAttendanceMark.values[mark].status
-            : a.mark == mark,
-      )
-      .length;
+  int marked(int mark) => attendance.where((a) => a.mark == mark).length;
 }
 
 final clubViewProvider = Provider.autoDispose.family<ClubView?, String>((

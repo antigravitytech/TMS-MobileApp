@@ -63,6 +63,7 @@ Color _status(TaskStatus s) => switch (s) {
   TaskStatus.submitted => DesignColor.amber,
   TaskStatus.returned => DesignColor.red,
   TaskStatus.completed => DesignColor.green,
+  TaskStatus.closed => DesignColor.neutral,
 };
 
 class TeamTasksTab extends ConsumerWidget {

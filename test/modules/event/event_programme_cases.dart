@@ -145,6 +145,36 @@ void _testProgramme(
         transport.programme.every((row) => row['status'] == 'done'),
         isTrue,
       );
+
+      // A new item follows the last one: its part of the day, starting
+      // when it ends, with the web's 15-minute default.
+      await tap(find.text('Add programme item'));
+      expect(find.text('Add to the programme'), findsOneWidget);
+      await tester.enterText(
+        find.widgetWithText(TmsTextField, 'What happens'),
+        'First dance',
+      );
+      await tap(find.text('Reception'));
+      await tap(find.text('30'));
+      await tester.enterText(
+        find.widgetWithText(TmsTextField, 'Who leads it'),
+        'MC Kunle',
+      );
+      await tap(find.widgetWithText(TmsButton, 'Save'));
+      expect(transport.programmeWrites.last, {
+        'title': 'First dance',
+        'segment': 'reception',
+        'start': '14:20',
+        'duration_min': 30,
+        'location': null,
+        'owner': 'MC Kunle',
+        'vendor_id': null,
+        'notes': null,
+        'public': true,
+        'status': 'pending',
+      });
+      expect(find.text('Programme updated'), findsOneWidget);
+      await tester.pump(const Duration(seconds: 5));
       await tester.pumpWidget(const SizedBox());
       container.dispose();
     },

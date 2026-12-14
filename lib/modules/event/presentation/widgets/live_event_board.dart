@@ -22,6 +22,7 @@ import '../../../workspace/domain/local_workspace.dart';
 import '../../../workspace/domain/workspace_kind.dart';
 import '../../application/event_board.dart';
 import '../../data/event_board_repository.dart';
+import '../../../../shared/widgets/tms_icon_action.dart';
 
 part 'live_event_board_forms.dart';
 
@@ -147,10 +148,10 @@ class _Checklist extends ConsumerWidget {
       busy: busy,
       onAdd: () => showEventTodoForm(context, workspaceId),
       onStage: onStage,
-      recordActions: (todo) => IconButton(
+      recordActions: (todo) => TmsIconAction(
+        icon: TmsIcons.delete,
         tooltip: context.tr('workspaces.remove'),
-        icon: const Icon(TmsIcons.delete, size: 17),
-        onPressed: busy ? null : () => onRemove(todo),
+        onTap: busy ? null : () => onRemove(todo),
       ),
     );
   }

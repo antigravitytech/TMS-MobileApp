@@ -173,7 +173,10 @@ class _CommentsSheetState extends ConsumerState<_CommentsSheet> {
                     ),
                     (rows) => Column(
                       spacing: 10,
-                      children: [for (final c in rows) _CommentBubble(c)],
+                      children: [
+                        for (final c in rows)
+                          _CommentBubble(c, task: widget.task),
+                      ],
                     ),
                   ),
                 ],

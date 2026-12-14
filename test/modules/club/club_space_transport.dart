@@ -17,7 +17,16 @@ class _SpaceTransport implements NetworkCallsRepository {
   final notices = <Map<String, dynamic>>[];
   final attendance = <Map<String, dynamic>>[];
 
+  Map<String, dynamic> headline = {
+    'title': 'Season opener',
+    'date': '2090-01-01',
+    'members': 32,
+  };
+
   Map<String, dynamic> get space => {
+    'kind': 'specials',
+    'subtype': 'club',
+    'headline': headline,
     'modules': [
       {'key': 'sessions', 'items': sessions},
       {'key': 'fees', 'items': fees},
@@ -40,6 +49,22 @@ class _SpaceTransport implements NetworkCallsRepository {
     final payload = switch (path) {
       '/home/get-space/club/' => space,
       '/notification/get-unread-count/club/' => {'unread': 0},
+      '/routine/list-summaries/club/' => {
+        'items': [
+          for (var i = 0; i < 6; i++) {'user_id': 'u-$i', 'submitted': i < 3},
+        ],
+      },
+      '/workspace/list-members/club/' => {
+        'items': [
+          for (final (id, first) in [('u-ada', 'Ada'), ('u-jo', 'Jo')])
+            {
+              'id': 'm-$id',
+              'user': {'id': id, 'first_name': first, 'last_name': 'Obi'},
+              'status': 'active',
+            },
+        ],
+        'total_pages': 1,
+      },
       _ => <String, dynamic>{},
     };
     return ApiResponse.success(payload as T);
@@ -68,6 +93,16 @@ class _SpaceTransport implements NetworkCallsRepository {
         failureType: NetworkFailureType.validation,
       );
     }
+    final module = switch (body['module']) {
+      'notices' => notices,
+      'attendance' => attendance,
+      'fees' => fees,
+      _ => sessions,
+    };
+    if (body['action'] == 'remove') {
+      module.removeWhere((row) => row['id'] == body['item']);
+      return ApiResponse.success(space as T);
+    }
     if (body['module'] == 'notices') {
       expectSync(body['action'], 'add');
       notices.add({
@@ -81,9 +116,12 @@ class _SpaceTransport implements NetworkCallsRepository {
     if (body['module'] == 'attendance') {
       switch (body['action']) {
         case 'add':
+          final fields = body['fields'] as Map;
           attendance.add({
             'id': 'attendee-${writes.length}',
-            'name': (body['fields'] as Map)['title'],
+            'name': fields['title'],
+            'role': ?fields['role'],
+            'group': ?fields['group'],
             'status': 'invited',
           });
         case 'status':
@@ -95,17 +133,13 @@ class _SpaceTransport implements NetworkCallsRepository {
     final rows = body['module'] == 'fees' ? fees : sessions;
     switch (body['action']) {
       case 'add':
+        final fields = body['fields'] as Map<String, dynamic>;
         rows.add({
           'id': 'item-${writes.length}',
-          ...body['fields'] as Map<String, dynamic>,
+          ...fields,
+          'member_id': ?fields['member'],
           'status': 'open',
         });
-      case 'status':
-        sessions.firstWhere(
-          (session) => session['id'] == body['item'],
-        )['status'] = body['status'];
-      case 'remove':
-        sessions.removeWhere((session) => session['id'] == body['item']);
       case 'pay':
         final fee = fees.singleWhere((row) => row['id'] == body['item']);
         final paid = num.tryParse('${fee['paid']}') ?? 0;

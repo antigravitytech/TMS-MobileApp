@@ -118,11 +118,11 @@ class EventVendorBoard extends AsyncNotifier<EventVendorState> {
         'contact_name': _optional(draft.contact),
         'phone': _optional(draft.phone),
         'email': _optional(draft.email),
-        'quote': quote == null ? null : _naira(quote),
+        'quote': quote == null ? 0 : _naira(quote),
         'next_due': draft.due?.toIso8601String().split('T').first,
         'arrival_time': _optional(time),
         'notes': _optional(draft.notes),
-        'rating': rating,
+        'rating': rating ?? 0,
       });
     });
   }

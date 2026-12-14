@@ -16,11 +16,11 @@ import '../../church/application/church_controller.dart';
 import '../../church/presentation/widgets/church_overview.dart';
 import '../../church/presentation/widgets/church_quick_add.dart';
 import '../../club/application/club_controller.dart';
-import '../../club/presentation/live_club_screen.dart';
-import '../../club/presentation/widgets/club_tabs.dart';
+import '../../club/presentation/widgets/club_quick_add.dart';
+import '../../club/presentation/widgets/live_club_overview.dart';
 import '../../committee/application/committee_controller.dart';
-import '../../committee/presentation/widgets/committee_tabs.dart';
-import '../../committee/presentation/widgets/committee_add_sheet.dart';
+import '../../committee/presentation/widgets/committee_quick_add.dart';
+import '../../committee/presentation/widgets/live_committee_overview.dart';
 import '../../estate/data/estate_space_repository.dart';
 import '../../estate/presentation/live_estate_screen.dart';
 import '../../estate/application/estate_controller.dart';
@@ -85,7 +85,15 @@ class _LiveSpaceDashboardState extends State<LiveSpaceDashboard> {
     final estate = workspace.kind == WorkspaceKind.estate;
     final church = workspace.kind == WorkspaceKind.church;
     final event = workspace.kind == WorkspaceKind.event;
-    final withNav = individual || family || alumni || church || estate || event;
+    final withNav =
+        individual ||
+        family ||
+        alumni ||
+        church ||
+        estate ||
+        event ||
+        committee ||
+        club;
     final liveTabsOnly =
         committee || club || alumni || estate || church || event;
     final available = liveWorkspaceSections[workspace.kind] ?? const {};
@@ -113,8 +121,8 @@ class _LiveSpaceDashboardState extends State<LiveSpaceDashboard> {
               context.locale.toString(),
             ).format(DateTime.now())
           : null,
-      // Individual, Family, Alumni, Church, Estate and Event open the
-      // profile from the logo and name, so search takes the profile's spot.
+      // Every live workspace but Business opens the profile from the logo
+      // and name, so search takes the profile's spot.
       profileAction: withNav ? const SpecialSearchButton() : null,
       onIdentityTap: withNav ? () => TmsRoute.profile.open(context) : null,
       openAccount: individual ? null : () => TmsRoute.profile.open(context),
@@ -227,15 +235,15 @@ class _LiveSpaceDashboardState extends State<LiveSpaceDashboard> {
         data: widget.data,
         onTab: selectTab,
       ),
-      WorkspaceKind.committee => CommitteeOverview(
+      WorkspaceKind.committee => LiveCommitteeOverview(
         view: CommitteeView(workspace, now),
+        data: widget.data,
         onTab: selectTab,
-        live: true,
       ),
-      WorkspaceKind.club => ClubOverview(
+      WorkspaceKind.club => LiveClubOverview(
         view: ClubView(workspace, now),
+        data: widget.data,
         onTab: selectTab,
-        live: true,
       ),
       WorkspaceKind.family => LiveFamilyOverview(
         workspace: workspace,

@@ -29,4 +29,19 @@ abstract class JournalRepository {
   /// Saves edits to [note], then schedules or clears its reminder when the
   /// draft's reminder differs.
   Future<JournalNote> update(JournalNote note, NoteDraft draft);
+
+  /// The notes on [shelf] whose title or body contains [search].
+  Future<List<JournalNote>> shelf(JournalShelf shelf, {String search = ''});
+
+  /// Files a note in the archive (unpinning it), or brings it back.
+  Future<void> archive(JournalNote note, {required bool archived});
+  Future<void> trash(JournalNote note);
+
+  /// Brings a note back from the trash to my notes.
+  Future<void> restore(JournalNote note);
+  Future<void> deleteForever(JournalNote note);
+  Future<void> emptyTrash();
+
+  /// Rings the reminder again in [minutes].
+  Future<JournalNote> snooze(JournalNote note, int minutes);
 }

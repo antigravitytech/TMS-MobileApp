@@ -9,6 +9,7 @@ import 'package:sabi_pipu_tms/modules/authentication/domain/account.dart';
 import 'package:sabi_pipu_tms/modules/home/application/live_home.dart';
 import 'package:sabi_pipu_tms/modules/journal/application/journal_controller.dart';
 import 'package:sabi_pipu_tms/modules/journal/data/journal_repository.dart';
+import 'package:sabi_pipu_tms/modules/journal/domain/note.dart';
 
 void main() {
   test('mock journal writes and pins without the network', () async {
@@ -137,6 +138,55 @@ void main() {
         'color': 'rose',
       });
     });
+
+    test('shelves, archive, trash, restore, delete and snooze', () async {
+      final sub = c.listen(journalProvider, (_, _) {});
+      addTearDown(sub.close);
+      final notes = c.read(journalProvider.notifier);
+      final [supplier, old] = await c.read(journalProvider.future);
+
+      await c.read(
+        journalShelfProvider((
+          shelf: JournalShelf.trashed,
+          search: ' call ',
+        )).future,
+      );
+      expect(transport.query, {
+        'state': 'trashed',
+        'page_size': 100,
+        'search': 'call',
+      });
+
+      await notes.archive(old);
+      expect(c.read(journalProvider).requireValue.map((n) => n.id), ['n1']);
+      await notes.trash(supplier);
+      expect(c.read(journalProvider).requireValue, isEmpty);
+      await notes.restore(old, JournalShelf.archived);
+      await notes.restore(supplier, JournalShelf.trashed);
+      await notes.snooze(supplier, 15);
+      await notes.emptyTrash();
+      await notes.deleteForever(old);
+      expect(transport.posts.map((p) => p.$1), [
+        '/note/archive-note/n2/',
+        '/note/trash-note/n1/',
+        '/note/archive-note/n2/',
+        '/note/restore-note/n1/',
+        '/note/snooze-reminder/n1/',
+        '/note/empty-trash/ws/',
+      ]);
+      expect(
+        [for (final p in transport.posts) p.$2],
+        [
+          {'archived': true},
+          null,
+          {'archived': false},
+          null,
+          {'snooze_minutes': 15},
+          null,
+        ],
+      );
+      expect(transport.writes.last.$1, '/note/delete-note/n2/');
+    });
   });
 }
 
@@ -162,6 +212,9 @@ class _Transport implements NetworkCallsRepository {
   Map<String, dynamic>? query;
   (String, Object?)? write;
   final writes = <(String, Object?)>[];
+
+  /// Every POST, for the shelf actions.
+  final posts = <(String, Object?)>[];
 
   @override
   Future<ApiResponse<T>> patch<T>(
@@ -238,6 +291,7 @@ class _Transport implements NetworkCallsRepository {
     ResponseType? responseType,
   }) async {
     write = (path, data);
+    posts.add((path, data));
     final body = path.contains('pin-note')
         ? _note('n2', 'Old', 'teal', pinned: true)
         : _note('n3', 'New', 'sky', remindAt: '2030-01-02T09:00:00Z');

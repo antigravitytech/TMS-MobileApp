@@ -2,9 +2,17 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../shared/design/design_tokens.dart';
 import '../../../../shared/design/design_widgets.dart';
 import '../../../../shared/design/tms_icons.dart';
 import '../../../../shared/kit/kit.dart';
+import '../../../../shared/widgets/tms_button.dart';
+import '../../../../shared/widgets/tms_chip.dart';
+import '../../../../shared/widgets/tms_confirm_dialog.dart';
+import '../../../../shared/widgets/tms_dropdown_field.dart';
+import '../../../../shared/widgets/tms_form_section.dart';
+import '../../../../shared/widgets/tms_picker_box.dart';
+import '../../../../shared/widgets/tms_text_field.dart';
 import '../../../../shared/kit/kit_visuals.dart';
 import '../../../authentication/domain/account.dart';
 import '../../../authentication/presentation/widgets/account_action_form.dart';
@@ -16,6 +24,7 @@ import '../../domain/event_programme_item.dart';
 import 'event_programme.dart';
 
 part 'event_programme_forms.dart';
+part 'event_programme_retime.dart';
 
 class LiveEventProgrammeScreen extends ConsumerWidget {
   const LiveEventProgrammeScreen({super.key, required this.workspaceId});
@@ -118,31 +127,19 @@ class _LiveProgramme extends StatelessWidget {
                 ? null
                 : () => _runProgrammeAction(context, controller.startRun),
           ),
-        const SizedBox(height: 12),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            OutlinedButton(
-              onPressed: busy
-                  ? null
-                  : () => _showProgrammeForm(context, workspaceId),
-              child: Text(context.tr('workspaces.sections.programme.add')),
-            ),
-            if (items.isNotEmpty)
-              OutlinedButton(
-                onPressed: busy
-                    ? null
-                    : () => _showRetimeForm(
-                        context,
-                        workspaceId,
-                        items.first.start,
-                      ),
-                child: Text(context.tr('event.live.programme_retime')),
-              ),
-          ],
-        ),
-        const SizedBox(height: 14),
+        if (items.isNotEmpty) ...[
+          const SizedBox(height: DesignSpace.item),
+          DesignButton(
+            context.tr('event.live.programme_retime'),
+            icon: TmsIcons.clock,
+            secondary: true,
+            onPressed: busy
+                ? null
+                : () =>
+                      _showRetimeForm(context, workspaceId, items.first.start),
+          ),
+          const SizedBox(height: 14),
+        ],
         if (items.isEmpty) const SpecialEmpty('programme'),
         for (final (index, item) in items.indexed)
           EventProgrammeTimelineItem(
@@ -169,6 +166,15 @@ class _LiveProgramme extends StatelessWidget {
               canStart: current == null || index > items.indexOf(current),
             ),
           ),
+        // Like the Checklist: the add button follows the list.
+        const SizedBox(height: DesignSpace.item),
+        DesignButton(
+          context.tr('workspaces.sections.programme.add'),
+          secondary: true,
+          onPressed: busy
+              ? null
+              : () => _showProgrammeForm(context, workspaceId),
+        ),
       ],
     );
   }
@@ -267,12 +273,14 @@ Widget _programmeLoadError(
   Object error,
   VoidCallback retry,
 ) => Column(
+  spacing: DesignSpace.item,
   crossAxisAlignment: CrossAxisAlignment.stretch,
   children: [
     DesignLabel(_programmeError(context, error)),
-    OutlinedButton(
+    TmsButton(
+      label: context.tr('workspaces.try_again'),
+      outlined: true,
       onPressed: retry,
-      child: Text(context.tr('workspaces.try_again')),
     ),
   ],
 );

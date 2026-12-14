@@ -638,7 +638,57 @@
       "make_member": "Make member",
       "remove": "Remove from group",
       "removed": "Removed"
-    }
+    },
+    "manage": {
+      "members": {
+        "one": "{} person",
+        "other": "{} people"
+      },
+      "remove": "Remove {name}",
+      "removed": "{name} removed",
+      "add_people": "Add people",
+      "added": {
+        "one": "Added {} person",
+        "other": "Added {} people"
+      },
+      "mark_unread": "Mark as unread",
+      "marked_unread": "Marked as unread",
+      "hide": "Hide",
+      "hide_body": "It comes back when someone writes.",
+      "hidden": "Hidden. It comes back when someone writes.",
+      "report": "Report",
+      "report_title": "Report {name}",
+      "report_body": "Tell the Sabi Pipu team what's wrong. The person you report isn't told.",
+      "reasons": {
+        "spam": "Spam",
+        "harassment": "Harassment or bullying",
+        "inappropriate": "Inappropriate content",
+        "other": "Something else"
+      },
+      "reason_hints": {
+        "spam": "Unwanted links, ads or repeated messages",
+        "harassment": "Threats, insults or targeting someone",
+        "inappropriate": "Offensive, explicit or unsafe content",
+        "other": "Tell us in the note below"
+      },
+      "report_note": "Note",
+      "report_note_hint": "Anything that helps us look into it (optional)",
+      "report_send": "Send report",
+      "report_sent": "Thanks. We've sent your report to the team.",
+      "block": "Block",
+      "block_title": "Block {name}?",
+      "block_body": "Neither of you can send direct messages. Groups and channels you share aren't affected, and your history stays.",
+      "blocked": "{name} is blocked",
+      "unblock": "Unblock",
+      "unblocked": "{name} is unblocked",
+      "delete": "Delete",
+      "leave": "Leave and delete",
+      "delete_title": "Delete this chat for you?",
+      "delete_body": "Other people keep it. If they write again, it comes back with only the new messages.",
+      "leave_body": "You'll leave this group chat and it disappears from your list. Other people keep it.",
+      "deleted": "Chat deleted"
+    },
+    "external": "Outside this workspace"
   },
   "common": {
     "all": "All",
@@ -711,7 +761,9 @@
     "visitors": "Visitors",
     "wedding": "Wedding",
     "cancel": "Cancel",
-    "close": "Close"
+    "close": "Close",
+    "closed": "Closed",
+    "clear_date": "Clear date"
   },
   "files": {
     "add_a_file": "Add a file",
@@ -905,7 +957,39 @@
     "minutes_ago": "{n}m ago",
     "hours_ago": "{n}h ago",
     "days_ago": "{n}d ago",
-    "clear_reminder": "Clear reminder"
+    "clear_reminder": "Clear reminder",
+    "archive": "Archive",
+    "trash": "Trash",
+    "close_search": "Close search",
+    "search_hint": "Search everything you've written",
+    "clear_search": "Clear search",
+    "no_matches": "Nothing matches that. Try another word.",
+    "archive_empty": "Archived notes appear here.",
+    "trash_empty": "Notes you move to the trash appear here.",
+    "trash_hint": "Notes in the trash are deleted for good after 7 days.",
+    "actions": {
+      "menu": "Note options",
+      "snooze15": "Snooze 15 minutes",
+      "snooze60": "Snooze 1 hour",
+      "snoozeDay": "Snooze until tomorrow",
+      "archive": "Archive",
+      "unarchive": "Move back to notes",
+      "trash": "Move to trash",
+      "restore": "Restore",
+      "delete": "Delete for good",
+      "delete_title": "Delete this note for good?",
+      "delete_body": "There is no getting it back.",
+      "empty_trash": "Empty trash",
+      "empty_title": "Empty the trash?",
+      "empty_body": "Every note in there goes for good. There is no getting them back.",
+      "done_snooze15": "Snoozed for 15 minutes",
+      "done_snooze60": "Snoozed for an hour",
+      "done_snoozeDay": "Snoozed until tomorrow",
+      "done_archive": "Filed in the archive",
+      "done_trash": "Moved to the trash",
+      "done_restore": "Back in your notes",
+      "done_delete": "Note deleted"
+    }
   },
   "locales": {
     "en": "English"
@@ -1766,7 +1850,8 @@
     "no_change": "No change",
     "days_signed": "{sign}{n} days",
     "time_saved_against_original_targets": "Time saved against original targets",
-    "time_lost_against_original_targets": "Time lost against original targets"
+    "time_lost_against_original_targets": "Time lost against original targets",
+    "exported": "Saved {name}"
   },
   "search": {
     "voice_search": "Voice search",
@@ -1798,7 +1883,8 @@
     "ibrahim_subtitle": "Your line manager",
     "hiring_subtitle": "TK-190 · In progress · Today",
     "webhook_subtitle": "TK-142 · Submitted · Round 2",
-    "project_detail": "{health} · {progress}% of tasks done"
+    "project_detail": "{health} · {progress}% of tasks done",
+    "messages": "Messages"
   },
   "settings": {
     "notification_details": {
@@ -2006,7 +2092,7 @@
     },
     "delete_account": {
       "title": "Delete account",
-      "warning": "Deleting your account removes your profile and your access to every workspace you belong to. Tasks, messages and files you shared may stay with your teams. This can’t be undone.",
+      "warning": "Deleting your account signs you out everywhere and removes your access to every workspace. Workspaces you own pass to their longest-serving admin or member, and a workspace with no one else in it is deleted. Open tasks and projects move to the new owner. This can’t be undone.",
       "reason": "Why are you leaving?",
       "reasons": {
         "notUseful": "I don’t find it useful",
@@ -2019,15 +2105,14 @@
       "details": "Anything else we should know? (optional)",
       "details_required": "Tell us a little more",
       "details_hint": "Your feedback helps us improve Sabi Pipu",
-      "understand": "I understand that my account and data will be permanently deleted.",
+      "understand": "I understand that my account will be deleted and I can’t sign up again with this email.",
       "submit": "Delete my account",
-      "sending": "Sending request…",
+      "sending": "Deleting account…",
       "confirm_title": "Delete your account?",
-      "confirm_message": "We’ll send your request to delete this account. You won’t be able to use it again.",
+      "confirm_message": "Your account will be deleted straight away and you’ll be signed out. You won’t be able to use this email for Sabi Pipu again.",
       "confirm": "Delete account",
-      "failed": "We couldn’t send your request. Please try again.",
-      "sent_title": "Request received",
-      "sent_body": "Your account has been scheduled for deletion. You can no longer use it, and we’ll email you once it’s complete."
+      "failed": "We couldn’t delete your account. Please try again.",
+      "deleted": "Your account has been deleted"
     }
   },
   "tasks": {
@@ -2202,7 +2287,82 @@
     "submit_note_needed": "Please describe what you completed",
     "submit_note_hint": "Summarise the work, link anything the reviewer needs",
     "discard_title": "Discard this task?",
-    "discard_body": "What you’ve typed so far will be lost."
+    "discard_body": "What you’ve typed so far will be lost.",
+    "actions": {
+      "menu": "Task actions",
+      "edit": "Edit details",
+      "edit_title": "Edit task",
+      "title": "Title",
+      "title_needed": "Give the task a title",
+      "description": "Description",
+      "description_hint": "What does done look like?",
+      "priority": "Priority",
+      "save": "Save changes",
+      "saved": "Task updated",
+      "change_due": "Change target date",
+      "due_label": "New target date",
+      "reason": "Reason",
+      "reason_optional": "Reason (optional)",
+      "reason_needed": "Say why the date is moving",
+      "due_hint": "e.g. Waiting on the vendor’s quote",
+      "due_save": "Move the date",
+      "due_saved": "Target date moved to {date}",
+      "duplicate": "Duplicate",
+      "duplicated": "Copied as {ref}",
+      "close": "Close task",
+      "close_title": "Close this task?",
+      "close_body": "{name} won’t need to do any more work on it. You can reopen it later.",
+      "close_hint": "e.g. No longer needed",
+      "closed": "Task closed",
+      "reopen": "Reopen",
+      "reopen_title": "Reopen this task?",
+      "reopen_body": "It goes back to {name} to work on. Points already given aren’t added again.",
+      "reopen_hint": "e.g. The fix didn’t hold",
+      "reopened": "Task reopened",
+      "delete": "Delete task",
+      "delete_title": "Delete this task?",
+      "delete_body": "“{title}” and its comments and files will be removed.",
+      "deleted": "Task deleted"
+    },
+    "checklist": {
+      "title": "Checklist",
+      "count": "{done} of {total} done",
+      "empty": "No checklist yet",
+      "toggle": "Mark “{text}” done",
+      "add_hint": "Add an item",
+      "add": "Add",
+      "remove": "Remove item",
+      "remove_title": "Remove this item?",
+      "watching": "Watching: {names}",
+      "retry": "Couldn’t load the checklist. Try again"
+    },
+    "comment_like": "Like",
+    "comment_unlike": "Unlike",
+    "comment_delete": "Delete comment",
+    "comment_delete_title": "Delete this comment?",
+    "comment_deleted": "Comment deleted",
+    "file_delete": "Delete file",
+    "file_delete_title": "Delete “{name}”?",
+    "file_delete_body": "It will be removed from this task for everyone.",
+    "file_deleted": "File deleted",
+    "locked": {
+      "title": "This task is confidential",
+      "body": "Only the people chosen can see it. Ask for access and they’ll be told.",
+      "request": "Request access",
+      "sent": "Request sent"
+    },
+    "visibility_sheet": {
+      "title": "Who can see this",
+      "public": "Public",
+      "public_hint": "Anyone in the workspace",
+      "confidential": "Confidential",
+      "confidential_hint": "Only the people on it and those you pick",
+      "also_see": "Also visible to",
+      "add_people": "Pick people",
+      "always": "The assignee, assigner and approver always see it.",
+      "save": "Save",
+      "saved": "Visibility updated"
+    }
   },
   "teams": {
     "this_week": "This week",
@@ -2267,7 +2427,42 @@
       "create": "Create team",
       "created": "Team '{name}' created"
     },
-    "empty_create": "Create a team to group people and give them lanes."
+    "empty_create": "Create a team to group people and give them lanes.",
+    "admin": {
+      "menu": "Team settings",
+      "edit": "Edit team",
+      "people": "Manage people",
+      "lane": "New lane",
+      "lead": "Change lead",
+      "delete": "Delete team",
+      "delete_title": "Delete {name}?",
+      "delete_body": "Its projects stay, without a team. Teams with open tasks can't be deleted until those tasks are finished or moved.",
+      "deleted": "Team deleted",
+      "description": "Description",
+      "description_hint": "What the team works on",
+      "save": "Save changes",
+      "saved": "Team updated",
+      "lane_body": "Lanes group the team's people, such as Frontend or QA.",
+      "lane_name": "Lane name",
+      "lane_save": "Add lane",
+      "lane_saved": "Lane added",
+      "lead_body": "The new lead is added to the team if they aren't in it. The current lead becomes a member.",
+      "lead_save": "Make lead",
+      "lead_saved": "Lead changed",
+      "remove": "Remove {name}",
+      "removed": "{name} removed from the team",
+      "add_people": "Add people",
+      "add_count": {
+        "zero": "Add people",
+        "one": "Add {} person",
+        "other": "Add {} people"
+      },
+      "added": {
+        "one": "{} person added",
+        "other": "{} people added"
+      },
+      "lane_hint": "Frontend, Backend or QA"
+    }
   },
   "visitors": {
     "public": {
@@ -3671,12 +3866,13 @@
     "action_item": "Action item",
     "take_minutes": "Take minutes",
     "put_to_vote": "Put to a vote",
-    "club_heading": "What’s on\nat the club?",
+    "club_heading": "What’s the\n*play* today?",
     "take_attendance": "Take attendance",
     "record_fee": "Record a fee",
     "add_session": "Add session",
     "new_assignment": "New assignment",
-    "guest_list": "Guest list"
+    "guest_list": "Guest list",
+    "message": "Message"
   },
   "family_home": {
     "no_reviews": "No items need review",
@@ -5005,7 +5201,20 @@
     "add": "Add",
     "item_added": "Added · {title}",
     "reply_toast": "{reply} · {meeting}",
-    "due_on": "Due {date}"
+    "due_on": "Due {date}",
+    "schedule": {
+      "upcoming": "Upcoming · {n}",
+      "none_upcoming": "Nothing coming up.",
+      "past": "Past",
+      "soon": "Soon",
+      "date": "Date",
+      "date_pick": "Pick a date",
+      "time": "Time",
+      "time_pick": "Add a time",
+      "clear_time": "Clear time",
+      "where": "Where",
+      "where_hint": "e.g. Main hall or Zoom"
+    }
   },
   "member_picker": {
     "pick_one": "Pick someone",
@@ -5315,12 +5524,12 @@
       "venue": "Venue",
       "catering": "Catering",
       "decor": "Decor",
-      "photo": "Photography",
-      "music": "Music",
-      "mc": "MC",
+      "photo": "Photo & video",
+      "music": "DJ & music",
+      "mc": "MC / host",
       "cake": "Cake",
-      "attire": "Attire",
-      "beauty": "Beauty",
+      "attire": "Attire & aso-ebi",
+      "beauty": "Makeup & hair",
       "transport": "Transport",
       "security": "Security",
       "other": "Other"
@@ -5379,22 +5588,22 @@
       "unseat": "Unassign seat",
       "vendor_add": "Add vendor",
       "vendor_details": "Vendor details",
-      "vendor_name": "Vendor name",
+      "vendor_name": "Business name",
       "vendor_category": "Category",
-      "vendor_status": "Status",
-      "vendor_contact_name": "Contact name",
-      "vendor_phone": "Phone number",
-      "vendor_email": "Email address",
-      "vendor_quote": "Quote (₦)",
-      "vendor_due": "Next payment date",
+      "vendor_status": "Stage",
+      "vendor_contact_name": "Contact person",
+      "vendor_phone": "Phone",
+      "vendor_email": "Email",
+      "vendor_quote": "Quoted price (₦)",
+      "vendor_due": "Next payment due",
       "vendor_clear_due": "Clear date",
-      "vendor_arrival_time": "Arrival time (HH:MM)",
-      "vendor_notes": "Notes (optional)",
-      "vendor_rating": "Rating (1–5)",
+      "vendor_arrival_time": "Arrival time on the day",
+      "vendor_notes": "What they’re providing",
+      "vendor_rating": "Rating",
       "vendor_history": "Payment history",
-      "vendor_payment_amount": "Payment amount (₦)",
+      "vendor_payment_amount": "Amount (₦)",
       "vendor_remove": "Remove vendor",
-      "vendor_remove_confirm": "Remove {name} and their recorded payments from this event?",
+      "vendor_remove_confirm": "Remove {name}?",
       "vendor_name_required": "Enter the vendor’s name.",
       "vendor_quote_invalid": "Enter a quote of zero or more, with up to two decimal places.",
       "vendor_rating_invalid": "Enter a rating from 1 to 5.",
@@ -5403,19 +5612,19 @@
       "programme_finish": "Finish programme",
       "programme_retime": "Retime programme",
       "programme_actions": "Programme item actions",
-      "programme_title": "Item title",
-      "programme_segment": "Segment",
-      "programme_start": "Start time (HH:MM)",
-      "programme_duration": "Duration (minutes)",
-      "programme_location": "Location",
-      "programme_owner": "Responsible person",
+      "programme_title": "What happens",
+      "programme_segment": "Part of the day",
+      "programme_start": "Start",
+      "programme_duration": "Minutes",
+      "programme_location": "Where",
+      "programme_owner": "Who leads it",
       "programme_vendor": "Vendor",
       "programme_no_vendor": "No vendor",
       "programme_current_vendor": "Current vendor",
-      "programme_notes": "Notes",
+      "programme_notes": "Cues and notes",
       "programme_remove_confirm": "Remove “{title}” from the programme?",
       "programme_title_required": "Enter a programme item title.",
-      "programme_time_invalid": "Enter a 24-hour start time, such as 14:30.",
+      "programme_time_invalid": "Pick a start time.",
       "programme_duration_invalid": "Enter a whole number of minutes, zero or more.",
       "programme_status": {
         "pending": "Pending",
@@ -5485,7 +5694,101 @@
       "meals": "Meal choices",
       "no_meals": "Meal choices show here as guests reply.",
       "none_due": "No vendor payments due in the next two weeks.",
-      "workers": "{submitted} of {total} people sent today’s summary"
+      "workers": "{submitted} of {total} people sent today’s summary",
+      "guest_add": "Add guest",
+      "guest_edit": "Edit guest",
+      "guest_intro": "One invitation can cover a couple or a whole family.",
+      "guest_name": "Name on the invitation",
+      "guest_name_hint": "e.g. Mr & Mrs Okafor",
+      "guest_phone": "Phone (for WhatsApp)",
+      "guest_email": "Email",
+      "guest_group": "Group",
+      "no_group": "No group",
+      "guest_seats": "Seats on this invitation",
+      "seats_less": "One seat fewer",
+      "seats_more": "One seat more",
+      "guest_meal": "Meal",
+      "no_meal": "Not chosen",
+      "guest_table": "Table",
+      "guest_dietary": "Dietary needs",
+      "guest_dietary_hint": "e.g. no pork, nut allergy",
+      "guest_vip": "VIP guest",
+      "guest_save": "Save guest",
+      "guest_save_another": "Save and add another",
+      "guest_added": "{name} added",
+      "guest_saved": "{name} saved",
+      "guest_name_required": "Enter the name on the invitation.",
+      "guest_seats_invalid": "An invitation can have 1 to 100 seats.",
+      "guest_email_invalid": "Enter a valid email address, or leave it blank.",
+      "import_title": "Import a guest list",
+      "import_example": "Mr & Mrs Okafor, +234 803 111 2233, 2\nChinwe Eke, chinwe@mail.com\nUncle Ben, 4",
+      "import_group": "Put them all in",
+      "guest_search": "Search guests, groups, phone…",
+      "clear_search": "Clear search",
+      "group_filter": "Group: {group}",
+      "no_match": "No guests match.",
+      "select_guest": "Select {name}",
+      "selected": {
+        "one": "{count} selected",
+        "other": "{count} selected"
+      },
+      "select_all": "Select all",
+      "clear_selection": "Clear selection",
+      "send_invites": "Send invites",
+      "mark_as": "Mark as",
+      "move_group": "Move to group",
+      "seat_at": "Seat at table",
+      "remove_guests": "Remove",
+      "remove_guests_confirm": {
+        "one": "Remove {count} guest?",
+        "other": "Remove {count} guests?"
+      },
+      "remove_guests_body": "Their RSVP and seating are removed too.",
+      "invites_sent": {
+        "one": "Invite marked as sent",
+        "other": "{count} invites marked as sent"
+      },
+      "guests_updated": {
+        "one": "Guest list updated",
+        "other": "Guest list updated"
+      },
+      "guests_removed": {
+        "one": "Removed from the list",
+        "other": "Removed from the list"
+      },
+      "import_intro": "Paste from a spreadsheet, WhatsApp or notes. One guest per line: name, phone or email, seats.",
+      "vendor_edit": "Edit vendor",
+      "vendor_name_hint": "e.g. Mama’s Kitchen",
+      "vendor_due_pick": "Pick a date",
+      "vendor_arrival_pick": "Pick a time",
+      "vendor_clear_arrival": "Clear time",
+      "vendor_star": {
+        "one": "{} star",
+        "other": "{} stars"
+      },
+      "vendor_notes_hint": "e.g. 300 plates, 3 menu options, small chops on arrival",
+      "vendor_save": "Save vendor",
+      "vendor_saved": "Vendor saved",
+      "vendor_remove_body": "Their payments are removed and programme items lose this vendor.",
+      "vendor_removed": "Vendor removed",
+      "vendor_pay_title": "Payment to {name}",
+      "vendor_payment_note": "Note",
+      "vendor_payment_note_hint": "e.g. Second instalment",
+      "vendor_paid_of": "{paid} of {quote} paid",
+      "vendor_recorded": "{amount} recorded",
+      "vendor_add_title": "Add a vendor",
+      "programme_add_title": "Add to the programme",
+      "programme_edit_title": "Edit programme item",
+      "programme_title_hint": "e.g. Couple’s grand entrance",
+      "programme_start_pick": "Pick a time",
+      "programme_duration_quick": "{count} minutes",
+      "programme_owner_hint": "e.g. MC Kunle",
+      "programme_public": "Show on the guests’ page",
+      "programme_saved": "Programme updated",
+      "programme_retime_hint": "Re-time every item back to back from a start time, keeping their durations.",
+      "programme_retime_from": "Start at",
+      "programme_retimed": "Times lined up",
+      "programme_remove_body": "This can’t be undone."
     },
     "checklist": {
       "intro": "Everything to get done before the day.",
@@ -5501,39 +5804,28 @@
   "committee": {
     "live": {
       "posted_minutes": "Posted minutes",
-      "post_minutes": "Post minutes",
       "minutes_required": "Enter the minutes to post.",
       "minutes_read": {
         "one": "Read by {n} member",
         "other": "Read by {n} members"
       },
-      "start_poll": "Start poll",
-      "question": "Decision question",
-      "options": "Options",
-      "options_hint": "Enter one option per line.",
-      "options_required": "Enter at least two different options, one per line, without commas.",
-      "existing_decision": "This committee already has a decision poll. Open Decisions to see the question and vote.",
-      "leading": "Leading option",
-      "meetings_intro": "Scheduled and held meetings, with their agendas.",
       "add_action": "Add action item",
       "title": "Title",
-      "meeting_date": "Choose meeting date",
-      "action_due": "Choose due date (optional)",
-      "time": "Choose time (optional)",
-      "venue": "Venue (optional)",
-      "chair": "Chair (optional)",
       "owner": "Owner (optional)",
-      "agenda": "Agenda (optional)",
       "note": "Notes (optional)",
       "title_required": "Enter a title.",
       "date_required": "Choose a meeting date.",
-      "held": "Held",
-      "mark_held": "Mark as held",
-      "reopen_meeting": "Reopen meeting",
       "reopen_action": "Reopen action item",
       "remove": "Remove",
-      "cancel": "Cancel",
-      "remove_confirm": "Remove “{title}” from this committee?"
+      "remove_confirm": "Remove “{title}” from this committee?",
+      "members": {
+        "one": "{n} member",
+        "other": "{n} members"
+      },
+      "no_lead": "No votes yet",
+      "no_new_jobs": "These action items are already on the list.",
+      "owner_line": "Owner: {name}",
+      "workers": "{submitted} of {total} members sent today’s summary"
     },
     "tabs": {
       "overview": "Overview",
@@ -5587,33 +5879,57 @@
         "coming": "Coming",
         "maybe": "Maybe",
         "cant": "Can’t"
+      },
+      "chair": "Chair: {name}"
+    },
+    "form": {
+      "action": "Action",
+      "action_hint": "e.g. Get three quotes for the canopy",
+      "owner": "Owner",
+      "due": "Due",
+      "no_due": "No due date",
+      "note": "Note",
+      "note_hint": "Anything the owner should know",
+      "action_added": "Action item added",
+      "minutes": "Minutes",
+      "minutes_hint": "Write the minutes of a meeting.\nLines like “Chinwe to get quotes” can become action items.",
+      "save_minutes": "Save minutes",
+      "minutes_saved": "Minutes saved",
+      "actions_added": {
+        "one": "{} action item added",
+        "other": "{} action items added"
       }
+    },
+    "minutes_more": "Show more",
+    "minutes_less": "Show less",
+    "to_actions_count": {
+      "one": "Turn {} job into an action item",
+      "other": "Turn {} jobs into action items"
+    },
+    "schedule": {
+      "title": "Meeting",
+      "title_hint": "e.g. Budget review",
+      "lead": "Chair",
+      "lead_hint": "Who leads it",
+      "note": "Agenda",
+      "note_hint": "One point per line",
+      "save": "Schedule meeting",
+      "saved": "Meeting scheduled"
     }
   },
   "club": {
     "live": {
-      "date": "Choose session date",
-      "time": "Choose time (optional)",
-      "venue": "Venue (optional)",
-      "lead": "Session lead (optional)",
-      "note": "Notes (optional)",
       "title_required": "Enter a session title.",
       "date_required": "Choose a session date.",
-      "held": "Held",
-      "mark_held": "Mark as held",
-      "reopen": "Reopen session",
-      "remove_confirm": "Remove “{title}” from the Club schedule?",
-      "member_name": "Member name",
-      "fee_amount": "Fee amount (₦)",
+      "remove_confirm": "Remove “{title}” from the club?",
       "member_name_required": "Enter the member’s name.",
       "fee_amount_required": "Enter a fee greater than zero, with up to two decimal places.",
       "payment_check_balance": "Check the updated balance before recording another payment.",
       "notices_intro": "Announcements for everyone in the Club.",
       "notice_required": "Enter a notice to post.",
-      "attendance_intro": "Track attendance for the Club.",
-      "attendance_present": "Marked present",
       "attendance_empty": "Add a member to start tracking attendance.",
-      "attendance_add": "Add member to attendance"
+      "season": "Season",
+      "workers": "{submitted} of {total} officials sent today’s summary"
     },
     "tabs": {
       "overview": "Overview",
@@ -5648,7 +5964,8 @@
         "in": "I’m in",
         "maybe": "Maybe",
         "out": "Out"
-      }
+      },
+      "lead": "Coach: {name}"
     },
     "fees_intro": "Membership fees and who has paid.",
     "record_fee": "Record payment",
@@ -5659,7 +5976,46 @@
       "maybe": "Maybe",
       "absent": "Absent"
     },
-    "add_member": "+ Add member"
+    "add_member": "+ Add member",
+    "form": {
+      "fee_title": "Add member fee",
+      "members": "Members",
+      "members_helper": "Each member gets their own fee to track.",
+      "member_required": "Pick at least one member.",
+      "amount": "Fee (₦)",
+      "paid": "Already paid (₦)",
+      "paid_invalid": "Enter what’s paid, no more than the fee.",
+      "due": "Due",
+      "no_due": "No due date",
+      "note": "Note",
+      "note_hint": "e.g. Season fee, kits included",
+      "fee_save": "Add member fee",
+      "fees_added": {
+        "one": "Fee added",
+        "other": "Fees added for {} members"
+      },
+      "attendee_title": "Add member",
+      "name": "Name",
+      "name_hint": "e.g. Tunde Bakare",
+      "position": "Position",
+      "position_hint": "e.g. Striker",
+      "session": "Session",
+      "session_hint": "e.g. Saturday training",
+      "attendee_save": "Add member",
+      "attendee_added": "Member added",
+      "search": "Search members",
+      "no_match": "No members match your search."
+    },
+    "schedule": {
+      "title": "Session",
+      "title_hint": "e.g. Saturday training",
+      "lead": "Coach / captain",
+      "lead_hint": "Who runs it",
+      "note": "Note",
+      "note_hint": "e.g. Bring both kits",
+      "save": "Add session",
+      "saved": "Session added"
+    }
   },
   "language": {
     "intro": "Choose the language for menus, buttons and messages. It's saved to your profile, so it follows you to other devices. Task titles, descriptions and chat stay as people wrote them.",
@@ -5975,7 +6331,11 @@
       "cancel_invite": "Cancel invite",
       "cancel_invite_body": "The invite link stops working.",
       "cancelled": "Invite cancelled",
-      "invite_pending": "Invite sent. Waiting for them to join."
+      "invite_pending": "Invite sent. Waiting for them to join.",
+      "export": "Export people",
+      "exported": "Saved {name}",
+      "copy_link": "Copy invite link",
+      "link_copied": "Invite link copied"
     },
     "invite": {
       "title": "Add users",
@@ -6726,7 +7086,30 @@
         }
       }
     },
-    "task_not_found": "This task is only in the plan. Ask a project manager to save the plan so it gets a task."
+    "task_not_found": "This task is only in the plan. Ask a project manager to save the plan so it gets a task.",
+    "delete": {
+      "title": "Delete project",
+      "confirm_title": "Delete {name}?",
+      "confirm_body": "Its tasks are deleted with it. Members and milestones can no longer be opened.",
+      "done": "Project deleted"
+    },
+    "invites": {
+      "title": "Invited by email",
+      "invite": "Invite by email",
+      "none": "No one is waiting to join. Invite people outside the workspace by email.",
+      "body": "They get an email with a link. Nobody joins until they accept.",
+      "email": "Email address",
+      "email_hint": "name@example.com",
+      "email_invalid": "Enter a valid email address.",
+      "send": "Send invite",
+      "sent": "Invite sent to {email}",
+      "resend": "Send again",
+      "resent": "Invite sent again to {email}",
+      "cancel": "Cancel invite",
+      "cancelled": "Invite cancelled",
+      "expires": "Expires {date}",
+      "copy_link": "Copy link"
+    }
   },
   "family_task": {
     "title": "What needs doing?",

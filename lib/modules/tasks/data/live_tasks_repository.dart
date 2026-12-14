@@ -133,7 +133,12 @@ class LiveTasksRepository implements TasksRepository {
     return _parse(
       () => [
         for (final f in _items(page))
-          TaskFile(f['file_name'] as String, f['file_size'] as int? ?? 0),
+          TaskFile(
+            f['file_name'] as String,
+            f['file_size'] as int? ?? 0,
+            id: f['id'] as String? ?? '',
+            mine: (f['uploaded_by'] as _Json?)?['id'] == me?.id,
+          ),
       ],
     );
   }
@@ -318,6 +323,9 @@ class LiveTasksRepository implements TasksRepository {
       c['body'] as String? ?? '',
       _time(c['created_at']),
       mine: author.id == me?.id,
+      id: c['id'] as String? ?? '',
+      likes: (c['like_count'] as num?)?.toInt() ?? 0,
+      liked: c['liked_by_me'] == true,
     );
   }
 

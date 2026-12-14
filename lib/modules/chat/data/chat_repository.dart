@@ -14,12 +14,16 @@ import '../../home/application/live_home.dart';
 import '../../workspace/application/local_workspaces.dart';
 import '../../workspace/domain/local_workspace.dart';
 import '../../workspace/domain/workspace_kind.dart';
+import '../domain/chat_manage.dart';
 import '../domain/chat_models.dart';
 
 part 'live_chat_repository.dart';
 part 'live_chat_actions.dart';
 part 'live_chat_composer.dart';
+part 'chat_manage_repository.dart';
 part 'live_chat_groups.dart';
+part 'live_chat_manage.dart';
+part 'mock_chat_manage.dart';
 part 'mock_chat_repository.dart';
 
 final _chatFixtures = FutureProvider<Json>(

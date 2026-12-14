@@ -3,6 +3,9 @@ import '../../../core/network/network_calls_repository.dart';
 import '../../authentication/domain/account.dart';
 import '../../home/data/live_dashboard_data.dart';
 import '../../home/data/live_space_projection.dart';
+import '../../../shared/widgets/tms_member_picker.dart' show TmsMember;
+import '../../specials/data/space_members.dart';
+import '../../workspace/domain/workspace_kind.dart';
 import '../../individual/data/individual_space_repository.dart'
     show spaceAmount;
 import '../../specials/domain/special_schedule_draft.dart';
@@ -60,6 +63,12 @@ class LiveClubSpaceRepository implements ClubSpaceRepository {
   }
 
   @override
+  Future<List<TmsMember>> members(String workspaceId) {
+    _active(workspaceId);
+    return loadSpaceMembers(_network, workspaceId);
+  }
+
+  @override
   Future<LocalWorkspace> add(
     String workspaceId,
     SpecialScheduleDraft draft,
@@ -80,29 +89,29 @@ class LiveClubSpaceRepository implements ClubSpaceRepository {
   }
 
   @override
-  Future<LocalWorkspace> setHeld(
+  Future<LocalWorkspace> remove(
     String workspaceId,
-    String sessionId,
-    bool held,
+    WorkspaceSection section,
+    String id,
   ) => _action(workspaceId, {
-    'action': 'status',
-    'item': sessionId,
-    'status': held ? 'done' : 'open',
-  });
+    'action': 'remove',
+    'item': id,
+  }, module: section.name);
 
   @override
-  Future<LocalWorkspace> remove(String workspaceId, String sessionId) =>
-      _action(workspaceId, {'action': 'remove', 'item': sessionId});
-
-  @override
-  Future<LocalWorkspace> addFee(
-    String workspaceId,
-    String member,
-    int amount,
-  ) => _action(workspaceId, {
-    'action': 'add',
-    'fields': {'title': member, 'amount': spaceAmount(amount)},
-  }, module: 'fees');
+  Future<LocalWorkspace> addFee(String workspaceId, ClubFeeDraft fee) =>
+      _action(workspaceId, {
+        'action': 'add',
+        'fields': {
+          'title': fee.member.name,
+          'member': fee.member.id,
+          'amount': spaceAmount(fee.amount),
+          'paid': spaceAmount(fee.paid),
+          if (fee.due case final due?)
+            'due': due.toIso8601String().split('T').first,
+          if (fee.note.isNotEmpty) 'note': fee.note,
+        },
+      }, module: 'fees');
 
   @override
   Future<LocalWorkspace> payFee(String workspaceId, String feeId, int amount) =>
@@ -120,11 +129,17 @@ class LiveClubSpaceRepository implements ClubSpaceRepository {
       }, module: 'notices');
 
   @override
-  Future<LocalWorkspace> addAttendee(String workspaceId, String name) =>
-      _action(workspaceId, {
-        'action': 'add',
-        'fields': {'title': name},
-      }, module: 'attendance');
+  Future<LocalWorkspace> addAttendee(
+    String workspaceId,
+    ClubAttendeeDraft attendee,
+  ) => _action(workspaceId, {
+    'action': 'add',
+    'fields': {
+      'title': attendee.name,
+      if (attendee.role.isNotEmpty) 'role': attendee.role,
+      if (attendee.group.isNotEmpty) 'group': attendee.group,
+    },
+  }, module: 'attendance');
 
   @override
   Future<LocalWorkspace> markAttendance(

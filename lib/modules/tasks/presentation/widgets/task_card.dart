@@ -9,6 +9,7 @@ Color taskStatusTone(TaskStatus status) => switch (status) {
   TaskStatus.returned => DesignColor.rose,
   TaskStatus.inProgress => DesignColor.blue,
   TaskStatus.notStarted => DesignColor.purple,
+  TaskStatus.closed => DesignColor.neutral,
 };
 
 Color taskStatusColor(String status) => switch (status) {

@@ -19,6 +19,9 @@ import 'package:sabi_pipu_tms/modules/event/domain/event_programme_item.dart';
 import 'package:sabi_pipu_tms/modules/workspace/domain/local_workspace.dart';
 import 'package:sabi_pipu_tms/modules/workspace/domain/workspace_kind.dart';
 import 'package:sabi_pipu_tms/shared/design/design_widgets.dart';
+import 'package:sabi_pipu_tms/shared/widgets/tms_button.dart';
+import 'package:sabi_pipu_tms/shared/widgets/tms_chip.dart';
+import 'package:sabi_pipu_tms/shared/widgets/tms_text_field.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../support/english_catalog.dart';
@@ -28,6 +31,7 @@ part 'event_seating_cases.dart';
 part 'event_vendor_cases.dart';
 part 'event_programme_cases.dart';
 part 'event_home_cases.dart';
+part 'event_guest_cases.dart';
 
 final _event = AccountWorkspace.fromJson({
   'id': 'event',
@@ -281,4 +285,5 @@ void main() {
   _testVendors(() => (container, transport, catalog));
   _testProgramme(() => (container, transport, catalog));
   _testHome(() => (container, transport, catalog));
+  _testGuests(() => (container, transport, catalog));
 }

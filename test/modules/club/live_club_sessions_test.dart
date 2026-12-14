@@ -20,6 +20,7 @@ import 'package:sabi_pipu_tms/modules/specials/domain/special_schedule_draft.dar
 import 'package:sabi_pipu_tms/modules/workspace/domain/workspace_kind.dart';
 import 'package:sabi_pipu_tms/router/router_config.dart';
 import 'package:sabi_pipu_tms/router/tms_routes.dart';
+import 'package:sabi_pipu_tms/shared/widgets/tms_button.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../support/english_catalog.dart';
@@ -80,160 +81,148 @@ void main() {
     container.read(accountSessionProvider.notifier).update(_member);
   });
 
-  test(
-    'writes a dated session and applies status and removal snapshots',
-    () async {
-      container.listen(accountWorkspacesProvider, (_, _) {});
-      await container.read(accountWorkspacesProvider.future);
-      container.listen(provider, (_, _) {});
-      await container.read(provider.future);
-      final actions = container.read(provider.notifier);
-      await expectLater(
-        actions.add(const SpecialScheduleDraft(title: 'No date')),
-        throwsA(ClubSessionInputError.date),
-      );
-      expect(transport.writes, isEmpty);
+  test('writes the web’s session fields and removes a session', () async {
+    container.listen(accountWorkspacesProvider, (_, _) {});
+    await container.read(accountWorkspacesProvider.future);
+    container.listen(provider, (_, _) {});
+    await container.read(provider.future);
+    final actions = container.read(provider.notifier);
+    await expectLater(
+      actions.add(const SpecialScheduleDraft(title: 'No date')),
+      throwsA(ClubSessionInputError.date),
+    );
+    expect(transport.writes, isEmpty);
 
-      await actions.add(
-        SpecialScheduleDraft(
-          title: ' Evening training ',
-          date: DateTime(2026, 12, 9),
-          time: '18:30',
-          venue: ' Pitch 2 ',
-          lead: ' Jo ',
-          note: 'Bring both kits.',
-        ),
-      );
-      expect(transport.writes.last, {
-        'module': 'sessions',
-        'action': 'add',
-        'fields': {
-          'title': 'Evening training',
-          'date': '2026-12-09',
-          'time': '18:30',
-          'where': 'Pitch 2',
-          'lead': 'Jo',
-          'note': 'Bring both kits.',
-        },
-      });
-      final created = container
+    await actions.add(
+      SpecialScheduleDraft(
+        title: ' Evening training ',
+        date: DateTime(2026, 12, 9),
+        time: '18:30',
+        venue: ' Pitch 2 ',
+        lead: ' Jo ',
+        note: 'Bring both kits.',
+      ),
+    );
+    expect(transport.writes.last, {
+      'module': 'sessions',
+      'action': 'add',
+      'fields': {
+        'title': 'Evening training',
+        'date': '2026-12-09',
+        'time': '18:30',
+        'where': 'Pitch 2',
+        'lead': 'Jo',
+        'note': 'Bring both kits.',
+      },
+    });
+    final created = container
+        .read(provider)
+        .requireValue
+        .workspace
+        .items(WorkspaceSection.sessions)
+        .last;
+    expect(
+      (created.date, created.group, created.person),
+      (DateTime(2026, 12, 9, 18, 30), 'Pitch 2', 'Jo'),
+    );
+
+    await actions.remove(created);
+    expect(transport.writes.last, {
+      'module': 'sessions',
+      'action': 'remove',
+      'item': created.id,
+    });
+    expect(
+      container
           .read(provider)
           .requireValue
           .workspace
           .items(WorkspaceSection.sessions)
-          .last;
-      expect(
-        (created.date, created.group, created.person),
-        (DateTime(2026, 12, 9, 18, 30), 'Pitch 2', 'Jo'),
-      );
+          .single
+          .id,
+      'next',
+    );
+  });
 
-      await actions.toggleHeld(created.id);
-      expect(transport.writes.last, {
-        'module': 'sessions',
-        'action': 'status',
-        'item': created.id,
-        'status': 'done',
-      });
-      expect(
-        container
-            .read(provider)
-            .requireValue
-            .workspace
-            .items(WorkspaceSection.sessions)
-            .last
-            .status,
-        WorkspaceStatus.done,
-      );
-      await actions.toggleHeld(created.id);
-      expect(transport.writes.last['status'], 'open');
-      await actions.remove(created.id);
-      expect(transport.writes.last, {
-        'module': 'sessions',
-        'action': 'remove',
-        'item': created.id,
-      });
-      expect(
-        container
-            .read(provider)
-            .requireValue
-            .workspace
-            .items(WorkspaceSection.sessions)
-            .single
-            .id,
-        'next',
-      );
-    },
-  );
+  testWidgets('Home shows the season, figures and summaries; a session '
+      'from Quick add lands on Sessions', (tester) async {
+    final today = DateUtils.dateOnly(DateTime.now());
+    transport.headline['date'] = DateFormat(
+      'yyyy-MM-dd',
+    ).format(today.add(const Duration(days: 14)));
+    final tap = await _startHome(tester, container, catalog);
+    final router = container.read(routerConfigProvider);
 
-  testWidgets(
-    'Quick add retains the draft and status changes refresh the next-session card',
-    (tester) async {
-      await _startHome(tester, container, catalog);
-      final router = container.read(routerConfigProvider);
-      final nextSession = find.textContaining('Future training');
-      for (
-        var attempt = 0;
-        attempt < 30 && nextSession.evaluate().isEmpty;
-        attempt++
-      ) {
-        await tester.pump(const Duration(milliseconds: 100));
-      }
-      expect(
-        nextSession,
-        findsOneWidget,
-        reason:
-            'Route ${router.current.path}; visible text: '
-            '${tester.widgetList<Text>(find.byType(Text)).map((text) => text.data).join(', ')}',
-      );
-      expect(find.text('Fees'), findsOneWidget);
+    expect(find.text('14'), findsOneWidget);
+    expect(find.text('Season opener'), findsOneWidget);
+    expect(find.textContaining('· 32 members'), findsOneWidget);
+    expect(find.text('Future training · 07:00'), findsOneWidget);
+    expect(find.text('Coming next session'), findsOneWidget);
+    expect(find.text('No notices yet'), findsOneWidget);
+    expect(find.text('3 of 6 officials sent today’s summary'), findsOneWidget);
+    for (final label in ['My tasks', 'Chat', 'Review', 'More']) {
+      expect(find.text(label), findsOneWidget);
+    }
+    expect(find.byTooltip('Search'), findsOneWidget);
 
-      await tester.tap(find.byTooltip('Quick add'));
-      await tester.pumpAndSettle();
-      expect(find.text('Record a fee'), findsOneWidget);
-      await tester.tap(find.text('Add session'));
-      await tester.pumpAndSettle();
-      await tester.enterText(find.byType(TextField).first, 'Evening drill');
-      FocusManager.instance.primaryFocus?.unfocus();
-      await tester.pumpAndSettle();
-      await tester.ensureVisible(find.text('Choose session date'));
-      await tester.tap(find.text('Choose session date'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('OK'));
-      await tester.pumpAndSettle();
-      final save = find.widgetWithText(FilledButton, 'Save');
-      await tester.ensureVisible(save);
-      transport.failNext = true;
-      await tester.tap(save);
-      await tester.pumpAndSettle();
-      expect(find.text('Evening drill'), findsOneWidget);
-      expect(
-        find.text('Please check your input and try again.'),
-        findsOneWidget,
-      );
-      await tester.ensureVisible(save);
-      await tester.tap(save);
-      await tester.pumpAndSettle();
-      expect(find.text('Evening drill'), findsOneWidget);
+    await tap(find.byTooltip('Quick add'));
+    expect(find.text('play'), findsOneWidget);
+    for (final action in [
+      'Take attendance',
+      'Record a fee',
+      'Add session',
+      'Post notice',
+      'Message',
+      'New task',
+    ]) {
+      expect(find.text(action), findsOneWidget);
+    }
+    await tap(find.text('Add session'));
+    final save = find.widgetWithText(TmsButton, 'Add session');
+    await tap(save);
+    expect(find.text('Enter a session title.'), findsOneWidget);
+    await tester.enterText(find.byType(TextField).first, 'Evening drill');
+    await tester.enterText(find.byType(TextField).at(2), 'Coach Femi');
+    transport.failNext = true;
+    await tap(save);
+    expect(find.text('Evening drill'), findsOneWidget);
+    expect(find.text('Please check your input and try again.'), findsOneWidget);
+    await tap(save);
+    expect(transport.writes.last, {
+      'module': 'sessions',
+      'action': 'add',
+      'fields': {
+        'title': 'Evening drill',
+        'date': DateFormat('yyyy-MM-dd').format(today),
+        'lead': 'Coach Femi',
+      },
+    });
+    expect(save, findsNothing);
+    expect(find.text('Session added'), findsOneWidget);
 
-      await tester.tap(find.text('Evening drill'));
-      await tester.pumpAndSettle();
-      expect(router.current.path, TmsRoute.workspacePlan.path);
-      expect(find.text('I’m in'), findsNothing);
-      await tester.tap(find.text('Mark as held').first);
-      await tester.pumpAndSettle();
-      expect(find.text('Reopen session'), findsOneWidget);
-      await tester.tap(find.byTooltip('Back'));
-      await tester.pumpAndSettle();
-      expect(nextSession, findsOneWidget);
-      expect(find.text('Evening drill'), findsNothing);
-    },
-  );
+    // Today's session is next now.
+    await tap(find.text('Evening drill'));
+    expect(router.current.path, TmsRoute.workspacePlan.path);
+    expect(find.text('UPCOMING · 2'), findsOneWidget);
+    expect(find.text('Soon'), findsOneWidget);
+    expect(find.textContaining('Coach: Coach Femi'), findsOneWidget);
+    await tap(find.byTooltip('Remove').first);
+    await tap(find.text('Remove').last);
+    expect(transport.writes.last['action'], 'remove');
+    expect(find.text('Evening drill'), findsNothing);
+
+    await tap(find.text('Overview'));
+    expect(router.currentPath, TmsRoute.home.path);
+    expect(find.text('Future training · 07:00'), findsOneWidget);
+  });
   _testFees(() => (container, transport, catalog));
   _testNotices(() => (container, transport, catalog));
   _testAttendance(() => (container, transport, catalog));
 }
 
-Future<void> _startHome(
+/// Opens Home on the club and returns a tap that scrolls to its target
+/// and settles.
+Future<Future<void> Function(Finder)> _startHome(
   WidgetTester tester,
   ProviderContainer container,
   EnglishCatalog catalog,
@@ -267,4 +256,10 @@ Future<void> _startHome(
     isFalse,
     reason: '${dashboard.error}\n${dashboard.stackTrace}',
   );
+  return (finder) async {
+    await tester.ensureVisible(finder);
+    await tester.pumpAndSettle();
+    await tester.tap(finder);
+    await tester.pumpAndSettle();
+  };
 }

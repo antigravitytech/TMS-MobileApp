@@ -11,7 +11,10 @@ import '../../../shared/design/design_tokens.dart';
 import '../../../shared/design/design_widgets.dart';
 import '../../../shared/design/tms_icons.dart';
 import '../../authentication/domain/account.dart';
+import '../../../core/config/environment.dart';
+import '../../chat/application/chat_manage.dart';
 import '../../chat/application/chat_session.dart';
+import '../../projects/application/project_detail_controller.dart';
 import '../../chat/data/chat_directory.dart';
 import '../../chat/data/chat_repository.dart';
 import '../../../shared/kit/kit.dart';
@@ -154,7 +157,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
           _projectDetail(context, hit),
           TmsIcons.work,
           _tone(_projectTones, i),
-          _openProject,
+          () => _openProject(hit),
         ),
     ];
     final peopleHits = [
@@ -167,12 +170,14 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
           () => _openPerson(person),
         ),
     ];
+    final messageHits = _messageHits(term.isEmpty ? '' : settled);
     final none =
         term.isNotEmpty &&
         search?.hasValue == true &&
         !search!.isLoading &&
         actionHits.isEmpty &&
-        results.isEmpty;
+        results.isEmpty &&
+        messageHits.isEmpty;
 
     return Scaffold(
       backgroundColor: context.background,
@@ -295,14 +300,12 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                         ),
                       if (peopleHits.isNotEmpty)
                         _Group(context.tr('search.people'), peopleHits),
+                      if (messageHits.isNotEmpty)
+                        _Group(context.tr('search.messages'), messageHits),
                       if (failure != null)
                         Padding(
                           padding: const EdgeInsets.only(top: 22),
-                          child: DesignLabel(
-                            failure is AccountFailure
-                                ? failure.type.localizedMessage(context)
-                                : context.tr('network.errors.unknown'),
-                          ),
+                          child: DesignLabel(_failureText(context, failure)),
                         ),
                       if (none)
                         Padding(

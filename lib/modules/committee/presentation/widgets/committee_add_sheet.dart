@@ -2,107 +2,122 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../shared/design/design_tokens.dart';
 import '../../../../shared/design/design_widgets.dart';
+import '../../../../shared/widgets/tms_button.dart';
+import '../../../../shared/widgets/tms_form_section.dart';
+import '../../../../shared/widgets/tms_member_picker.dart';
+import '../../../../shared/widgets/tms_text_field.dart';
+import '../../../admin/application/admin_controller.dart'
+    show canManageWorkspaceProvider;
+import '../../../admin/presentation/widgets/invite_sheet.dart';
+import '../../../authentication/application/account_session.dart';
 import '../../../authentication/domain/account.dart';
 import '../../../authentication/presentation/widgets/account_action_form.dart';
-import '../../../home/data/live_space_projection.dart';
-import '../../../workspace/domain/workspace_kind.dart';
-import '../../../workspace/presentation/widgets/workspace_quick_add.dart';
+import '../../../polls/presentation/new_poll_sheet.dart';
+import '../../../specials/domain/special_schedule_draft.dart';
+import '../../../../shared/widgets/tms_date_box.dart';
 import '../../../specials/presentation/widgets/special_schedule_form.dart';
+import '../../../workspace/domain/workspace_kind.dart';
 import '../../application/committee_board.dart';
 import '../../data/committee_repository.dart';
 
-part 'committee_discussion_form.dart';
+part 'committee_record_forms.dart';
 
-class CommitteeQuickAdd extends StatelessWidget {
-  const CommitteeQuickAdd({super.key, required this.workspaceId});
-
-  final String workspaceId;
-
-  @override
-  Widget build(BuildContext context) => WorkspaceQuickAdd(
-    kind: WorkspaceKind.committee,
-    sections: liveWorkspaceSections[WorkspaceKind.committee],
-    onSection: (section) => showCommitteeAdd(context, workspaceId, section),
-  );
-}
-
+/// Opens the create sheet for [section], as the web's add dialogs: a
+/// meeting, an action item, the minutes, or a question to vote on (the
+/// shared new poll sheet, as Decisions are polls on the web).
 Future<void> showCommitteeAdd(
   BuildContext context,
   String workspaceId,
   WorkspaceSection section,
-) async {
-  await designSheet<void>(
+) {
+  if (section == WorkspaceSection.decisions) {
+    return showNewPollSheet(context, workspaceId);
+  }
+  return designSheet<void>(
     context,
     title: context.tr(switch (section) {
       WorkspaceSection.meetings => 'workspace_quick_add.schedule_meeting',
       WorkspaceSection.minutes => 'workspace_quick_add.take_minutes',
-      WorkspaceSection.decisions => 'workspace_quick_add.put_to_vote',
       _ => 'committee.live.add_action',
     }),
     builder: (_) => switch (section) {
-      WorkspaceSection.minutes || WorkspaceSection.decisions =>
-        _CommitteeDiscussionForm(workspaceId: workspaceId, section: section),
-      _ => _CommitteeForm(workspaceId: workspaceId, section: section),
+      WorkspaceSection.meetings => _MeetingForm(workspaceId: workspaceId),
+      WorkspaceSection.minutes => _MinutesForm(workspaceId: workspaceId),
+      _ => _ActionForm(workspaceId: workspaceId),
     },
   );
 }
 
-String committeeSaveError(
+String committeeSaveError(BuildContext context, Object error) =>
+    switch (error) {
+      CommitteeInputError.title => context.tr('committee.live.title_required'),
+      CommitteeInputError.date => context.tr('committee.live.date_required'),
+      CommitteeInputError.minutes => context.tr(
+        'committee.live.minutes_required',
+      ),
+      AccountFailure() => accountErrorMessage(context, error),
+      _ => context.tr('workspaces.try_again'),
+    };
+
+/// The board's load failure, with a retry, at the top of a sheet or tab.
+Widget committeeLoadFeedback(
   BuildContext context,
   Object error,
-) => switch (error) {
-  CommitteeInputError.title => context.tr('committee.live.title_required'),
-  CommitteeInputError.date => context.tr('committee.live.date_required'),
-  CommitteeInputError.minutes => context.tr('committee.live.minutes_required'),
-  CommitteeInputError.options => context.tr('committee.live.options_required'),
-  CommitteeInputError.existingDecision => context.tr(
-    'committee.live.existing_decision',
-  ),
-  AccountFailure() => accountErrorMessage(context, error),
-  _ => context.tr('workspaces.try_again'),
-};
+  VoidCallback retry,
+) => Column(
+  spacing: DesignSpace.item,
+  crossAxisAlignment: CrossAxisAlignment.stretch,
+  children: [
+    DesignLabel(committeeSaveError(context, error)),
+    TmsButton(
+      label: context.tr('workspaces.try_again'),
+      outlined: true,
+      onPressed: retry,
+    ),
+  ],
+);
 
-class _CommitteeForm extends ConsumerWidget {
-  const _CommitteeForm({required this.workspaceId, required this.section});
+/// A save failure other than the field's own, just above the button.
+Widget _formError(BuildContext context, Object error) => Semantics(
+  liveRegion: true,
+  child: Text(
+    committeeSaveError(context, error),
+    style: const TextStyle(color: DesignColor.red),
+  ),
+);
+
+/// The shared schedule form, writing a committee meeting: the lead is the
+/// chair and the note is the agenda.
+class _MeetingForm extends ConsumerWidget {
+  const _MeetingForm({required this.workspaceId});
 
   final String workspaceId;
-  final WorkspaceSection section;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final provider = committeeBoardProvider(workspaceId);
     final board = ref.watch(provider);
-    final meeting = section == WorkspaceSection.meetings;
     return SpecialScheduleForm(
-      busy: board.isLoading || board.value?.saving == true,
-      ready: board.value != null,
+      copy: 'committee.schedule',
+      titleError: CommitteeInputError.title,
       errorMessage: committeeSaveError,
-      dateKey: meeting
-          ? 'committee.live.meeting_date'
-          : 'committee.live.action_due',
-      timeKey: meeting ? 'committee.live.time' : null,
-      venueKey: meeting ? 'committee.live.venue' : null,
-      leadKey: meeting ? 'committee.live.chair' : 'committee.live.owner',
-      noteKey: meeting ? 'committee.live.agenda' : 'committee.live.note',
+      busy: board.value?.saving == true,
+      ready: board.hasValue && !board.isLoading,
       loadFeedback: switch (board.error) {
-        final error? => Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            DesignLabel(committeeSaveError(context, error)),
-            OutlinedButton(
-              onPressed: () => ref.invalidate(provider),
-              child: Text(context.tr('workspaces.try_again')),
-            ),
-          ],
+        final error? => committeeLoadFeedback(
+          context,
+          error,
+          () => ref.invalidate(provider),
         ),
         null => null,
       },
-      onSave: (draft) => ref
+      onSave: (SpecialScheduleDraft draft) => ref
           .read(provider.notifier)
           .add(
             CommitteeDraft(
-              section: section,
+              section: WorkspaceSection.meetings,
               title: draft.title,
               date: draft.date,
               time: draft.time,

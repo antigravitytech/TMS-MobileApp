@@ -127,6 +127,61 @@ class OpenedTask extends Notifier<TaskItem?> {
       _act((task) => _repository.submit(task, note));
   Future<void> complete() => _act((task) => _repository.complete(task));
 
+  TaskEditsRepository get _edits => ref.read(taskEditsRepositoryProvider);
+
+  /// Saves a new title, description or priority.
+  Future<void> edit({
+    String? title,
+    String? description,
+    TaskPriority? priority,
+  }) => _act(
+    (task) => _edits.update(
+      task,
+      title: title,
+      description: description,
+      priority: priority,
+    ),
+  );
+
+  Future<void> setVisibility({
+    required bool confidential,
+    List<String> viewers = const [],
+  }) async {
+    await _act(
+      (task) => _edits.setVisibility(
+        task,
+        confidential: confidential,
+        viewers: viewers,
+      ),
+    );
+  }
+
+  Future<void> changeDue(DateTime due, String reason) =>
+      _act((task) => _edits.changeDue(task, due, reason));
+  Future<void> close(String reason) =>
+      _act((task) => _edits.close(task, reason));
+  Future<void> reopen(String reason) =>
+      _act((task) => _edits.reopen(task, reason));
+
+  /// Copies the task and opens the copy.
+  Future<TaskItem?> duplicate() async {
+    final task = state;
+    if (task == null) return null;
+    final copy = await guardSession(ref, () => _edits.duplicate(task));
+    if (!ref.mounted) return copy;
+    state = copy;
+    ref.invalidate(tasksListProvider);
+    return copy;
+  }
+
+  /// Deletes the task; the screen closes it afterwards.
+  Future<void> delete() async {
+    final task = state;
+    if (task == null) return;
+    await guardSession(ref, () => _edits.delete(task));
+    if (ref.mounted) ref.invalidate(tasksListProvider);
+  }
+
   Future<void> _act(Future<TaskItem> Function(TaskItem) action) async {
     final task = state;
     if (task == null) return;
@@ -182,6 +237,34 @@ class TaskComments extends AsyncNotifier<List<TaskComment>> {
     );
     if (ref.mounted) state = AsyncData([...?state.value, saved]);
   }
+
+  TaskEditsRepository get _edits => ref.read(taskEditsRepositoryProvider);
+
+  /// Likes or unlikes [comment] at once, and puts it back if that fails.
+  Future<void> toggleLike(TaskComment comment) async {
+    _replace(comment, comment.toggledLike());
+    try {
+      await guardSession(ref, () => _edits.toggleLike(task, comment));
+    } catch (_) {
+      if (ref.mounted) _replace(comment.toggledLike(), comment);
+      rethrow;
+    }
+  }
+
+  Future<void> remove(TaskComment comment) async {
+    await guardSession(ref, () => _edits.deleteComment(task, comment));
+    if (ref.mounted) {
+      state = AsyncData([
+        for (final c in state.value ?? const <TaskComment>[])
+          if (c.id != comment.id) c,
+      ]);
+    }
+  }
+
+  void _replace(TaskComment old, TaskComment next) => state = AsyncData([
+    for (final c in state.value ?? const <TaskComment>[])
+      c.id == old.id ? next : c,
+  ]);
 }
 
 /// People, projects and teams for New task, kept for the session.

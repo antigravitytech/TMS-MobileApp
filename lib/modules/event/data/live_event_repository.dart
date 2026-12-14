@@ -87,6 +87,12 @@ class LiveEventRepository implements EventRepository {
   });
 
   @override
+  Future<EventSnapshot> saveGuest(
+    String workspaceId,
+    Map<String, Object?> guest,
+  ) => _guestWrite(workspaceId, '/event/save-guest/', guest);
+
+  @override
   Future<EventSnapshot> guestAction(
     String workspaceId,
     String action,

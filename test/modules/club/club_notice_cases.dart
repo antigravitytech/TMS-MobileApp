@@ -7,13 +7,7 @@ void _testNotices(
     tester,
   ) async {
     final (container, transport, catalog) = fixture();
-    await _startHome(tester, container, catalog);
-
-    Future<void> tap(Finder finder) async {
-      await tester.ensureVisible(finder);
-      await tester.tap(finder);
-      await tester.pumpAndSettle();
-    }
+    final tap = await _startHome(tester, container, catalog);
 
     await tap(find.byTooltip('Quick add'));
     await tap(find.text('Post notice'));
@@ -31,7 +25,8 @@ void _testNotices(
       'action': 'add',
       'fields': {'title': message},
     });
-    final noticesCard = find.widgetWithText(IndividualKpi, 'Notices');
+    // Home's notice figure shows the newest notice.
+    final noticesCard = find.widgetWithText(IndividualKpi, message);
     expect(noticesCard, findsOneWidget);
     expect(
       find.descendant(of: noticesCard, matching: find.text('1')),
@@ -58,5 +53,14 @@ void _testNotices(
       lessThan(tester.getTopLeft(find.text(message)).dy),
     );
     expect(find.textContaining('Read by'), findsOneWidget);
+
+    await tap(find.byTooltip('Remove').first);
+    await tap(find.text('Remove').last);
+    expect(transport.writes.last, {
+      'module': 'notices',
+      'action': 'remove',
+      'item': 'item-3',
+    });
+    expect(find.text(second), findsNothing);
   });
 }

@@ -71,6 +71,48 @@ class TeamDetailController extends AsyncNotifier<TeamDetail> {
       rethrow;
     }
   }
+
+  TeamAdminRepository get _admin => ref.read(teamAdminRepositoryProvider);
+
+  /// Runs a team change, then reloads the team and the teams list.
+  Future<void> _change(Future<void> Function() write) async {
+    await guardSession(ref, write);
+    if (!ref.mounted) return;
+    ref
+      ..invalidate(teamsProvider)
+      ..invalidateSelf();
+  }
+
+  Future<void> edit({required String name, required String description}) {
+    if (name.trim().isEmpty) throw TeamInputError.name;
+    return _change(
+      () => _admin.update(teamId, name: name, description: description),
+    );
+  }
+
+  Future<void> setLead(String userId) =>
+      _change(() => _admin.setLead(teamId, userId));
+
+  /// Adds people one by one, as the API takes one person a request.
+  Future<void> addMembers(Iterable<String> userIds) => _change(() async {
+    for (final id in userIds) {
+      await _admin.addMember(teamId, id);
+    }
+  });
+
+  Future<void> removeMember(TeamMember member) =>
+      _change(() => _admin.removeMember(teamId, member.membershipId));
+
+  Future<void> createLane(String name) {
+    if (name.trim().isEmpty) throw TeamInputError.name;
+    return _change(() => _admin.createLane(teamId, name));
+  }
+
+  /// Deletes the team. Its page has nothing left to show.
+  Future<void> delete() async {
+    await guardSession(ref, () => _admin.delete(teamId));
+    ref.invalidate(teamsProvider);
+  }
 }
 
 /// Whether I can change the team: workspace owners and admins, and the lead.

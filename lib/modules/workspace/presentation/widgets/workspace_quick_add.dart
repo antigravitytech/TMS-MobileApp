@@ -28,6 +28,8 @@ class WorkspaceQuickAdd extends StatelessWidget {
           WorkspaceKind.alumni,
           WorkspaceKind.church,
           WorkspaceKind.estate,
+          WorkspaceKind.committee,
+          WorkspaceKind.club,
         }.contains(kind) &&
         section == WorkspaceSection.tasks) {
       // "New task" and "New assignment" open the shared task composer, as

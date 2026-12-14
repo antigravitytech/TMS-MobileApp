@@ -8,54 +8,33 @@ Future<void> _showProgrammeForm(
   context,
   title: context.tr(
     item == null
-        ? 'workspaces.sections.programme.add'
-        : 'event.live.programme_action.edit',
+        ? 'event.live.programme_add_title'
+        : 'event.live.programme_edit_title',
   ),
   builder: (_) => _ProgrammeForm(workspaceId: workspaceId, item: item),
 );
 
-Future<void> _showRetimeForm(
-  BuildContext context,
-  String workspaceId,
-  String? start,
-) => designSheet<void>(
-  context,
-  title: context.tr('event.live.programme_retime'),
-  builder: (_) => _RetimeForm(workspaceId: workspaceId, start: start),
-);
+TimeOfDay? _programmeClock(String? start) =>
+    switch (eventProgrammeTime(start)) {
+      final time? => TimeOfDay.fromDateTime(time),
+      null => null,
+    };
 
-Future<void> _confirmProgrammeRemoval(
-  BuildContext context,
-  EventProgrammeItem item,
-  LiveEventProgramme controller,
-) async {
-  final confirmed = await showDialog<bool>(
-    context: context,
-    builder: (dialog) => AlertDialog(
-      title: Text(dialog.tr('event.live.programme_action.remove')),
-      content: Text(
-        dialog.tr(
-          'event.live.programme_remove_confirm',
-          namedArgs: {'title': item.title},
-        ),
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(dialog, false),
-          child: Text(dialog.tr('workspaces.cancel')),
-        ),
-        FilledButton(
-          onPressed: () => Navigator.pop(dialog, true),
-          child: Text(dialog.tr('workspaces.remove')),
-        ),
-      ],
-    ),
-  );
-  if (confirmed == true && context.mounted) {
-    await _runProgrammeAction(context, () => controller.remove(item));
-  }
-}
+String _programmeHhmm(TimeOfDay time) =>
+    '${time.hour.toString().padLeft(2, '0')}:'
+    '${time.minute.toString().padLeft(2, '0')}';
 
+/// The colour of each part of the day, as on the web.
+Color _segmentTone(BuildContext context, EventProgrammeSegment segment) =>
+    switch (segment) {
+      EventProgrammeSegment.before => context.muted,
+      EventProgrammeSegment.ceremony => DesignColor.purple,
+      EventProgrammeSegment.reception => DesignColor.amber,
+      EventProgrammeSegment.after => DesignColor.blue,
+    };
+
+/// The web's "Add to the programme" dialog. A new item follows the last
+/// one: same part of the day and place, starting when it ends.
 class _ProgrammeForm extends ConsumerStatefulWidget {
   const _ProgrammeForm({required this.workspaceId, required this.item});
   final String workspaceId;
@@ -66,18 +45,37 @@ class _ProgrammeForm extends ConsumerStatefulWidget {
 }
 
 class _ProgrammeFormState extends ConsumerState<_ProgrammeForm> {
+  late final EventProgrammeItem? _last = ref
+      .read(liveEventProgrammeProvider(widget.workspaceId))
+      .value
+      ?.items
+      .lastOrNull;
   late final _fields = {
     'title': TextEditingController(text: widget.item?.title),
-    'start': TextEditingController(text: widget.item?.start),
-    'duration': TextEditingController(text: widget.item?.duration.toString()),
-    'location': TextEditingController(text: widget.item?.location),
+    'duration': TextEditingController(text: '${widget.item?.duration ?? 15}'),
+    'location': TextEditingController(
+      text: widget.item?.location ?? _last?.location,
+    ),
     'owner': TextEditingController(text: widget.item?.owner),
     'notes': TextEditingController(text: widget.item?.notes),
   };
-  late var _segment = widget.item?.segment ?? EventProgrammeSegment.before;
+  late var _segment =
+      widget.item?.segment ?? _last?.segment ?? EventProgrammeSegment.reception;
+  late TimeOfDay? _start = widget.item == null
+      ? _afterLast()
+      : _programmeClock(widget.item!.start);
   late var _vendorId = widget.item?.vendorId ?? '';
-  late var _public = widget.item?.public ?? false;
+  late var _public = widget.item?.public ?? true;
   Object? _error;
+
+  TimeOfDay _afterLast() {
+    final end = eventProgrammeTime(
+      _last?.start,
+    )?.add(Duration(minutes: _last!.duration));
+    return end == null
+        ? const TimeOfDay(hour: 14, minute: 0)
+        : TimeOfDay.fromDateTime(end);
+  }
 
   @override
   void dispose() {
@@ -85,6 +83,14 @@ class _ProgrammeFormState extends ConsumerState<_ProgrammeForm> {
       field.dispose();
     }
     super.dispose();
+  }
+
+  Future<void> _pickStart() async {
+    final picked = await showTimePicker(
+      context: context,
+      initialTime: _start ?? const TimeOfDay(hour: 14, minute: 0),
+    );
+    if (mounted && picked != null) setState(() => _start = picked);
   }
 
   Future<void> _save(LiveEventProgramme controller) async {
@@ -95,7 +101,7 @@ class _ProgrammeFormState extends ConsumerState<_ProgrammeForm> {
       await controller.save((
         title: value('title'),
         segment: _segment,
-        start: value('start'),
+        start: _start == null ? '' : _programmeHhmm(_start!),
         duration: value('duration'),
         location: value('location'),
         owner: value('owner'),
@@ -104,6 +110,7 @@ class _ProgrammeFormState extends ConsumerState<_ProgrammeForm> {
         public: _public,
       ), original: widget.item);
       if (mounted && ModalRoute.isCurrentOf(context) == true) {
+        designToast(context, context.tr('event.live.programme_saved'));
         Navigator.pop(context);
       }
     } on Exception catch (error) {
@@ -122,156 +129,189 @@ class _ProgrammeFormState extends ConsumerState<_ProgrammeForm> {
             .toList() ??
         const [];
     final ready = !state.isLoading && state.asData?.value.saving == false;
-    Widget field(String key, {int lines = 1, TextInputType? keyboard}) =>
-        TextField(
-          controller: _fields[key],
-          enabled: ready,
-          maxLines: lines,
-          keyboardType: keyboard,
-          decoration: InputDecoration(
-            labelText: context.tr('event.live.programme_$key'),
-          ),
-        );
+    String label(String key) => context.tr('event.live.programme_$key');
+    Widget field(
+      String key, {
+      String? hint,
+      int lines = 1,
+      TextInputType? keyboard,
+      bool autofocus = false,
+    }) => TmsTextField(
+      controller: _fields[key],
+      label: label(key),
+      hint: hint,
+      enabled: ready,
+      autofocus: autofocus,
+      minLines: lines,
+      maxLines: lines == 1 ? 1 : lines + 3,
+      keyboardType: keyboard,
+      textCapitalization: keyboard == null
+          ? TextCapitalization.sentences
+          : TextCapitalization.none,
+    );
+    Widget pair(Widget first, Widget second) => Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: DesignSpace.item,
+      children: [
+        Expanded(child: first),
+        Expanded(child: second),
+      ],
+    );
+    final vendorIds = [
+      '',
+      ...choices.map((vendor) => vendor.id),
+      if (_vendorId.isNotEmpty && !choices.any((v) => v.id == _vendorId))
+        _vendorId,
+    ];
 
     return Column(
-      spacing: 12,
+      spacing: DesignSpace.field,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (state.error case final error?)
           _programmeLoadError(context, error, () => ref.invalidate(provider)),
-        if (_error case final error?)
-          Semantics(
-            liveRegion: true,
-            child: DesignLabel(_programmeError(context, error)),
-          ),
-        field('title'),
-        DropdownButtonFormField<EventProgrammeSegment>(
-          initialValue: _segment,
-          decoration: InputDecoration(
-            labelText: context.tr('event.live.programme_segment'),
-          ),
-          items: [
-            for (final segment in EventProgrammeSegment.values)
-              DropdownMenuItem(
-                value: segment,
-                child: Text(context.tr('event.parts.${segment.name}')),
-              ),
-          ],
-          onChanged: ready
-              ? (segment) {
-                  if (segment != null) setState(() => _segment = segment);
-                }
-              : null,
+        field(
+          'title',
+          hint: label('title_hint'),
+          autofocus: widget.item == null,
         ),
-        field('start'),
-        field('duration', keyboard: TextInputType.number),
-        field('location'),
-        field('owner'),
-        DropdownButtonFormField<String>(
-          initialValue: _vendorId,
-          isExpanded: true,
-          decoration: InputDecoration(
-            labelText: context.tr('event.live.programme_vendor'),
+        TmsFormSection(
+          label: label('segment'),
+          child: Row(
+            spacing: 6,
+            children: [
+              for (final segment in EventProgrammeSegment.values)
+                Expanded(
+                  child: _SegmentTile(
+                    label: context.tr('event.parts.${segment.name}'),
+                    tone: _segmentTone(context, segment),
+                    selected: segment == _segment,
+                    onTap: ready
+                        ? () => setState(() => _segment = segment)
+                        : null,
+                  ),
+                ),
+            ],
           ),
-          items: [
-            DropdownMenuItem(
-              value: '',
-              child: Text(context.tr('event.live.programme_no_vendor')),
+        ),
+        pair(
+          TmsFormSection(
+            label: label('start'),
+            child: TmsPickerBox(
+              icon: TmsIcons.clock,
+              text: _start?.format(context) ?? label('start_pick'),
+              onTap: ready ? _pickStart : () {},
             ),
-            for (final vendor in choices)
-              DropdownMenuItem(
-                value: vendor.id,
-                child: Text(vendor.title, overflow: TextOverflow.ellipsis),
-              ),
-            if (_vendorId.isNotEmpty &&
-                !choices.any((vendor) => vendor.id == _vendorId))
-              DropdownMenuItem(
-                value: _vendorId,
-                child: Text(context.tr('event.live.programme_current_vendor')),
+          ),
+          field('duration', keyboard: TextInputType.number),
+        ),
+        Wrap(
+          alignment: WrapAlignment.end,
+          spacing: 6,
+          children: [
+            for (final minutes in [5, 15, 30, 60])
+              Tooltip(
+                message: context.tr(
+                  'event.live.programme_duration_quick',
+                  namedArgs: {'count': '$minutes'},
+                ),
+                child: TmsChip(
+                  label: '$minutes',
+                  compact: true,
+                  onTap: ready
+                      ? () => setState(
+                          () => _fields['duration']!.text = '$minutes',
+                        )
+                      : null,
+                ),
               ),
           ],
+        ),
+        pair(field('location'), field('owner', hint: label('owner_hint'))),
+        TmsDropdownField<String>(
+          label: label('vendor'),
+          value: _vendorId,
+          options: vendorIds,
+          format: (id) => id.isEmpty
+              ? label('no_vendor')
+              : choices.where((v) => v.id == id).firstOrNull?.title ??
+                    label('current_vendor'),
+          onChanged: ready ? (id) => setState(() => _vendorId = id) : null,
+        ),
+        field('notes', lines: 3),
+        CheckboxListTile(
+          contentPadding: EdgeInsets.zero,
+          controlAffinity: ListTileControlAffinity.leading,
+          title: Text(label('public')),
+          value: _public,
           onChanged: ready
-              ? (vendor) {
-                  if (vendor != null) setState(() => _vendorId = vendor);
-                }
+              ? (value) => setState(() => _public = value ?? false)
               : null,
         ),
-        field('notes', lines: 2),
-        SwitchListTile(
-          contentPadding: EdgeInsets.zero,
-          title: Text(context.tr('workspaces.public_programme')),
-          value: _public,
-          onChanged: ready ? (value) => setState(() => _public = value) : null,
-        ),
-        DesignButton(
-          context.tr('workspaces.save'),
-          onPressed: ready ? () => _save(ref.read(provider.notifier)) : null,
-        ),
-      ],
-    );
-  }
-}
-
-class _RetimeForm extends ConsumerStatefulWidget {
-  const _RetimeForm({required this.workspaceId, required this.start});
-  final String workspaceId;
-  final String? start;
-
-  @override
-  ConsumerState<_RetimeForm> createState() => _RetimeFormState();
-}
-
-class _RetimeFormState extends ConsumerState<_RetimeForm> {
-  late final _start = TextEditingController(text: widget.start);
-  Object? _error;
-
-  @override
-  void dispose() {
-    _start.dispose();
-    super.dispose();
-  }
-
-  Future<void> _save(LiveEventProgramme controller) async {
-    FocusScope.of(context).unfocus();
-    setState(() => _error = null);
-    try {
-      await controller.retime(_start.text);
-      if (mounted && ModalRoute.isCurrentOf(context) == true) {
-        Navigator.pop(context);
-      }
-    } on Exception catch (error) {
-      if (mounted) setState(() => _error = error);
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final provider = liveEventProgrammeProvider(widget.workspaceId);
-    final state = ref.watch(provider);
-    final ready = !state.isLoading && state.asData?.value.saving == false;
-    return Column(
-      spacing: 12,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (state.error case final error?)
-          _programmeLoadError(context, error, () => ref.invalidate(provider)),
         if (_error case final error?)
           Semantics(
             liveRegion: true,
-            child: DesignLabel(_programmeError(context, error)),
+            child: Text(
+              _programmeError(context, error),
+              style: const TextStyle(color: DesignColor.red),
+            ),
           ),
-        TextField(
-          controller: _start,
-          enabled: ready,
-          decoration: InputDecoration(
-            labelText: context.tr('event.live.programme_start'),
-          ),
-        ),
-        DesignButton(
-          context.tr('workspaces.save'),
+        TmsButton(
+          label: context.tr('workspaces.save'),
+          busy: state.asData?.value.saving == true,
           onPressed: ready ? () => _save(ref.read(provider.notifier)) : null,
         ),
       ],
     );
   }
+}
+
+/// One part of the day; the chosen one takes that part's colour.
+class _SegmentTile extends StatelessWidget {
+  const _SegmentTile({
+    required this.label,
+    required this.tone,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String label;
+  final Color tone;
+  final bool selected;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    button: true,
+    selected: selected,
+    child: Material(
+      color: selected ? tone.withValues(alpha: .18) : Colors.transparent,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+        side: BorderSide(
+          color: selected ? tone : context.outline,
+          width: selected ? 1.5 : 1,
+        ),
+      ),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(12),
+        child: SizedBox(
+          height: 40,
+          child: Center(
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 12.5,
+                fontWeight: FontWeight.w600,
+                color: selected ? context.foreground : context.muted,
+              ),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
 }

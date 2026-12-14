@@ -9,14 +9,8 @@ import '../../application/committee_controller.dart';
 import '../../data/committee_reference.dart';
 
 class CommitteeOverview extends StatelessWidget {
-  const CommitteeOverview({
-    super.key,
-    required this.view,
-    required this.onTab,
-    this.live = false,
-  });
+  const CommitteeOverview({super.key, required this.view, required this.onTab});
   final CommitteeView view;
-  final bool live;
   final ValueChanged<CommitteeTab> onTab;
   @override
   Widget build(BuildContext c) {
@@ -26,8 +20,7 @@ class CommitteeOverview extends StatelessWidget {
     final poll = view.decision;
     final votes = poll?.votes ?? const <int>[];
     final highest = votes.fold(0, (a, b) => a > b ? a : b);
-    final tied = votes.where((count) => count == highest).length > 1;
-    final lead = highest == 0 || (live && tied) ? -1 : votes.indexOf(highest);
+    final lead = highest == 0 ? -1 : votes.indexOf(highest);
     final demo = view.space.records.any(
       (r) => r.id.startsWith(committeeRefPrefix),
     );
@@ -61,8 +54,6 @@ class CommitteeOverview extends StatelessWidget {
                   : DateFormat('EEE d', locale).format(next.date!),
               next == null
                   ? c.tr('committee.kpi.no_meeting')
-                  : live && next.fields['time']?.isNotEmpty != true
-                  ? next.title
                   : '${next.title} · ${DateFormat.Hm(locale).format(next.date!)}',
               TmsIcons.calendar,
               DesignColor.blue,
@@ -77,11 +68,7 @@ class CommitteeOverview extends StatelessWidget {
             ),
             (
               NumberFormat.decimalPattern(locale).format(view.minutes.length),
-              c.tr(
-                live
-                    ? 'committee.live.posted_minutes'
-                    : 'committee.kpi.minutes',
-              ),
+              c.tr('committee.kpi.minutes'),
               TmsIcons.file,
               null,
               () => onTab(CommitteeTab.minutes),
@@ -90,12 +77,6 @@ class CommitteeOverview extends StatelessWidget {
               lead < 0 ? '–' : poll!.options[lead],
               poll == null
                   ? c.tr('committee.kpi.no_decision')
-                  : live
-                  ? c.tr(
-                      lead < 0
-                          ? 'committee.tabs.decisions'
-                          : 'committee.live.leading',
-                    )
                   : c.tr('committee.kpi.leading'),
               TmsIcons.barChart,
               DesignColor.teal,

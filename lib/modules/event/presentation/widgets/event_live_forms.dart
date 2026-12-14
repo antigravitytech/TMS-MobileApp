@@ -1,12 +1,12 @@
 part of '../live_event_screen.dart';
 
-/// A guest's reply, invitation and removal.
+/// A guest's edit, reply, invitation and removal.
 Future<void> _showGuestSheet(
-  BuildContext context,
+  BuildContext screen,
   String workspaceId,
   WorkspaceRecord guest,
 ) => designSheet<void>(
-  context,
+  screen,
   title: guest.title,
   builder: (sheet) => Consumer(
     builder: (context, ref, _) {
@@ -26,6 +26,17 @@ Future<void> _showGuestSheet(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 8,
         children: [
+          DesignButton(
+            context.tr('event.live.guest_edit'),
+            icon: TmsIcons.edit,
+            secondary: true,
+            onPressed: () {
+              Navigator.pop(sheet);
+              // The screen's context: this sheet's is gone once it closes.
+              showEventGuestForm(screen, workspaceId, guest: guest);
+            },
+          ),
+          const SizedBox(height: 8),
           DesignLabel(context.tr('event.live.set_reply')),
           for (final (rsvp, label) in [
             ('attending', 'event.rsvp.confirmed'),

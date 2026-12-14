@@ -2,6 +2,9 @@
 /// shows as `slate`.
 const noteColors = ['violet', 'lime', 'rose', 'sky', 'amber', 'slate'];
 
+/// Which shelf a note is on, by its API `state`.
+enum JournalShelf { active, archived, trashed }
+
 class JournalNote {
   const JournalNote({
     required this.id,

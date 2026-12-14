@@ -7,11 +7,13 @@ Future<void> _showVendorForm(
 ]) => designSheet<void>(
   context,
   title: context.tr(
-    vendor == null ? 'event.live.vendor_add' : 'event.live.vendor_details',
+    vendor == null ? 'event.live.vendor_add_title' : 'event.live.vendor_edit',
   ),
   builder: (_) => _VendorForm(workspaceId: workspaceId, vendor: vendor),
 );
 
+/// The web's vendor dialog: business name, a category tile grid, contact
+/// details, stage, money, arrival time, star rating and what they provide.
 class _VendorForm extends ConsumerStatefulWidget {
   const _VendorForm({required this.workspaceId, required this.vendor});
 
@@ -25,13 +27,7 @@ class _VendorForm extends ConsumerStatefulWidget {
 class _VendorFormState extends ConsumerState<_VendorForm> {
   late final _fields = {
     'name': TextEditingController(text: widget.vendor?.title),
-    for (final key in [
-      'contact_name',
-      'phone',
-      'email',
-      'arrival_time',
-      'rating',
-    ])
+    for (final key in ['contact_name', 'phone', 'email'])
       key: TextEditingController(text: widget.vendor?.fields[key]),
     'notes': TextEditingController(text: widget.vendor?.notes),
     'quote': TextEditingController(
@@ -43,13 +39,27 @@ class _VendorFormState extends ConsumerState<_VendorForm> {
   late String _category =
       eventVendorCategories.contains(widget.vendor?.fields['category'])
       ? widget.vendor!.fields['category']!
+      : widget.vendor == null
+      ? 'catering'
       : 'other';
   late String _status =
       eventVendorStatuses.contains(widget.vendor?.fields['stage'])
       ? widget.vendor!.fields['stage']!
       : 'enquiry';
   late DateTime? _due = widget.vendor?.date;
+  late TimeOfDay? _arrival = _parseTime(widget.vendor?.fields['arrival_time']);
+  late int _rating = (int.tryParse(widget.vendor?.fields['rating'] ?? '') ?? 0)
+      .clamp(0, 5);
   Object? _error;
+
+  static TimeOfDay? _parseTime(String? value) {
+    final match = RegExp(r'^(\d{1,2}):(\d{2})').firstMatch(value ?? '');
+    if (match == null) return null;
+    final hour = int.parse(match[1]!), minute = int.parse(match[2]!);
+    return hour < 24 && minute < 60
+        ? TimeOfDay(hour: hour, minute: minute)
+        : null;
+  }
 
   @override
   void dispose() {
@@ -61,6 +71,7 @@ class _VendorFormState extends ConsumerState<_VendorForm> {
 
   Future<void> _save(EventVendorBoard controller) => _submit(() {
     String value(String key) => _fields[key]!.text;
+    String two(int n) => n.toString().padLeft(2, '0');
     return controller.save((
       name: value('name'),
       category: _category,
@@ -70,18 +81,22 @@ class _VendorFormState extends ConsumerState<_VendorForm> {
       email: value('email'),
       quote: value('quote'),
       due: _due,
-      arrival: value('arrival_time'),
+      arrival: switch (_arrival) {
+        final time? => '${two(time.hour)}:${two(time.minute)}',
+        null => '',
+      },
       notes: value('notes'),
-      rating: value('rating'),
+      rating: _rating == 0 ? '' : '$_rating',
     ), original: widget.vendor);
-  });
+  }, 'event.live.vendor_saved');
 
-  Future<void> _submit(Future<void> Function() action) async {
+  Future<void> _submit(Future<void> Function() action, String done) async {
     FocusScope.of(context).unfocus();
     setState(() => _error = null);
     try {
       await action();
       if (mounted && ModalRoute.isCurrentOf(context) == true) {
+        designToast(context, context.tr(done));
         Navigator.pop(context);
       }
     } on Exception catch (error) {
@@ -93,31 +108,41 @@ class _VendorFormState extends ConsumerState<_VendorForm> {
     EventVendorBoard controller,
     WorkspaceRecord vendor,
   ) async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (dialog) => AlertDialog(
-        title: Text(dialog.tr('event.live.vendor_remove')),
-        content: Text(
-          dialog.tr(
-            'event.live.vendor_remove_confirm',
-            namedArgs: {'name': vendor.title},
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialog, false),
-            child: Text(dialog.tr('workspaces.cancel')),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(dialog, true),
-            child: Text(dialog.tr('workspaces.remove')),
-          ),
-        ],
+    final confirmed = await showTmsConfirmDialog(
+      context,
+      title: context.tr(
+        'event.live.vendor_remove_confirm',
+        namedArgs: {'name': vendor.title},
       ),
+      message: context.tr('event.live.vendor_remove_body'),
+      confirmLabel: context.tr('workspaces.remove'),
+      icon: TmsIcons.delete,
+      destructive: true,
     );
-    if (confirmed == true && mounted) {
-      await _submit(() => controller.remove(vendor));
+    if (confirmed && mounted) {
+      await _submit(
+        () => controller.remove(vendor),
+        'event.live.vendor_removed',
+      );
     }
+  }
+
+  Future<void> _pickDue() async {
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: _due ?? DateTime.now(),
+      firstDate: DateTime(1900),
+      lastDate: DateTime(2200),
+    );
+    if (mounted && picked != null) setState(() => _due = picked);
+  }
+
+  Future<void> _pickArrival() async {
+    final picked = await showTimePicker(
+      context: context,
+      initialTime: _arrival ?? const TimeOfDay(hour: 9, minute: 0),
+    );
+    if (mounted && picked != null) setState(() => _arrival = picked);
   }
 
   @override
@@ -129,124 +154,125 @@ class _VendorFormState extends ConsumerState<_VendorForm> {
     final history =
         state.value?.snapshot.payments[widget.vendor?.id] ??
         const <DashboardJson>[];
-    Widget field(String key, {TextInputType? keyboard, int lines = 1}) =>
-        TextField(
-          controller: _fields[key],
-          enabled: ready,
-          keyboardType: keyboard,
-          maxLines: lines,
-          decoration: InputDecoration(
-            labelText: context.tr('event.live.vendor_$key'),
-          ),
-        );
-    Widget picker({
-      required String label,
-      required String value,
-      required List<String> options,
-      required String Function(String) display,
-      required ValueChanged<String> change,
-    }) => DropdownButtonFormField<String>(
-      initialValue: value,
-      decoration: InputDecoration(labelText: label),
-      items: [
-        for (final option in options)
-          DropdownMenuItem(value: option, child: Text(display(option))),
-      ],
-      onChanged: ready
-          ? (option) {
-              if (option != null) setState(() => change(option));
-            }
-          : null,
+    String label(String key) => context.tr('event.live.vendor_$key');
+    Widget field(
+      String key, {
+      TextInputType? keyboard,
+      String? hint,
+      bool autofocus = false,
+      int lines = 1,
+    }) => TmsTextField(
+      controller: _fields[key],
+      label: label(key),
+      hint: hint,
+      enabled: ready,
+      autofocus: autofocus,
+      keyboardType: keyboard,
+      minLines: lines,
+      maxLines: lines == 1 ? 1 : lines + 2,
+      textCapitalization: keyboard == null
+          ? TextCapitalization.sentences
+          : TextCapitalization.none,
     );
+    Widget pair(Widget first, Widget second) => Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: DesignSpace.item,
+      children: [
+        Expanded(child: first),
+        Expanded(child: second),
+      ],
+    );
+    final locale = context.locale.toString();
     return Column(
-      spacing: 12,
+      spacing: DesignSpace.field,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (state.error case final error?)
           _loadFeedback(context, error, () => ref.invalidate(provider)),
-        if (_error case final error?)
-          Semantics(
-            liveRegion: true,
-            child: DesignLabel(_errorMessage(context, error)),
-          ),
-        field('name'),
-        picker(
-          label: context.tr('event.live.vendor_category'),
-          value: _category,
-          options: eventVendorCategories,
-          display: (option) => context.tr('event.vendor_categories.$option'),
-          change: (option) => _category = option,
+        field(
+          'name',
+          hint: label('name_hint'),
+          autofocus: widget.vendor == null,
         ),
-        picker(
-          label: context.tr('event.live.vendor_status'),
+        TmsFormSection(
+          label: label('category'),
+          child: _CategoryGrid(
+            selected: _category,
+            onSelect: ready ? (c) => setState(() => _category = c) : null,
+          ),
+        ),
+        pair(
+          field('contact_name'),
+          field('phone', keyboard: TextInputType.phone),
+        ),
+        field('email', keyboard: TextInputType.emailAddress),
+        TmsDropdownField<String>(
+          label: label('status'),
           value: _status,
           options: eventVendorStatuses,
-          display: (option) => context.tr(
-            option == 'paid' ? 'event.paid' : 'event.vendor_stages.$option',
-          ),
-          change: (option) => _status = option,
+          format: (s) => context.tr('event.vendor_stages.$s'),
+          onChanged: ready ? (s) => setState(() => _status = s) : null,
         ),
-        field('contact_name'),
-        field('phone', keyboard: TextInputType.phone),
-        field('email', keyboard: TextInputType.emailAddress),
         field(
           'quote',
           keyboard: const TextInputType.numberWithOptions(decimal: true),
         ),
-        Row(
-          children: [
-            Expanded(
-              child: OutlinedButton(
-                onPressed: ready
-                    ? () async {
-                        final picked = await showDatePicker(
-                          context: context,
-                          initialDate: _due ?? DateTime.now(),
-                          firstDate: DateTime(1900),
-                          lastDate: DateTime(2200),
-                        );
-                        if (mounted && picked != null) {
-                          setState(() => _due = picked);
-                        }
-                      }
-                    : null,
-                child: Text(
-                  _due == null
-                      ? context.tr('event.live.vendor_due')
-                      : DateFormat.yMMMd(
-                          context.locale.toString(),
-                        ).format(_due!),
-                ),
-              ),
-            ),
-            if (_due != null)
-              TextButton(
-                onPressed: ready ? () => setState(() => _due = null) : null,
-                child: Text(context.tr('event.live.vendor_clear_due')),
-              ),
-          ],
+        TmsFormSection(
+          label: label('due'),
+          child: TmsPickerBox(
+            icon: TmsIcons.calendar,
+            text: _due == null
+                ? label('due_pick')
+                : DateFormat.yMMMd(locale).format(_due!),
+            onTap: ready ? _pickDue : () {},
+            onClear: _due == null || !ready
+                ? null
+                : () => setState(() => _due = null),
+            clearLabel: label('clear_due'),
+          ),
         ),
-        field('arrival_time'),
-        field('notes', lines: 2),
-        field('rating', keyboard: TextInputType.number),
-        DesignButton(
-          context.tr('workspaces.save'),
+        pair(
+          TmsFormSection(
+            label: label('arrival_time'),
+            child: TmsPickerBox(
+              icon: TmsIcons.clock,
+              text: _arrival?.format(context) ?? label('arrival_pick'),
+              onTap: ready ? _pickArrival : () {},
+              onClear: _arrival == null || !ready
+                  ? null
+                  : () => setState(() => _arrival = null),
+              clearLabel: label('clear_arrival'),
+            ),
+          ),
+          TmsFormSection(
+            label: label('rating'),
+            child: _StarRating(
+              value: _rating,
+              onChanged: ready ? (n) => setState(() => _rating = n) : null,
+            ),
+          ),
+        ),
+        field('notes', hint: label('notes_hint'), lines: 3),
+        if (_error case final error?)
+          Semantics(
+            liveRegion: true,
+            child: Text(
+              _errorMessage(context, error),
+              style: const TextStyle(color: DesignColor.red),
+            ),
+          ),
+        TmsButton(
+          label: label('save'),
+          busy: !ready && state.hasValue,
           onPressed: ready ? () => _save(controller) : null,
         ),
-        if (history.isNotEmpty) ...[
-          DesignLabel(context.tr('event.live.vendor_history')),
-          for (final payment in history)
-            ListTile(
-              title: Text(_money(context, dashboardKobo(payment['amount']))),
-              subtitle: payment['note'] is String
-                  ? Text(payment['note'] as String)
-                  : null,
-            ),
-        ],
+        if (history.isNotEmpty) _PaymentHistory(history),
         if (widget.vendor case final vendor?)
-          TextButton(
+          DesignButton(
+            label('remove'),
+            icon: TmsIcons.delete,
+            secondary: true,
             onPressed: ready ? () => _remove(controller, vendor) : null,
-            child: Text(context.tr('event.live.vendor_remove')),
           ),
       ],
     );

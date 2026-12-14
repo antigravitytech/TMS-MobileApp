@@ -1,6 +1,9 @@
+import 'dart:typed_data';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../authentication/application/account_session.dart';
+import '../data/appraisal_export_repository.dart';
 import '../data/reports_repository.dart';
 import '../domain/report.dart';
 
@@ -46,3 +49,12 @@ final performanceProvider = FutureProvider.autoDispose
       ),
       retry: (_, _) => null,
     );
+
+/// The appraisal CSV for [ReportPeriod], or null in the preview, where the
+/// button opens Profile instead.
+final exportAppraisalProvider =
+    Provider<Future<Uint8List> Function(ReportPeriod)?>((ref) {
+      final repository = ref.watch(appraisalExportRepositoryProvider);
+      if (repository == null) return null;
+      return (period) => guardSession(ref, () => repository.export(period));
+    });

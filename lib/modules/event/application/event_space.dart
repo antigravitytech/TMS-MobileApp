@@ -29,7 +29,26 @@ enum EventInputError implements Exception {
   tablePosition,
   tableFull,
   tableOccupied,
+
+  /// A guest without a name, seats outside 1 to 100 or a malformed email.
+  guestName,
+  guestSeats,
+  guestEmail,
 }
+
+/// One guest's invitation, as the web's Add a guest form collects it.
+typedef EventGuestDraft = ({
+  String name,
+  String phone,
+  String email,
+  String? group,
+  int seats,
+  String? meal,
+  String? tableId,
+  String dietary,
+  String note,
+  bool vip,
+});
 
 typedef EventSpaceState = ({EventSnapshot snapshot, bool saving});
 
@@ -166,10 +185,82 @@ class EventSpace extends AsyncNotifier<EventSpaceState> {
     return true;
   }
 
+  /// Adds a guest, or saves changes to [existing] if it's unchanged on the
+  /// server. Blank text fields and unpicked options are sent as `null`.
+  Future<void> saveGuest(
+    EventGuestDraft draft, {
+    WorkspaceRecord? existing,
+  }) async {
+    final name = draft.name.trim();
+    if (name.isEmpty) throw EventInputError.guestName;
+    if (draft.seats < 1 || draft.seats > 100) throw EventInputError.guestSeats;
+    final email = draft.email.trim();
+    if (email.isNotEmpty &&
+        !RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(email)) {
+      throw EventInputError.guestEmail;
+    }
+    String? text(String value) => value.trim().isEmpty ? null : value.trim();
+    String? pick(String? value) =>
+        value == null || value.isEmpty ? null : value;
+    final guest = <String, Object?>{
+      'id': existing?.id,
+      'name': name,
+      'email': text(email),
+      'phone': text(draft.phone),
+      'group': pick(draft.group),
+      'party_size': draft.seats,
+      'meal': pick(draft.meal),
+      'dietary': text(draft.dietary),
+      'table_id': pick(draft.tableId),
+      'note': text(draft.note),
+      'vip': draft.vip,
+    };
+    if (existing == null) {
+      await _write((repo) => repo.saveGuest(workspaceId, guest));
+      return;
+    }
+    await _withLatest((repo, latest) {
+      final current = latest.workspace
+          .items(WorkspaceSection.guests)
+          .where((g) => g.id == existing.id)
+          .firstOrNull;
+      if (current == null || current.title != existing.title) {
+        throw EventInputError.changed;
+      }
+      return repo.saveGuest(workspaceId, guest);
+    });
+  }
+
   /// Sets a guest's reply; [rsvp] is one of [eventRsvpValues].
   Future<void> setRsvp(WorkspaceRecord guest, String rsvp) async {
     if (!eventRsvpValues.contains(rsvp)) throw EventInputError.rsvp;
     await _onGuest(guest, 'set_rsvp', {'rsvp': rsvp});
+  }
+
+  /// Runs one `guest-action` (`invite`, `set_rsvp`, `set_group`,
+  /// `set_table` or `delete`) on several [guests]. Stops if any has gone or
+  /// been renamed on the server.
+  Future<void> bulk(
+    List<WorkspaceRecord> guests,
+    String action, [
+    Map<String, Object?> extra = const {},
+  ]) async {
+    if (guests.isEmpty) return;
+    if (action == 'set_rsvp' && !eventRsvpValues.contains(extra['rsvp'])) {
+      throw EventInputError.rsvp;
+    }
+    await _withLatest((repo, latest) {
+      final names = {
+        for (final g in latest.workspace.items(WorkspaceSection.guests))
+          g.id: g.title,
+      };
+      if (guests.any((g) => names[g.id] != g.title)) {
+        throw EventInputError.changed;
+      }
+      return repo.guestAction(workspaceId, action, [
+        for (final g in guests) g.id,
+      ], extra);
+    });
   }
 
   /// Marks the guest's invitation as sent.

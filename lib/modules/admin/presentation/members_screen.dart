@@ -2,6 +2,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/services/media_service.dart';
 import '../../../shared/design/design_widgets.dart';
 import '../../../shared/design/tms_icons.dart';
 import '../../../shared/kit/kit.dart';
@@ -45,6 +46,28 @@ class _MembersScreenState extends ConsumerState<MembersScreen> {
     super.dispose();
   }
 
+  /// Saves the People CSV, as the web's Export.
+  Future<void> _export() async {
+    final export = ref.read(exportPeopleProvider);
+    if (export == null) return;
+    const name = 'people.csv';
+    try {
+      final saved = await MediaService.saveDocument(
+        bytes: await export(),
+        fileName: name,
+        mimeType: 'text/csv',
+      );
+      if (saved != null && mounted) {
+        designToast(
+          context,
+          context.tr('admin.members.exported', namedArgs: {'name': name}),
+        );
+      }
+    } catch (error) {
+      if (mounted) designToast(context, taskErrorMessage(context, error));
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final async = ref.watch(membersProvider);
@@ -72,6 +95,14 @@ class _MembersScreenState extends ConsumerState<MembersScreen> {
           : context.plural('admin.members.subtitle', members.length),
       subtitleBelow: true,
       actions: [
+        if (manage &&
+            members != null &&
+            ref.watch(exportPeopleProvider) != null)
+          DesignIcon(
+            icon: TmsIcons.download,
+            label: context.tr('admin.members.export'),
+            onPressed: _export,
+          ),
         if (manage && members != null)
           AdminAddButton(
             tooltip: context.tr('admin.members.add_user'),

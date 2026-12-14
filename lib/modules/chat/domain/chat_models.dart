@@ -24,6 +24,10 @@ class ChatRow {
     this.pinned = false,
     this.notify = ChatNotify.all,
     this.kind = '',
+    this.peerId = '',
+    this.lastMessageId = '',
+    this.external = false,
+    this.blockedByMe = false,
   });
   factory ChatRow.fromJson(Json row) => ChatRow(
     initials: row['initials'],
@@ -50,6 +54,12 @@ class ChatRow {
 
   /// `dm`, `group`, `channel` or `task`; empty for prototype rows.
   final String kind;
+
+  /// The other person in a direct message, and the newest message's id.
+  final String peerId, lastMessageId;
+
+  /// Includes someone outside the workspace; I blocked the other person.
+  final bool external, blockedByMe;
 }
 
 /// Someone who can be messaged.

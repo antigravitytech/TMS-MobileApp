@@ -35,6 +35,11 @@ TaskItem taskItemFromJson(
       canComplete: permissions['can_complete'] == true,
       canComment: permissions['can_comment'] != false,
       canUpload: permissions['can_upload'] != false,
+      canEdit: permissions['can_edit'] == true,
+      canDelete: permissions['can_delete'] == true,
+      canChangeDue: permissions['can_change_due_date'] == true,
+      canClose: permissions['can_close'] == true,
+      canToggleChecklist: permissions['can_toggle_checklist'] != false,
     ),
   );
 }

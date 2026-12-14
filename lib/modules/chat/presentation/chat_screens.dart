@@ -13,6 +13,7 @@ import '../../workspace/presentation/widgets/workspace_ui.dart';
 import '../application/chat_session.dart';
 import '../application/chat_directory.dart';
 import '../data/chat_repository.dart';
+import 'widgets/chat_external_section.dart';
 import 'widgets/chat_groups_section.dart';
 import 'widgets/chat_widgets.dart';
 import 'widgets/compose_chat.dart';
@@ -297,13 +298,7 @@ class _InboxState extends ConsumerState<_Inbox> {
                         _heading(context.tr('chat.recent')),
                         if (recent.isEmpty) ...[
                           SizedBox(height: 10),
-                          DesignCard(
-                            padding: const EdgeInsets.symmetric(vertical: 20),
-                            child: DesignLabel(
-                              context.tr('chat.empty_space'),
-                              centered: true,
-                            ),
-                          ),
+                          const ChatEmptyCard(),
                         ],
                         for (final row in recent.where(
                           (r) => switch (filter) {
@@ -313,19 +308,13 @@ class _InboxState extends ConsumerState<_Inbox> {
                           },
                         ))
                           ChatListRow(row, onTap: () => open(row)),
+                        ChatExternalSection(onOpen: open),
                       ] else ...[
                         const SizedBox(height: 14),
                         ChatGroupsSection(onOpen: open),
                         for (final row in groups)
                           ChatListRow(row, group: true, onTap: () => open(row)),
-                        if (groups.isEmpty)
-                          DesignCard(
-                            padding: const EdgeInsets.symmetric(vertical: 20),
-                            child: DesignLabel(
-                              context.tr('chat.empty_space'),
-                              centered: true,
-                            ),
-                          ),
+                        if (groups.isEmpty) const ChatEmptyCard(),
                       ],
                     ],
                   ),

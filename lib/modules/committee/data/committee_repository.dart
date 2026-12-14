@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/network/network_calls_repository.dart';
+import '../../../shared/widgets/tms_member_picker.dart' show TmsMember;
 import '../../home/application/live_home.dart';
 import '../../workspace/domain/local_workspace.dart';
 import '../../workspace/domain/workspace_kind.dart';
@@ -13,6 +14,8 @@ final committeeRepositoryProvider = Provider<CommitteeRepository>(
   ),
 );
 
+/// A meeting or action item, as the web's add dialogs send it. [owner] is
+/// the action item's assignee (a member's user id) or the meeting's chair.
 class CommitteeDraft {
   const CommitteeDraft({
     required this.section,
@@ -33,6 +36,9 @@ class CommitteeDraft {
 abstract interface class CommitteeRepository {
   Future<LocalWorkspace> load(String workspaceId);
 
+  /// Active members, for the action item owner picker.
+  Future<List<TmsMember>> members(String workspaceId);
+
   Future<LocalWorkspace> add(String workspaceId, CommitteeDraft draft);
 
   Future<LocalWorkspace> setStatus(
@@ -44,12 +50,4 @@ abstract interface class CommitteeRepository {
   Future<LocalWorkspace> remove(String workspaceId, WorkspaceRecord record);
 
   Future<LocalWorkspace> postMinutes(String workspaceId, String text);
-
-  Future<LocalWorkspace> createDecision(
-    String workspaceId,
-    String question,
-    List<String> options,
-  );
-
-  Future<LocalWorkspace> vote(String workspaceId, int option);
 }

@@ -21,6 +21,9 @@ String eventErrorMessage(BuildContext context, Object error) => switch (error) {
   ),
   EventInputError.tableFull => context.tr('workspaces.table_full'),
   EventInputError.tableOccupied => context.tr('event.live.table_occupied'),
+  EventInputError.guestName => context.tr('event.live.guest_name_required'),
+  EventInputError.guestSeats => context.tr('event.live.guest_seats_invalid'),
+  EventInputError.guestEmail => context.tr('event.live.guest_email_invalid'),
   AccountFailure() => accountErrorMessage(context, error),
   _ => context.tr('workspaces.try_again'),
 };

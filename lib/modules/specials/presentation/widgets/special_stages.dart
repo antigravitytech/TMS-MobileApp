@@ -155,10 +155,13 @@ class _SpecialStageListState extends ConsumerState<SpecialStageList> {
               child: Opacity(
                 opacity: x.stage == last ? .6 : 1,
                 child: KitCard(
+                  padding: const EdgeInsets.fromLTRB(10, 14, 8, 14),
                   child: Row(
-                    spacing: 12,
+                    spacing: 8,
                     children: [
                       KitTick(
+                        size: 24,
+                        tapTarget: 36,
                         on: x.stage == last,
                         label: c.tr(
                           x.stage == last && widget.onStage != null

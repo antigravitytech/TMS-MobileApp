@@ -17,6 +17,8 @@ import 'widgets/workspace_vocab.dart';
 part 'widgets/workspace_tool_groups.dart';
 part 'widgets/workspace_tool_alumni.dart';
 part 'widgets/workspace_tool_church.dart';
+part 'widgets/workspace_tool_club.dart';
+part 'widgets/workspace_tool_committee.dart';
 part 'widgets/workspace_tool_estate.dart';
 part 'widgets/workspace_tool_event.dart';
 part 'widgets/workspace_tool_individual.dart';
@@ -90,7 +92,8 @@ class WorkspaceTools extends ConsumerWidget {
         WorkspaceKind.church => _church,
         WorkspaceKind.estate => _estate,
         WorkspaceKind.event => _event,
-        _ => _special,
+        WorkspaceKind.committee => _committee,
+        WorkspaceKind.club => _club,
       })
         (
           heading,

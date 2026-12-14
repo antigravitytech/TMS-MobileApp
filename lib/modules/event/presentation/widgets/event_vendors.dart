@@ -10,6 +10,8 @@ import '../../../../shared/kit/kit_visuals.dart';
 import '../../application/event_controller.dart';
 import '../../application/event_vendor_board.dart';
 
+/// The vendor board: the budget hero, then every vendor as a full-width
+/// card with its stage, so none is hidden off-screen on a phone.
 class EventVendors extends StatelessWidget {
   const EventVendors({
     super.key,
@@ -26,7 +28,25 @@ class EventVendors extends StatelessWidget {
   final ValueChanged<WorkspaceRecord>? onEdit, onPay;
   final bool busy;
 
+  _VendorCard _card(WorkspaceRecord v) => _VendorCard(
+    key: ValueKey(v.id),
+    vendor: v,
+    actions: actions,
+    live: view.live,
+    busy: busy,
+    stage: _stage(v),
+    onEdit: onEdit == null ? null : () => onEdit!(v),
+    onPay: onPay == null ? null : () => onPay!(v),
+  );
+
   String _stage(WorkspaceRecord vendor) {
+    final stage = _stageKey(vendor);
+    return view.live && stage == 'paid'
+        ? 'event.paid'
+        : 'event.vendor_stages.$stage';
+  }
+
+  String _stageKey(WorkspaceRecord vendor) {
     if (!view.live) return vendor.vendorStage;
     final status = vendor.fields['stage'];
     return eventVendorStatuses.contains(status) ? status! : 'enquiry';
@@ -60,62 +80,10 @@ class EventVendors extends StatelessWidget {
         const SizedBox(height: 12),
         if (view.vendors.isEmpty) const SpecialEmpty('vendors'),
       ],
-      SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        clipBehavior: Clip.none,
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          spacing: 12,
-          children: [
-            for (final stage in view.live ? eventVendorStatuses : vendorStages)
-              SizedBox(
-                width: 250,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  spacing: 8,
-                  children: [
-                    Row(
-                      spacing: 8,
-                      children: [
-                        Expanded(
-                          child: Text(
-                            c
-                                .tr(
-                                  view.live && stage == 'paid'
-                                      ? 'event.paid'
-                                      : 'event.vendor_stages.$stage',
-                                )
-                                .toUpperCase(),
-                            style: TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w700,
-                              letterSpacing: .7,
-                              color: c.muted,
-                            ),
-                          ),
-                        ),
-                        KitCount(
-                          view.vendors.where((v) => _stage(v) == stage).length,
-                        ),
-                      ],
-                    ),
-                    for (final v in view.vendors.where(
-                      (v) => _stage(v) == stage,
-                    ))
-                      _VendorCard(
-                        key: ValueKey(v.id),
-                        vendor: v,
-                        actions: actions,
-                        live: view.live,
-                        busy: busy,
-                        onEdit: onEdit == null ? null : () => onEdit!(v),
-                        onPay: onPay == null ? null : () => onPay!(v),
-                      ),
-                  ],
-                ),
-              ),
-          ],
-        ),
+      Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 10,
+        children: [for (final v in view.vendors) _card(v)],
       ),
     ],
   );
@@ -128,10 +96,14 @@ class _VendorCard extends StatelessWidget {
     required this.actions,
     required this.live,
     required this.busy,
+    required this.stage,
     this.onEdit,
     this.onPay,
   });
   final WorkspaceRecord vendor;
+
+  /// The translation key of the vendor's stage.
+  final String stage;
   final EventController? actions;
   final bool live, busy;
   final VoidCallback? onEdit, onPay;
@@ -156,9 +128,30 @@ class _VendorCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            v.title,
-            style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+          Row(
+            spacing: 8,
+            children: [
+              Expanded(
+                child: Text(
+                  v.title,
+                  style: const TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                decoration: BoxDecoration(
+                  color: DesignColor.purple.withValues(alpha: .14),
+                  borderRadius: BorderRadius.circular(99),
+                ),
+                child: Text(
+                  c.tr(stage),
+                  style: TextStyle(fontSize: 11, color: c.lavender),
+                ),
+              ),
+            ],
           ),
           Text(
             live

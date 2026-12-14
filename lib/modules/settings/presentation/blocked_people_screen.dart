@@ -2,12 +2,19 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/config/environment.dart';
 import '../../../shared/design/design_tokens.dart';
 import '../../../shared/design/design_widgets.dart';
 import '../../../shared/design/tms_icons.dart';
+import '../../chat/application/chat_manage.dart';
+import '../../chat/domain/chat_content.dart' show ChatMember;
+import '../../chat/presentation/widgets/chat_widgets.dart'
+    show chatErrorMessage;
 import '../application/device_settings_controller.dart';
 import '../domain/blocked_person.dart';
 import 'widgets/settings_ui.dart';
+
+part 'widgets/live_blocked_people.dart';
 
 /// Settings › Blocked people: who can't message me, and a way to undo it.
 class BlockedPeopleScreen extends ConsumerWidget {
@@ -33,6 +40,9 @@ class BlockedPeopleScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    if (ref.watch(environmentProvider).isLive) {
+      return const _LiveBlockedPeople();
+    }
     final people = ref.watch(blockedPeopleProvider);
     final notifier = ref.read(blockedPeopleProvider.notifier);
     return DesignPage(
@@ -93,9 +103,17 @@ class _Explainer extends StatelessWidget {
 }
 
 class _PersonRow extends StatelessWidget {
-  const _PersonRow({super.key, required this.person, required this.onUnblock});
+  const _PersonRow({
+    super.key,
+    required this.person,
+    required this.onUnblock,
+    this.showSince = true,
+  });
   final BlockedPerson person;
   final VoidCallback onUnblock;
+
+  /// The server doesn't say when someone was blocked.
+  final bool showSince;
 
   @override
   Widget build(BuildContext context) {
@@ -109,7 +127,10 @@ class _PersonRow extends StatelessWidget {
     );
     return SettingsRow(
       title: person.name,
-      detail: [person.detail, since].where((s) => s.isNotEmpty).join(' · '),
+      detail: [
+        person.detail,
+        if (showSince) since,
+      ].where((s) => s.isNotEmpty).join(' · '),
       leading: DesignAvatar(
         person.initials,
         size: 40,

@@ -157,14 +157,19 @@ Future<void> _showMessageActions(
   }
 }
 
-/// My pin and notifications, pinned messages and shared files for a
-/// conversation.
-Future<void> _showChatDetails(BuildContext context, ChatRow conversation) =>
-    designSheet<void>(
-      context,
-      title: context.tr('chat.details.title'),
-      builder: (_) => _ChatDetails(conversation),
-    );
+/// My pin and notifications, pinned messages, shared files and the
+/// conversation menu. Leaves the conversation when it's gone from my list.
+Future<void> _showChatDetails(
+  BuildContext context,
+  ChatRow conversation,
+) async {
+  final gone = await designSheet<bool>(
+    context,
+    title: context.tr('chat.details.title'),
+    builder: (_) => _ChatDetails(conversation),
+  );
+  if (gone == true && context.mounted) await Navigator.maybePop(context);
+}
 
 class _ChatDetails extends ConsumerStatefulWidget {
   const _ChatDetails(this.row);
@@ -328,6 +333,7 @@ class _ChatDetailsState extends ConsumerState<_ChatDetails> {
           ),
           _ => const LinearProgressIndicator(),
         },
+        if (widget.row.id.isNotEmpty) _ChatManageSection(widget.row),
       ],
     );
   }

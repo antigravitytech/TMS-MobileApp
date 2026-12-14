@@ -48,6 +48,12 @@ abstract interface class EventRepository {
     String? group,
   });
 
+  /// Adds a guest, or edits one when [guest] has an `id` (`save-guest`).
+  Future<EventSnapshot> saveGuest(
+    String workspaceId,
+    Map<String, Object?> guest,
+  );
+
   /// Runs a `guest-action` (`invite`, `delete`, `set_rsvp`…) on [guestIds].
   Future<EventSnapshot> guestAction(
     String workspaceId,

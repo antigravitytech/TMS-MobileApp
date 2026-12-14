@@ -48,7 +48,8 @@ class LiveHomeRepository {
         // The Poll page uses `/poll/`; the overview shows its newest poll.
         if (workspace.kind == 'family' ||
             workspace.subtype == 'alumni' ||
-            workspace.subtype == 'estate')
+            workspace.subtype == 'estate' ||
+            workspace.subtype == 'committee')
           'polls': ('/poll/list-polls/$id/', {'page_size': 10}),
         if (workspace.kind == 'individual') ...{
           'projects': ('/project/list-projects/$id/', {'page_size': 10}),

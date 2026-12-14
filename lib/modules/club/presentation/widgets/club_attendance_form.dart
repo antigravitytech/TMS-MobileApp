@@ -1,14 +1,7 @@
-part of '../live_club_screen.dart';
+part of 'club_add_sheet.dart';
 
-Future<void> _showClubAttendanceForm(
-  BuildContext context,
-  String workspaceId,
-) => designSheet<void>(
-  context,
-  title: context.tr('club.live.attendance_add'),
-  builder: (_) => _ClubAttendanceForm(workspaceId: workspaceId),
-);
-
+/// The web's "Add member" dialog for attendance: the name, their position
+/// and the session they're down for.
 class _ClubAttendanceForm extends ConsumerStatefulWidget {
   const _ClubAttendanceForm({required this.workspaceId});
 
@@ -21,20 +14,27 @@ class _ClubAttendanceForm extends ConsumerStatefulWidget {
 
 class _ClubAttendanceFormState extends ConsumerState<_ClubAttendanceForm> {
   final _name = TextEditingController();
+  final _role = TextEditingController();
+  final _group = TextEditingController();
   Object? _error;
 
   @override
   void dispose() {
     _name.dispose();
+    _role.dispose();
+    _group.dispose();
     super.dispose();
   }
 
-  Future<void> _save(ClubSpace controller) async {
+  Future<void> _save() async {
     FocusScope.of(context).unfocus();
     setState(() => _error = null);
     try {
-      await controller.addAttendee(_name.text);
+      await ref
+          .read(clubSpaceProvider(widget.workspaceId).notifier)
+          .addAttendee(_name.text, role: _role.text, group: _group.text);
       if (mounted && ModalRoute.isCurrentOf(context) == true) {
+        designToast(context, context.tr('club.form.attendee_added'));
         Navigator.pop(context);
       }
     } on Exception catch (error) {
@@ -43,32 +43,63 @@ class _ClubAttendanceFormState extends ConsumerState<_ClubAttendanceForm> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext c) {
     final provider = clubSpaceProvider(widget.workspaceId);
-    final snapshot = ref.watch(provider);
-    final ready = !snapshot.isLoading && snapshot.asData?.value.saving == false;
+    final space = ref.watch(provider);
+    final saving = space.value?.saving == true;
+    final ready = space.hasValue && !saving && !space.isLoading;
+    String label(String key) => c.tr('club.form.$key');
     return Column(
-      spacing: 12,
+      spacing: DesignSpace.field,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (snapshot.error case final error?)
-          _loadFeedback(context, error, () => ref.invalidate(provider)),
-        if (_error case final error?)
-          Semantics(
-            liveRegion: true,
-            child: DesignLabel(_clubError(context, error)),
-          ),
-        TextField(
+        if (space.error case final error?)
+          clubLoadFeedback(c, error, () => ref.invalidate(provider)),
+        TmsTextField(
+          label: label('name'),
+          hint: label('name_hint'),
           controller: _name,
           enabled: ready,
+          autofocus: true,
+          markRequired: true,
           textCapitalization: TextCapitalization.words,
-          decoration: InputDecoration(
-            labelText: context.tr('club.live.member_name'),
-          ),
+          textInputAction: TextInputAction.next,
+          errorText: _error == ClubAttendanceInputError.name
+              ? clubError(c, ClubAttendanceInputError.name)
+              : null,
         ),
-        DesignButton(
-          context.tr('workspaces.save'),
-          onPressed: ready ? () => _save(ref.read(provider.notifier)) : null,
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: DesignSpace.item,
+          children: [
+            Expanded(
+              child: TmsTextField(
+                label: label('position'),
+                hint: label('position_hint'),
+                controller: _role,
+                enabled: ready,
+                textCapitalization: TextCapitalization.sentences,
+                textInputAction: TextInputAction.next,
+              ),
+            ),
+            Expanded(
+              child: TmsTextField(
+                label: label('session'),
+                hint: label('session_hint'),
+                controller: _group,
+                enabled: ready,
+                textCapitalization: TextCapitalization.sentences,
+              ),
+            ),
+          ],
+        ),
+        if (_error case final error?
+            when error != ClubAttendanceInputError.name)
+          _formError(c, error),
+        TmsButton(
+          label: label('attendee_save'),
+          busy: saving,
+          onPressed: ready ? _save : null,
         ),
       ],
     );

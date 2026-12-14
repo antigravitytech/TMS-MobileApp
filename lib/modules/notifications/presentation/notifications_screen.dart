@@ -20,6 +20,7 @@ import '../application/open_notification.dart';
 import '../data/live_notifications_repository.dart';
 import '../data/notification_previews.dart';
 import '../domain/notification_filter.dart';
+import '../../tasks/presentation/widgets/task_locked_sheet.dart';
 
 part 'widgets/notification_widgets.dart';
 part 'widgets/notification_appearance.dart';

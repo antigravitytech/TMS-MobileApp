@@ -5,6 +5,7 @@ import '../../../core/network/api_response.dart';
 import '../../authentication/application/account_session.dart';
 import '../../authentication/domain/account.dart';
 import '../../chat/application/chat_directory.dart';
+import '../../home/application/live_home.dart';
 import '../data/mock_polls_repository.dart' show mockPollRoom;
 import '../data/polls_repository.dart';
 import '../domain/poll.dart';
@@ -120,7 +121,13 @@ class PollsController extends AsyncNotifier<List<Poll>> {
     _saving = true;
     final keepAlive = ref.keepAlive();
     try {
-      return await guardSession(ref, action);
+      final result = await guardSession(ref, action);
+      // Home's tiles show the newest poll and its leader.
+      final active = ref.mounted ? ref.read(activeLiveWorkspaceProvider) : null;
+      if (active != null && active.id == workspaceId) {
+        ref.invalidate(liveHomeProvider(active));
+      }
+      return result;
     } finally {
       _saving = false;
       keepAlive.close();

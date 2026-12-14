@@ -26,6 +26,10 @@ import '../domain/project_rules.dart';
 import '../domain/rescue_rules.dart';
 import '../../admin/application/admin_controller.dart'
     show canManageWorkspaceProvider;
+import '../../../core/config/environment.dart';
+import '../../../shared/widgets/tms_confirm_dialog.dart';
+import '../application/project_access_controller.dart';
+import 'widgets/project_invites.dart';
 import 'widgets/project_members.dart';
 import 'widgets/project_sheets.dart';
 
@@ -43,6 +47,7 @@ part 'widgets/project_governance.dart';
 part 'widgets/project_risks.dart';
 part 'widgets/project_rescue.dart';
 part 'widgets/project_helpers.dart';
+part 'widgets/project_detail_menu.dart';
 
 enum _Tab {
   overview,
@@ -124,66 +129,6 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
       (q, now) => q.changeMode(mode, now),
       context.tr('project.mode.changed', namedArgs: {'mode': mode}),
     );
-  }
-
-  Future<void> _actions(ProjectDetail p) async {
-    final choice = await designSheet<String>(
-      context,
-      title: context.tr('project.actions'),
-      builder: (sheet) => DesignSection(
-        children: [
-          DesignTile(
-            icon: TmsIcons.taskAdd,
-            title: context.tr('project.add_task'),
-            onTap: () => Navigator.pop(sheet, 'task'),
-          ),
-          if (p.canManage && !p.closed) ...[
-            DesignTile(
-              icon: TmsIcons.add,
-              color: DesignColor.teal,
-              title: context.tr('project.add_deliverable.title'),
-              onTap: () => Navigator.pop(sheet, 'deliverable'),
-            ),
-            DesignTile(
-              icon: TmsIcons.flag,
-              color: DesignColor.amber,
-              title: context.tr('project.add_milestone.title'),
-              onTap: () => Navigator.pop(sheet, 'milestone'),
-            ),
-          ],
-          if (p.canManage && !p.closed)
-            DesignTile(
-              icon: TmsIcons.dashboard,
-              color: DesignColor.purple,
-              title: context.tr('project.mode.title'),
-              subtitle: p.mode,
-              onTap: () => Navigator.pop(sheet, 'mode'),
-            ),
-          if (p.canManage)
-            DesignTile(
-              icon: p.closed ? TmsIcons.undo : TmsIcons.checkCircle,
-              color: p.closed ? DesignColor.amber : DesignColor.green,
-              title: context.tr(
-                p.closed ? 'project.close.reopen' : 'project.close.title',
-              ),
-              onTap: () => Navigator.pop(sheet, 'close'),
-            ),
-        ],
-      ),
-    );
-    if (!mounted || choice == null) return;
-    switch (choice) {
-      case 'task':
-        _addTask();
-      case 'milestone':
-        await showAddMilestoneSheet(context, p);
-      case 'deliverable':
-        await showAddDeliverableSheet(context, p);
-      case 'close':
-        await showCloseProjectSheet(context, p);
-      case 'mode':
-        await _changeMode(p);
-    }
   }
 
   @override
@@ -319,6 +264,11 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
             _Tab.people || _Tab.resources => [
               ProjectMembersCard(
                 projectId: p.id,
+                canManage: p.canManage || ref.watch(canManageWorkspaceProvider),
+              ),
+              ProjectInvitesSection(
+                projectId: p.id,
+                mode: p.mode,
                 canManage: p.canManage || ref.watch(canManageWorkspaceProvider),
               ),
               _People(project: p),

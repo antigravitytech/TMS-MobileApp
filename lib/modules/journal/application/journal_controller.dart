@@ -10,6 +10,18 @@ DateTime journalReminderTime(DateTime day, DateTime now) {
   return morning.isAfter(now) ? morning : now.add(const Duration(hours: 1));
 }
 
+/// One shelf's notes, or my notes matching a search.
+final journalShelfProvider = FutureProvider.autoDispose
+    .family<List<JournalNote>, ({JournalShelf shelf, String search})>(
+      (ref, q) => guardSession(
+        ref,
+        () => ref
+            .watch(journalRepositoryProvider)
+            .shelf(q.shelf, search: q.search),
+      ),
+      retry: (_, _) => null,
+    );
+
 /// My notes. Writing and pinning update the list without reloading it.
 final journalProvider =
     AsyncNotifierProvider.autoDispose<JournalController, List<JournalNote>>(
@@ -36,6 +48,44 @@ class JournalController extends AsyncNotifier<List<JournalNote>> {
 
   Future<void> edit(JournalNote note, NoteDraft draft) =>
       _replace(() => _repository.update(note, draft));
+
+  Future<void> snooze(JournalNote note, int minutes) =>
+      _replace(() => _repository.snooze(note, minutes));
+
+  /// Archive or trash: the note leaves my notes for another shelf.
+  Future<void> archive(JournalNote note) =>
+      _shelve(note, () => _repository.archive(note, archived: true));
+  Future<void> trash(JournalNote note) =>
+      _shelve(note, () => _repository.trash(note));
+
+  /// Back to my notes from the archive or the trash.
+  Future<void> restore(JournalNote note, JournalShelf from) => _shelve(
+    note,
+    () => from == JournalShelf.archived
+        ? _repository.archive(note, archived: false)
+        : _repository.restore(note),
+    reload: true,
+  );
+
+  Future<void> deleteForever(JournalNote note) =>
+      _shelve(note, () => _repository.deleteForever(note));
+  Future<void> emptyTrash() => _shelve(null, _repository.emptyTrash);
+
+  Future<void> _shelve(
+    JournalNote? note,
+    Future<void> Function() write, {
+    bool reload = false,
+  }) async {
+    await guardSession(ref, write);
+    if (!ref.mounted) return;
+    ref.invalidate(journalShelfProvider);
+    if (reload) return ref.invalidateSelf();
+    if (note == null) return;
+    _set([
+      for (final n in state.value ?? const <JournalNote>[])
+        if (n.id != note.id) n,
+    ]);
+  }
 
   Future<void> _replace(Future<JournalNote> Function() write) async {
     final updated = await guardSession(ref, write);

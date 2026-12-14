@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../router/tms_routes.dart';
 import '../../../shared/design/design_tokens.dart';
 import '../../../shared/design/design_widgets.dart';
+import '../../../shared/design/tms_icons.dart';
 import '../../../shared/kit/kit.dart';
 import '../../../shared/widgets/tms_button.dart';
 import '../../notifications/presentation/widgets/live_notification_bell.dart';
@@ -15,6 +16,7 @@ import '../../workspace/domain/workspace_kind.dart';
 import '../application/event_controller.dart';
 import '../application/event_space.dart';
 import 'widgets/event_details_form.dart';
+import 'widgets/event_guest_form.dart';
 import 'widgets/event_guests.dart';
 import 'widgets/event_quick_add.dart';
 import 'widgets/event_seating.dart';
@@ -159,9 +161,19 @@ class LiveEventScreen extends ConsumerWidget {
                             context,
                             () => controller.toggleCheckIn(guest),
                           ),
-                          importGuests: (lines) async {
+                          groups: eventList(state.snapshot.event, 'groups'),
+                          onBulk: (guests, action, extra) => _runSeatingAction(
+                            context,
+                            () => controller.bulk(guests, action, extra),
+                          ),
+                          onAdd: () =>
+                              showEventGuestForm(context, workspace.id),
+                          importGuests: (lines, group) async {
                             try {
-                              await controller.importGuests(lines);
+                              await controller.importGuests(
+                                lines,
+                                group: group,
+                              );
                               return true;
                             } on Exception {
                               return false;

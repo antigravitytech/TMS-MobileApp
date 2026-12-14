@@ -144,10 +144,13 @@ void _testVendors(
     await tap(find.text('Pay a vendor'));
     expect(find.text('Kitchen'), findsOneWidget);
     await tap(find.widgetWithText(TextButton, 'Record payment'));
+    expect(find.text('Payment to Kitchen'), findsOneWidget);
     expect(transport.vendorWrites, isEmpty);
-    await tester.enterText(find.byType(TextField).first, '20.25');
+    final amount = find.widgetWithText(TextField, '1200.50');
+    expect(amount, findsOneWidget, reason: 'prefilled with what is left');
+    await tester.enterText(amount, '20.25');
     await tester.enterText(find.byType(TextField).last, 'Deposit');
-    await tap(find.widgetWithText(FilledButton, 'Record payment'));
+    await tap(find.widgetWithText(TmsButton, 'Record payment'));
     expect(transport.vendorWrites.single, {
       'action': 'pay',
       'vendor_id': 'v-1',
@@ -157,8 +160,55 @@ void _testVendors(
     await tester.pump(const Duration(seconds: 5));
     await tester.pumpAndSettle();
     await tap(find.text('Vendor details'));
+    expect(find.text('Edit vendor'), findsOneWidget);
     expect(find.text('Payment history'), findsOneWidget);
     expect(find.text('Deposit'), findsOneWidget);
+    Navigator.pop(tester.element(find.text('Edit vendor')));
+    await tester.pumpAndSettle();
+
+    await tap(find.widgetWithText(DesignButton, 'Add vendor'));
+    expect(find.text('Add a vendor'), findsOneWidget);
+    await tap(find.widgetWithText(TmsButton, 'Save vendor'));
+    expect(find.text('Enter the vendor’s name.'), findsOneWidget);
+    expect(transport.vendorWrites, hasLength(1));
+    await tester.enterText(
+      find.widgetWithText(TmsTextField, 'Business name'),
+      'Sweet Cakes',
+    );
+    await tap(find.text('Cake'));
+    await tester.enterText(
+      find.widgetWithText(TmsTextField, 'Contact person'),
+      'Bisi',
+    );
+    await tester.enterText(
+      find.widgetWithText(TmsTextField, 'Quoted price (₦)'),
+      '150000',
+    );
+    await tap(find.byTooltip('4 stars'));
+    await tester.enterText(
+      find.widgetWithText(TmsTextField, 'What they’re providing'),
+      'Three tiers',
+    );
+    await tap(find.widgetWithText(TmsButton, 'Save vendor'));
+    expect(transport.vendorWrites.last, {
+      'id': null,
+      'name': 'Sweet Cakes',
+      'category': 'cake',
+      'status': 'enquiry',
+      'contact_name': 'Bisi',
+      'phone': null,
+      'email': null,
+      'quote': 150000,
+      'next_due': null,
+      'arrival_time': null,
+      'notes': 'Three tiers',
+      'rating': 4,
+    });
+    expect(find.text('Vendor saved'), findsOneWidget);
+    // The list shows every vendor with its stage.
+    expect(find.text('Sweet Cakes'), findsOneWidget);
+    expect(find.text('Enquiry'), findsNWidgets(2));
+    await tester.pump(const Duration(seconds: 5));
     await tester.pumpWidget(const SizedBox());
     container.dispose();
   });

@@ -307,6 +307,51 @@ Returns `400` when the current password is incorrect.
 
 ---
 
+## DELETE `/auth/delete-account/`
+
+- **Function:** `delete_account`
+- **Auth:** `Authenticated`
+- **Status Code:** `200 OK`
+- **Response Model:** `MessageResponse`
+- **Description:** Soft-delete the current account. The request body is
+  optional: send `{"reason": "..."}` to record why the account is being
+  deleted. The reason is trimmed before saving (blank values are treated
+  as omitted) and has no length limit. The user row and their access
+  records are marked deleted, so every live token stops working and the
+  email address stays reserved (signup, invitations and OAuth sign-in
+  reject it).
+
+Owned workspaces are handed over to the longest-tenured active
+owner/admin, then member. A workspace with no other active member is
+soft-deleted along with its pending invites. Open tasks and projects move
+to the new workspace/project owner; completed work and audit history stay
+attached to the deleted user. Teams whose only lead is the deleted user
+get the workspace successor as lead, and team or workspace routines they
+created are handed to that successor. Person-scoped routines assigned to
+the deleted user are deactivated.
+
+### Sample Request
+
+```bash
+curl -X DELETE http://localhost:8081/auth/delete-account/ \
+  -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIs..." \
+  -H "Content-Type: application/json" \
+  -d '{"reason": "Moving to another tool"}'
+```
+
+The body is optional; omitting it deletes the account without recording a
+reason.
+
+### Sample Response
+
+```json
+{ "message": "Account deleted successfully." }
+```
+
+Returns `401` when the token is missing or the account is already deleted.
+
+---
+
 ## POST `/auth/request-password-reset/`
 
 - **Function:** `request_password_reset`

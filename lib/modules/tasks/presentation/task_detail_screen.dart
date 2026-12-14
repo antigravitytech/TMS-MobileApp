@@ -8,18 +8,27 @@ import '../../../shared/design/design_tokens.dart';
 import '../../../shared/design/design_widgets.dart';
 import '../../../shared/design/tms_icons.dart';
 import '../../../shared/kit/kit.dart';
+import '../../../shared/kit/kit_visuals.dart';
 import '../application/task_attachment_controller.dart';
+import '../application/task_checklist_controller.dart';
 import '../../../core/services/browser_service.dart';
 import '../application/task_mentions.dart';
 import '../domain/task_markdown.dart';
 import '../application/tasks_controller.dart';
 import '../domain/task.dart';
+import '../domain/task_detail.dart';
 import 'tasks_screen.dart' show taskErrorMessage;
 import 'widgets/task_card.dart';
 import 'widgets/task_conversation.dart';
 import 'widgets/task_labels.dart';
 import '../../../shared/widgets/tms_bottom_sheet.dart';
 import '../../../shared/widgets/tms_button.dart';
+import '../../../shared/widgets/tms_chip.dart';
+import '../../../shared/widgets/tms_confirm_dialog.dart';
+import '../../../shared/widgets/tms_date_box.dart';
+import '../../../shared/widgets/tms_form_section.dart';
+import '../../../shared/widgets/tms_icon_action.dart';
+import '../../../shared/widgets/tms_member_picker.dart';
 import '../../../shared/widgets/tms_text_field.dart';
 
 part 'widgets/task_detail_sections.dart';
@@ -29,6 +38,10 @@ part 'widgets/task_comments_sheet.dart';
 part 'widgets/task_comment_list.dart';
 part 'widgets/task_mention_panel.dart';
 part 'widgets/task_description.dart';
+part 'widgets/task_detail_actions.dart';
+part 'widgets/task_edit_sheet.dart';
+part 'widgets/task_checklist.dart';
+part 'widgets/task_visibility_sheet.dart';
 
 class TaskDetailScreen extends ConsumerStatefulWidget {
   const TaskDetailScreen({super.key});
@@ -50,6 +63,8 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
   }
 
   OpenedTask get _task => ref.read(openedTaskProvider.notifier);
+
+  void _showTab(int index) => setState(() => tab = index);
 
   /// Runs a workflow action, then shows [done] or the failure.
   Future<bool> _act(Future<void> Function() action, String done) async {
@@ -102,6 +117,13 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
         onPressed: busy
             ? null
             : () => _act(_task.complete, context.tr('tasks.completed_toast')),
+      );
+    }
+    if (task.finished && p.canEdit) {
+      return DesignButton(
+        context.tr('tasks.actions.reopen'),
+        secondary: true,
+        onPressed: busy ? null : () => _reopen(task),
       );
     }
     final submitted = task.status == TaskStatus.submitted;
@@ -169,6 +191,12 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
                         onPressed: () =>
                             openTaskConversation(context, ref, task),
                       ),
+                      if (_menuFor(task).isNotEmpty)
+                        DesignIcon(
+                          icon: TmsIcons.more,
+                          label: context.tr('tasks.actions.menu'),
+                          onPressed: busy ? null : () => _openMenu(task),
+                        ),
                     ],
                   ),
                 ),

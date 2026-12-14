@@ -68,6 +68,60 @@ class MockJournalRepository implements JournalRepository {
   @override
   Future<List<JournalNote>> notes() async => List.of(_notes);
 
+  /// Archived and trashed notes, for the preview's other shelves.
+  final _shelved = <JournalNote, JournalShelf>{};
+
+  @override
+  Future<List<JournalNote>> shelf(
+    JournalShelf shelf, {
+    String search = '',
+  }) async {
+    final term = search.trim().toLowerCase();
+    return [
+      for (final n
+          in shelf == JournalShelf.active
+              ? _notes
+              : [
+                  for (final e in _shelved.entries)
+                    if (e.value == shelf) e.key,
+                ])
+        if ('${n.title} ${n.body}'.toLowerCase().contains(term)) n,
+    ];
+  }
+
+  void _move(JournalNote note, JournalShelf to) {
+    _notes.removeWhere((n) => n.id == note.id);
+    _shelved.removeWhere((n, _) => n.id == note.id);
+    if (to == JournalShelf.active) {
+      _notes.insert(0, note);
+    } else {
+      _shelved[note.pin(false)] = to;
+    }
+  }
+
+  @override
+  Future<void> archive(JournalNote note, {required bool archived}) async =>
+      _move(note, archived ? JournalShelf.archived : JournalShelf.active);
+  @override
+  Future<void> trash(JournalNote note) async =>
+      _move(note, JournalShelf.trashed);
+  @override
+  Future<void> restore(JournalNote note) async =>
+      _move(note, JournalShelf.active);
+  @override
+  Future<void> deleteForever(JournalNote note) async =>
+      _shelved.removeWhere((n, _) => n.id == note.id);
+  @override
+  Future<void> emptyTrash() async =>
+      _shelved.removeWhere((_, shelf) => shelf == JournalShelf.trashed);
+  @override
+  Future<JournalNote> snooze(JournalNote note, int minutes) => update(note, (
+    title: note.title,
+    body: note.body,
+    color: note.color,
+    remindAt: DateTime.now().add(Duration(minutes: minutes)),
+  ));
+
   @override
   Future<JournalNote> create(NoteDraft draft) async {
     final note = JournalNote(

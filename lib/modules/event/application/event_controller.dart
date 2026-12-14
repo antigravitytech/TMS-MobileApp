@@ -150,8 +150,18 @@ class EventState {
     this.peek,
     this.running = false,
     this.now = 0,
+    this.selected = const {},
+    this.query = '',
+    this.group,
   });
   final EventTab tab;
+
+  /// Guests picked for a bulk action, by id.
+  final Set<String> selected;
+
+  /// Search text, and the group shown: null for all, '' for no group.
+  final String query;
+  final String? group;
 
   /// RSVP status shown, or null for everyone.
   final WorkspaceStatus? filter;
@@ -174,6 +184,9 @@ class EventState {
     String? Function()? peek,
     bool? running,
     int? now,
+    Set<String>? selected,
+    String? query,
+    String? Function()? group,
   }) => EventState(
     tab: tab ?? this.tab,
     filter: filter == null ? this.filter : filter(),
@@ -182,7 +195,25 @@ class EventState {
     peek: peek == null ? this.peek : peek(),
     running: running ?? this.running,
     now: now ?? this.now,
+    selected: selected ?? this.selected,
+    query: query ?? this.query,
+    group: group == null ? this.group : group(),
   );
+
+  /// Whether [guest] matches the search and the group filter. Search looks
+  /// at the name, group, phone and email, as the web's does.
+  bool shows(WorkspaceRecord guest) {
+    final group = this.group;
+    if (group != null && guest.group != group) return false;
+    final q = query.trim().toLowerCase();
+    return q.isEmpty ||
+        [
+          guest.title,
+          guest.group,
+          guest.fields['phone'] ?? '',
+          guest.fields['email'] ?? '',
+        ].join(' ').toLowerCase().contains(q);
+  }
 }
 
 /// Workspace id, the tab the screen opens on and whether guests open at
@@ -214,8 +245,23 @@ class EventController extends Notifier<EventState> {
       : state.copyWith(tab: value);
   void filter(WorkspaceStatus? value) =>
       state = state.copyWith(filter: () => value);
-  void door(bool value) =>
-      state = state.copyWith(door: value, filter: value ? () => null : null);
+  void door(bool value) => state = state.copyWith(
+    door: value,
+    filter: value ? () => null : null,
+    selected: value ? const {} : null,
+  );
+  void search(String value) => state = state.copyWith(query: value);
+  void groupFilter(String? value) => state = state.copyWith(group: () => value);
+
+  /// Picks or unpicks a guest for a bulk action.
+  void toggleGuest(String id) => state = state.copyWith(
+    selected: state.selected.contains(id)
+        ? ({...state.selected}..remove(id))
+        : {...state.selected, id},
+  );
+  void selectAll(Iterable<String> ids) =>
+      state = state.copyWith(selected: {...state.selected, ...ids});
+  void clearSelection() => state = state.copyWith(selected: const {});
   void pickGuest(String? id) =>
       state = state.copyWith(pick: () => state.pick == id ? null : id);
   void peekTable(String? table) => state = state.copyWith(peek: () => table);

@@ -1,11 +1,11 @@
-import 'dart:math' as math;
-
 import 'package:material_ui/material_ui.dart';
 
 import '../design/design_tokens.dart';
 import '../design/design_widgets.dart';
 import '../design/tms_icons.dart';
 import 'kit.dart';
+
+export 'kit_ring.dart';
 
 /// `.card` surface.
 class KitCard extends StatelessWidget {
@@ -106,10 +106,15 @@ class KitTick extends StatelessWidget {
     required this.label,
     required this.onTap,
     this.size = 30,
+    this.tapTarget,
   });
   final bool on;
   final String label;
   final VoidCallback? onTap;
+
+  /// A square tap area larger than the circle, so a small tick stays easy
+  /// to hit without taking more room in the row.
+  final double? tapTarget;
 
   /// 30px in lists, 44px on the kid's chore cards.
   final double size;
@@ -122,115 +127,42 @@ class KitTick extends StatelessWidget {
     child: GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: onTap,
-      child: AnimatedRotation(
-        turns: on ? 1 : 0,
+      child: SizedBox.square(
+        dimension: tapTarget,
+        child: Center(child: _circle(c)),
+      ),
+    ),
+  );
+
+  Widget _circle(BuildContext c) => AnimatedRotation(
+    turns: on ? 1 : 0,
+    duration: const Duration(milliseconds: 350),
+    curve: kitSpring,
+    child: AnimatedContainer(
+      duration: const Duration(milliseconds: 350),
+      curve: kitSpring,
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: on ? KitColor.tick : Colors.transparent,
+        border: Border.all(
+          width: 2,
+          color: on ? KitColor.tick : c.foreground.withValues(alpha: .25),
+        ),
+      ),
+      child: AnimatedScale(
+        scale: on ? 1 : .2,
         duration: const Duration(milliseconds: 350),
         curve: kitSpring,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 350),
-          curve: kitSpring,
-          width: size,
-          height: size,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: on ? KitColor.tick : Colors.transparent,
-            border: Border.all(
-              width: 2,
-              color: on ? KitColor.tick : c.foreground.withValues(alpha: .25),
-            ),
-          ),
-          child: AnimatedScale(
-            scale: on ? 1 : .2,
-            duration: const Duration(milliseconds: 350),
-            curve: kitSpring,
-            child: AnimatedOpacity(
-              opacity: on ? 1 : 0,
-              duration: const Duration(milliseconds: 200),
-              child: Icon(
-                TmsIcons.check,
-                size: size / 2,
-                color: Color(0xff0d2a26),
-              ),
-            ),
-          ),
+        child: AnimatedOpacity(
+          opacity: on ? 1 : 0,
+          duration: const Duration(milliseconds: 200),
+          child: Icon(TmsIcons.check, size: size / 2, color: Color(0xff0d2a26)),
         ),
       ),
     ),
   );
-}
-
-/// `.ring2` progress ring with a centred label.
-class KitRing extends StatelessWidget {
-  const KitRing({
-    super.key,
-    required this.value,
-    required this.label,
-    this.size = 84,
-    this.color = KitColor.done,
-    this.track,
-    this.inner,
-  });
-  final double value, size;
-  final String label;
-  final Color color;
-  final Color? track, inner;
-  @override
-  Widget build(BuildContext c) => TweenAnimationBuilder<double>(
-    tween: Tween(end: value.clamp(0, 1)),
-    duration: const Duration(milliseconds: 600),
-    curve: DesignMotion.curve,
-    builder: (_, v, _) => CustomPaint(
-      painter: _RingPainter(
-        v,
-        color,
-        track ?? (c.dark ? const Color(0xff3f424d) : const Color(0xffd5d8e6)),
-      ),
-      child: SizedBox.square(
-        dimension: size,
-        child: Center(
-          child: Container(
-            width: size * .78,
-            height: size * .78,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: inner ?? c.panel,
-            ),
-            child: Text(
-              label,
-              style: TextStyle(
-                fontSize: size < 70 ? 14 : 17,
-                fontWeight: FontWeight.w700,
-                color: inner == null ? null : const Color(0xfff3f5fe),
-              ),
-            ),
-          ),
-        ),
-      ),
-    ),
-  );
-}
-
-class _RingPainter extends CustomPainter {
-  const _RingPainter(this.value, this.color, this.track);
-  final double value;
-  final Color color, track;
-  @override
-  void paint(Canvas canvas, Size size) {
-    final rect = Offset.zero & size;
-    canvas.drawOval(rect, Paint()..color = track);
-    canvas.drawArc(
-      rect,
-      -math.pi / 2,
-      math.pi * 2 * value,
-      true,
-      Paint()..color = color,
-    );
-  }
-
-  @override
-  bool shouldRepaint(_RingPainter old) =>
-      old.value != value || old.color != color || old.track != track;
 }
 
 /// Amber `.pts-badge` with a star.

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/network/api_response.dart';
 import '../../authentication/application/account_session.dart';
 import '../../authentication/domain/account.dart';
+import '../../../shared/widgets/tms_member_picker.dart' show TmsMember;
 import '../../home/application/live_home.dart';
 import '../../specials/domain/special_schedule_draft.dart';
 import '../../workspace/domain/local_workspace.dart';
@@ -13,13 +14,28 @@ import '../domain/club_attendance_mark.dart';
 
 enum ClubSessionInputError implements Exception { title, date }
 
-enum ClubFeeInputError implements Exception { member, amount, balanceChanged }
+enum ClubFeeInputError implements Exception {
+  member,
+  amount,
+  paid,
+  balanceChanged,
+}
 
 enum ClubNoticeInputError implements Exception { text }
 
 enum ClubAttendanceInputError implements Exception { name }
 
 typedef ClubSpaceState = ({LocalWorkspace workspace, bool saving});
+
+/// Active members, for the fee member picker.
+final clubMembersProvider = FutureProvider.autoDispose
+    .family<List<TmsMember>, String>(
+      (ref, workspaceId) => guardSession(
+        ref,
+        () => ref.read(clubSpaceRepositoryProvider).members(workspaceId),
+      ),
+      retry: (_, _) => null,
+    );
 
 final clubSpaceProvider = AsyncNotifierProvider.autoDispose
     .family<ClubSpace, ClubSpaceState, String>(
@@ -62,28 +78,47 @@ class ClubSpace extends AsyncNotifier<ClubSpaceState> {
     );
   }
 
-  Future<void> toggleHeld(String id) => _write((repository, workspace) {
-    final session = _session(workspace, id);
-    return repository.setHeld(
-      workspaceId,
-      id,
-      session.status != WorkspaceStatus.done,
-    );
-  });
+  /// Removes a session, fee, attendee or notice.
+  Future<void> remove(WorkspaceRecord record) =>
+      _write((repository, workspace) {
+        final current =
+            workspace
+                .items(record.section)
+                .where((row) => row.id == record.id)
+                .firstOrNull ??
+            (throw const AccountFailure(NetworkFailureType.conflict));
+        return repository.remove(workspaceId, current.section, current.id);
+      });
 
-  Future<void> remove(String id) => _write((repository, workspace) {
-    final session = _session(workspace, id);
-    return repository.remove(workspaceId, session.id);
-  });
-
-  Future<void> addFee(String name, String amount) async {
-    final member = name.trim();
-    if (member.isEmpty) throw ClubFeeInputError.member;
+  /// Adds the fee for each of [members], one row each, as the web does.
+  /// [paid] may be blank for nothing paid yet.
+  Future<void> addFee(
+    List<TmsMember> members, {
+    required String amount,
+    String paid = '',
+    DateTime? due,
+    String note = '',
+  }) async {
+    if (members.isEmpty) throw ClubFeeInputError.member;
     final kobo = parseWorkspaceAmount(amount);
     if (kobo == null || kobo <= 0) throw ClubFeeInputError.amount;
-    await _write(
-      (repository, _) => repository.addFee(workspaceId, member, kobo),
-    );
+    final already = paid.trim().isEmpty ? 0 : parseWorkspaceAmount(paid);
+    if (already == null || already < 0 || already > kobo) {
+      throw ClubFeeInputError.paid;
+    }
+    await _write((repository, _) async {
+      LocalWorkspace? latest;
+      for (final member in {for (final m in members) m.id: m}.values) {
+        latest = await repository.addFee(workspaceId, (
+          member: member,
+          amount: kobo,
+          paid: already,
+          due: due,
+          note: note.trim(),
+        ));
+      }
+      return latest!;
+    });
   }
 
   Future<void> postNotice(String draft) async {
@@ -92,10 +127,22 @@ class ClubSpace extends AsyncNotifier<ClubSpaceState> {
     await _write((repository, _) => repository.postNotice(workspaceId, text));
   }
 
-  Future<void> addAttendee(String draft) async {
+  /// Adds someone to the attendance list, with their position and the
+  /// session they're down for.
+  Future<void> addAttendee(
+    String draft, {
+    String role = '',
+    String group = '',
+  }) async {
     final name = draft.trim();
     if (name.isEmpty) throw ClubAttendanceInputError.name;
-    await _write((repository, _) => repository.addAttendee(workspaceId, name));
+    await _write(
+      (repository, _) => repository.addAttendee(workspaceId, (
+        name: name,
+        role: role.trim(),
+        group: group.trim(),
+      )),
+    );
   }
 
   Future<void> markAttendance(String id, ClubAttendanceMark mark) =>
@@ -134,13 +181,6 @@ class ClubSpace extends AsyncNotifier<ClubSpaceState> {
     }
     return repository.payFee(workspaceId, fee.id, amount);
   }, reconcileOnFailure: true);
-
-  WorkspaceRecord _session(LocalWorkspace workspace, String id) =>
-      workspace
-          .items(WorkspaceSection.sessions)
-          .where((row) => row.id == id)
-          .firstOrNull ??
-      (throw const AccountFailure(NetworkFailureType.conflict));
 
   Future<void> _write(
     Future<LocalWorkspace> Function(ClubSpaceRepository, LocalWorkspace)

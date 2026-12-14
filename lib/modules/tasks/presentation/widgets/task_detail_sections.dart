@@ -87,7 +87,7 @@ class _ProgressCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final current = switch (task.status) {
-      TaskStatus.completed => 3,
+      TaskStatus.completed || TaskStatus.closed => 3,
       TaskStatus.submitted => 2,
       TaskStatus.inProgress || TaskStatus.returned => 1,
       TaskStatus.notStarted => 0,

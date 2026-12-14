@@ -9,6 +9,7 @@ export 'live_workspace_sections.dart';
 
 part 'live_gig_projection.dart';
 part 'live_space_polls.dart';
+part 'live_space_values.dart';
 
 LocalWorkspace projectLiveWorkspace(LiveHomeData data) {
   final workspace = data.workspace;
@@ -88,14 +89,14 @@ LocalWorkspace projectLiveWorkspace(LiveHomeData data) {
     }
     _addPolls(records, data);
   }
-  // Alumni and Estate polls live on `/poll/`; newest last, so the
-  // overview's latest poll is the board's newest.
-  if ((kind == WorkspaceKind.alumni || kind == WorkspaceKind.estate) &&
-      !data.failed.contains('polls')) {
-    records.removeWhere((record) => record.section == WorkspaceSection.poll);
-    _addPolls(records, data, newestLast: true);
+  // `/poll/` polls, newest last (so the overview's is the board's newest).
+  final polls = kind == WorkspaceKind.committee
+      ? WorkspaceSection.decisions
+      : WorkspaceSection.poll;
+  if (kind.sections.contains(polls) && !data.failed.contains('polls')) {
+    records.removeWhere((record) => record.section == polls);
+    _addPolls(records, data, newestLast: true, section: polls);
   }
-
   final church = data.object('church');
   if (kind == WorkspaceKind.church && church.isNotEmpty) {
     const sections = {
@@ -215,10 +216,7 @@ void _add(
           row['description'],
           dashboardText(
             row['notes'],
-            section == WorkspaceSection.clients ||
-                    section == WorkspaceSection.directory
-                ? dashboardText(row['role'])
-                : '',
+            _withRole.contains(section) ? dashboardText(row['role']) : '',
           ),
         ),
       ),
@@ -279,8 +277,10 @@ void _add(
           if (dashboardCount(row['party_size']) case final seats?
               when seats > 0)
             'partySize': '$seats',
-          if (row['meal'] case final String meal when meal.isNotEmpty)
-            'meal': meal,
+          for (final key in ['meal', 'phone', 'email', 'dietary'])
+            if (row[key] case final String value when value.isNotEmpty)
+              key: value,
+          if (row['vip'] == true) 'vip': 'true',
         },
         if (section == WorkspaceSection.seating) ...{
           if (row['shape'] case final String shape) 'shape': shape,
@@ -318,31 +318,5 @@ void _add(
               '${attendance.values.fold(0, (total, value) => total + dashboardInteger(value))}',
       },
     ),
-  );
-}
-
-int dashboardKobo(Object? value) {
-  final match = RegExp(
-    r'^(-?)(\d+)(?:\.(\d+))?$',
-  ).firstMatch(value?.toString() ?? '');
-  if (match == null) return 0;
-  final whole = int.tryParse(match[2]!) ?? 0;
-  final cents = int.parse((match[3] ?? '').padRight(2, '0').substring(0, 2));
-  return (whole * 100 + cents) * (match[1] == '-' ? -1 : 1);
-}
-
-/// The live workspace as an empty local one: enough for a section screen,
-/// which loads its own records.
-LocalWorkspace? liveWorkspaceShell(AccountWorkspace workspace) {
-  final name = workspace.kind == 'specials'
-      ? workspace.subtype
-      : workspace.kind;
-  final kind = WorkspaceKind.values.where((k) => k.name == name).firstOrNull;
-  if (kind == null) return null;
-  return LocalWorkspace(
-    id: workspace.id,
-    kind: kind,
-    name: workspace.name,
-    records: const [],
   );
 }

@@ -24,6 +24,10 @@ import '../../workspace/domain/workspace_kind.dart';
 import '../../../shared/kit/kit_visuals.dart';
 import '../../workspace/presentation/widgets/workspace_ui.dart';
 import '../application/chat_groups.dart';
+import '../application/chat_manage.dart';
+import '../../../shared/widgets/tms_button.dart';
+import '../../../shared/widgets/tms_icon_action.dart';
+import '../../../shared/widgets/tms_text_field.dart';
 import '../application/chat_replies.dart';
 import '../application/chat_session.dart';
 import '../application/chat_thread.dart';
@@ -32,6 +36,7 @@ import '../../../shared/kit/kit_controls.dart';
 import '../../../shared/widgets/tms_confirm_dialog.dart';
 import '../application/chat_voice.dart';
 import '../data/chat_directory.dart';
+import 'widgets/chat_group_forms.dart' show showMemberPicker;
 import 'widgets/chat_widgets.dart';
 
 part 'widgets/conversation_motion.dart';
@@ -44,6 +49,7 @@ part 'widgets/chat_message_content.dart';
 part 'widgets/chat_task_sheet.dart';
 part 'widgets/chat_poll_sheet.dart';
 part 'widgets/message_actions.dart';
+part 'widgets/chat_conversation_manage.dart';
 part 'widgets/thread_sheet.dart';
 
 class ConversationScreen extends ConsumerWidget {

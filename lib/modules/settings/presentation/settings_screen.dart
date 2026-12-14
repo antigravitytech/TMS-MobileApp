@@ -12,6 +12,7 @@ import '../../../core/config/environment.dart';
 import '../../../l10n/network_failure_localization.dart';
 import '../../authentication/application/account_session.dart';
 import '../../authentication/domain/account.dart';
+import '../../chat/application/chat_manage.dart';
 import '../../home/application/live_home.dart';
 import '../../whatsapp/application/whatsapp_controller.dart';
 import '../../whatsapp/domain/whatsapp_link.dart';
@@ -47,7 +48,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final account = live ? ref.watch(accountSessionProvider) : null;
     final notices = ref.watch(settingsNoticesProvider).value;
     final alerts = ref.watch(alertPreferencesProvider);
-    final blocked = ref.watch(blockedPeopleProvider).length;
+    final blocked = live
+        ? ref.watch(chatBlockedProvider).value?.length ?? 0
+        : ref.watch(blockedPeopleProvider).length;
     final whatsApp = ref.watch(whatsAppLinkProvider).value;
     final initials =
         [

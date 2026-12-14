@@ -1,8 +1,8 @@
 # Backend integration
 
-What each feature reads and writes when the app runs with `DATA_SOURCE=live`, and how mock mode stays offline. The API contract is in `design/backend/docs/`; the web sample (`web_sample/web/src/features/`) shows the same flows in React.
+What each feature reads and writes when the app runs with `DATA_SOURCE=live`, and what is still missing. The API contract is in `design/backend/docs/`; the web sample (`web_sample/web/src/features/`) shows the same flows in React.
 
-Every integrated feature follows the same layers: screen → Riverpod controller → repository. The repository provider returns the mock or live implementation from `environmentProvider`, so screens and controllers don't change between modes. Live repositories send requests through `NetworkCallsRepository`, which attaches the token and maps errors to `AccountFailure`. A 401 signs the user out through `AccountSession.expire`. Newer controllers wrap requests in `guardSession(ref, …)` from `account_session.dart`.
+Every integrated feature follows the same layers: screen → Riverpod controller → repository. The repository provider returns the live implementation from `environmentProvider` when `DATA_SOURCE=live`. Live repositories send requests through `NetworkCallsRepository`, which attaches the token and maps errors to `AccountFailure`. A 401 signs the user out through `AccountSession.expire`. Newer controllers wrap requests in `guardSession(ref, …)` from `account_session.dart`.
 
 ## Birthdays
 
@@ -11,13 +11,9 @@ Every integrated feature follows the same layers: screen → Riverpod controller
 | Layer | File | Role |
 |---|---|---|
 | Models | `domain/birthday.dart` | `BirthdayPerson` (colleagues, only `MM-DD`), `BirthdayEntry` (calendar entries for people without an account), `BirthdayCalendar`, and the card styles' API `theme` and `sticker` values. |
-| Repository | `data/birthdays_repository.dart` with `mock_birthdays_repository.dart` and `live_birthdays_repository.dart` | `BirthdaysRepository` and `birthdaysRepositoryProvider`. |
-| Controller | `application/birthdays_controller.dart` | `birthdaysProvider` loads the calendar and leaves the signed-in user out of the colleague list. It sends cards and marks entries, updating the screen in place. `birthdayWorkspaceProvider` gives the workspace: the active live workspace, or the preview. |
+| Repository | `data/birthdays_repository.dart` with `live_birthdays_repository.dart` | `BirthdaysRepository` and `birthdaysRepositoryProvider`. |
+| Controller | `application/birthdays_controller.dart` | `birthdaysProvider` loads the calendar and leaves the signed-in user out of the colleague list. It sends cards and marks entries, updating the screen in place. `birthdayWorkspaceProvider` gives the workspace: the active live workspace. |
 | Screen | `presentation/birthdays_screen.dart` with `widgets/birthday_overview.dart` and `widgets/birthday_card_sheet.dart` | Month strip, today's cards, Coming up, and the card sheet, with loading, error ("Try again") and empty states. |
-
-### Mock mode
-
-`MockBirthdaysRepository` returns the prototype's people, dated relative to today. Sent cards and "wished" marks are kept in `WorkspacePreview.birthdayCards`, so other preview screens see them. It makes no network requests.
 
 ### Live mode
 
@@ -29,14 +25,13 @@ Every integrated feature follows the same layers: screen → Riverpod controller
 | Mark as wished | `POST /birthday/celebrate-entry/{entry_id}/` |
 
 - **Card styles:** the sheet's five styles map to confetti/party, cake/cake, bloom/heart, fireworks/sparkles and sparkle/bouquet.
-- **Errors:** a broken response is an `AccountFailure` and shows the error state. Live data never falls back to mock data, and provider retry is off.
+- **Errors:** a broken response is an `AccountFailure` and shows the error state. Provider retry is off.
 - **Routing:** `birthdays` is on the live router allowlist.
 
 ### Tests
 
 [`test/modules/birthdays/birthdays_test.dart`](../test/modules/birthdays/birthdays_test.dart) covers:
 
-- **Mock:** loading and updating make no network requests.
 - **Live loading:** calendar and feed requests, with the caller filtered out.
 - **Live actions:** the send-wish body (trimmed message, theme, sticker) and the celebrate call.
 - **Live errors:** a broken response shows the error state.
@@ -52,35 +47,41 @@ Every integrated feature follows the same layers: screen → Riverpod controller
 
 | Layer | File | Role |
 |---|---|---|
-| Models | `domain/task.dart` | `TaskItem` with typed status, priority, type and the server's permissions. Also people, comments, activity, files, list results, New task options and drafts. |
-| Repository | `data/tasks_repository.dart` with `mock_tasks_repository.dart` and `live_tasks_repository.dart` | `TasksRepository` and `tasksRepositoryProvider`. |
-| Controllers | `application/tasks_controller.dart` | `tasksListProvider(scope)`, `openedTaskProvider` (opened task plus start, submit and complete), `taskActivityProvider`, `taskCommentsProvider`, `taskFilesProvider`, `taskOptionsProvider` and `createTaskProvider`. |
+| Models | `domain/task.dart`, `task_draft.dart`, `task_detail.dart` | `TaskItem` with typed status (including `closed`), priority, type and the server's permissions (`can_edit`, `can_delete`, `can_change_due_date`, `can_close`, `can_toggle_checklist` among them). Also people, comments with likes, activity, files, list results, New task options and drafts, and `TaskDetail` (checklist and watchers). |
+| Repository | `data/tasks_repository.dart` with `live_tasks_repository.dart`, `task_edits_repository.dart` and `live_task_edits_repository.dart` | `TasksRepository` and `tasksRepositoryProvider`; `TaskEditsRepository` and `taskEditsRepositoryProvider` for changes after creation. |
+| Controllers | `application/tasks_controller.dart` | `tasksListProvider(scope)`, `openedTaskProvider` (opened task plus start, submit and complete), `taskActivityProvider`, `taskCommentsProvider`, `taskFilesProvider`, `taskOptionsProvider` and `createTaskProvider`. `openedTaskProvider` also edits, moves the target date, closes, reopens, duplicates and deletes; `taskCommentsProvider` likes and deletes comments. `application/task_checklist_controller.dart`: `taskDetailProvider` (checklist with optimistic ticks), `deleteTaskFileProvider` and `requestTaskAccessProvider`. |
 | Screens | `presentation/tasks_screen.dart`, `task_detail_screen.dart`, `task_forms.dart`, `family_task_form.dart` and their widgets | Tasks list, task detail and New task. |
 | New task by workspace | `application/family_task_composer.dart`, `application/individual_task_extras.dart` | `NewTaskScreen` follows the active workspace kind, as the web composer does. **Family:** chore, homework, errand or reminder for one or more people (title gets the kind's emoji; homework is high priority and, with "A parent checks it", carries a note). **Individual:** the owner's own task with no type, assignee or confidentiality; listed emails are invited through `POST /people/bulk-invite/{workspace_id}/` after the task is created, and a new client is added to the Clients space module. **Business and Specials:** the full form; Church titles it "New assignment". |
 
 **Minimal loading:**
 
-- **Opening a task:** tapping one passes the `TaskItem` to the detail screen. Opening it makes no request; there is no `get-task` call.
+- **Opening a task:** tapping one passes the `TaskItem` to the detail screen. Opening it makes no request; `get-task` runs only when the Details tab shows the checklist.
 - **Tabs:** Activity, Comments and Files each load only when that tab is shown.
 - **Actions:** start, submit and complete replace the opened task with the copy the server returns, so nothing is fetched again. The task lists are refreshed in the background.
 - **New task:** its options (members, projects, teams) load once per session.
-
-### Mock mode
-
-`MockTasksRepository` adapts the prototype's `WorkspacePreview.tasks`, which Home, Approvals and chat also read, so those screens stay in step. Actions and comments are written back to the preview. In mock mode the opened task follows the preview's selected task, so tasks opened from Home or chat still work. It makes no network requests.
 
 ### Live mode
 
 | Screen action | Endpoint |
 |---|---|
-| Tabs (My tasks, My requests, Team, All) | `GET /task/list-tasks/{workspace_id}/?scope=…&sort_by=status&sort_dir=asc&page_size=100`. Sorting by status puts open work before completed tasks, so done tasks no longer push open ones past the first page. |
+| Tabs (My tasks, My requests, Team, All) | `GET /task/list-tasks/{workspace_id}/?scope=…&sort_by=status&sort_dir=asc&page=…&page_size=20`, a page at a time as the list scrolls. Sorting by status puts open work before completed tasks. |
 | Tab counts | `GET /task/get-summary/{workspace_id}/` (`tabs`) |
 | Activity tab | `GET /task/list-activity/{task_id}/?order=newest` |
 | Comments tab / send | `GET /task/list-comments/{task_id}/?order=oldest`, `POST /task/add-comment/{task_id}/` `{ "kind": "general", "body", "mentioned_user_ids" }`. Typing `@` suggests members; the ids sent are the people picked whose `@Name` is still in the text. |
 | Returned banner | `GET /task/get-task/{task_id}/` (`latest_return_note`), shown above the actions on a returned task with who returned it |
 | Description images | None. Markdown images (`![alt](url)`) in the description show inline; `http` links are upgraded to `https` because phones block cleartext. Tapping opens the browser. |
-| Files tab | `GET /task/list-attachments/{task_id}/` |
+| Files tab | `GET /task/list-attachments/{task_id}/`; attach with `POST /task/upload-attachment/{task_id}/` (multipart `file`); delete with `DELETE /task/delete-attachment/{task_id}/{attachment_id}/` for the uploader or an editor, after confirmation |
 | Start / Submit for review / Mark complete | `POST /task/start-task/…`, `POST /task/submit-task/…` `{ "note" }` (the sheet requires a note, as the web does), `POST /task/complete-task/…` |
+| Edit details (⋯ menu) | `PUT /task/update-task/{task_id}/` with the changed `title`, `description` (blank sends `null`) and `priority` |
+| Who can see this | `PUT /task/update-task/{task_id}/` `{ "visibility": "public" \| "confidential", "visible_to": [user ids] }`; the assignee, assigner and approver always see it, so they aren't sent |
+| Change target date | `POST /task/change-due-date/{task_id}/` `{ "due_date": "YYYY-MM-DD", "reason" }`; the sheet requires a reason and offers today onwards |
+| Duplicate | `POST /task/duplicate-task/{task_id}/`; the copy opens |
+| Close task (assigner, before approval) | `POST /task/close-task/{task_id}/` `{ "reason" \| null }`. The backend docs don't list this route; the app follows the web and shows it only when the server sends `can_close`. |
+| Reopen (completed or closed, editor) | `POST /task/reopen-task/{task_id}/` `{ "reason" \| null }`, from the ⋯ menu or the footer button |
+| Delete | `DELETE /task/delete-task/{task_id}/` after confirmation; the screen closes |
+| Details tab checklist and watchers | `GET /task/get-task/{task_id}/` (`checklist`, `watchers`); `POST /task/add-checklist-item/{task_id}/` `{ "text", "position" }`, `PUT /task/update-checklist-item/{task_id}/{item_id}/` `{ "text", "is_done", "position" }`, `DELETE /task/delete-checklist-item/{task_id}/{item_id}/`. Ticks show at once and go back if refused. |
+| Comment like / delete | `POST /task/toggle-comment-like/{task_id}/{comment_id}/` (optimistic); `DELETE /task/delete-comment/{task_id}/{comment_id}/` for the author or an editor |
+| Confidential task from a notification | a `403` from `get-task` opens the locked sheet; Request access sends `POST /task/request-access/{task_id}/` |
 | New task options | `GET /workspace/list-members/{workspace_id}/?status=active`, `GET /project/list-projects/…`, `GET /team/list-teams/…` |
 | Create | `POST /task/create-task/{workspace_id}/`. Business and Specials send one assignee; Family sends everyone picked in `assignee_ids` with `start_date` today. Recurring tasks are sent as `repeat_frequency: weekdays`, `due_time: 17:00`, matching the design's "every weekday by 5:00 pm". |
 
@@ -89,9 +90,9 @@ Every integrated feature follows the same layers: screen → Riverpod controller
 - The status chips, the priority and project filters and the sort all apply to the loaded tab, so changing them makes no request.
 - Tasks are grouped by their due date: overdue, today, upcoming and done.
 
-**Detail actions:** the main button follows the server's `permissions`: Start task, then Submit for review or Mark complete. Otherwise it shows the state, for example "Waiting for {assigner}".
+**Detail actions:** the main button follows the server's `permissions`: Start task, then Submit for review or Mark complete, or Reopen on a finished task the user can edit. Otherwise it shows the state, for example "Waiting for {assigner}". The header's ⋯ menu lists only the actions the permissions allow.
 
-**Errors:** a failure shows an error state with "Try again", or a toast. Live data never falls back to mock data, and provider retry is off.
+**Errors:** a failure shows an error state with "Try again", or a toast. Provider retry is off.
 
 **Routing:** `tasks`, `task` and `newTask` are on the live router allowlist.
 
@@ -99,30 +100,27 @@ Every integrated feature follows the same layers: screen → Riverpod controller
 
 [`test/modules/tasks/tasks_repository_test.dart`](../test/modules/tasks/tasks_repository_test.dart) covers:
 
-- **Mock:** the preview is adapted and actions write back to it.
 - **Live lists:** the list query and tab counts.
 - **Live detail:** opening a task makes no request, and each tab makes only its own request.
 - **Live actions:** the comment body and submitting with the server copy.
 - **New task:** options and the create payload, including a Family task for several people with a start date.
 - [`test/modules/tasks/new_task_by_workspace_test.dart`](../test/modules/tasks/new_task_by_workspace_test.dart): Family, Individual and Business each get their own New task form.
-- **Errors:** a broken list response shows an error, never mock data.
+- **Errors:** a broken list response shows an error.
 - [`test/modules/tasks/task_text_helpers_test.dart`](../test/modules/tasks/task_text_helpers_test.dart): `@` mention suggestions and ids, and description images.
+- [`test/modules/tasks/task_edits_test.dart`](../test/modules/tasks/task_edits_test.dart): every edit request and body, and a widget run through the ⋯ menu (edit, checklist tick, delete).
 
 ### Not yet integrated
 
-- Reopening a task and changing its due date (`reopen-task`, `change-due-date`) aren't in the mobile design yet. Approve and return are covered under Approvals.
-- These aren't in the mobile design yet: editing, deleting, duplicating, moving or reassigning a task; checklist; watchers; links; access requests; saved views; uploading attachments; inline images; more than one assignee outside Family; choosing a recurring schedule; milestones.
+- **Web list tools:** saved views, multi-select bulk update and delete, and the board and calendar views are on the web's Tasks page only.
+- **Not used by the web either:** adding or removing watchers, task links, reviewing access requests, and moving or reassigning a task after creation.
 - Picking an existing client on an Individual task only adds a "Client: name" line to the description; the task API has no client field. The web prototype doesn't link it either.
-- The task's chat button and the "⋯ → Open conversation" action still open the mock conversation. In live mode they should call `POST /chat/start-task-conversation/{task_id}/`.
-- Lists load up to 100 tasks per tab; there's no paging beyond that yet.
-- In mock mode the prototype's fixed due labels ("Wed, 25 Nov") are now read as real dates, so a past one shows as overdue.
 - **Server gap (test report, 8 Dec):** once a task is submitted, the server stops moving its due date forward, so a submitted task can show an old due date. The app shows the server's `due_date` as is.
 
 ## Home (business dashboard)
 
 **Code:** [`lib/modules/home/`](../lib/modules/home/). The live dashboard is `presentation/live_home_screen.dart` plus `widgets/live_business_home.dart`, with `data/live_home_repository.dart` and `application/live_home.dart`.
 
-`HomeScreen` shows the mock dashboard in mock mode and `LiveHomeScreen` in live mode. Unlike the newer modules, this branch is still a check on `environmentProvider` in the widget (see "Not yet integrated").
+`LiveHomeScreen` is the live Home.
 
 ### Live mode
 
@@ -167,14 +165,6 @@ Home refreshes every 60 s while it's on screen and the app is in the foreground.
   - the conversation list is no longer requested.
 - [`test/modules/home/live_home_actions_test.dart`](../test/modules/home/live_home_actions_test.dart): review decisions and birthday cards go through the Tasks and Birthdays endpoints, and a dashboard task opens without a request.
 
-### Not yet integrated
-
-- Moving the mock/live switch into a repository, as the other modules do. Today `HomeScreen` checks `environmentProvider` itself, and the live dashboard reads raw JSON through `LiveHomeData`.
-- **Mock-only parts:**
-  - the search bar and "Summaries" link wait for the Search and Reports modules;
-  - the team summary card in live mode is a plain "{submitted} of {total}" line, not the design's avatar card.
-- **Other workspace kinds:** the live home for non-business workspaces (`live_space_dashboard.dart`) isn't in this business-role pass.
-
 ## Approvals
 
 **Code:** [`lib/modules/approvals/`](../lib/modules/approvals/), using the Tasks repository (`TasksRepository.approvals`, `submissionNote`, `approve` and `returnTask`).
@@ -192,10 +182,6 @@ Home refreshes every 60 s while it's on screen and the app is in the foreground.
 - **Submission note:** `TaskRead` doesn't carry the note, so `get-task` is called only for the card on screen.
 - **Open task:** passes the task to the detail screen, so it opens without a request.
 - **Filters:** the people and project choices come from the tasks in the queue, and sorting is done on the loaded queue.
-
-### Mock mode
-
-The queue is `WorkspacePreview.reviewQueue`, adapted to `TaskItem`. The counters start from the prototype's 2 approved and 5 returned, and an average of 5.3h. Decisions go through `WorkspacePreview.review`, so Home sees them. It makes no network requests.
 
 ### Live mode
 
@@ -219,7 +205,6 @@ The queue is `WorkspacePreview.reviewQueue`, adapted to `TaskItem`. The counters
 
 [`test/modules/approvals/approvals_test.dart`](../test/modules/approvals/approvals_test.dart) covers:
 
-- **Mock:** the queue comes from the preview and a decision updates it.
 - **Live queue:** the queue query, stats mapping, and the note request for one card only.
 - **Live decisions:** approve and return payloads, with no refetch afterwards.
 - **Failure:** a failed decision keeps the card.
@@ -236,7 +221,7 @@ The queue is `WorkspacePreview.reviewQueue`, adapted to `TaskItem`. The counters
 | Layer | File | Role |
 |---|---|---|
 | Models | `domain/project.dart` | `ProjectItem` has health, owner, optional plan mode, progress, accepted rate and the next milestone. `ProjectMilestone` works out the working days late. |
-| Repository | `data/projects_repository.dart` with `mock_projects_repository.dart` and `live_projects_repository.dart` | `ProjectsRepository` and `projectsRepositoryProvider`. |
+| Repository | `data/projects_repository.dart` with `live_projects_repository.dart` | `ProjectsRepository` and `projectsRepositoryProvider`. |
 | Controller | `application/projects_controller.dart` | `projectsProvider` loads the list. `create` appends the new project and refreshes New task's project picker. |
 | Screen | `presentation/projects_screen.dart` with `widgets/project_card.dart` and `widgets/project_widgets.dart` | Health filter chips, expandable project cards and the New project sheet. |
 
@@ -244,11 +229,7 @@ The queue is `WorkspacePreview.reviewQueue`, adapted to `TaskItem`. The counters
 
 - **List:** one request fills every card: health, owner, next milestone, progress and acceptance.
 - **New project:** added to the list without a reload.
-- **Plan mode:** not fetched per card. The mode tag shows only when it's known (mock data). In live mode it's hidden, because only `get-plan` returns it and that call creates a plan when a project has none.
-
-### Mock mode
-
-`MockProjectsRepository` returns the design's four projects, with milestones dated around today, so lateness and forecasts read as in the design. New projects last for the session. It makes no network requests.
+- **Plan mode:** not fetched per card. The mode tag is hidden, because only `get-plan` returns it and that call creates a plan when a project has none.
 
 ### Live mode
 
@@ -272,9 +253,9 @@ The queue is `WorkspacePreview.reviewQueue`, adapted to `TaskItem`. The counters
 
 - **Late milestone:** "Next promise · {name} · {n} working days late". Working days are counted Monday to Friday.
 - **On time:** "Next promise · {name} · {due}".
-- **Expanded card:** shows "Promised {due}". A forecast date is added only when one is known (mock).
+- **Expanded card:** shows "Promised {due}". No forecast date is shown, because the list has none.
 
-**Errors:** a failure shows an error with "Try again", or a toast when creating. Live data never falls back to mock data.
+**Errors:** a failure shows an error with "Try again", or a toast when creating. 
 
 **Routing:** `projects` is on the live router allowlist.
 
@@ -283,16 +264,15 @@ The queue is `WorkspacePreview.reviewQueue`, adapted to `TaskItem`. The counters
 [`test/modules/projects/projects_test.dart`](../test/modules/projects/projects_test.dart) covers:
 
 - **Lateness:** working days late skip weekends.
-- **Mock:** listing and creating make no network requests.
 - **Live list:** one request maps every card field.
 - **Live create:** the new project joins the list without a reload.
-- **Errors:** a broken response shows an error, never mock data.
+- **Errors:** a broken response shows an error.
 - [`test/modules/projects/project_card_rules_test.dart`](../test/modules/projects/project_card_rules_test.dart): card health, accepted and draft from the plan, and roles per mode.
 
 ### Not yet integrated
 
 - **Card buttons:** Tasks, Files and Chat open the general screens. Filtering Tasks by project (`list-tasks?project_id=`), a project's files, and its chat aren't wired yet.
-- **Not on mobile yet:** members, milestone editing, project editing and deleting, templates and leave, and the extra create fields (team, owner, dates, visibility).
+- **Not on mobile yet:** milestone editing, project editing, templates and leave, and the extra create fields (team, owner, dates, visibility).
 - **Project page:** see [Project detail](#project-detail).
 - **Live-only gaps:** there's no "On track" filter chip (the design shows only Off track and At risk), and the plan mode tag doesn't show.
 - **Paging:** the list loads up to 100 projects.
@@ -310,13 +290,13 @@ The wizard from the web app replaces the name-only sheet. It has five steps: Out
 | People for the pickers | `GET /workspace/list-members/{workspace_id}/?status=active` |
 | Publish or save a draft | `POST /project/create-project/{workspace_id}/` (name, description, `owner_id`, `member_ids` from the approver and roles, `start_date`, `target_date`, `approval_policy: pm_alt`, a colour), then `PUT /project/update-plan/{project_id}/` with `base_version: 1` and the plan, with `draft` set for Save draft |
 
-Mock mode adds the project to the preview list and stores the plan for the project page. After creating, the app opens the new project.
+After creating, the app opens the new project.
 
-**Not yet integrated:** "My templates" (saving and reusing your own templates). The backend docs don't describe the template endpoints.
+**Not yet integrated:** "My templates" (`save-template`, `delete-template`) and saved wizard drafts (`save-draft`, `delete-draft`). The web uses them; the backend docs don't describe them.
 
 ## Project detail
 
-**Code:** `lib/modules/projects/` — `domain/project_plan.dart`, `domain/project_rules.dart`, `data/project_detail_repository.dart` with `mock_project_detail_repository.dart` and `live_project_detail_repository.dart`, `application/project_detail_controller.dart`, and `presentation/project_detail_screen.dart` with its widgets.
+**Code:** `lib/modules/projects/` — `domain/project_plan.dart`, `domain/project_rules.dart`, `data/project_detail_repository.dart` with `live_project_detail_repository.dart`, `application/project_detail_controller.dart`, and `presentation/project_detail_screen.dart` with its widgets.
 
 **Open project** on an expanded project card opens the page in Simple mode, the mode every plan starts in:
 
@@ -327,10 +307,6 @@ Mock mode adds the project to the preview list and stores the plan for the proje
 - **Sheets:** review a deliverable (accept or return with a reason), submit or re-submit for review, add evidence, add a deliverable, and close or reopen the project with a lesson or reason.
 
 `project_rules.dart` works out forecasts (the last task finish of a milestone's deliverables, in Monday-to-Friday working days), lateness, health and priority actions, and applies each change with a history and activity line. Health follows the web rule: schedule is amber 1–5 working days late and red after that, and the worst dimension wins.
-
-### Mock mode
-
-`MockProjectDetailRepository` builds a plan for each preview project, dated around today. Customer Portal Revamp matches the web demo: a migrated project with one deliverable "acceptance not recorded" and two waiting for review. Changes are kept for the session in `mockProjectPlansProvider`. It makes no network requests.
 
 ### Live mode
 
@@ -354,11 +330,11 @@ The ⋯ menu's **Change mode** switches a project between Simple, Intermediate a
 - **Intermediate:** Overview, Work, **Plan** (timeline bars per task with the critical task outlined, Approve baseline, Compare with a baseline, a delay-ripple preview and the dependency list), **People** (workload by week from task effort on a 40-hour week, capacity conflicts with who has room and Request a swap, and members), **Money** (budget, actual, outstanding commitments, remaining estimate, forecast, available, exposure, entries, and adding an expense or commitment) and **Reports** (the weekly promise report, milestones against baseline v1, and saved snapshots).
 - **Advanced:** **Command centre** (exceptions with a shortcut to the right tab, the decision clock and the promise map), **Delivery** (work plus the plan), **Resources** (people), **Commercials** (money plus revenue, margin and earned value: PV, EV, AC, SPI, CPI, CV, SV, EAC), **Governance** (stage gates with approve, approve with conditions or reject, decisions, risks and issues, scope changes, and the outcome ledger) and **Analytics** (the rescue studio comparing keep plan, add capacity and reduce scope, with Commit saving a new baseline, plus earned value).
 
-The figures live in `domain/controls_rules.dart` and `domain/rescue_rules.dart`, and each change is a step in `domain/controls_workflow.dart` with an activity line. Live mode reads `budget`, `cost_baseline`, `baselines`, `risks`, `changes`, `gates`, `decisions`, `benefits` and `snapshots` from the plan, along with task `effort`, `deps` and `blocker` and deliverable `budget`. A save writes back only the lists that changed, laid over the server's rows by id, plus `mode` and task start, duration and state. In mock mode, POS rollout is an Advanced project with a budget, cost baseline, gates, a pending decision, risks and an overbooked engineer, and Q4 hiring plan is Intermediate.
+The figures live in `domain/controls_rules.dart` and `domain/rescue_rules.dart`, and each change is a step in `domain/controls_workflow.dart` with an activity line. Live mode reads `budget`, `cost_baseline`, `baselines`, `risks`, `changes`, `gates`, `decisions`, `benefits` and `snapshots` from the plan, along with task `effort`, `deps` and `blocker` and deliverable `budget`. A save writes back only the lists that changed, laid over the server's rows by id, plus `mode` and task start, duration and state.
 
 ### Members
 
-**Code:** `domain/project_members.dart`, `data/project_members_repository.dart` (with `live_` and `mock_project_members_repository.dart`), `application/project_members_controller.dart`, and `presentation/widgets/project_members.dart` with `project_member_sheet.dart`.
+**Code:** `domain/project_members.dart`, `data/project_members_repository.dart` (with its live part), `application/project_members_controller.dart`, and `presentation/widgets/project_members.dart` with `project_member_sheet.dart`. Email invites and deleting use `data/project_access_repository.dart` (live part `live_project_access.dart`), `application/project_access_controller.dart` and `presentation/widgets/project_invites.dart`.
 
 The People tab (Resources in Advanced, and now in Simple mode too) starts with the Members card from the web app's Members tab. It lists each member with their role (PM, alternate PM or member) and their assigned, done and on-time numbers. The PM, the alternate PM and workspace owners and admins can add people and remove members. The PM and alternate PM can't be removed.
 
@@ -370,15 +346,27 @@ The People tab (Resources in Advanced, and now in Simple mode too) starts with t
 | Change role | `PUT /project/update-member/{project_id}/{membership_id}/` `{ "role" }` (not in the backend docs). Roles follow the mode: Simple has project manager, member and viewer; Intermediate adds reviewer and team lead; Advanced adds sponsor and finance. |
 | Remove | `DELETE /project/remove-member/{project_id}/{membership_id}/`. A `409` (open tasks) puts the member back and asks for their tasks to be reassigned. |
 
-Each change reloads the plan, so new members show up in its people pickers. Mock mode builds members from the preview plan's people, and adds or removes them in that plan for the session.
+Each change reloads the plan, so new members show up in its people pickers.
+
+**Invited by email** sits under the members for whoever can manage the project. It lists open invitations with their role and expiry, and offers Invite by email, Send again and Cancel. Invites, resends and cancels aren't in the backend docs; the web uses them.
+
+| Action | Endpoint |
+| --- | --- |
+| Open invitations | `GET /project/get-project/{project_id}/` (`invites[]`: `id`, `email`, `role`, `expires_at`) |
+| Invite by email (an email and a role from the mode's list, without project manager) | `POST /project/invite-to-project/{project_id}/` `{ "email", "role" }`. The toast offers Copy link with the answer's `invite_url`. |
+| Send again | `POST /project/resend-project-invite/{project_id}/{invite_id}/`, with Copy link for the fresh link |
+| Cancel (leaves the list at once and comes back if refused) | `DELETE /project/cancel-project-invite/{project_id}/{invite_id}/` |
+
+**Delete project** is in the ⋯ menu for the PM and workspace owners and admins. After a confirm it sends `DELETE /project/delete-project/{project_id}/`, refreshes the project list and leaves the page.
 
 **Project card:** Tasks, Files and People open the project on the tab that holds them (`openedProjectProvider` takes a `ProjectSection`). Tasks opens Work (Delivery in Advanced). Files opens Files, now a tab in every mode. People opens People (Resources in Advanced). People replaced the Chat button, because projects have no chat.
 
 ### Tests
 
-- `test/modules/projects/project_members_test.dart`: preview add and remove updating the plan, live roles, stats and candidates, the add and remove requests, and a refused removal rolling back. The card buttons and the add sheet are covered in `test/widget_test.dart`.
+- `test/modules/projects/project_members_test.dart`: live roles, stats and candidates, the add and remove requests, and a refused removal rolling back. The card buttons and the add sheet are covered in `test/widget_test.dart`.
+- `test/modules/projects/project_access_test.dart`: the invites list, the email check, invite, resend and cancel bodies, a refused cancel coming back, and delete-project.
 
-[`test/modules/projects/project_detail_test.dart`](../test/modules/projects/project_detail_test.dart) and [`project_controls_test.dart`](../test/modules/projects/project_controls_test.dart) cover working days, forecasts and health, money and earned value, capacity conflicts, delay ripple, rescue options, governance steps, the review queue, submit/return/resubmit/accept versions, mock saves, the live load and a save that keeps unknown plan fields, and the 409 conflict.
+[`test/modules/projects/project_detail_test.dart`](../test/modules/projects/project_detail_test.dart) and [`project_controls_test.dart`](../test/modules/projects/project_controls_test.dart) cover working days, forecasts and health, money and earned value, capacity conflicts, delay ripple, rescue options, governance steps, the review queue, submit/return/resubmit/accept versions, the live load and a save that keeps unknown plan fields, and the 409 conflict.
 
 ### Not yet integrated
 
@@ -387,6 +375,8 @@ Each change reloads the plan, so new members show up in its people pickers. Mock
 - **Tasks:** plan task state changes, blockers, checklists and comments are read-only on mobile.
 - **Closing:** the authorised exception and follow-up fields.
 - **Notifications (server):** submitting, accepting or returning a deliverable sends no notification yet, so reviewers and owners only see changes on the project page.
+- **Web-only plan calls:** `update-plan-task` (a task owner editing their own row without a whole-plan save), `run-automations`, and `upload-file` for evidence.
+- **Answering an invitation:** `respond-invite` and `accept-invite-public` work from the emailed link on the web; the app has no deep link for it.
 
 ## Teams
 
@@ -395,13 +385,10 @@ Each change reloads the plan, so new members show up in its people pickers. Mock
 | Layer | File | Role |
 |---|---|---|
 | Models | `domain/team.dart` | `TeamItem` (list card), `TeamDetail` (members, lanes, `TeamStats`), `TeamMember` (lead flag, open tasks, membership and lane), `TeamRoutine`, `TeamFile` and `TeamDirectory`. |
-| Repository | `data/teams_repository.dart` with `mock_teams_repository.dart` and `live_teams_repository.dart` | `TeamsRepository` and `teamsRepositoryProvider`. |
-| Providers | `application/teams_controller.dart` | `teamsProvider`, `openedTeamProvider`, `teamDetailProvider(id)` (moving someone to a lane shows at once and goes back on failure), `teamCanManageProvider(id)`, and `teamTasksProvider`, `teamRoutinesProvider` and `teamFilesProvider`. |
+| Repository | `data/teams_repository.dart` with `live_teams_repository.dart` | `TeamsRepository` and `teamsRepositoryProvider`. |
+| Team settings | `data/team_admin_repository.dart` with `live_team_admin.dart` | `teamAdminRepositoryProvider`: update, delete, set lead, add and remove members, create a lane. |
+| Providers | `application/teams_controller.dart` | `teamsProvider`, `openedTeamProvider`, `teamDetailProvider(id)` (moving someone to a lane shows at once and goes back on failure; `edit`, `setLead`, `addMembers`, `removeMember`, `createLane` and `delete` save, then reload the team and the list), `teamCanManageProvider(id)`, and `teamTasksProvider`, `teamRoutinesProvider` and `teamFilesProvider`. |
 | Screens | `presentation/teams_screen.dart` (list cards) and `team_detail_screen.dart` with `widgets/team_lanes.dart`, `team_tabs.dart` and `team_ui.dart` | The list opens the team page. The page has a header (lead, member count, description, avatars), members grouped by lane with their workload, and Tasks, Routines, Metrics and Files tabs. |
-
-### Mock mode
-
-`MockTeamsRepository` returns the design's Tech Team and Compliance, captioned with the open preview workspace's name. Teams created in the preview are added for the session with their lead, members and lanes. Tech Team's members sit in Frontend, Backend, UX and QA lanes, and lane moves are kept for the session. Its Tasks tab shows the preview's open tasks, so they open in the task page. It makes no network requests.
 
 ### Live mode
 
@@ -415,9 +402,14 @@ Each change reloads the plan, so new members show up in its people pickers. Mock
 | Routines tab | `GET /routine/list-routines/{workspace_id}/?team_id=…` (`completion_rate`, `active`) |
 | Files tab | `GET /file/list-files/{workspace_id}/?team_id=…`; tapping a file opens its task |
 | Message a member | `ChatRepository.start` → `POST /chat/start-dm/{workspace_id}/` |
+| ⋯ › Edit team (lead, owner or admin): name and description | `PUT /team/update-team/{team_id}/` `{ "name", "description" }`; a blank description sends `null` |
+| ⋯ › Manage people: add (one request a person) and remove (not the lead) | `POST /team/add-member/{team_id}/` `{ "user_id" }`, `DELETE /team/remove-member/{team_id}/{membership_id}/` |
+| ⋯ › New lane | `POST /team/create-lane/{team_id}/` `{ "name" }` |
+| ⋯ › Change lead (owner or admin) | `PATCH /team/set-lead/{team_id}/` `{ "user_id" }` |
+| ⋯ › Delete team (owner or admin; asks first, then leaves the page) | `DELETE /team/delete-team/{team_id}/`. A `409` (open tasks) shows its message. |
 
 - **New team:** the sheet follows the web's dialog: a name (required), a lead (defaults to me), members, and lanes typed one at a time (Enter adds one; repeats are dropped). The lead and members come from the workspace's active members in a searchable `TmsMemberPicker`.
-- **More:** live Specials now get their own More tools (before, they fell back to Business's). Specials label Projects, Teams and Attendance in their own words (Performance keeps its name on More, as in the web sidebar; its page title still uses the workspace's word), and the admin group uses their Users title (Exco & roles for alumni). Live mode hides the preview's workspace switchers and any section the backend doesn't serve.
+- **More:** live Specials now get their own More tools (before, they fell back to Business's). Specials label Projects, Teams and Attendance in their own words (Performance keeps its name on More, as in the web sidebar; its page title still uses the workspace's word), and the admin group uses their Users title (Exco & roles for alumni). Live mode hides any section the backend doesn't serve.
 - **Titles:** non-Business workspaces use the web's `space:vocab` words. Alumni, for example, shows Alumni & committees, Events & projects, Volunteer activity and Meeting attendance (see `workspaces.vocab` in `en.json` and `workspace_vocab.dart`).
 - **Workload:** green up to 1 task in progress, amber at 2, red at 3 or more, as on the web.
 - **Who manages:** workspace owners and admins, and the team lead.
@@ -425,12 +417,12 @@ Each change reloads the plan, so new members show up in its people pickers. Mock
 
 ### Tests
 
-[`teams_test.dart`](../test/modules/teams/teams_test.dart) and [`team_detail_test.dart`](../test/modules/teams/team_detail_test.dart) cover the list, New team validation, creating a team in the preview and the live `create-team` body, the preview team's lanes and saved lane moves, the live `get-team` mapping, lane saves with rollback, and the tab queries. A widget test in `test/widget_test.dart` opens a team, moves a member to another lane and switches tabs. [`alumni_people_flow_test.dart`](../test/modules/teams/alumni_people_flow_test.dart) checks the alumni page titles against Business, runs New team (name check, a lane, the new team's page), and runs Exco & roles' Edit details (first-name check, clearing the manager, the Unmapped count).
+[`teams_test.dart`](../test/modules/teams/teams_test.dart) and [`team_detail_test.dart`](../test/modules/teams/team_detail_test.dart) cover the list, New team validation, the live `create-team` body, the live `get-team` mapping, lane saves with rollback, the tab queries, and each team settings request with the reload after it. A widget test in `test/widget_test.dart` opens a team, moves a member to another lane and switches tabs. [`alumni_people_flow_test.dart`](../test/modules/teams/alumni_people_flow_test.dart) checks the alumni page titles against Business, runs New team (name check, a lane, the new team's page), and runs Exco & roles' Edit details (first-name check, clearing the manager, the Unmapped count).
 
 ### Not yet integrated
 
 - **Job titles:** `get-team` doesn't include them, so live member cards show names only. The web reads them from the people list.
-- **Managing teams:** editing or deleting a team, adding or removing members afterwards, and creating lanes on an existing team are still web-only.
+- **Team settings:** the colour, and renaming, reordering or deleting lanes.
 - **Paging:** teams, members and each tab load up to 100 items.
 
 ## Attendance
@@ -440,9 +432,9 @@ Each change reloads the plan, so new members show up in its people pickers. Mock
 | Layer | File | Role |
 |---|---|---|
 | Models | `domain/attendance.dart` | `DayStatus`, `AttendanceToday` (status, record, place, schedule window, holiday), `AttendanceRecord`, `AttendanceStats`, `BoardEntry`, `Weather`, and `AttendanceRefused`, which carries the server's reason. |
-| Repository | `data/attendance_repository.dart` with `mock_attendance_repository.dart` and `live_attendance_repository.dart` | `AttendanceRepository` and `attendanceRepositoryProvider`. |
+| Repository | `data/attendance_repository.dart` with `live_attendance_repository.dart` | `AttendanceRepository` and `attendanceRepositoryProvider`. |
 | Controllers | `application/attendance_controller.dart` | `attendanceTodayProvider` (clock in and out), `attendanceMonthProvider`, `attendanceHistoryProvider`, `attendanceBoardProvider` and `attendanceWeatherProvider`. |
-| Settings | `domain/attendance_settings.dart`, `data/attendance_settings_repository.dart` (mock and live in one file), `application/attendance_settings_controller.dart` | `AttendanceSettings` wraps the server's settings document. Edits are made to a copy, so fields the app doesn't show are kept. `attendanceSettingsProvider` loads and saves it, and `attendanceSettingsError` repeats the server's 422 checks. |
+| Settings | `domain/attendance_settings.dart`, `data/attendance_settings_repository.dart` , `application/attendance_settings_controller.dart` | `AttendanceSettings` wraps the server's settings document. Edits are made to a copy, so fields the app doesn't show are kept. `attendanceSettingsProvider` loads and saves it, and `attendanceSettingsError` repeats the server's 422 checks. |
 | Screen | `presentation/attendance_screen.dart` with `widgets/attendance_clock.dart`, `attendance_widgets.dart`, `attendance_lists.dart`, `attendance_settings_tab.dart` and `attendance_settings_lists.dart` | Today, History and Team tabs, plus Settings for owners and admins. |
 
 **Location:**
@@ -456,14 +448,6 @@ Each change reloads the plan, so new members show up in its people pickers. Mock
 - **Today tab:** loads today and the month, plus the weather when the workplace has a location.
 - **History and Team:** each loads only when its tab is opened.
 - **Clock in or out:** today is replaced with the server's response. The month, history and board refresh in the background.
-
-### Mock mode
-
-`MockAttendanceRepository` covers today, the month's punctuality and calendar, history, the team board and the weather (29°, partly cloudy).
-
-- **Dates:** everything is dated within the current month.
-- **Clocking:** uses `WorkspacePreview.setAttendance`, after the design's short "Checking location" pause.
-- **Network:** it makes no network requests.
 
 ### Live mode
 
@@ -488,7 +472,6 @@ Each change reloads the plan, so new members show up in its people pickers. Mock
 
 [`test/modules/attendance/attendance_test.dart`](../test/modules/attendance/attendance_test.dart) covers:
 
-- **Mock:** clock in and out without the network.
 - **Live mapping:** today, weather, stats, history and board responses.
 - **Clock-in:** sends the device position.
 - **Refusals:** a refusal surfaces the server's sentence.
@@ -499,7 +482,6 @@ Each change reloads the plan, so new members show up in its people pickers. Mock
 - **Document edits:** edits copy the document and keep unknown fields.
 - **Save body:** the PUT body uses `exempt_ids`.
 - **Validation:** the checks match the server's.
-- **Mock save:** the mock saves for the session.
 - **Settings edits:** adding and editing offices, exemptions and lateness contacts.
 - **Network entries:** IPv4, IPv6 and CIDR entries are accepted.
 - **Live routes:** load and save use the documented routes.
@@ -523,7 +505,7 @@ Each change reloads the plan, so new members show up in its people pickers. Mock
 | Layer | File | Role |
 |---|---|---|
 | Models | `domain/report.dart` | `DailyReport`, `ReportField` (whose `role` matches done, plan or blockers from the label, as the server does), `TeamReports`/`TeamReport`, `ReportPeriod`, `Performance`/`PerfMetric`. |
-| Repository | `data/reports_repository.dart` with `mock_reports_repository.dart` and `live_reports_repository.dart` | `ReportsRepository` and `reportsRepositoryProvider`. |
+| Repository | `data/reports_repository.dart` with `live_reports_repository.dart` | `ReportsRepository` and `reportsRepositoryProvider`. |
 | Controllers | `application/reports_controller.dart` | `dailyReportProvider` (send), `teamReportsProvider` and `performanceProvider((team, period))`. |
 | Screens | `presentation/reports_screen.dart` (`widgets/report_form.dart`, `team_summaries.dart`) and `performance_screen.dart` (`widgets/performance_widgets.dart`, `performance_charts.dart`) | Reports (Log today, Team summaries) and Performance (Me, My team). |
 
@@ -538,19 +520,6 @@ Each change reloads the plan, so new members show up in its people pickers. Mock
 - **Log today:** `list-my-routines` finds today's report, then a single `get-routine` loads its questions. Sending marks the report sent locally, with no reload.
 - **Team summaries:** load only when that tab is opened.
 - **Performance:** one overview call per scope and period, cached while the screen is open.
-
-### Mock mode
-
-`MockReportsRepository` keeps every value the design shows:
-
-- the prefilled report;
-- "For Ibrahim Musa";
-- the project chips and "+10 points";
-- Tunde, David, Amaka and Sarah, with Nudge;
-- the Me and Team metric cards;
-- the level card, thermometer, weekly bars and "Needs attention".
-
-Sending uses `WorkspacePreview.sendReport`, so Home sees it. It makes no network requests.
 
 ### Live mode
 
@@ -575,27 +544,24 @@ Sending uses `WorkspacePreview.sendReport`, so Home sees it. It makes no network
 
 **Routing:** `reports` and `performance` are on the live router allowlist.
 
+**Export for appraisal** (the Performance header's download icon and the button under the figures) sends `GET /report/export-appraisal/{workspace_id}/?preset={period}` through `authorizedDownloadProvider`, then saves `appraisal-{date}.csv` with `MediaService.saveDocument` (`data/appraisal_export_repository.dart`, `exportAppraisalProvider`). Tested in `test/modules/reports/appraisal_export_test.dart`.
+
 ### Tests
 
 [`test/modules/reports/reports_test.dart`](../test/modules/reports/reports_test.dart) covers:
 
 - **Field roles:** matched from the label.
-- **Mock:** the report, team and performance load with no network requests, and sending marks the report sent.
 - **Live report:** the routine and its fields load in two requests, and submit-log sends the answers.
 - **Live team:** status and summaries join correctly.
 - **Live performance:** the overview query and mapping.
 
 ### Not yet integrated
 
-- **Mock only:**
-  - **Nudge:** there's no reminder endpoint, so it only appears in mock mode.
-  - **"+N points":** comes from gamification.
-  - **Level card:** comes from gamification (`gamification_docs.md`).
 - **Me tab:** the design's "on-time streak" and "punctuality" aren't overview metrics. Live shows the overview's own metrics instead; punctuality is in Attendance.
 - **Team cards:** there's no per-person "N% this month · streak" line in live (it would need `get-person` for each person).
-- **Export for appraisal:** still opens Profile. `GET /report/export-appraisal/` returns a CSV that needs a file save or share service.
-- **Not in the mobile design:** reviewing or reacting to reports (`review-log`, `react-summary`), catch-up days and attachments.
-- **One report form:** a live report that can be logged shows Home's form on the Reports tab too (`ReportLogPanel`): one input per routine question, blockers included, with images and attachments. Previews and reports outside their window use the tab's own form, with the same questions and no "I'm blocked" switch or project chips.
+- **Not in the mobile design:** reviewing or reacting to reports (`review-log`, `react-summary`), a routine's log history (`list-logs`, `get-log`), the logs CSV (`export-logs`), catch-up days and attachments.
+- **Appraisal export:** the CSV only; the web's PDF comes from its print dialog.
+- **One report form:** a live report that can be logged shows Home's form on the Reports tab too (`ReportLogPanel`): one input per routine question, blockers included, with images and attachments. Reports outside their window use the tab's own form, with the same questions and no "I'm blocked" switch or project chips.
 - **Recurring compliance:** the card shows `recurring_compliance`, on-time logs out of logs submitted, under the web's name. Missed days don't lower it.
 
 ## Files
@@ -605,7 +571,7 @@ Sending uses `WorkspacePreview.sendReport`, so Home sees it. It makes no network
 | Layer | File | Role |
 |---|---|---|
 | Models | `domain/file_item.dart` | `FileItem` (name, kind, size, uploader, task, project, date, download URL), `FileKind` and `PickedFile`. |
-| Repository | `data/files_repository.dart` with `mock_files_repository.dart` and `live_files_repository.dart` | `FilesRepository`, `filesRepositoryProvider` and `fileKindOf`. |
+| Repository | `data/files_repository.dart` with `live_files_repository.dart` | `FilesRepository`, `filesRepositoryProvider` and `fileKindOf`. |
 | Controller | `application/files_controller.dart` | `filesProvider` loads the library. `upload` adds the new files at the top. |
 | Screen | `presentation/files_screen.dart` with `widgets/file_list_widgets.dart` | Type chips, the project and owner chips, file rows and upload. |
 
@@ -615,10 +581,6 @@ Sending uses `WorkspacePreview.sendReport`, so Home sees it. It makes no network
 - **Filters:** the type, project and owner chips filter the loaded files. The project and owner choices come from those files.
 - **Uploads:** join the list without a reload.
 - **Opening a task:** the file row only knows the task's id, title and reference. That isn't enough for an accurate detail screen, so tapping a row calls `get-task` once, then opens the task.
-
-### Mock mode
-
-`MockFilesRepository` returns the design's seven files on Customer Portal Revamp tasks, dated around today. Uploads last for the session. It makes no network requests.
 
 ### Live mode
 
@@ -644,7 +606,6 @@ Sending uses `WorkspacePreview.sendReport`, so Home sees it. It makes no network
 [`test/modules/files/files_test.dart`](../test/modules/files/files_test.dart) covers:
 
 - **Kinds:** a file's kind from its name.
-- **Mock:** the list and upload make no network requests.
 - **Live list:** one request maps every row field.
 - **Live upload:** sends multipart with the task id and file name.
 - **Tapped file:** loads its task by id.
@@ -662,20 +623,16 @@ Sending uses `WorkspacePreview.sendReport`, so Home sees it. It makes no network
 
 | Layer | File | Role |
 |---|---|---|
-| Models | `domain/note.dart` | `JournalNote`, `NoteDraft` and `noteColors`, which lists the design's six colours by API name. |
-| Repository | `data/journal_repository.dart` with `mock_journal_repository.dart` and `live_journal_repository.dart` | `JournalRepository` and `journalRepositoryProvider`. |
-| Controller | `application/journal_controller.dart` | `journalProvider` loads the notes; `create`, `edit` and `togglePin` change them. The list stays pinned first, then most recently changed, as the server orders it. |
-| Screen | `presentation/journal_screen.dart` | Counted filter chips, masonry note cards, pinning, and the compose sheet, which also edits a tapped note (`journal_note_card.dart`, `journal_composer.dart`). |
+| Models | `domain/note.dart` | `JournalNote`, `NoteDraft`, `JournalShelf` (`active`, `archived`, `trashed`) and `noteColors`, which lists the design's six colours by API name. |
+| Repository | `data/journal_repository.dart` with `live_journal_repository.dart` | `JournalRepository` and `journalRepositoryProvider`. |
+| Controller | `application/journal_controller.dart` | `journalProvider` loads my notes; `create`, `edit`, `togglePin`, `snooze`, `archive`, `trash`, `restore`, `deleteForever` and `emptyTrash` change them. `journalShelfProvider((shelf, search))` loads the Archive and Trash tabs and search results. The list stays pinned first, then most recently changed, as the server orders it. |
+| Screen | `presentation/journal_screen.dart` | Filter chips (counted for the first four), masonry note cards, pinning, the compose sheet that also edits a tapped note, the search box, and each note's ⋯ menu (also on long-press) in `journal_note_actions.dart`, with the Trash tab's Empty trash. |
 
 **Minimal loading:**
 
 - **List:** one request loads the notes.
 - **Filters:** All, Pinned, Reminders and Recent (changed in the last 7 days) filter the loaded notes.
 - **Create and pin:** each replaces or adds the server's copy, with no reload.
-
-### Mock mode
-
-`MockJournalRepository` returns the design's four notes, with Tunde's birthday reminder set for tomorrow. New notes and pins last for the session. It makes no network requests.
 
 ### Live mode
 
@@ -685,6 +642,14 @@ Sending uses `WorkspacePreview.sendReport`, so Home sees it. It makes no network
 | Save note | `POST /note/create-note/{workspace_id}/` `{ "title", "body", "color", "remind_at"? }` |
 | Pin / unpin | `POST /note/pin-note/{note_id}/` `{ "pinned" }` |
 | Edit note | `PATCH /note/update-note/{note_id}/` `{ "title", "body", "color" }`, then `PUT /note/set-reminder/{note_id}/` `{ "remind_at" }` or `DELETE /note/clear-reminder/{note_id}/` when the reminder changed |
+| Archive and Trash tabs | `GET /note/list-notes/{workspace_id}/?state=archived` or `state=trashed`, `page_size=100` |
+| Search box (the header's search icon) | `GET /note/list-notes/{workspace_id}/?state={tab's shelf}&search={q}&page_size=100`; the first four tabs still filter the results |
+| ⋯ › Archive, or Move back to notes | `POST /note/archive-note/{note_id}/` `{ "archived": true }` or `{ "archived": false }`. Archiving unpins on the server. |
+| ⋯ › Move to trash | `POST /note/trash-note/{note_id}/` |
+| ⋯ › Restore (Trash tab; tapping a trashed note opens this menu) | `POST /note/restore-note/{note_id}/` |
+| ⋯ › Delete for good (asks first) | `DELETE /note/delete-note/{note_id}/` |
+| Empty trash (asks first) | `POST /note/empty-trash/{workspace_id}/` |
+| ⋯ › Snooze 15 minutes, 1 hour or until tomorrow (a reminder that has rung) | `POST /note/snooze-reminder/{note_id}/` `{ "snooze_minutes": 15 \| 60 \| 1440 }` |
 
 - **Colours:** the six design colours map to `violet`, `lime`, `rose`, `sky`, `amber` and `slate`. The API's `teal` shows as `slate`.
 - **Reminders:**
@@ -696,19 +661,18 @@ Sending uses `WorkspacePreview.sendReport`, so Home sees it. It makes no network
 
 [`test/modules/journal/journal_test.dart`](../test/modules/journal/journal_test.dart) covers:
 
-- **Mock:** create and pin make no network requests, and pinned notes stay first.
 - **Live list:** the list query and the colour and reminder mapping.
 - **Live create:** the payload, with `remind_at` in UTC.
 - **Live pin:** replaces the note in the list.
-- **Edit:** the mock keeps the pin; live sends the PATCH and clears a removed reminder.
+- **Edit:** sends the PATCH and clears a removed reminder.
+- **Shelves:** the shelf and search query, and the archive, trash, restore, snooze, empty-trash and delete requests.
+
+[`test/modules/journal/journal_shelves_test.dart`](../test/modules/journal/journal_shelves_test.dart) archives and trashes notes from the menu, moves one back, empties the trash and searches.
 
 ### Not yet integrated
 
-- **Not in the mobile design:**
-  - archiving, trashing, restoring and deleting notes;
-  - the summary counts;
-  - the reminder alarm (`list-due-reminders` polling, dismiss and snooze) and the alarm sound (`ring`/`voice`);
-- **Search:** the journal's search icon opens global Search instead of searching notes (`list-notes?search=`).
+- **Summary counts** (`get-summary`): the Archive and Trash tabs show no count.
+- **The reminder alarm:** `list-due-reminders` polling and the alarm sound (`ring`/`voice`). Snooze is offered from the note menu once a reminder has rung, and Calendar's reminder sheet dismisses or clears.
 - **Paging:** the list loads up to 100 notes.
 
 ## Calendar
@@ -718,17 +682,13 @@ Sending uses `WorkspacePreview.sendReport`, so Home sees it. It makes no network
 | Layer | File | Role |
 |---|---|---|
 | Models | `domain/calendar_item.dart` | `CalendarItem` (one dated row from any feature), `CalendarKind`, `Meeting` with each person's `MeetingResponse`, a suggested time (`MeetingProposal`) and `MeetingDraft`. |
-| Repository | `data/meetings_repository.dart` with `mock_meetings_repository.dart` and `live_meetings_repository.dart` | `MeetingsRepository` and `meetingsRepositoryProvider`. The live calendar reads its aggregate through `data/calendar_reads.dart`. Mock mode aggregates feature records locally. |
-| Controllers | `application/calendar_controller.dart`, `application/calendar_people.dart` | `meetingsProvider` books, answers, suggests a time, takes or keeps a suggestion and cancels. `calendarItemsProvider` merges meetings, journal reminders, my tasks, reviews, my routine due dates, birthdays, project milestones (Business), my clock-ins, holidays and, in mock mode, dated workspace records. Holidays come from the attendance month's holiday days, plus Nigeria's fixed-date public holidays for this year and next. `freeSlots` finds open times. `calendarPeopleProvider` gives me and the people I can book. |
+| Repository | `data/meetings_repository.dart` with `live_meetings_repository.dart` | `MeetingsRepository` and `meetingsRepositoryProvider`. The live calendar reads its aggregate through `data/calendar_reads.dart`. |
+| Controllers | `application/calendar_controller.dart`, `application/calendar_people.dart` | `meetingsProvider` books, answers, suggests a time, takes or keeps a suggestion and cancels. `calendarItemsProvider` merges meetings, journal reminders, my tasks, reviews, my routine due dates, birthdays, project milestones (Business), my clock-ins, and holidays. Holidays come from the attendance month's holiday days, plus Nigeria's fixed-date public holidays for this year and next. `freeSlots` finds open times. `calendarPeopleProvider` gives me and the people I can book. |
 | Screen | `presentation/calendar_screen.dart` and its widgets | Month and week views with kind dots, kind filter chips, the day agenda, meeting requests, the meeting and reminder sheets, Book a meeting and Add a reminder. |
-
-### Mock mode
-
-`MockMeetingsRepository` keeps meetings per workspace for the session, seeded on working days around today with the workspace's own people. Family uses the household, Business uses the task people, and the other workspaces use their directory and record names. One seeded meeting waits for my answer. Dated records from sections such as School, Bills, Services, Sessions, Meetings, Gate passes, Programme, Invoices and Proposals show as plans and open their record. It makes no network requests.
 
 ### Live mode
 
-The month and week grids read the personal workspace feed from `GET /calendar/get-feed/{workspace_id}/`. The request covers the six-week grid. Rows are grouped by the server’s workspace-local date. Completed records, project deadlines and observed holidays come from the feed. Local aggregation and seeded holidays apply to mock mode.
+The month and week grids read the personal workspace feed from `GET /calendar/get-feed/{workspace_id}/`. The request covers the six-week grid. Rows are grouped by the server’s workspace-local date. Completed records, project deadlines and observed holidays come from the feed.
 
 The request banner uses `list-meetings`. Meeting details use `get-meeting` and the caller-specific response, proposal and cancellation permissions. Booking uses member IDs, the first invitee’s attendance availability and UTC timestamps. Booking from a conversation includes its ID. Meeting actions use `create-meeting`, `respond-meeting`, `resolve-proposal` and `cancel-meeting`. The feed refreshes after writes and on a 30-second timer. A calendar notification opens the referenced meeting.
 
@@ -736,7 +696,7 @@ Reminder creation, editing, clearing and dismissal use the Journal API. The cale
 
 ### Verification and remaining work
 
-Calendar tests cover mock workspace isolation, live meeting payloads, availability, workspace date bucketing, routine kinds and milestone project references. The business route smoke test opens the booking and visitor invitation sheets.
+Calendar tests cover live meeting payloads, availability, workspace date bucketing, routine kinds and milestone project references. The business route smoke test opens the booking and visitor invitation sheets.
 
 A project or milestone row opens its project from `ref_id` (a milestone's `ref_id` is its project, and its subtitle is the project name). A routine row reads its kind from `status` (`report` opens Reports and `task` opens Tasks).
 
@@ -749,8 +709,8 @@ Still open: routine occurrences, birthdays and attendance records open their fea
 | Layer | File | Role |
 |---|---|---|
 | Models | `domain/admin.dart` | `WorkspaceMember` (members and pending invites), `MemberRole`, `MemberStatus`, `MemberInvite`, `Routine` with `RoutineField`s, `RoutineLogs` and `WorkspaceSettings`. |
-| Repository | `data/admin_repository.dart` with `mock_admin_repository.dart`, `mock_admin_seed.dart`, `live_admin_repository.dart` and `live_routines.dart` | `AdminRepository` and `adminRepositoryProvider`. |
-| Onboarding | `data/live_onboarding.dart`, `data/mock_onboarding.dart`, `application/onboarding_controller.dart` | `joinRequestsProvider` (approve or reject), `signupLinkProvider` (on or off, regenerate) and `bulkInvitesProvider` (several emails, a CSV upload and the CSV template). |
+| Repository | `data/admin_repository.dart` with `live_admin_repository.dart` and `live_routines.dart` | `AdminRepository` and `adminRepositoryProvider`. |
+| Onboarding | `data/live_onboarding.dart`, `application/onboarding_controller.dart` | `joinRequestsProvider` (approve or reject), `signupLinkProvider` (on or off, regenerate) and `bulkInvitesProvider` (several emails, a CSV upload and the CSV template). |
 | Controllers | `application/admin_controller.dart` | `workspaceRoleProvider`, `canManageWorkspaceProvider`, `membersProvider`, `routinesProvider`, `routineLogsProvider`, `routineTargetsProvider` and `workspaceSettingsProvider`, plus `inviteError` and `routineError` validation. |
 | Screens | `presentation/members_screen.dart`, `routines_screen.dart`, `workspace_settings_screen.dart`, `approval_types_screen.dart` | Members & roles (titled Users, Planners & roles, Workers & roles or Exco & roles by workspace), the invite and member sheets, routines with the editor and Who logged grid, workspace settings, and the built-in approval rules and role permissions. |
 
@@ -763,10 +723,6 @@ Still open: routine occurrences, birthdays and attendance records open their fea
 - the organogram and Approval types (both Business only).
 
 More shows a **Workspace** group to owners and admins: Members & roles (not in Individual), Manage routines, Approval types (Business only) and Workspace settings.
-
-### Mock mode
-
-`MockAdminRepository` keeps members, routines and settings per workspace for the session, in `mockAdminStoreProvider`. Business seeds the Acme Group people, one pending invite and the web prototype's four routines. Family seeds the household, with the head as owner and a co-head as admin. The other workspaces seed their directory names. It makes no network requests.
 
 ### Live mode
 
@@ -781,6 +737,8 @@ More shows a **Workspace** group to owners and admins: Members & roles (not in I
 | Deactivate / reactivate | `PATCH /workspace/update-member-status/{workspace_id}/{membership_id}/` `{ "status": "suspended" \| "active" }` |
 | Remove / cancel invite | `DELETE /workspace/remove-member/…` or `DELETE /workspace/cancel-invite/…` |
 | Resend invite | `POST /workspace/resend-invite/{workspace_id}/{invite_id}/` |
+| Copy invite link (a pending invite's sheet) | `GET /workspace/get-invite-link/{workspace_id}/{invite_id}/` (`invite_url`), copied to the clipboard. An expired invite answers `400`; resend it. |
+| Export people (download icon in the People header) | `GET /people/export-people/{workspace_id}/` through `authorizedDownloadProvider`, saved as `people.csv` with `MediaService.saveDocument` (`data/people_admin_repository.dart`; tested in `test/modules/admin/people_admin_test.dart`) |
 | Routines | `GET /routine/list-routines/{workspace_id}/?active=true` and `?active=false` |
 | Save routine | `POST /routine/create-routine/{workspace_id}/` or `PUT /routine/update-routine/{routine_id}/`, with the questions as `fields` |
 | Pause / resume | `PUT /routine/update-routine/{routine_id}/` `{ "active" }` |
@@ -788,7 +746,7 @@ More shows a **Workspace** group to owners and admins: Members & roles (not in I
 | Who logged | `GET /routine/logs-grid/{routine_id}/` |
 | Routine teams and people | `GET /team/list-teams/{workspace_id}/`, `GET /workspace/list-members/{workspace_id}/?status=active` |
 | Settings | `GET /workspace/get-workspace/{workspace_id}/`, `PUT /workspace/update-settings/{workspace_id}/` |
-| Rename | `PUT /workspace/update-workspace/{workspace_id}/` `{ "name" }`, then the account's workspace list reloads (mock mode renames the local workspace) |
+| Rename | `PUT /workspace/update-workspace/{workspace_id}/` `{ "name" }`, then the account's workspace list reloads |
 | Logo | `POST /workspace/set-logo/{workspace_id}/` as multipart `file`. PNG, JPEG, GIF, WEBP, BMP or TIFF are checked before upload; SVG is refused. |
 | Organogram (Business) | `GET /people/get-organogram/{workspace_id}/` |
 | Join requests (Members › Requests, managers only) | `GET /people/list-people/{workspace_id}/?status=pending`, keeping `is_signup_request` rows |
@@ -804,19 +762,18 @@ More shows a **Workspace** group to owners and admins: Members & roles (not in I
 
 ### Tests
 
-[`test/modules/admin/admin_test.dart`](../test/modules/admin/admin_test.dart) covers invite and routine validation, profile validation and the unmapped rule, the mock's per-workspace edits and profile saves, filling members from the people directory, the `update-person` body and reply mapping, routine logs, the live member list with invites, the member action endpoints and bodies, the routine payload, and the settings payload.
+[`test/modules/admin/admin_test.dart`](../test/modules/admin/admin_test.dart) covers invite and routine validation, profile validation and the unmapped rule, filling members from the people directory, the `update-person` body and reply mapping, routine logs, the live member list with invites, the member action endpoints and bodies, the routine payload, and the settings payload.
 
-[`test/modules/admin/workspace_identity_test.dart`](../test/modules/admin/workspace_identity_test.dart) covers renaming and the logo upload, live and mock, and the name and image-type checks.
+[`test/modules/admin/workspace_identity_test.dart`](../test/modules/admin/workspace_identity_test.dart) covers renaming and the logo upload, and the name and image-type checks.
 
-[`test/modules/admin/routine_dates_test.dart`](../test/modules/admin/routine_dates_test.dart) covers routine dates by frequency, the mock's dates and the live `list-my-routines` mapping.
+[`test/modules/admin/routine_dates_test.dart`](../test/modules/admin/routine_dates_test.dart) covers routine dates by frequency and the live `list-my-routines` mapping.
 
-[`test/modules/admin/onboarding_test.dart`](../test/modules/admin/onboarding_test.dart) covers bulk invites skipping bad and duplicate rows, CSV column checks and row numbers, join requests and the signup link in mock mode, and the live onboarding routes.
+[`test/modules/admin/onboarding_test.dart`](../test/modules/admin/onboarding_test.dart) covers bulk invites skipping bad and duplicate rows, CSV column checks and row numbers, and the live onboarding routes, join requests and signup link.
 
 ### Not yet integrated
 
-- **People:** team and manager on invite, and handing over work on deactivation. Reporting lines change from Edit details; the organogram stays read-only.
+- **People:** team and manager on invite, and handing over work on deactivation. The app suspends and reactivates through `update-member-status`; the web's `deactivate-person` (with `handover_to_id` and a reason) and `reactivate-person` (with a role) aren't used yet. Reporting lines change from Edit details; the organogram stays read-only.
 - **`location`:** `update-person` and `list-people` don't document `location`. The app sends and reads it as the web does, and the backend may ignore it.
-- **Preview teams:** in mock mode the Team dropdown lists only teams named on the seeded members, so alumni and other Specials previews show just No team.
 - **Workspace:** the away-after-minutes default.
 - **Routines:** logging opens and the CSV export.
 - **Paging:** members, invites and routines load up to 100 each.
@@ -828,7 +785,7 @@ More shows a **Workspace** group to owners and admins: Members & roles (not in I
 | Layer | File | Role |
 |---|---|---|
 | Models | `domain/visit_pass.dart` | `VisitPass` (code, guest, purpose, date, status, arrival time, `canAnswer`), `GuestAnswer` (admit, hold, decline), `GuestInvite`, and `VisitorRefused`, which carries the server's reason. |
-| Repository | `data/visitors_repository.dart` with `mock_visitors_repository.dart` and `live_visitors_repository.dart` | `VisitorsRepository` and `visitorsRepositoryProvider`. |
+| Repository | `data/visitors_repository.dart` with `live_visitors_repository.dart` | `VisitorsRepository` and `visitorsRepositoryProvider`. |
 | Controller | `application/visitors_controller.dart` | `visitorsProvider` loads my guests and polls every 8 s in live mode. `invite` and `answer` put the server's copy into the list. |
 | Screen | `presentation/visitors_screen.dart` with `widgets/visitor_cards.dart` | "Waiting for you" (answer cards, then a confirmation once answered), "Expected", the invite sheet and the code/QR sheet. |
 
@@ -837,10 +794,6 @@ More shows a **Workspace** group to owners and admins: Members & roles (not in I
 - **Guests:** one list request, refreshed on the guide's 8-second interval while the screen is open.
 - **Default desk:** looked up only the first time someone invites, then kept.
 - **Invite and answer:** put the returned pass into the list, with no reload.
-
-### Mock mode
-
-`MockVisitorsRepository` has Folake waiting at reception (arrived 2 minutes ago) and Bayo expected today at 14:00. Invites and answers last for the session. It makes no network requests and doesn't poll.
 
 ### Live mode
 
@@ -865,7 +818,6 @@ Owners and admins open **Front desk** from the Visitors header (`front_desk_scre
 | Arrived, Ask again, Send them in, Check out, Cancel pass | `POST /visitor/pass-action/{workspace_id}/{pass_id}/` with `arrive`, `ping`, `inside`, `leave` or `cancel` |
 | New walk-in | `POST /visitor/create-pass/{workspace_id}/` with `arrived: true`, `party_size` and the chosen desk |
 
-The mock desk adds other hosts' guests (expected, at the desk, inside and gone) to my own.
 
 ### Visitor setup
 
@@ -904,15 +856,14 @@ Owners and admins open **Visitor setup** from the front desk header or Workspace
 | Locations | `GET list-locations`, `POST create-location`, `PUT update-location`, `DELETE delete-location` |
 | QR image and posters | `GET get-entry-point-qr/…?format=png`, `GET get-entry-point-poster/…?paper=a4\|letter` |
 
-Exports, QR images and posters need the token, so they are fetched as bytes through `authorizedDownloadProvider` (`lib/core/network/authorized_download.dart`), which uses the Dio stack's new `responseType` option on `get`, and saved with `MediaService.saveDocument`. In mock mode the log, roll call and locations are seeded per workspace, CSV exports and PDF posters are built in the app, and Excel exports and PNG images say they need the live backend.
+Exports, QR images and posters need the token, so they are fetched as bytes through `authorizedDownloadProvider` (`lib/core/network/authorized_download.dart`), which uses the Dio stack's new `responseType` option on `get`, and saved with `MediaService.saveDocument`.
 
-The desk and settings forms check what the server checks (a 2–60 character name, a 2–4 letter code, at least one person who answers, a full privacy link), and a 403, 404 or 409 shows the server's sentence. Mock mode keeps desks, settings, codes, roles and the audit log per workspace for the session.
+The desk and settings forms check what the server checks (a 2–60 character name, a 2–4 letter code, at least one person who answers, a full privacy link), and a 403, 404 or 409 shows the server's sentence.
 
 ### Tests
 
 [`test/modules/visitors/visitors_test.dart`](../test/modules/visitors/visitors_test.dart) [`front_desk_test.dart`](../test/modules/visitors/front_desk_test.dart), [`visitor_setup_test.dart`](../test/modules/visitors/visitor_setup_test.dart) and [`guest_visits_test.dart`](../test/modules/visitors/guest_visits_test.dart) cover:
 
-- **Mock:** invite and answer make no network requests.
 - **Live:** the list query, the default desk looked up once, the create-pass body, the hold-for-10-minutes payload, and a refusal surfacing the server's reason.
 
 ### Not yet integrated
@@ -930,8 +881,8 @@ Guests open `/pass/:code` without signing in. Public reads and actions explicitl
 | Layer | File | Role |
 |---|---|---|
 | Models | `profile/domain/profile.dart` | `ProfileSummary`, `Presence` (the four design statuses with their API values), `Badge` and `badgeFromKey`. |
-| Repository | `profile/data/profile_repository.dart` with mock and live parts | `profileRepositoryProvider`: `summary()` and `setPresence()`. |
-| Repository | `settings/data/settings_repository.dart` with mock and live parts | `settingsRepositoryProvider`: notification switches and `saveAppearance()`. `DeviceNotices` stores the switches that only affect this phone. |
+| Repository | `profile/data/profile_repository.dart` with its live part | `profileRepositoryProvider`: `summary()` and `setPresence()`. |
+| Repository | `settings/data/settings_repository.dart` with its live part | `settingsRepositoryProvider`: notification switches and `saveAppearance()`. `DeviceNotices` stores the switches that only affect this phone. |
 | Controllers | `profile/application/profile_controller.dart`, `settings/application/settings_controller.dart` | `profileProvider`; `settingsNoticesProvider`, which shows a change at once and reverts it if the save fails; `settingsActionsProvider` for the profile, theme, language and sign-out. |
 | Screens | `profile/presentation/profile_screen.dart` (+ `widgets/profile_header.dart`), `settings/presentation/settings_screen.dart` | Same layout as before, now driven by the controllers. |
 
@@ -946,15 +897,6 @@ Guests open `/pass/:code` without signing in. Public reads and actions explicitl
 
 - **Profile:** four parallel requests, once per visit. A status change updates the page in place.
 - **Settings:** one request (notification preferences). Profile, theme and language saves update the session `Account` from the server's reply.
-
-### Mock mode
-
-- **Profile:** `MockProfileRepository` returns the design's person: Ibrahim Musa as manager, 4 direct reports, 640 points, level 2, a 4-day streak (best 11) and 3 of 5 badges. Status is kept in `WorkspacePreview`.
-- **Settings:**
-  - Notification switches are saved on the device.
-  - Theme and language change locally.
-  - Password & email shows the "available when connected" note.
-- No network requests are made.
 
 ### Live mode
 
@@ -981,13 +923,12 @@ Guests open `/pass/:code` without signing in. Public reads and actions explicitl
   - Each event's `email` setting is kept as it was.
   - Push notifications, Quiet hours and Sounds & vibration are device settings and are stored on the phone.
 - **Theme:** "System" has no server value, so it stays on the phone.
-- **Manager row:** opens the chat inbox. The mock opens the reference conversation.
+- **Manager row:** opens the chat inbox.
 - **Routing:** `profile` and `settings` are on the live router allowlist.
 
 ### Tests
 
 - [`test/modules/profile/profile_test.dart`](../test/modules/profile/profile_test.dart):
-  - mock status changes;
   - badge key mapping;
   - the live summary combining all four responses;
   - the set-status payload.
@@ -996,7 +937,6 @@ Guests open `/pass/:code` without signing in. Public reads and actions explicitl
   - the server switch payload, which keeps email choices;
   - a failed switch reverting;
   - theme saving, with System kept local.
-- `test/widget_test.dart`: Profile and Settings render the mock account.
 
 ### Not yet integrated
 
@@ -1006,11 +946,7 @@ Guests open `/pass/:code` without signing in. Public reads and actions explicitl
   - a "system" theme.
 - **Not in the mobile design:**
   - status note and end time (`custom` and `until`);
-  - department and phone editing;
-  - photo upload from Settings (it remains in profile setup);
-  - email digest settings.
 - **Chat:** the manager row opens the inbox, not a direct conversation with the manager.
-- **Face ID:** the switch is local only; there's no biometric service yet.
 - **Sign in again:** the language and theme saved to the account aren't applied on the next sign-in.
 
 ## Search
@@ -1019,8 +955,8 @@ Guests open `/pass/:code` without signing in. Public reads and actions explicitl
 
 | Layer | File | Role |
 |---|---|---|
-| Models | `domain/search.dart` | `SearchResults` with `SearchTask` (a `TaskItem`), `SearchProject` (a `ProjectItem`) and `SearchPerson`. In mock mode, each can carry reference copy for its detail line. |
-| Repository | `data/search_repository.dart` with mock and live parts | `searchRepositoryProvider`: `search(query)`, `featured()` and `suggestedRecent`. |
+| Models | `domain/search.dart` | `SearchResults` with `SearchTask` (a `TaskItem`), `SearchProject` (a `ProjectItem`) and `SearchPerson`. |
+| Repository | `data/search_repository.dart` with its live part | `searchRepositoryProvider`: `search(query)`, `featured()` and `suggestedRecent`. |
 | Controller | `application/search_controller.dart` | `searchResultsProvider(query)`; `searchFeaturedProvider` for "Jump to"; `recentSearchesProvider`, which keeps the last 5 searches on the phone. |
 | Screen | `presentation/search_screen.dart` (+ `widgets/search_results.dart`, `widgets/search_open.dart`) | Same layout. Quick actions filter as you type. Server results load 300 ms after typing stops. |
 
@@ -1032,17 +968,6 @@ Guests open `/pass/:code` without signing in. Public reads and actions explicitl
 - **Quick actions:** local commands. They route to their screens and make no request.
 - **Reused parsers:** `taskItemFromJson` and `projectItemFromJson`. The second is newly exposed from the Projects live repository.
 
-### Mock mode
-
-`MockSearchRepository` gives the design's results:
-
-- **Tasks:** TK-190 and TK-142, from the mock Tasks repository so they open properly.
-- **Projects:** Customer Portal Revamp and Mobile App Launch. These also appear under "Jump to".
-- **People:** Tunde and Ibrahim.
-- **Recent chips:** start as webhook, Tunde and TK-190.
-
-It makes no network requests.
-
 ### Live mode
 
 | Group | Endpoint |
@@ -1051,6 +976,8 @@ It makes no network requests.
 | Projects | `GET /project/list-projects/{workspace_id}/?search={q}&page_size=5` |
 | People | `GET /people/list-people/{workspace_id}/?search={q}&page_size=5` |
 | Message a person | `POST /chat/start-dm/{workspace_id}/` (through `ChatRepository.start`), then Conversation |
+| Messages | `GET /chat/search-messages/{workspace_id}/?q={q}&page_size=20`; a result opens its conversation (see Chat) |
+| Open a project | Project detail, through `openedProjectProvider` |
 
 - **People:**
   - Only `active` members appear. Pending invites and signup requests are left out because they can't be messaged.
@@ -1067,15 +994,13 @@ It makes no network requests.
 ### Tests
 
 - [`test/modules/search/search_test.dart`](../test/modules/search/search_test.dart):
-  - mock matching, featured projects and recent persistence;
+  - featured projects and recent persistence;
   - the live fan-out paths and query parameters, parsing, and pending people filtered out;
   - no requests for short queries.
 - `test/widget_test.dart`: typing "webhook" shows TK-142 after the debounce.
 
 ### Not yet integrated
 
-- **Messages:** results from `GET /chat/search-messages/` aren't shown. The docs mark this optional, and the design has no Messages group.
-- **Project results:** these open the Projects list, not a project detail, because there is no project detail screen.
 - **In-flight requests:** a superseded request isn't cancelled at the network level; its result is simply dropped.
 - **"Jump to":** has no live content.
 
@@ -1085,14 +1010,12 @@ It makes no network requests.
 - [`lib/modules/workspace/presentation/more_screen.dart`](../lib/modules/workspace/presentation/more_screen.dart)
 - `widgets/more_live.dart`
 
-The More page keeps the same layout in both modes. Only where its data comes from changes.
-
-| Row | Mock | Live |
-|---|---|---|
-| Me (name · job · status) | `WorkspacePreview` and the mock profile status | Signed-in `Account`, with no request, plus `myPresenceProvider`: one `GET /people/list-statuses/{workspace_id}/` |
-| Workspace + Switch | Preview name and the local workspace picker | `activeLiveWorkspaceProvider`. Switch lists the approved workspaces from `accountWorkspacesProvider` (already loaded) and selects one with `liveWorkspaceSelectionProvider`, then opens Home. |
-| Notifications badge | Preview unread count | `notificationUnreadProvider`, `GET /notification/get-unread-count/{workspace_id}/`. Hidden at 0. |
-| Sign out | `AccountSession.signOut` → Welcome | Same; Welcome opens even if the server call fails |
+| Row | Live |
+|---|---|
+| Me (name · job · status) | Signed-in `Account`, with no request, plus `myPresenceProvider`: one `GET /people/list-statuses/{workspace_id}/` |
+| Workspace + Switch | `activeLiveWorkspaceProvider`. Switch lists the approved workspaces from `accountWorkspacesProvider` (already loaded) and selects one with `liveWorkspaceSelectionProvider`, then opens Home. |
+| Notifications badge | `notificationUnreadProvider`, `GET /notification/get-unread-count/{workspace_id}/`. Hidden at 0. |
+| Sign out | `AccountSession.signOut` → Welcome; opens even if the server call fails |
 
 - **Presence:** `ProfileRepository.presence()` is new. It loads my status alone. Setting a status on Profile refreshes it.
 - **Routing:**
@@ -1102,7 +1025,6 @@ The More page keeps the same layout in both modes. Only where its data comes fro
 ### Tests
 
 - **`profile_test.dart`:** the live presence read makes one request.
-- **`widget_test.dart`:** More shows the mock name, status and workspace.
 
 ### Not yet integrated
 
@@ -1119,7 +1041,7 @@ Proposals. Gigs and Tasks use their dedicated repositories.
 
 | Layer | File | Role |
 |---|---|---|
-| Repository | `data/individual_space_repository.dart` with mock and live parts | `individualSpaceRepositoryProvider`: `load`, `add`, `setStatus`, `pay` and `remove`. Each returns the whole updated `LocalWorkspace`. It also holds `individualSpaceModules`, which maps a section to its API module, and `UnsupportedSpaceSection`. |
+| Repository | `data/individual_space_repository.dart` with its live part | `individualSpaceRepositoryProvider`: `load`, `add`, `setStatus`, `pay` and `remove`. Each returns the whole updated `LocalWorkspace`. It also holds `individualSpaceModules`, which maps a section to its API module, and `UnsupportedSpaceSection`. |
 | Controller | `application/individual_space.dart` | `individualSpaceProvider(workspaceId)` loads the space and serializes writes that return a space snapshot. Successful writes replace that snapshot. `section(s)` lists one section's records. |
 
 **Why it returns `LocalWorkspace`:**
@@ -1127,10 +1049,6 @@ Proposals. Gigs and Tasks use their dedicated repositories.
 - The section screens already render `LocalWorkspace` records.
 - The live Home already projects the server payload into that model (`projectLiveWorkspace`).
 - So both modes feed the same screens, and the projection is reused rather than copied.
-
-### Mock mode
-
-`MockIndividualSpaceRepository` reads and writes the on-device workspace store (`LocalWorkspaces`). That keeps the reference records, user-created records and IDs as they were. The controller follows store changes and makes no network requests.
 
 ### Live mode
 
@@ -1157,7 +1075,6 @@ Proposals. Gigs and Tasks use their dedicated repositories.
 
 [`test/modules/individual/individual_space_test.dart`](../test/modules/individual/individual_space_test.dart) covers:
 
-- **Mock:** add, pay, status and remove through the store.
 - **Field mapping.**
 - **Live load:** the parallel load and its projection.
 - **Live actions:** the pay payload, keeping Gigs and Tasks after an action, and refusing Gigs actions.
@@ -1169,7 +1086,7 @@ section's integration notes for its API coverage.
 ## Individual: Gigs
 
 **Code:**
-- `lib/modules/individual/data/gigs_repository.dart`, with mock and live parts
+- `lib/modules/individual/data/gigs_repository.dart`, with its live part
 - `application/gigs_controller.dart`
 - `presentation/gigs_screen.dart`
 - `presentation/widgets/gig_edit_sheet.dart`
@@ -1190,12 +1107,6 @@ section's integration notes for its API coverage.
 - **Starting a gig:** builds the new gig from the create responses and adds it to the top, with no reload.
 - **New gig:** opens full screen at `/gigs/new?workspace=…&template=…` from a template card, the header's add button and the Home quick add's Start a gig. It replaces the old one-tap template start.
 - **Editing:** sends only the fields and milestones that changed, then makes one `get-project` read so the card shows exactly what was saved.
-
-### Mock mode
-
-Gigs stay in the on-device workspace store: Brand Refresh and the template gigs. Ticking a milestone works as before.
-
-Editing rewrites the stored gig. Milestones keep their ticks by name, and new ones start unticked. No network requests are made.
 
 ### Live mode
 
@@ -1254,7 +1165,6 @@ Editing rewrites the stored gig. Milestones keep their ticks by name, and new on
   - an unchanged gig sending no writes;
   - a partial edit keeping the failed milestone for Retry;
   - invalid edits sending nothing.
-- `individual_test.dart`: the mock milestone toggle, and a mock edit keeping ticks.
 
 ### Not yet integrated
 
@@ -1284,10 +1194,6 @@ Time is the first section on the shared space layer:
 - **Screen:** shows a loading state, or a retry button if the space fails to load. The layout is otherwise unchanged.
 
 **Minimal loading:** the totals, the client list, the hourly rate and the entries all come from the one space load. Logging an entry replaces the space with the server's reply, with no reload.
-
-### Mock mode
-
-Entries, clients and the rate come from the on-device store, as before. Billable toggling, manual entries and deletion work locally. No network requests are made.
 
 ### Live mode
 
@@ -1322,7 +1228,6 @@ Entries, clients and the rate come from the on-device store, as before. Billable
   - refused manual entries (no title, a future day, over 24 hours) sending nothing;
   - the delete payload;
   - a running timer resuming after the app closes, and a failed save keeping it running.
-- `individual_test.dart`: the mock totals and toggle.
 
 ### Not yet integrated
 
@@ -1336,7 +1241,7 @@ Entries, clients and the rate come from the on-device store, as before. Billable
 
 | File | Role |
 |---|---|
-| `individual/data/invoice_documents_repository.dart` | Mock and live `InvoiceDocumentsRepository`: `open` and `save` the invoice document. |
+| `individual/data/invoice_documents_repository.dart` | Live `InvoiceDocumentsRepository`: `open` and `save` the invoice document. |
 | `individual/application/individual_space.dart` | Serializes invoice creation, document retry and space changes. `invoiceDocumentProvider` loads the document for preview. |
 | `individual/application/invoice_recovery.dart` and `data/invoice_recovery_store.dart` | Stage and clear pending drafts in secure storage, scoped to the backend, signed-in account and workspace. |
 | `individual/application/new_invoice.dart` | The New invoice sheet's data, now from the shared space. |
@@ -1348,21 +1253,13 @@ The Invoices list is the generic section screen (`WorkspaceInvoiceList`). It kee
 - **Creating on mobile is blocked.** New invoice (the list's add and empty-state buttons, and the quick add) opens `showInvoicesOnWeb` (`widgets/web_only_sheet.dart`), which says to create invoices on the web. Opening invoices, previews and recording payments still work. The New invoice sheet and its endpoints below are kept for when creation returns to the app.
 
 - **Reading:** a live Individual workspace's section screen renders the loaded `individualSpaceProvider` space, not the local store.
-- **Writing:** saves go through `WorkspaceWriter`. In mock mode that's the local store. In a live Individual workspace it's `IndividualSpace`, which refuses changes the API can't make with `WorkspaceChangeUnavailable` ("This change can't be saved to your workspace yet.").
+- **Writing:** saves go through `WorkspaceWriter`, which in a live Individual workspace is `IndividualSpace`, which refuses changes the API can't make with `WorkspaceChangeUnavailable` ("This change can't be saved to your workspace yet.").
 
 **Minimal loading:**
 
 - **List:** comes from the one space load, with total, paid, client and due date per row.
 - **Document:** lines, discount and VAT load only when you open the preview or edit the invoice.
 - **Writes:** creating or recovering a document caches its lines on the existing row without reloading the list or changing the row's server totals.
-
-### Mock mode
-
-Unchanged:
-
-- invoices with lines, discount and VAT live in the on-device store;
-- the New invoice sheet, payments, edits and removal all work locally;
-- no network requests are made.
 
 ### Live mode
 
@@ -1396,9 +1293,7 @@ Unchanged:
 - **Edit:** saves only the document.
 - **Pay:** the pay payload.
 - **Refusals:** an edit the server can't make sends nothing.
-- **Preview:** loads the document.
 
-`new_invoice_test.dart` covers the mock sheet.
 [Recovery fixtures](../test/modules/individual/invoice_recovery_test.dart) verify
 persistence across app sessions, account isolation, retry without a second
 create, and a lost response after the backend saved the document.
@@ -1425,16 +1320,14 @@ exercises reopening the creation sheet and retrying.
 
 | Layer | File | Role |
 |---|---|---|
-| Models | `domain/chat_models.dart` | Conversation rows, contacts, chat requests and messages. Live rows carry the server conversation `id` and the last message time. |
-| Repository | `data/chat_repository.dart` with `mock_chat_repository.dart` and `live_chat_repository.dart` | `ChatRepository` and `chatRepositoryProvider`. |
+| Models | `domain/chat_models.dart`, `domain/chat_manage.dart` | Conversation rows, contacts, chat requests and messages. Live rows carry the server conversation `id`, the last message's time and id, the DM peer's id, `is_external` and `blocked_by_me`. `chat_manage.dart` adds `ChatConversationInfo`, `ChatSearchHit` and `ChatReportReason`. |
+| Repository | `data/chat_repository.dart` with `live_chat_repository.dart` | `ChatRepository` and `chatRepositoryProvider`. |
+| Conversation menu | `data/chat_manage_repository.dart` with `live_chat_manage.dart` | `chatManageRepositoryProvider`: details, mark unread, hide, delete or leave, members, report, block and unblock, the block list, message search and external conversations. |
+| Menu actions | `application/chat_manage.dart` | `chatManageProvider` (each action reloads the inbox), `chatConversationInfoProvider`, `chatBlockedProvider`, `chatMessageSearchProvider` and `chatExternalProvider`. |
 | Inbox | `data/chat_directory.dart` | `chatDirectoryProvider` loads the inbox and refreshes it while live. |
 | Conversation | `application/chat_thread.dart` | `chatThreadProvider(conversationId)` loads, polls, sends, marks read and toggles reactions. |
 | Prototype threads | `application/chat_session.dart` | Local state for the prototype's sample threads. Rows without an `id` keep using it. |
 | Screens | `presentation/chat_screens.dart`, `presentation/conversation_screen.dart`, `presentation/widgets/live_thread.dart` | The inbox and conversation. A row with a server `id` opens the live thread, so the screen branches on data, not on the environment. |
-
-### Mock mode
-
-`MockChatRepository` reads `assets/fixtures/workspace_chats.json` for the active local workspace. People search filters the fixture contacts. New chats and replies stay in `ChatSessionController`, so mock mode makes no network requests and doesn't poll.
 
 ### Live mode
 
@@ -1467,6 +1360,17 @@ exercises reopening the creation sheet and retrying.
 | Join / leave | `POST /chat/join-group/{group_id}/`, `POST /chat/leave-group/{group_id}/` |
 | Add people, make owner or member, remove | `POST /chat/add-group-member/{group_id}/` `{ user_ids, role }`, `PATCH /chat/set-group-member-role/{group_id}/{membership_id}/`, `DELETE /chat/remove-group-member/{group_id}/{membership_id}/` |
 | New channel (opens it) | `POST /chat/create-channel/{group_id}/` `{ name, description, is_private, member_ids? }` |
+| Details sheet: people in a group chat | `GET /chat/get-conversation/{conversation_id}/` (`members[].user`, `can_manage`) |
+| Details sheet: add people to a group chat | `POST /chat/add-conversation-member/{conversation_id}/` `{ "user_ids" }` |
+| Details sheet: remove someone (when `can_manage`) | `DELETE /chat/remove-conversation-member/{conversation_id}/{user_id}/` |
+| Details sheet: mark as unread (leaves the chat) | `POST /chat/mark-unread/{conversation_id}/` `{ "message_id" }` with the last message |
+| Details sheet: hide until someone writes (leaves the chat) | `PUT /chat/update-conversation-state/{conversation_id}/` `{ "is_hidden": true }` ⚠️ `is_hidden` isn't in the backend docs; the web sends it. |
+| Details sheet: report (spam, harassment, inappropriate, other, plus an optional note) | `POST /chat/report/{conversation_id}/` `{ "reason", "message_id": null, "note" }` ⚠️ undocumented; the web uses it. |
+| Details sheet: block or unblock the other person in a DM (block asks first) | `POST /chat/block-user/{workspace_id}/` `{ "user_id" }`, `DELETE /chat/unblock-user/{workspace_id}/{user_id}/` ⚠️ undocumented; the web uses them. |
+| Details sheet: delete a DM, or leave and delete a group chat (asks first, then leaves the chat) | `DELETE /chat/delete-conversation/{conversation_id}/` ⚠️ undocumented; the web uses it. |
+| Inbox: "Outside this workspace" under Recent | `GET /chat/list-external-conversations/?page_size=100`. Hidden when empty. |
+| Settings › Blocked people | `GET /chat/list-blocked/{workspace_id}/` ⚠️ undocumented; the web uses it. Unblock as above, with Undo blocking again. |
+| Search: Messages group | `GET /chat/search-messages/{workspace_id}/?q=…&page_size=20`; a result opens its conversation through `get-conversation`. |
 
 **Inbox sections**, following `chat_integration.md`:
 
@@ -1484,7 +1388,7 @@ exercises reopening the creation sheet and retrying.
 
 **Remaining verification.** Exercise two signed-in devices against a deployed backend for presence transitions, token expiry, reconnect resync, missed-message recovery and badge counts. Exhaustive presence rendering across directory, team and project rows and retaining unsent drafts during event-driven thread refresh need verification. Audio/video calling has no documented backend contract.
 
-**Errors:** failures show a toast or a "Try again" state with the translated network error. Live data never falls back to mock data. Provider-level retry is off because the network layer already retries.
+**Errors:** failures show a toast or a "Try again" state with the translated network error.  Provider-level retry is off because the network layer already retries.
 
 **Routing:** `chat` and `conversation` are on the live router allowlist in `lib/router/router_config.dart`. Live Home's Chat tab opens the Chat screen.
 
@@ -1492,7 +1396,6 @@ exercises reopening the creation sheet and retrying.
 
 [`test/modules/chat/chat_repository_test.dart`](../test/modules/chat/chat_repository_test.dart) covers:
 
-- **Mock:** the inbox and search make no network requests.
 - **Live inbox:** conversations land in the right section with the right badge.
 - **Live actions:** search, start a direct message, create a group and accept a request each send the right request body.
 - **Live thread:** messages come back oldest first, the newest is marked read, sending uses multipart and the ❤️ reaction toggles.
@@ -1503,6 +1406,10 @@ exercises reopening the creation sheet and retrying.
 - **Message actions:** the pin, edit and delete verbs and bodies.
 - **Replies:** the `reply_to_id` and `thread_root_id` form fields, and loading thread replies.
 - **Details sheet:** the pinned and files lists, the notification bodies and the conversation pin.
+
+[`test/modules/chat/chat_manage_test.dart`](../test/modules/chat/chat_manage_test.dart) covers the conversation details and every menu request: mark unread, hide, report, block, unblock, delete, add and remove people, the block list, message search and external conversations.
+
+[`test/modules/settings/live_blocked_people_test.dart`](../test/modules/settings/live_blocked_people_test.dart) shows the server's block list and unblocks.
 
 [`test/modules/chat/chat_groups_test.dart`](../test/modules/chat/chat_groups_test.dart) covers:
 
@@ -1517,16 +1424,10 @@ exercises reopening the creation sheet and retrying.
 - **Groups:**
   - Linking a group to a project and setting its colour by hand aren't offered.
   - People search in the pickers shows the first 20 matches.
-  - Mock mode has no groups, so its Groups tab keeps the prototype's channel rows.
 - **Thread paging:** a thread loads its first 50 replies.
-- **Live-only features:** message actions, threads and the details sheet only work against the backend. Mock threads keep the prototype's local hearts.
-- **External chat:** Individual Clients can open a direct conversation for a
-  linked client outside the workspace. The separate external conversation list
-  and unread count (`list-external-conversations` and
-  `get-external-unread-summary`) are pending. The open thread does not show
-  external chat request status or its waiting and declined states.
+- **External chat:** the inbox lists external conversations, but their unread total (`get-external-unread-summary`) isn't shown, and an open thread doesn't show a chat request's waiting or declined state.
+- **Web extras not ported:** the Hidden filter with Show again, reporting a single message, find-in-chat, and booking a meeting from the conversation menu.
 - Loading older messages when scrolling up; live threads load the latest 50.
-- The Chat screen's bottom navigation is still the mock bar. Live Home shows the unread chat count from `get-unread-summary`.
 
 ## Individual · Clients and project sharing
 
@@ -1534,7 +1435,7 @@ exercises reopening the creation sheet and retrying.
 | --- | --- |
 | Presentation | `clients_screen.dart` and `client_detail_sheet.dart` show the combined directory and each client's shared projects. The access sheets open from Clients and directly from a Gig. |
 | Application | `clients_controller.dart` saves space records, `client_directory.dart` combines them with collaborators and opens client chat, and `project_sharing_controller.dart` manages each project's sharing state. |
-| Data | The Individual space repository handles the `clients` module. The sharing repository has separate mock and live implementations. Direct chat reuses the shared Chat repository. |
+| Data | The Individual space repository handles the `clients` module. The sharing repository has a live implementation. Direct chat reuses the shared Chat repository. |
 
 The server's people status backs the stage chips. Invited is a saved stage and
 does not dispatch an invitation.
@@ -1565,9 +1466,6 @@ access snapshots update the sheet and the open directory without reloading.
 Existing users can be messaged directly using the returned thread. Pending
 invites without an account cannot be messaged.
 
-**Mock mode.** Seeded client records, email and phone form fields, and local
-stage updates remain available. Live sharing controls stay out of the preview.
-
 **Tests.** [Client and proposal fixtures](../test/modules/individual/clients_proposals_test.dart)
 verify field mapping, status writes, the returned snapshot and failed changes.
 [Project sharing fixtures](../test/modules/individual/project_sharing_test.dart)
@@ -1575,8 +1473,7 @@ cover identity matching, project paging, role checks, invite and access
 payloads, returned snapshots, and client chat. [Widget coverage](../test/modules/individual/project_sharing_widget_test.dart)
 exercises an invite and direct chat from the live Clients route.
 [Time fixtures](../test/modules/individual/time_test.dart) cover billable client
-selection. [Mock Individual fixtures](../test/modules/individual/individual_test.dart)
-reject transport calls.
+selection.
 
 **Not yet integrated**
 
@@ -1624,10 +1521,6 @@ More → People → Collaborators opens the web's Collaborators page
 client's level follows what they see, so their access rows have no level
 picker. Removing access asks first.
 
-**Mock mode.** The sharing repository returns no people, projects or tasks,
-so the page shows the Team member and Client cards and the invite form says
-to create a project first. Sending needs live mode.
-
 **Tests.** [Collaborators fixtures](../test/modules/individual/collaborators_test.dart)
 cover the people list, both invite payloads, input errors, level, removal
 and `set_client` writes, task access URLs, and the Share dialog's invite.
@@ -1652,7 +1545,7 @@ opens the page, shows a client's switches and invites a team member.
 | --- | --- |
 | Presentation | The Proposals tab opens an HTML editor with a formatting toolbar, attachment controls, and a four-sided PDF margin form. The shared PDF and image preview renders formatted content. |
 | Application | `proposal_document_controller.dart` manages the draft, lazily loads workspace files, validates uploads, and retains the created row ID and draft if the first document write fails. |
-| Data | `proposal_documents_repository.dart` selects separate mock and live implementations. The live adapter loads and saves the document and uploads device images through the shared Dio transport. |
+| Data | `proposal_documents_repository.dart` selects the live implementation. The live adapter loads and saves the document and uploads device images through the shared Dio transport. |
 
 | Operation | Endpoint |
 | --- | --- |
@@ -1678,9 +1571,6 @@ and stable image URLs are recorded in the HTML so mobile can recover them
 when a read omits the attachment IDs. Existing inline `/file/view/` image
 references also supply their IDs. Removing an attachment unlinks it from the
 proposal without deleting the workspace file.
-
-**Mock mode.** Text, styling and simulated proposal stage changes stay in the
-local store. The mock document adapter builds the document from the local text.
 
 **Tests.** [Client and proposal fixtures](../test/modules/individual/clients_proposals_test.dart)
 cover lazy loading, encoding, preservation of layout and file IDs, malformed
@@ -1735,7 +1625,6 @@ Task detail call `openTaskConversation` (`tasks/presentation/widgets/task_conver
 - Live mode starts the task's own conversation with `ChatRepository.startTask`, or reuses it if it exists. The server makes the assignee, assigner, approvers and creator members.
 - The returned row is selected in the chat session and Conversation opens on it.
 - If the caller isn't a participant (`403`), the error shows as a toast.
-- Mock mode keeps opening the reference conversation.
 
 **Paging.** `tasksListProvider(scope)` is an `AsyncNotifier` that loads 20 tasks a page.
 
@@ -1743,16 +1632,12 @@ Task detail call `openTaskConversation` (`tasks/presentation/widgets/task_conver
 - When the end of the list scrolls into view, `TaskPageLoader` calls `loadMore()`. That fetches the next page and appends it, skipping duplicates.
 - A failed page leaves the list as it was and shows "Couldn't load more tasks. Try again".
 - Status and sort filters apply to the pages loaded so far.
-- In mock mode everything fits on one page.
 
 **More.** More no longer has an "Account & workspaces" row in any workspace, because the web design has none. Account, with pending and rejected workspaces and email verification, still opens from the Specials home screens and from Home's error state. For Individual, More's People group has Birthdays and Collaborators, and the admin group lists Guests (`TmsRoute.members`, titled by `admin.titles.individual`).
 
 **Home shortcuts.**
 - "Start a gig" in the quick-add menu opens a template picker. It starts the gig from Home (with partial-milestone recovery) and then opens Gigs.
 - "Start timer" starts the focus timer, which is saved on the phone, and opens Time showing it running.
-
-**Mock mode.** The original Home entry writes its local task record. The Tasks
-screen continues to use the shared mock repository.
 
 **Tests.** [Individual Tasks fixtures](../test/modules/individual/individual_tasks_test.dart)
 exercise the live section allowlist, self-assignment, project and assignee
@@ -1775,7 +1660,6 @@ After signing in, the "Welcome back" screen (`SignInReady`) loads the day before
 - **Chips:** for a Business workspace they show the real counts from `get-summary`: `my_tasks.due_today` ("N due today", or "Nothing due today") and `review.waiting` ("N to review"). "It's your birthday" shows when the account's birthday is today.
 - **Open my day:** keeps the loaded data held while Home takes over, then closes it two frames later. Home opens directly on the loaded dashboard, with no reload and no Account page in between.
 - **Load failure or no approved workspace:** the chips show only the birthday, if it's today. Home then shows its own error and retry, or the account or approval page.
-- **Mock mode:** keeps the reference chips.
 
 **Tests:** [Live sign-in fixtures](../test/modules/authentication/live_sign_in_test.dart) wait for the day to load, check the "1 due today" chip, then open Home.
 
@@ -1823,10 +1707,6 @@ The profile pages are then: **About you (2 of 4) → Verify your email (3 of 4) 
 
 **Loading indicators:** while a request runs, sign-up buttons stay lit and show a spinner in place of their label: Setup's Continue (`DesignButton(busy:)`), the personal setup footer, About you's Continue, Finish setup and Verify and continue. They used to only grey out.
 
-**Mock mode:**
-- The same fields show with reference values. No account is created and the password isn't required.
-- Any six digits verify.
-
 **Routing:** `profileSetup` opens before sign-in.
 
 **Tests:**
@@ -1838,7 +1718,7 @@ The profile pages are then: **About you (2 of 4) → Verify your email (3 of 4) 
   - resend;
   - wrong email changing the address;
   - invalid input sending nothing.
-- [Profile setup widget fixtures](../test/modules/onboarding/profile_setup_test.dart) cover the full mock flow and the verify page.
+- [Profile setup widget fixtures](../test/modules/onboarding/profile_setup_test.dart) cover the full flow and the verify page.
 
 **Not yet integrated**
 
@@ -1850,9 +1730,9 @@ One shared layer serves four features.
 
 | Layer | Code and responsibility |
 | --- | --- |
-| Data | `family/data/family_space_repository.dart` with mock and live parts. `load` returns a `FamilyHub`: the family as a `LocalWorkspace`, plus `canManage`. Actions: `addErrand`, `changeReceived`, `addReward`, `redeem`, `award`, `logVisitor` and `decideVisitor`. |
+| Data | `family/data/family_space_repository.dart` with its live part. `load` returns a `FamilyHub`: the family as a `LocalWorkspace`, plus `canManage`. Actions: `addErrand`, `changeReceived`, `addReward`, `redeem`, `award`, `logVisitor` and `decideVisitor`. |
 | Application | `family/application/family_space.dart` (`familySpaceProvider`) loads once and runs writes in order. Each action replaces the hub with the server's reply. It also implements `WorkspaceWriter` for the shared Errands and Visitors lists. |
-| Domain | `LocalWorkspace.pointBalances`: server point balances by first name, which replace the points worked out from done records. Mock leaves it unset. |
+| Domain | `LocalWorkspace.pointBalances`: server point balances by first name, which replace the points worked out from done records. |
 | Presentation | **Rewards:** reads the hub, uses the first child with an app account, and redeems for them. The new "Add a reward" sheet (`reward_add_sheet.dart`) replaces the hint toast. **Household:** reads the hub, and Message opens a direct chat with app members (`household_message.dart`). **Errands and Visitors:** use the shared section screen. All show a loading state and a retry button. |
 
 | Operation | Endpoint |
@@ -1888,8 +1768,6 @@ One shared layer serves four features.
 - The shared-tablet PIN card is hidden, because the backend has no PIN switch.
 - Message tells you when a person has no app account.
 
-**Mock mode.** The reference family stays in the on-device store. Points follow done chores and school work, rewards are redeemed locally, and errands and visitors use the local records. No network requests are made.
-
 **Routing.** `errands`, `visitors`, `household` and `rewards` are in `liveWorkspaceSections` for Family.
 
 **Tests.**
@@ -1899,7 +1777,6 @@ One shared layer serves four features.
   - refused edits;
   - redeeming and adding rewards;
   - points going to app users only.
-- [Family section fixtures](../test/modules/family/family_sections_test.dart) cover the mock rewards flow.
 
 **Not yet integrated**
 
@@ -1914,7 +1791,7 @@ One shared layer serves four features.
 | Layer | Code and responsibility |
 | --- | --- |
 | Domain | `school/data/school_items.dart`: `SchoolItem` gains `check` (`SchoolCheck` none, checked or redo), `due`, `childId`, `canMarkDone`, `canCheck` and `keyed` (reference copy as translation keys). |
-| Data | `school/data/school_repository.dart` with mock and live parts: `load` (a `SchoolDiary` of items, checks, children and head), `setDone`, `review` and `add`. |
+| Data | `school/data/school_repository.dart` with its live part: `load` (a `SchoolDiary` of items, checks, children and head), `setDone`, `review` and `add`. |
 | Application | `school_controller.dart` keeps its API: `items`, `visible`, `select`, `toggle`, `add`, `review`, plus `checks`, `reviewItem`, `loading`, `error` and `ready`. It now loads through the repository, and each action replaces only the saved item. |
 | Presentation | Same layout. Child chips come from the diary. The review card shows each piece of work waiting for a check; it was one hard-coded worksheet. "Do it again" asks for an optional note. Rows show live subjects, notes and due dates as plain text. There's a loading state and a retry button. |
 
@@ -1937,10 +1814,8 @@ One shared layer serves four features.
 **Permissions.**
 - Tapping done on an item without `can_mark_done` sends nothing.
 - The review card only lists work with `can_check`.
-- A live item needs a title; the preview's example title is never sent.
+- An item needs a title.
 - With no child chosen, an item goes to the whole family (no `child_id`).
-
-**Mock mode.** The reference items, Tobi's fractions worksheet waiting for a check, and added items stay in the on-device store, as before. "Looks good" on the worksheet still gives Tobi 15 points. No network requests are made.
 
 **Routing.** `school` is in `liveWorkspaceSections` for Family.
 
@@ -1952,7 +1827,6 @@ One shared layer serves four features.
   - "Do it again" with a note;
   - the add payload;
   - items I can't mark done.
-- [School controller fixtures](../test/modules/school/school_controller_test.dart) cover the mock flow.
 
 **Not yet integrated**
 
@@ -1967,7 +1841,7 @@ One shared layer serves four features.
 | Layer | Code and responsibility |
 | --- | --- |
 | Domain | `chores/domain/chores_board.dart`: `ChoresBoard` (chores, household `ChorePerson`s, points by name, `canAward`) and `ChorePerson` (`userId`, `kid`, `earns`). |
-| Data | `chores/data/chores_repository.dart` with mock and live parts: `load`, `add(NewChore)`, `setStatus`, `award`, plus `choreDueDate` and `choreDueKey`. |
+| Data | `chores/data/chores_repository.dart` with its live part: `load`, `add(NewChore)`, `setStatus`, `award`, plus `choreDueDate` and `choreDueKey`. |
 | Application | `chores_board.dart` (`choresBoardProvider`) loads once. Writes run in order and replace only the part the server returned. `toggleDone` and `award` return `ChoreDone`. `chores_controller.dart` keeps the filter and the add draft, and exposes `choreItemsProvider`, `choreAssigneesProvider` and `familyPointsProvider`. |
 | Presentation | Same layout. The add sheet lists the real household, and the points card shows the first child who can earn. A long press starts a chore or puts it back to do. There's a loading state and a retry button. `ChoreRow` is now in `widgets/chore_row.dart`. |
 
@@ -2002,8 +1876,6 @@ One shared layer serves four features.
 - Today, Tomorrow and This week are sent as real dates; This week is the coming Sunday.
 - Dates read back show as those labels, or as the date otherwise.
 
-**Mock mode.** Chores, the reference household (Tobi, Ada, Bisi, Kwame, Sule) and points stay in the on-device store. Done chores count towards points straight away, as before, and the example chore fills an empty name. No network requests are made.
-
 **Routing.** `chores` is in `liveWorkspaceSections` for Family.
 
 **Tests.**
@@ -2016,7 +1888,6 @@ One shared layer serves four features.
   - non-parents and non-users;
   - retrying a failed award;
   - due-date mapping.
-- [Family section fixtures](../test/modules/family/family_sections_test.dart) cover the mock flow.
 
 **Not yet integrated**
 
@@ -2030,7 +1901,7 @@ One shared layer serves four features.
 
 | Layer | Code and responsibility |
 | --- | --- |
-| Data | `bills/data/bills_repository.dart` with mock and live parts. `load`, `add(BillDraft)` and `pay` each return the whole updated bills list. Live reads the `bills` space module through `projectLiveWorkspace`. |
+| Data | `bills/data/bills_repository.dart` with its live part. `load`, `add(BillDraft)` and `pay` each return the whole updated bills list. Live reads the `bills` space module through `projectLiveWorkspace`. |
 | Application | `bills_list.dart` (`billsListProvider`) loads once and replaces its state with the server's reply; writes run one after another. `bills_controller.dart` keeps the summary, the filter and the payment shares, and now reads the list. `add` returns `BillAddOutcome`. |
 | Presentation | `bills_screen.dart` keeps its layout and adds a loading state and a retry button. The Add bill sheet matches the web form: bill and amount (required), already paid (default 0, at most the amount), a due-date picker and a note, with inline errors. Rows show the note after the due date. Due dates from the server are formatted for the locale. |
 
@@ -2049,9 +1920,6 @@ One shared layer serves four features.
 **Live validation.**
 - A new bill needs a name and an amount above zero. Otherwise the sheet says so and nothing is sent.
 - The due date is optional and is sent as `YYYY-MM-DD`.
-- The preview's example name, amount and due wording are never sent in live mode.
-
-**Mock mode.** Bills stay in the on-device store: the reference bills, typed due wording, and blank fields filled with the examples. Payments add to the local record. No network requests are made.
 
 **Routing.** `bills` is in `liveWorkspaceSections` for Family, so Home's bills card opens it in live mode.
 
@@ -2062,7 +1930,6 @@ One shared layer serves four features.
   - refused drafts sending nothing;
   - a payment settling a bill;
   - a foreign workspace being refused.
-- [Family section fixtures](../test/modules/family/family_sections_test.dart) cover the mock summary and a half payment.
 
 **Not yet integrated**
 
@@ -2077,7 +1944,7 @@ One shared layer serves four features.
 | --- | --- |
 | Presentation | `shopping_screen.dart` keeps the list filters and cart and bought controls. The header plus opens the Add item sheet (`shopping_add_form.dart`) for a name and an optional note, matching the web form. Each row shows its note, quantity and category, and a delete button removes the item after a confirm dialog. |
 | Application | `shopping_controller.dart` owns the filter and trims the name and note before adding. `shopping_list.dart` loads records, serializes writes and applies each server response. |
-| Data | `shopping_repository.dart` selects separate mock and live implementations. The live adapter maps `where` to the store tag, `count` to quantity, `group` to category and `note` to the row note. New items are sent without a store. |
+| Data | `shopping_repository.dart` selects the live implementation. The live adapter maps `where` to the store tag, `count` to quantity, `group` to category and `note` to the row note. New items are sent without a store. |
 
 | Operation | Endpoint |
 | --- | --- |
@@ -2090,15 +1957,11 @@ One shared layer serves four features.
 needs one space request. Each mutation supplies the next list without a
 follow-up GET.
 
-**Mock mode.** The local list preserves its seeded records and store tags.
-Adding, increasing quantity, changing status and removing items use the local
-workspace store without transport calls.
-
 **Tests.** [Shopping fixtures](../test/modules/shopping/shopping_test.dart)
 cover field mapping, status changes, quantity increment, removal, invalid
 quantity, failed mutations and retry. [Shopping widget coverage](../test/modules/shopping/shopping_widget_test.dart)
 exercises the details form, metadata rendering, and cancel and confirm
-removal in mock mode.
+removal.
 
 **Not yet integrated**
 
@@ -2118,8 +1981,7 @@ days and an optional owner. Advanced opens the project wizard with the template
 preselected, which saves through `update-plan` like any project. In live mode
 the Family route lists visible workspace projects, loads their milestones and
 progress, and shows their visible project tasks in milestone and due-date order.
-Project counts and progress come from the server. The mock repository keeps
-plans on the device, including the stages, days, owners and budget.
+Project counts and progress come from the server.
 
 - `GET /workspace/list-members/{workspace_id}/` supplies household members with
   active accounts. Steps without an owner are assigned in order across the
@@ -2150,8 +2012,7 @@ plans on the device, including the stages, days, owners and budget.
 - Setup-only household profiles need an active workspace account before they can
   be assigned. A live plan needs another selected member for task review.
 - Simple and Intermediate live plans are stored as milestones and tasks, not as
-  a project plan, so the Intermediate budget field is shown only in preview
-  mode. The web writes the budget into the plan with `update-plan`; mobile would
+  a project plan, so the Intermediate budget field isn't shown. The web writes the budget into the plan with `update-plan`; mobile would
   need to build the whole plan graph to do the same. Plan editing and task
   return with notes are outside this pass.
 - Setup recovery needs the project ID. The backend has no documented
@@ -2175,8 +2036,7 @@ active approved Family workspace.
 The screen reuses the Family dashboard responses and refreshes them after a
 change. School items show submitted, checked and sent-back states, including
 feedback. Completing a chore or school item from Kid Home leaves the balance
-under the existing Family awards flow. The mock screen keeps the device-local
-preview.
+under the existing Family awards flow.
 
 **Not yet integrated**
 
@@ -2230,18 +2090,31 @@ general task is due in three days when the form has no due date.
 
 ## Specials · Committee meetings and action items
 
-Approved Committee workspaces load meetings and action items from
-`GET /home/get-space/{workspace_id}/`. Home shows the next upcoming meeting
-and the open action count. Both cards and tabs open their live lists, and
-Quick add opens the same forms the lists use.
+Approved Committee workspaces load meetings, action items and minutes from
+`GET /home/get-space/{workspace_id}/`. Home follows the prototype:
+
+- the term countdown, date and member count from the space `headline`;
+- the next meeting, open action items, posted minutes and the newest
+  decision poll's leading option;
+- today's summaries from `GET /routine/list-summaries/{workspace_id}/`.
+
+The header, bottom navigation and More groups match the other Specials. More
+lists Meetings, Action items, Minutes and Decisions, then the web sidebar's
+Work and People tools. Quick add has the prototype's six actions: Schedule
+meeting, Action item, Take minutes, Put to a vote, Message and New task. On
+the committee screen each action also switches to its tab. The Overview tab
+returns to Home.
 
 | Operation | Request to `POST /home/space-action/{workspace_id}/` |
 | --- | --- |
-| Schedule a meeting | `module: meetings`, `action: add`, with title and date, plus optional time, venue, chair and agenda |
-| Add an action item | `module: actions`, `action: add`, with title, plus optional owner, due date and notes |
-| Hold or reopen a meeting | `module: meetings`, `action: status`, with the item ID and status `done` or `open` |
+| Schedule a meeting | `module: meetings`, `action: add`, with `title` and `date`, plus optional `time`, `where`, `lead` (the chair, as the web's schedule dialog names it) and `note` (the agenda) |
+| Add an action item | `module: actions`, `action: add`, with `title`, plus optional `owner` (the member's user ID from `GET /workspace/list-members/{workspace_id}/?status=active`), `due` and `note` |
 | Change an action's stage | `module: actions`, `action: status`, with the item ID and status `open`, `doing` or `done` |
 | Remove an item | `action: remove`, with the module and item ID after confirmation |
+
+As on the web, meetings are split into upcoming and past. Upcoming meetings
+on today or tomorrow carry a "Soon" pill. An agenda of short lines shows as
+tags. Action items show the owner's name, resolved from the member list.
 
 The app uses the returned Space snapshot to update the list and refreshes
 Home after a successful write. Failed form saves retain the draft. The title
@@ -2249,67 +2122,94 @@ and meeting date are validated before writing.
 
 **Not yet integrated**
 
-- The live meeting screen omits per-meeting RSVP. The Space API has no
-  per-meeting RSVP model.
-- Chairs and action owners are display names. Assigning a work item to an
-  account and notifying that person are separate workflows.
+- Per-meeting RSVP. The Space API has no per-meeting RSVP model.
+- Marking a meeting as held. The web's schedule module splits meetings by
+  date and offers no held status, so the app no longer sends one.
+- Notifying an action item's owner. Assignment is stored on the Space item
+  only.
 
 ## Specials · Committee minutes and decisions
 
-Committee Home shows the posted-minutes count and decision poll results.
-Minutes and Decisions open from their Home cards or tabs. Quick add uses the
-same forms as the lists.
-
-| Operation | Request to `POST /home/space-action/{workspace_id}/` |
+| Operation | Request |
 | --- | --- |
-| Post minutes | `module: minutes`, `action: add`, with the minutes text in `fields.title` |
-| Start a decision poll | `module: decisions`, `action: add`, with the question in `fields.title` and a comma-separated list in `fields.options` |
-| Cast or change a vote | `module: decisions`, `action: vote`, with the zero-based `option` |
+| Post minutes | `POST /home/space-action/{workspace_id}/`, `module: minutes`, `action: add`, with the text in `fields.title` |
+| Turn minutes into action items | one `module: actions` add per line that gives someone a job ("Chinwe to get quotes"), with `owner` set to the member whose first name matches, or the name as written |
+| Remove minutes | `module: minutes`, `action: remove`, with the item ID after confirmation |
+| Decisions | the Poll API (`/poll/list-polls/`, `create-poll`, `vote-poll`, `close-poll`, `delete-poll`), as the web's Space page renders poll modules with the polls board |
 
-Lists and Home use the server snapshot. Minutes show the posting date and
-read counts when supplied. Decision counts include the caller’s vote, and
-`voted` identifies the caller’s selected option. The app checks for an
-existing poll before creating one.
+Take minutes posts the minutes only. Each posted entry offers to turn its
+job lines into action items, and skips jobs already on the list. Minutes
+show the posting date and the "read by N of M" bar when the server supplies
+`read` and `of`. Home's decision figure follows the newest poll, and a poll
+change refreshes Home.
 
 **Not yet integrated**
 
-- The Space minutes module supports posting and reading records. Editing
-  posted minutes, recording an explicit read receipt and converting minutes
-  into action items remain outside the live flow.
-- Closing or replacing a decision poll, and keeping a history of decisions,
-  have no documented workflow in the Committee Space module.
+- Editing posted minutes and recording a read receipt. The minutes module
+  documents posting, reading and removal only.
+- The Space `decisions` module's own `vote` action. The web uses the Poll API
+  instead, and so does the app.
 
-## Specials · Club sessions
+## Specials · Club Home, sessions and attendance
 
-Approved Club workspaces read sessions through
-`GET /home/get-space/{workspace_id}/`. Club Home shows the next scheduled
-session that has not been held. The Home card and Sessions tab open the live
-list. Quick add and the list share the session form.
+Approved Club workspaces load sessions, fees, attendance and notices from
+`GET /home/get-space/{workspace_id}/`. Home follows the prototype:
+
+- the season countdown, date and member count from the space `headline`;
+- the next upcoming session, fees collected against the total with the number
+  still owing, who is marked Present out of the attendance list, and the
+  notice count with the newest notice;
+- today's summaries from `GET /routine/list-summaries/{workspace_id}/`, worded
+  for the club's officials.
+
+The header (bell, search, profile on the logo), bottom navigation and More
+groups match the other Specials. More lists Sessions, Fees, Attendance and
+Notices, then the web sidebar's Work and People tools. Quick add has the
+prototype's six actions: Take attendance, Record a fee, Add session, Post
+notice, Message and New task. Take attendance opens the Attendance tab, and
+on the club screen every action also switches to its tab. The Overview tab
+returns to Home.
 
 | Operation | Request to `POST /home/space-action/{workspace_id}/` |
 | --- | --- |
-| Schedule a session | `module: sessions`, `action: add`, with title and date, plus optional time, venue (`where`), session lead (`lead`) and notes |
-| Mark held or reopen | `module: sessions`, `action: status`, with the session ID and status `done` or `open` |
-| Remove | `module: sessions`, `action: remove`, with the session ID after confirmation |
+| Add a session | `module: sessions`, `action: add`, with `title` and `date`, plus optional `time`, `where`, `lead` (the coach or captain, as the web labels it) and `note` |
+| Add a person to attendance | `module: attendance`, `action: add`, with the name in `title`, plus optional `role` (position) and `group` (session) |
+| Mark Present, Maybe or Absent | `module: attendance`, `action: status`, with the row ID in `item` and `status` set to `yes`, `maybe` or `no` |
+| Remove a session, person, fee or notice | `action: remove`, with the module and item ID after confirmation |
 
-The list uses the returned Space snapshot. Home refreshes after a successful
-write, and failed saves keep the draft available to retry.
+Sessions use the shared Specials schedule form and list: upcoming and past,
+with a "Soon" pill on today and tomorrow. Attendance shows Present, Maybe and
+Absent totals, each person's position and session, and a search box once the
+list grows past four people. Adding a name creates an attendance record only;
+workspace membership is managed separately.
+
+The app uses the returned Space snapshot and refreshes Home after each
+successful write. Failed saves keep the draft.
 
 **Not yet integrated**
 
-- The Space schedule has no per-session RSVP model. The live list omits RSVP
-  controls.
+- Per-session RSVP and attendance history. The Space API stores one status
+  per attendance row at the club level.
+- The web's "Invited" mark. The app shows invited people as unmarked and does
+  not send that status.
+- Marking a session as held. The web splits sessions by date and offers no
+  held status, so the app no longer sends one.
 
 ## Specials · Club fees and payments
 
-The Club Home fees card, Fees tab and Quick add use the Club Space snapshot.
-Home and the Fees tab sum the assessed fees and recorded amounts to show
-collection totals and the number of fees still owing.
+The Fees tab, Home's fees figure and Quick add's **Record a fee** use the
+Club Space snapshot. Collection totals sum the assessed fees and the paid
+amounts.
 
 | Operation | Request to `POST /home/space-action/{workspace_id}/` |
 | --- | --- |
-| Add a membership fee | `module: fees`, `action: add`, with `fields.title` (member name) and `fields.amount` |
+| Add a member fee | `module: fees`, `action: add`, one request per picked member, with `title` (the member's name), `member` (the user ID from `GET /workspace/list-members/{workspace_id}/?status=active`), `amount`, plus optional `paid`, `due` and `note` |
 | Record payment | `module: fees`, `action: pay`, with `item` (fee row ID) and `amount` |
+
+The member picker allows several members at once, as on the web. The app
+validates the fee, rejects a paid amount above it, and skips duplicate
+members. The prototype's Record-a-fee shortcut opens this add-fee sheet;
+payments against an existing fee are recorded from its row.
 
 The app stores amounts in kobo and sends decimal naira strings. Recording all
 or half of the outstanding balance updates the fee's paid amount. The contract
@@ -2321,37 +2221,16 @@ should check the refreshed balance before trying again.
 
 ## Specials · Club notices
 
-Club Home counts posted notices from `GET /home/get-space/{workspace_id}/`.
-The Home card and Notices tab open the newest-first list. Notices show the
-posting time and read counts when the server supplies them.
-
-The tab composer and Quick add post through
+Notices list newest first with the posting time and the read-by bar when the
+server supplies `read` and `of`. The tab composer and Quick add post through
 `POST /home/space-action/{workspace_id}/` with `module: notices`,
-`action: add` and the message in `fields.title`. The returned Space snapshot
-updates the list and Home refreshes after a successful post. Failed posts keep
-the draft.
+`action: add` and the message in `fields.title`. Removing a notice sends
+`action: remove` after confirmation. Failed posts keep the draft.
 
-The Club notice contract supports listing and posting. It does not document
-editing, deletion or explicit read-receipt updates for Club notices.
+**Not yet integrated**
 
-## Specials · Club attendance
-
-Club Home shows how many people on the attendance list are marked Present.
-The Home card, Attendance tab, and Quick add's **Take attendance** action
-open the list from `GET /home/get-space/{workspace_id}/`. The list shows
-Present, Maybe and Absent totals. Entries without one of those statuses
-remain unmarked.
-
-| Operation | Request to `POST /home/space-action/{workspace_id}/` |
-| --- | --- |
-| Add a person to attendance | `module: attendance`, `action: add`, with the name in `fields.title` |
-| Mark Present, Maybe or Absent | `module: attendance`, `action: status`, with the attendance row ID in `item` and `status` set to `yes`, `maybe` or `no` |
-
-Adding a name creates an attendance record. Workspace membership is managed
-separately. The app uses the returned snapshot and refreshes Home after
-each save. The backend stores one attendance status per row at the Club
-level. Per-session attendance history and RSVP require separate backend
-support.
+- Editing notices and recording read receipts. The notices module documents
+  posting, reading and removal only.
 
 ## Specials · Alumni dues and payments
 
@@ -2451,7 +2330,6 @@ its index, so a reordered column never loses the wrong card. A failed change
 refreshes the screen. The directory counts Active, Occasional, Inactive and
 Invited separately; an `invited` or `pending` row is Invited and a missing
 status counts as Active.
-
 
 **Not yet integrated**
 
@@ -2714,8 +2592,7 @@ the live backend.
 The live Church screen adds **Units**, **Prayer requests** and
 **First-timers** from the same payload (`units`, `prayers`, `first_timers`).
 The designed Prayer and First-timers tabs call `ChurchController`, which
-routes their actions to the Church API in live mode and to local records in
-previews, so those screens are unchanged.
+routes their actions to the Church API.
 
 | Screen action | `POST /church/action/{workspace_id}/` | Who |
 | --- | --- | --- |
@@ -2842,8 +2719,6 @@ separate milestone rows are added, as on the web.
 
 **Not yet integrated**
 
-- The prototype's workers and daily-summaries card stays in previews; there
-  is no live reports data for it on Church Home.
 - Performance is listed for everyone, as for Alumni; the web may limit it to
   admins.
 
@@ -2860,9 +2735,11 @@ to Home.
 | --- | --- |
 | Save details | `PUT /event/update-event/{workspace_id}/` with `name`, `hosts`, `tagline`, `date`, `start_time`, `venue`, `address`, `dress_code`, `capacity`, `budget`, `rsvp_deadline`, `description`, `meal_options` and `groups` (lists, from comma-separated text), `gift_note`, `faqs` (`[{q, a}]`, blank questions dropped) and `rsvp_open`; an emptied text field is sent as `null` |
 | Guests can RSVP (share sheet) | `PUT /event/update-event/{workspace_id}/` `{name, rsvp_open}`, as the web's share dialog sends it |
-| Import list | `POST /event/import-guests/{workspace_id}/` with `text`: one `name, phone-or-email, seats` per line |
+| Add guest / Edit guest | `POST /event/save-guest/{workspace_id}/` with `id` (`null` to add), `name`, `email`, `phone`, `group`, `party_size` (1–100), `meal`, `dietary`, `table_id`, `note`, `vip`; blank fields and unpicked options go as `null`. Groups and meals come from the event's `groups` and `meal_options`, tables from its `tables`. Save and add another keeps the sheet open. An edit reloads first and stops if the guest has gone or been renamed |
+| Import list | `POST /event/import-guests/{workspace_id}/` with `text` (the pasted lines, as the web sends them: one `name, phone-or-email, seats` per line) and `group` when "Put them all in" picks one |
 | Record their reply | `POST /event/guest-action/{workspace_id}/` `{action: set_rsvp, guest_ids: [id], rsvp}` with `attending`, `maybe`, `declined` or `invited` |
 | Mark invitation sent | `guest-action` `{action: invite, guest_ids: [id]}`, shown for guests not yet invited |
+| Bulk (long-press a guest, or tick their box, then the selection bar) | One `guest-action` for every picked id: Send invites (`invite`); Mark as an RSVP (`set_rsvp`), Move to group (`set_group`, `group: null` for none), Seat at table (`set_table`, `table_id: null` for none) or Remove (`delete`, after a confirmation). It reloads first and stops if any picked guest has gone or been renamed |
 | Remove a guest | `guest-action` `{action: delete, guest_ids: [id]}` |
 
 Guest writes don't document a list response, so the app reloads the event
@@ -2896,9 +2773,11 @@ list's own **Share RSVP link** stays hidden.
 
 **Not yet integrated**
 
-- Adding or editing one guest's contact, meal, dietary note or group
-  (`save-guest`), changing a guest's group (`set_group`) and personal
-  per-guest links (`?code=`).
+- Personal per-guest links (`?code=`).
+
+Search (name, group, phone, email) and the group filter run on the loaded
+list, as on the web. Door check-in keeps the search but drops the reply and
+group filters.
 
 ## Specials · Event Home, quick add, checklist and notices
 
@@ -2988,6 +2867,21 @@ write. A failed request refreshes the record before the user can retry.
 Cancelled vendors are excluded from committed and outstanding totals.
 Payments already recorded against them remain part of total paid.
 
+The add and edit sheet follows the web's vendor dialog: business name, a
+category tile grid (venue to other, with the web's icons), contact person,
+phone, email, stage, quoted price, next payment due (date picker),
+arrival time (time picker, sent as `HH:MM`), a five-star rating and what
+they're providing. Like the web, a blank quote is sent as `0` and an
+unrated vendor as `rating: 0`; tapping the chosen star again clears it.
+The payment sheet ("Payment to {name}") shows paid against the quote and
+earlier payments, and prefills the amount with what is left. Removing a
+vendor asks first and warns that their payments go and programme items
+lose the vendor.
+
+The board lists every vendor as a full-width card with its stage, so
+none is hidden off-screen on a phone (the web's sideways stage columns
+are not used on mobile).
+
 Vendor portal sharing remains pending signed-out verification.
 
 ## Specials · Event programme
@@ -3003,6 +2897,15 @@ and shows each item's start time, duration, segment and status.
 | Move or remove an item | `POST /event/programme-action/{workspace_id}/` with `action: move` or `delete`, the `item_id`, and `dir: up/down` for moves |
 | Retime the programme | `programme-action` with `action: retime` and the new `start` |
 | Start, advance or finish | `programme-action` with `action: set_status`, `item_id` and `status` |
+
+The add and edit sheet follows the web's "Add to the programme" dialog:
+what happens, the part of the day as four coloured tiles, a start time
+picker (sent as `HH:MM`), minutes with 5/15/30/60 shortcuts, where, who
+leads it, vendor, cues and notes, and "Show on the guests' page". Like
+the web, a new item defaults to the last item's part of the day and
+place, starts when that item ends (14:00 when the programme is empty),
+runs 15 minutes and is shown to guests. Line up times uses a time picker
+too.
 
 Run mode follows the server's live item. Starting or advancing sets
 the selected item live, and the API marks earlier items done. Finishing
@@ -3049,17 +2952,15 @@ Settings is a hub. The account and alert rows open their own pages, ported from 
 | Birthday | `presentation/birthday_settings_screen.dart`, `application/birthday_settings_controller.dart` | `PUT /birthday/set-my-birthday/` with `date_of_birth` (or `null` to remove it) and `visibility`. The date is read from the session account (`date_of_birth`, `birthday_visibility`). |
 | Notifications | `presentation/notification_settings_screen.dart`, `application/notification_preferences_controller.dart` | `GET /notification/get-preferences/{workspace_id}/`; each switch sends one event to `PUT /notification/update-preferences/{workspace_id}/`, always with its `in_app`, `email` and `whatsapp` values. A WhatsApp column appears once a number is linked (see [WhatsApp](#whatsapp)). The digest sends `digest_enabled` (with the `digest` event's email) or `digest_time`. |
 | Sounds & alerts | `presentation/alert_settings_screen.dart`, `application/device_settings_controller.dart`, `core/services/alert_tone_service.dart` | None. As on the web, these stay on the device. `AlertToneService` synthesises the web app's tones as WAV audio and plays them with `audioplayers`. |
-| Blocked people | `presentation/blocked_people_screen.dart`, `application/device_settings_controller.dart` | None. See below. |
+| Blocked people | `presentation/blocked_people_screen.dart` with `widgets/live_blocked_people.dart`, through Chat's `chatBlockedProvider` | `GET /chat/list-blocked/{workspace_id}/`; Unblock sends `DELETE /chat/unblock-user/{workspace_id}/{user_id}/`, and its Undo blocks again with `POST /chat/block-user/{workspace_id}/`. The settings row counts the same list. Blocking starts from a DM's details sheet (see [Chat](#chat)). |
+| Delete account | `presentation/delete_account_screen.dart`, `application/delete_account_controller.dart`, `data/account_deletion_repository.dart` (live part) | `DELETE /auth/delete-account/` with `{"reason": "<code>"}` or `{"reason": "<code>: <details>"}`, where the code is the picked reason (`not_useful`, `too_complex`, `privacy`, `another_app`, `too_many_notifications` or `other`). The server soft-deletes the account at once and every token stops working, so on success the app shows "Your account has been deleted", clears the local session and opens Welcome. A `401` (already deleted or expired) ends the session and opens Sign in. Other failures keep the form and toast the connection message or a generic retry. |
 
-- **Mock mode:** profile edits go to `WorkspacePreview` (now with department and phone), the photo stays in memory, the birthday uses the profile setup's preference keys, and notification preferences are stored on the device. Password and email show the flow without sending anything. Blocked people starts with two reference people.
 - **Hub:** the old "Sounds & vibration" switch became the Sounds & alerts page, and an existing choice carries over as its master switch. Changing preferences refreshes the hub's Reviews & mentions and Daily report switches.
-- **Tests:** `test/modules/settings/settings_test.dart` (live request bodies, rollback, profile and birthday) and `test/modules/settings/settings_pages_test.dart` (validation, birthday rules, device storage, tone rendering), plus the settings pages widget test in `test/widget_test.dart`.
+- **Tests:** `test/modules/settings/settings_test.dart` (live request bodies, rollback, profile and birthday) and `test/modules/settings/settings_pages_test.dart` (validation, birthday rules, device storage, tone rendering), `test/modules/settings/delete_account_test.dart` (reason, consent, the DELETE body, `401`, and signing out to Welcome), plus the settings pages widget test in `test/widget_test.dart`.
 
 ### Not yet integrated
 
-- **Blocking:** the backend has no block endpoints, so the list is kept on the device, and the app doesn't yet offer a Block action in chat. In live mode the list is empty until the server stores blocks.
 - **Alert tones:** they play as previews in Settings. Playing them for incoming chat and notification events, and the web's spoken reminder voice, aren't wired up yet. A spoken voice would need a text-to-speech package.
-- **Face ID:** the switch is still a local preview.
 
 ## WhatsApp
 
@@ -3068,15 +2969,11 @@ Settings is a hub. The account and alert rows open their own pages, ported from 
 | Layer | File | Role |
 |---|---|---|
 | Models | `domain/whatsapp_link.dart` | `WhatsAppLink`, the held number (`WhatsAppHold`), `WhatsAppFailure` with a `WhatsAppLinkError` per refused status, and the phone, bot-chat and command helpers. |
-| Repository | `data/whatsapp_repository.dart` with `mock_whatsapp_repository.dart` and `live_whatsapp_repository.dart` | `WhatsAppRepository` and `whatsAppRepositoryProvider`. One number per account, so there's no workspace in the paths. |
+| Repository | `data/whatsapp_repository.dart` with `live_whatsapp_repository.dart` | `WhatsAppRepository` and `whatsAppRepositoryProvider`. One number per account, so there's no workspace in the paths. |
 | Controllers | `application/whatsapp_controller.dart` | `whatsAppLinkProvider` loads the link and verifies, toggles alerts and unlinks. `whatsAppFlowProvider` runs the three steps and checks the number (E.164) and the 6-digit code. |
 | Screen | `presentation/whatsapp_settings_screen.dart` with `widgets/` | Settings › WhatsApp: the pitch and example chat, the steps, the linked card, and the command list. |
 
 The bot's number is `AppConstants.whatsappBotNumber` in [`lib/core/constants/constants.dart`](../lib/core/constants/constants.dart). It builds the `wa.me` link behind Open WhatsApp and the QR code. An empty value hides both.
-
-### Mock mode
-
-`MockWhatsAppRepository` plays the bot: the code is always `123456`, five wrong codes return "too many tries", and the link lasts for the session. It makes no network requests.
 
 ### Live mode
 
@@ -3126,10 +3023,6 @@ A gig is a project, so a gig card's **Open gig**, and Home's **Gig to watch**, o
 
 - **Who can add work:** managers can add to any deliverable; anyone else only to the deliverables they own (`PlanTaskEdits.addableFor`).
 - **Routing:** `project` was already on the live router allowlist.
-
-### Mock mode
-
-Gigs are kept on the device, so `MockProjectDetailRepository` falls back to a local gig's name and health and seeds its usual preview plan. The Image button is live only, because mock mode has no server to host the picture.
 
 ### Tests
 

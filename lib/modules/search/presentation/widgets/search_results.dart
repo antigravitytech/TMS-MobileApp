@@ -46,6 +46,11 @@ String _personDetail(BuildContext context, SearchPerson p) =>
     ? context.tr(p.detailKey!)
     : [p.jobTitle, p.team].where((s) => s.isNotEmpty).join(' · ');
 
+String _failureText(BuildContext context, Object failure) =>
+    failure is AccountFailure
+    ? failure.type.localizedMessage(context)
+    : context.tr('network.errors.unknown');
+
 class _Label extends StatelessWidget {
   const _Label(this.text);
   final String text;

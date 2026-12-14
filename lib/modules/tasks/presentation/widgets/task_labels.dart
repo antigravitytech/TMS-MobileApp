@@ -51,6 +51,7 @@ String taskStatusText(BuildContext context, TaskStatus status) =>
       TaskStatus.submitted => context.tr('common.submitted'),
       TaskStatus.returned => context.tr('common.returned'),
       TaskStatus.completed => context.tr('common.completed'),
+      TaskStatus.closed => context.tr('common.closed'),
     };
 
 String taskPriorityText(BuildContext context, TaskPriority priority) =>

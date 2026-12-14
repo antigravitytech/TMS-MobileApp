@@ -13,6 +13,9 @@ import '../domain/team.dart';
 
 part 'live_teams_repository.dart';
 part 'mock_teams_repository.dart';
+part 'team_admin_repository.dart';
+part 'live_team_admin.dart';
+part 'mock_team_admin.dart';
 
 final teamsRepositoryProvider = Provider<TeamsRepository>((ref) {
   if (!ref.watch(environmentProvider).isLive) {

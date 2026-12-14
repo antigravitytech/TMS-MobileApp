@@ -8,6 +8,7 @@ import 'package:sabi_pipu_tms/modules/authentication/application/account_session
 import 'package:sabi_pipu_tms/modules/authentication/domain/account.dart';
 import 'package:sabi_pipu_tms/modules/home/application/live_home.dart';
 import 'package:sabi_pipu_tms/modules/teams/application/teams_controller.dart';
+import 'package:sabi_pipu_tms/modules/teams/domain/team.dart';
 
 void main() {
   test('the preview team has lanes, and lane moves are kept', () async {
@@ -122,6 +123,53 @@ void main() {
       );
     });
 
+    test('team settings send what the web sends, then reload', () async {
+      final sub = c.listen(teamDetailProvider('t1'), (_, _) {});
+      addTearDown(sub.close);
+      final team = await c.read(teamDetailProvider('t1').future);
+      final notifier = c.read(teamDetailProvider('t1').notifier);
+      expect(
+        () => notifier.edit(name: '  ', description: ''),
+        throwsA(TeamInputError.name),
+      );
+      await notifier.edit(name: ' Platform ', description: '  ');
+      await notifier.setLead('tunde');
+      await notifier.addMembers(['ada', 'jo']);
+      await notifier.removeMember(team.members.last);
+      await notifier.createLane(' QA ');
+      await notifier.delete();
+      expect(
+        [for (final w in transport.writes) w.$1],
+        [
+          'put /team/update-team/t1/',
+          'patch /team/set-lead/t1/',
+          'post /team/add-member/t1/',
+          'post /team/add-member/t1/',
+          'delete /team/remove-member/t1/m2/',
+          'post /team/create-lane/t1/',
+          'delete /team/delete-team/t1/',
+        ],
+      );
+      expect(
+        [for (final w in transport.writes) w.$2],
+        [
+          {'name': 'Platform', 'description': null},
+          {'user_id': 'tunde'},
+          {'user_id': 'ada'},
+          {'user_id': 'jo'},
+          null,
+          {'name': 'QA'},
+          null,
+        ],
+      );
+      // Each change reloads the team.
+      await c.read(teamDetailProvider('t1').future);
+      expect(
+        transport.reads.where((r) => r == '/team/get-team/t1/').length,
+        greaterThan(1),
+      );
+    });
+
     test('tabs ask for the team\'s tasks, routines and files', () async {
       await c.read(teamTasksProvider('t1').future);
       expect(transport.queries['/task/list-tasks/ws/'], {
@@ -158,6 +206,49 @@ class _Transport implements NetworkCallsRepository {
   final queries = <String, Map<String, dynamic>?>{};
   (String, Object?)? laneSave;
   var refuse = false;
+
+  /// `verb path` and body of each team change, in order.
+  final writes = <(String, Object?)>[];
+
+  ApiResponse<T> _wrote<T>(String verb, String path, Object? data) {
+    writes.add(('$verb $path', data));
+    return ApiResponse<T>.success(<String, dynamic>{} as T);
+  }
+
+  @override
+  Future<ApiResponse<T>> post<T>(
+    String path, {
+    Object? data,
+    Map<String, dynamic>? queryParameters,
+    bool withToken = true,
+    CancelToken? cancelToken,
+    bool logResponse = false,
+    void Function(int, int)? onSendProgress,
+    void Function(int, int)? onReceiveProgress,
+    ResponseType? responseType,
+  }) async => _wrote('post', path, data);
+
+  @override
+  Future<ApiResponse<T>> put<T>(
+    String path, {
+    Object? data,
+    Map<String, dynamic>? queryParameters,
+    bool withToken = true,
+    CancelToken? cancelToken,
+    bool logResponse = false,
+    void Function(int, int)? onSendProgress,
+    void Function(int, int)? onReceiveProgress,
+  }) async => _wrote('put', path, data);
+
+  @override
+  Future<ApiResponse<T>> delete<T>(
+    String path, {
+    Object? data,
+    Map<String, dynamic>? queryParameters,
+    bool withToken = true,
+    CancelToken? cancelToken,
+    bool logResponse = false,
+  }) async => _wrote('delete', path, data);
 
   @override
   Future<ApiResponse<T>> get<T>(
@@ -244,6 +335,7 @@ class _Transport implements NetworkCallsRepository {
       );
     }
     laneSave = (path, data);
+    writes.add(('patch $path', data));
     return ApiResponse<T>.success(<String, dynamic>{} as T);
   }
 

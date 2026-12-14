@@ -100,6 +100,67 @@ class LiveJournalRepository implements JournalRepository {
     return _parse(() => _note(data));
   }
 
+  @override
+  Future<List<JournalNote>> shelf(
+    JournalShelf shelf, {
+    String search = '',
+  }) async {
+    final page = accountPayload(
+      await _network.get<_Json>(
+        '/note/list-notes/$_ws/',
+        queryParameters: {
+          'state': shelf.name,
+          'page_size': 100,
+          if (search.trim().isNotEmpty) 'search': search.trim(),
+        },
+      ),
+    );
+    return _parse(
+      () => [for (final n in (page['items'] as List).cast<_Json>()) _note(n)],
+    );
+  }
+
+  String _id(JournalNote note) => Uri.encodeComponent(note.id);
+
+  @override
+  Future<void> archive(JournalNote note, {required bool archived}) async =>
+      accountPayload(
+        await _network.post<Object>(
+          '/note/archive-note/${_id(note)}/',
+          data: {'archived': archived},
+        ),
+      );
+
+  @override
+  Future<void> trash(JournalNote note) async => accountPayload(
+    await _network.post<Object>('/note/trash-note/${_id(note)}/'),
+  );
+
+  @override
+  Future<void> restore(JournalNote note) async => accountPayload(
+    await _network.post<Object>('/note/restore-note/${_id(note)}/'),
+  );
+
+  @override
+  Future<void> deleteForever(JournalNote note) async => accountPayload(
+    await _network.delete<Object>('/note/delete-note/${_id(note)}/'),
+  );
+
+  @override
+  Future<void> emptyTrash() async =>
+      accountPayload(await _network.post<Object>('/note/empty-trash/$_ws/'));
+
+  @override
+  Future<JournalNote> snooze(JournalNote note, int minutes) async {
+    final body = accountPayload(
+      await _network.post<_Json>(
+        '/note/snooze-reminder/${_id(note)}/',
+        data: {'snooze_minutes': minutes},
+      ),
+    );
+    return _parse(() => _note(body));
+  }
+
   static JournalNote _note(_Json n) {
     final color = n['color'] as String? ?? 'amber';
     return JournalNote(

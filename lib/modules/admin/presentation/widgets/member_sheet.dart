@@ -1,4 +1,5 @@
 import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -164,6 +165,17 @@ class _MemberDetailsState extends ConsumerState<_MemberDetails> {
                 ),
               ),
             ),
+            if (ref.watch(inviteLinkProvider) case final link?)
+              DesignButton(
+                context.tr('admin.members.copy_link'),
+                icon: TmsIcons.link,
+                secondary: true,
+                busy: _busy,
+                onPressed: () => _run(() async {
+                  final url = await link(m);
+                  await Clipboard.setData(ClipboardData(text: url));
+                }, context.tr('admin.members.link_copied')),
+              ),
             TextButton.icon(
               onPressed: _busy
                   ? null

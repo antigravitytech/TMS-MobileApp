@@ -1,12 +1,8 @@
-part of '../live_club_screen.dart';
+part of 'club_add_sheet.dart';
 
-Future<void> _showClubFeeForm(BuildContext context, String workspaceId) =>
-    designSheet<void>(
-      context,
-      title: WorkspaceSection.fees.addLabel(context),
-      builder: (_) => _ClubFeeForm(workspaceId: workspaceId),
-    );
-
+/// The web's "Add member fee" dialog: members picked from the club, the
+/// fee, what is already paid, a due date and a note. Each member gets
+/// their own fee row.
 class _ClubFeeForm extends ConsumerStatefulWidget {
   const _ClubFeeForm({required this.workspaceId});
 
@@ -17,65 +13,148 @@ class _ClubFeeForm extends ConsumerStatefulWidget {
 }
 
 class _ClubFeeFormState extends ConsumerState<_ClubFeeForm> {
-  final _member = TextEditingController();
   final _amount = TextEditingController();
+  final _paid = TextEditingController(text: '0');
+  final _note = TextEditingController();
+  var _members = <String>{};
+  DateTime? _due;
   Object? _error;
 
   @override
   void dispose() {
-    _member.dispose();
     _amount.dispose();
+    _paid.dispose();
+    _note.dispose();
     super.dispose();
   }
 
-  Future<void> _save(ClubSpace controller) async {
+  Future<void> _save(List<TmsMember> people) async {
     FocusScope.of(context).unfocus();
     setState(() => _error = null);
+    final picked = [
+      for (final person in people)
+        if (_members.contains(person.id)) person,
+    ];
     try {
-      await controller.addFee(_member.text, _amount.text);
-      if (mounted) Navigator.pop(context);
+      await ref
+          .read(clubSpaceProvider(widget.workspaceId).notifier)
+          .addFee(
+            picked,
+            amount: _amount.text,
+            paid: _paid.text,
+            due: _due,
+            note: _note.text,
+          );
+      if (mounted && ModalRoute.isCurrentOf(context) == true) {
+        designToast(
+          context,
+          context.plural('club.form.fees_added', picked.length),
+        );
+        Navigator.pop(context);
+      }
     } on Exception catch (error) {
       if (mounted) setState(() => _error = error);
     }
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext c) {
     final provider = clubSpaceProvider(widget.workspaceId);
-    final snapshot = ref.watch(provider);
-    final busy = snapshot.isLoading || snapshot.value?.saving == true;
+    final space = ref.watch(provider);
+    final members = clubMembersProvider(widget.workspaceId);
+    final people = ref.watch(members);
+    final saving = space.value?.saving == true;
+    final ready = space.hasValue && !saving && !space.isLoading;
+    String label(String key) => c.tr('club.form.$key');
+    String? fieldError(ClubFeeInputError field) =>
+        _error == field ? clubError(c, field) : null;
     return Column(
-      spacing: 12,
+      spacing: DesignSpace.field,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (snapshot.error case final error?)
-          _loadFeedback(context, error, () => ref.invalidate(provider)),
-        if (_error case final error?)
-          Semantics(
-            liveRegion: true,
-            child: DesignLabel(_clubError(context, error)),
-          ),
-        TextField(
-          controller: _member,
-          enabled: !busy,
-          textCapitalization: TextCapitalization.words,
-          decoration: InputDecoration(
-            labelText: context.tr('club.live.member_name'),
+        if (space.error case final error?)
+          clubLoadFeedback(c, error, () => ref.invalidate(provider)),
+        TmsFormSection(
+          label: label('members'),
+          helper:
+              fieldError(ClubFeeInputError.member) ?? label('members_helper'),
+          child: people.when(
+            loading: () => const LinearProgressIndicator(),
+            error: (error, _) =>
+                clubLoadFeedback(c, error, () => ref.invalidate(members)),
+            data: (people) => TmsMemberPicker(
+              title: label('members'),
+              people: people,
+              selected: _members,
+              meId: ref.watch(accountSessionProvider.select((a) => a?.id)),
+              onInvite: ref.watch(canManageWorkspaceProvider)
+                  ? () => showInviteSheet(c)
+                  : null,
+              enabled: ready,
+              onChanged: (ids) => setState(() => _members = ids),
+            ),
           ),
         ),
-        TextField(
-          controller: _amount,
-          enabled: !busy,
-          keyboardType: const TextInputType.numberWithOptions(decimal: true),
-          decoration: InputDecoration(
-            labelText: context.tr('club.live.fee_amount'),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: DesignSpace.item,
+          children: [
+            Expanded(
+              child: TmsTextField(
+                label: label('amount'),
+                controller: _amount,
+                enabled: ready,
+                markRequired: true,
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
+                textInputAction: TextInputAction.next,
+                errorText: fieldError(ClubFeeInputError.amount),
+              ),
+            ),
+            Expanded(
+              child: TmsTextField(
+                label: label('paid'),
+                controller: _paid,
+                enabled: ready,
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
+                textInputAction: TextInputAction.next,
+                errorText: fieldError(ClubFeeInputError.paid),
+              ),
+            ),
+          ],
+        ),
+        TmsFormSection(
+          label: label('due'),
+          child: TmsDateBox(
+            value: _due,
+            empty: label('no_due'),
+            enabled: ready,
+            onPicked: (day) => setState(() => _due = day),
+            onClear: _due == null ? null : () => setState(() => _due = null),
           ),
         ),
-        DesignButton(
-          context.tr('workspaces.save'),
-          onPressed: busy || snapshot.asData == null
-              ? null
-              : () => _save(ref.read(provider.notifier)),
+        TmsTextField(
+          label: label('note'),
+          hint: label('note_hint'),
+          controller: _note,
+          enabled: ready,
+          minLines: 2,
+          maxLines: 4,
+          textCapitalization: TextCapitalization.sentences,
+        ),
+        if (_error case final error?
+            when error is! ClubFeeInputError ||
+                error == ClubFeeInputError.balanceChanged)
+          _formError(c, error),
+        TmsButton(
+          label: label('fee_save'),
+          busy: saving,
+          onPressed: ready && people.hasValue
+              ? () => _save(people.requireValue)
+              : null,
         ),
       ],
     );

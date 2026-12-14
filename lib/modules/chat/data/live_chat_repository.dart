@@ -260,6 +260,10 @@ class LiveChatRepository
         last?['created_at'] as String? ?? item['updated_at'] as String? ?? '',
       )?.toLocal(),
       pinned: item['is_pinned'] == true,
+      peerId: peer?['id'] as String? ?? '',
+      lastMessageId: last?['id'] as String? ?? '',
+      external: item['is_external'] == true,
+      blockedByMe: item['blocked_by_me'] == true,
       notify: item['is_muted'] == true
           ? ChatNotify.muted
           : item['mentions_only'] == true

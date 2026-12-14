@@ -96,7 +96,27 @@ class _LiveNotificationsScreen extends ConsumerWidget {
                         onOpen: busy
                             ? null
                             : (item) => act(() async {
-                                final target = await controller.open(item);
+                                final ({
+                                  String? path,
+                                  AccountFailure? readFailure,
+                                })?
+                                target;
+                                try {
+                                  target = await controller.open(item);
+                                } catch (error) {
+                                  final taskId = item.taskId;
+                                  if (taskId == null ||
+                                      !isTaskLocked(error) ||
+                                      !context.mounted) {
+                                    rethrow;
+                                  }
+                                  await showTaskLockedSheet(
+                                    context,
+                                    ref,
+                                    taskId,
+                                  );
+                                  return;
+                                }
                                 if (target == null || !context.mounted) return;
                                 if (target.readFailure case final error?) {
                                   designToast(

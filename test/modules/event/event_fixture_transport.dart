@@ -21,6 +21,8 @@ class _EventTransport implements NetworkCallsRepository {
     'tables': [],
     'share_token': 'secret',
     'rsvp_open': true,
+    'groups': ['Family', 'Friends'],
+    'meal_options': ['Jollof', 'Fried rice'],
   };
   final prep = <Map<String, dynamic>>[
     {
@@ -191,7 +193,7 @@ class _EventTransport implements NetworkCallsRepository {
       if (id == null) {
         vendors.add({
           ...request,
-          'id': 'v-1',
+          'id': 'v-${vendors.length + 1}',
           'payments': <Map<String, dynamic>>[],
         });
       } else {
@@ -221,6 +223,19 @@ class _EventTransport implements NetworkCallsRepository {
       }
       return ApiResponse.success(<String, dynamic>{} as T);
     }
+    if (path == '/event/save-guest/event/') {
+      final id = request['id'];
+      if (id == null) {
+        guests.add({
+          ...request,
+          'id': 'g-${guests.length + 1}',
+          'rsvp': 'not_sent',
+        });
+      } else {
+        guests.singleWhere((g) => g['id'] == id).addAll(request);
+      }
+      return ApiResponse.success(<String, dynamic>{} as T);
+    }
     if (path == '/event/import-guests/event/') {
       for (final line in (request['text'] as String).split('\n')) {
         final parts = line.split(',').map((s) => s.trim()).toList();
@@ -229,6 +244,7 @@ class _EventTransport implements NetworkCallsRepository {
           'name': parts.first,
           'party_size': parts.length == 3 ? int.parse(parts[2]) : 1,
           'rsvp': 'not_sent',
+          'group': ?request['group'],
         });
       }
       return ApiResponse.success(<Object>[] as T);

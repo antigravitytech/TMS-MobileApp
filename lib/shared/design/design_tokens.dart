@@ -23,6 +23,9 @@ abstract final class DesignColor {
   static const rose = Color(0xfff0a3b5);
   static const red = Color(0xfffa797d);
   static const blue = Color(0xff82c7f8);
+
+  /// Finished without approval, such as a closed task.
+  static const neutral = Color(0xff8b8e9e);
 }
 
 abstract final class DesignMotion {

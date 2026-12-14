@@ -2,12 +2,17 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/config/environment.dart';
 import '../../../shared/design/design_tokens.dart';
 import '../../../shared/design/design_widgets.dart';
+import '../../../shared/design/tms_icons.dart';
 import '../../../shared/widgets/tms_chip.dart';
+import '../../admin/application/admin_controller.dart'
+    show canManageWorkspaceProvider;
 import '../../tasks/presentation/tasks_screen.dart' show taskErrorMessage;
 import '../application/teams_controller.dart';
 import '../domain/team.dart';
+import 'widgets/team_admin_sheets.dart';
 import 'widgets/team_lanes.dart';
 import 'widgets/team_tabs.dart';
 import 'widgets/team_ui.dart';
@@ -42,9 +47,27 @@ class _TeamDetailScreenState extends ConsumerState<TeamDetailScreen> {
     final async = ref.watch(teamDetailProvider(opened.id));
     final team = async.value;
     final manage = ref.watch(teamCanManageProvider(opened.id));
+    final workspaceManager = ref.watch(canManageWorkspaceProvider);
     return DesignPage(
       title: team?.name ?? opened.name,
       gap: DesignSpace.section,
+      actions: [
+        // Live teams only; the preview's teams keep their reference data.
+        if (team != null && manage && ref.watch(environmentProvider).isLive)
+          DesignIcon(
+            icon: TmsIcons.more,
+            label: context.tr('teams.admin.menu'),
+            onPressed: () async {
+              final deleted = await showTeamAdminMenu(
+                context,
+                ref,
+                team,
+                workspaceManager: workspaceManager,
+              );
+              if (deleted && context.mounted) Navigator.maybePop(context);
+            },
+          ),
+      ],
       children: [
         if (team == null && async.hasError) ...[
           DesignLabel(taskErrorMessage(context, async.error)),

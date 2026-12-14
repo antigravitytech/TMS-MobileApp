@@ -1,8 +1,10 @@
 import '../../../core/network/api_response.dart';
 import '../../../core/network/network_calls_repository.dart';
+import '../../../shared/widgets/tms_member_picker.dart' show TmsMember;
 import '../../authentication/domain/account.dart';
 import '../../home/data/live_dashboard_data.dart';
 import '../../home/data/live_space_projection.dart';
+import '../../specials/data/space_members.dart';
 import '../../workspace/domain/local_workspace.dart';
 import '../../workspace/domain/workspace_kind.dart';
 import 'committee_repository.dart';
@@ -48,6 +50,12 @@ class LiveCommitteeRepository implements CommitteeRepository {
   }
 
   @override
+  Future<List<TmsMember>> members(String workspaceId) {
+    _active(workspaceId);
+    return loadSpaceMembers(_network, workspaceId);
+  }
+
+  @override
   Future<LocalWorkspace> load(String workspaceId) async {
     final workspace = _active(workspaceId);
     final id = Uri.encodeComponent(workspaceId);
@@ -89,7 +97,11 @@ class LiveCommitteeRepository implements CommitteeRepository {
                 .first,
           'time': ?draft.time,
           if (draft.venue.isNotEmpty) 'where': draft.venue,
-          if (draft.owner.isNotEmpty) 'owner': draft.owner,
+          // The web's schedule dialog calls the chair `lead`; checklist
+          // owners go as the member's user id.
+          if (draft.owner.isNotEmpty)
+            (draft.section == WorkspaceSection.meetings ? 'lead' : 'owner'):
+                draft.owner,
           if (draft.note.isNotEmpty) 'note': draft.note,
         },
       });
@@ -121,21 +133,4 @@ class LiveCommitteeRepository implements CommitteeRepository {
         'action': 'add',
         'fields': {'title': text},
       });
-
-  @override
-  Future<LocalWorkspace> createDecision(
-    String workspaceId,
-    String question,
-    List<String> options,
-  ) => _action(workspaceId, WorkspaceSection.decisions, {
-    'action': 'add',
-    'fields': {'title': question, 'options': options.join(', ')},
-  });
-
-  @override
-  Future<LocalWorkspace> vote(String workspaceId, int option) => _action(
-    workspaceId,
-    WorkspaceSection.decisions,
-    {'action': 'vote', 'option': option},
-  );
 }

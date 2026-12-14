@@ -29,10 +29,15 @@ class _NoteColumns extends StatelessWidget {
     required this.notes,
     required this.onOpen,
     required this.onPin,
+    required this.onMore,
+    this.shelved = false,
   });
 
   final List<JournalNote> notes;
-  final ValueChanged<JournalNote> onOpen, onPin;
+  final ValueChanged<JournalNote> onOpen, onPin, onMore;
+
+  /// Archived and trashed notes can't be pinned.
+  final bool shelved;
 
   static double _estimate(JournalNote note) =>
       70 +
@@ -65,7 +70,8 @@ class _NoteColumns extends StatelessWidget {
                     key: ValueKey(note.id),
                     note: note,
                     onOpen: () => onOpen(note),
-                    onPin: () => onPin(note),
+                    onPin: shelved ? null : () => onPin(note),
+                    onMore: () => onMore(note),
                   ),
               ],
             ),
@@ -81,10 +87,12 @@ class _NoteCard extends StatelessWidget {
     required this.note,
     required this.onOpen,
     required this.onPin,
+    required this.onMore,
   });
 
   final JournalNote note;
-  final VoidCallback onOpen, onPin;
+  final VoidCallback onOpen, onMore;
+  final VoidCallback? onPin;
 
   @override
   Widget build(BuildContext context) {
@@ -96,6 +104,7 @@ class _NoteCard extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onOpen,
+        onLongPress: onMore,
         child: DecoratedBox(
           decoration: BoxDecoration(
             border: Border(top: BorderSide(color: _noteEdges[color], width: 3)),
@@ -108,7 +117,7 @@ class _NoteCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Padding(
-                      padding: const EdgeInsets.only(right: 22),
+                      padding: const EdgeInsets.only(right: 56),
                       child: Text(
                         note.title,
                         style: const TextStyle(
@@ -147,7 +156,16 @@ class _NoteCard extends StatelessWidget {
                   ],
                 ),
               ),
-              Positioned(top: 4, right: 4, child: _PinButton(note, onPin)),
+              Positioned(
+                top: 4,
+                right: 4,
+                child: Row(
+                  children: [
+                    if (onPin case final pin?) _PinButton(note, pin),
+                    _NoteMore(onMore),
+                  ],
+                ),
+              ),
             ],
           ),
         ),

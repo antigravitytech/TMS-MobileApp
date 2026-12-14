@@ -10,11 +10,14 @@ import '../../../shared/widgets/tms_chip.dart';
 import '../../../shared/widgets/tms_confirm_dialog.dart';
 import '../../../shared/widgets/tms_form_section.dart';
 import '../../../shared/widgets/tms_text_field.dart';
+import '../../../core/network/api_response.dart';
+import '../../../l10n/network_failure_localization.dart';
 import '../../authentication/presentation/widgets/sign_out.dart';
 import '../application/delete_account_controller.dart';
 
 /// Settings › Delete account: why they're leaving, what they lose, then a
-/// confirmed request. Once sent, the only way on is to sign out.
+/// confirmed deletion. The server deletes the account at once, so success
+/// signs out and returns to Welcome.
 class DeleteAccountScreen extends ConsumerWidget {
   const DeleteAccountScreen({super.key});
 
@@ -28,37 +31,29 @@ class DeleteAccountScreen extends ConsumerWidget {
       destructive: true,
     );
     if (!confirmed || !context.mounted) return;
-    final sent = await ref.read(deleteAccountProvider.notifier).submit();
-    if (!sent && context.mounted) {
-      designToast(context, context.tr('settings.delete_account.failed'));
+    final deleted = await ref.read(deleteAccountProvider.notifier).submit();
+    if (!context.mounted) return;
+    if (deleted) {
+      designToast(context, context.tr('settings.delete_account.deleted'));
+      await signOutToWelcome(context, ref);
+      return;
     }
+    final failure = ref.read(deleteAccountProvider).failure;
+    // An expired session already went to Sign in.
+    if (failure == NetworkFailureType.unauthorized) return;
+    designToast(context, switch (failure) {
+      NetworkFailureType.connection ||
+      NetworkFailureType.timeout ||
+      NetworkFailureType.rateLimited => failure!.localizedMessage(context),
+      _ => context.tr('settings.delete_account.failed'),
+    });
   }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    listenForExpiredSession(context, ref);
     final state = ref.watch(deleteAccountProvider);
     final notifier = ref.read(deleteAccountProvider.notifier);
-    if (state.sent) {
-      return PopScope(
-        canPop: false,
-        child: DesignPage(
-          title: context.tr('settings.delete_account.title'),
-          leading: const SizedBox.shrink(),
-          children: [
-            const SizedBox(height: 40),
-            DesignEmpty(
-              context.tr('settings.delete_account.sent_title'),
-              context.tr('settings.delete_account.sent_body'),
-              icon: TmsIcons.checkCircle,
-            ),
-            TmsButton(
-              label: context.tr('common.sign_out'),
-              onPressed: () => signOutToWelcome(context, ref),
-            ),
-          ],
-        ),
-      );
-    }
     return DesignPage(
       title: context.tr('settings.delete_account.title'),
       gap: DesignSpace.section,
@@ -87,7 +82,9 @@ class DeleteAccountScreen extends ConsumerWidget {
                     'settings.delete_account.reasons.${reason.name}',
                   ),
                   selected: state.reason == reason,
-                  onTap: state.busy ? null : () => notifier.choose(reason),
+                  onTap: state.busy || state.deleted
+                      ? null
+                      : () => notifier.choose(reason),
                 ),
             ],
           ),
@@ -99,7 +96,7 @@ class DeleteAccountScreen extends ConsumerWidget {
                 : 'settings.delete_account.details',
           ),
           hint: context.tr('settings.delete_account.details_hint'),
-          enabled: !state.busy,
+          enabled: !state.busy && !state.deleted,
           minLines: 3,
           maxLines: 5,
           onChanged: notifier.describe,
@@ -108,7 +105,7 @@ class DeleteAccountScreen extends ConsumerWidget {
           contentPadding: EdgeInsets.zero,
           controlAffinity: ListTileControlAffinity.leading,
           value: state.understood,
-          onChanged: state.busy
+          onChanged: state.busy || state.deleted
               ? null
               : (value) => notifier.understand(value ?? false),
           title: Text(context.tr('settings.delete_account.understand')),

@@ -3,7 +3,8 @@ import '../../../shared/widgets/tms_chip.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../router/tms_routes.dart';
+import '../../../shared/widgets/tms_confirm_dialog.dart';
+import '../../../shared/widgets/tms_search_field.dart';
 import '../../../shared/design/design_tokens.dart';
 import '../../../shared/design/design_widgets.dart';
 import '../../../shared/design/tms_icons.dart';
@@ -15,6 +16,7 @@ import '../../../shared/widgets/tms_bottom_sheet.dart';
 
 part 'journal_composer.dart';
 part 'journal_note_card.dart';
+part 'journal_note_actions.dart';
 
 class JournalScreen extends ConsumerStatefulWidget {
   const JournalScreen({super.key});
@@ -28,8 +30,20 @@ class _JournalScreenState extends ConsumerState<JournalScreen> {
     'common.pinned',
     'journal.reminders',
     'common.recent',
+    'journal.archive',
+    'journal.trash',
   ];
   int tab = 0;
+
+  /// What I'm searching my notes for, while the search box is open.
+  String? _search;
+
+  /// The Archive and Trash tabs load their own shelf.
+  JournalShelf get _shelf => switch (tab) {
+    4 => JournalShelf.archived,
+    5 => JournalShelf.trashed,
+    _ => JournalShelf.active,
+  };
 
   Future<void> _run(Future<void> Function(JournalController) action) async {
     try {
@@ -63,10 +77,16 @@ class _JournalScreenState extends ConsumerState<JournalScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final async = ref.watch(journalProvider);
-    final notes = async.value ?? const <JournalNote>[];
+    final mine = ref.watch(journalProvider);
+    final notes = mine.value ?? const <JournalNote>[];
+    final search = _search?.trim() ?? '';
+    final async = _shelf == JournalShelf.active && search.isEmpty
+        ? mine
+        : ref.watch(journalShelfProvider((shelf: _shelf, search: search)));
     final week = DateTime.now().subtract(const Duration(days: 7));
-    final visible = notes.where((n) => _matches(n, tab, week)).toList();
+    final visible = (async.value ?? const <JournalNote>[])
+        .where((n) => tab > 3 || _matches(n, tab, week))
+        .toList();
     return DesignPage(
       title: context.tr('common.journal'),
       subtitle: context.tr('journal.yours_alone_not_your_managers'),
@@ -74,9 +94,12 @@ class _JournalScreenState extends ConsumerState<JournalScreen> {
       subtitleIcon: TmsIcons.lock,
       actions: [
         DesignIcon(
-          icon: TmsIcons.search,
-          label: context.tr('journal.search_notes'),
-          onPressed: () => TmsRoute.search.open(context),
+          icon: _search == null ? TmsIcons.search : TmsIcons.close,
+          label: context.tr(
+            _search == null ? 'journal.search_notes' : 'journal.close_search',
+          ),
+          onPressed: () =>
+              setState(() => _search = _search == null ? '' : null),
         ),
       ],
       floatingActionButton: FloatingActionButton(
@@ -88,17 +111,28 @@ class _JournalScreenState extends ConsumerState<JournalScreen> {
       ),
       padding: const EdgeInsets.fromLTRB(20, 4, 20, 110),
       children: [
+        if (_search != null)
+          TmsSearchField(
+            hint: context.tr('journal.search_hint'),
+            clearLabel: context.tr('journal.clear_search'),
+            onChanged: (v) => setState(() => _search = v),
+          ),
         _JournalTabs(
           labels: filters.map(context.tr).toList(),
-          counts: async.value == null
+          counts: mine.value == null || search.isNotEmpty
               ? null
               : [
-                  for (var i = 0; i < filters.length; i++)
+                  for (var i = 0; i < 4; i++)
                     notes.where((n) => _matches(n, i, week)).length,
                 ],
           selected: tab,
           onChanged: (i) => setState(() => tab = i),
         ),
+        if (_shelf == JournalShelf.trashed && search.isEmpty)
+          _TrashBar(
+            empty: visible.isEmpty,
+            onEmpty: () => _run((notes) => notes.emptyTrash()),
+          ),
         if (async.value == null && !async.hasError)
           const Padding(
             padding: EdgeInsets.all(40),
@@ -109,18 +143,29 @@ class _JournalScreenState extends ConsumerState<JournalScreen> {
           DesignButton(
             context.tr('workspaces.try_again'),
             secondary: true,
-            onPressed: () => ref.invalidate(journalProvider),
+            onPressed: () => ref
+              ..invalidate(journalProvider)
+              ..invalidate(journalShelfProvider),
           ),
         ] else if (visible.isEmpty)
           DesignEmpty(
             context.tr('journal.no_notes_here'),
-            context.tr('journal.new_notes_will_appear_in_your_journal'),
+            context.tr(switch (_shelf) {
+              _ when search.isNotEmpty => 'journal.no_matches',
+              JournalShelf.archived => 'journal.archive_empty',
+              JournalShelf.trashed => 'journal.trash_empty',
+              JournalShelf.active =>
+                'journal.new_notes_will_appear_in_your_journal',
+            }),
             icon: TmsIcons.note,
           )
         else
           _NoteColumns(
             notes: visible,
-            onOpen: _edit,
+            shelved: _shelf != JournalShelf.active,
+            onOpen: (note) =>
+                _shelf == JournalShelf.trashed ? _actions(note) : _edit(note),
+            onMore: _actions,
             onPin: (note) => _run((notes) => notes.togglePin(note)),
           ),
       ],
@@ -137,6 +182,8 @@ class _JournalTabs extends StatelessWidget {
   });
 
   final List<String> labels;
+
+  /// Counts for the first tabs; the shelves have none.
   final List<int>? counts;
   final int selected;
   final ValueChanged<int> onChanged;
@@ -150,7 +197,7 @@ class _JournalTabs extends StatelessWidget {
         for (final (i, label) in labels.indexed)
           _JournalTab(
             label: label,
-            count: counts?[i],
+            count: i < (counts?.length ?? 0) ? counts![i] : null,
             selected: i == selected,
             onTap: () => onChanged(i),
           ),

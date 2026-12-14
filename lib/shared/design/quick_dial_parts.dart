@@ -5,9 +5,16 @@ class _Heading extends StatelessWidget {
   final String eyebrow, title;
   @override
   Widget build(BuildContext context) {
+    // The gradient falls on the word marked *like this*, else the last.
+    final marked = RegExp(r'\*([^*]+)\*').firstMatch(title);
     final cut = title.trimRight().lastIndexOf(' ');
-    final lead = cut < 0 ? '' : title.substring(0, cut + 1);
-    final last = cut < 0 ? title : title.substring(cut + 1);
+    final lead = marked != null
+        ? title.substring(0, marked.start)
+        : cut < 0
+        ? ''
+        : title.substring(0, cut + 1);
+    final last = marked?[1] ?? (cut < 0 ? title : title.substring(cut + 1));
+    final rest = marked == null ? '' : title.substring(marked.end);
     const style = TextStyle(
       fontSize: 38,
       height: 1.02,
@@ -43,6 +50,7 @@ class _Heading extends StatelessWidget {
                   child: Text(last, style: style),
                 ),
               ),
+              if (rest.isNotEmpty) TextSpan(text: rest),
             ],
           ),
           style: style,

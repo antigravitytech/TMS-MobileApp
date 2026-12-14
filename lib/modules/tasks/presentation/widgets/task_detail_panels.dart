@@ -25,6 +25,35 @@ class _FilesPanel extends ConsumerWidget {
     }
   }
 
+  Future<void> _deleteFile(
+    BuildContext context,
+    WidgetRef ref,
+    TaskFile file,
+  ) async {
+    final sure = await showTmsConfirmDialog(
+      context,
+      title: context.tr(
+        'tasks.file_delete_title',
+        namedArgs: {'name': file.name},
+      ),
+      message: context.tr('tasks.file_delete_body'),
+      confirmLabel: context.tr('tasks.file_delete'),
+      icon: TmsIcons.delete,
+      destructive: true,
+    );
+    if (!sure || !context.mounted) return;
+    try {
+      await ref.read(deleteTaskFileProvider)(task, file);
+      if (context.mounted) {
+        designToast(context, context.tr('tasks.file_deleted'));
+      }
+    } catch (error) {
+      if (context.mounted) {
+        designToast(context, taskErrorMessage(context, error));
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final uploading = ref.watch(taskAttachmentProvider(task));
@@ -48,6 +77,14 @@ class _FilesPanel extends ConsumerWidget {
                   title: f.name,
                   subtitle: '${(f.size / 1024).ceil()} KB',
                   icon: TmsIcons.file,
+                  trailing:
+                      f.id.isNotEmpty && (f.mine || task.permissions.canEdit)
+                      ? TmsIconAction(
+                          icon: TmsIcons.delete,
+                          tooltip: context.tr('tasks.file_delete'),
+                          onTap: () => _deleteFile(context, ref, f),
+                        )
+                      : null,
                 ),
             ],
           ),
@@ -71,6 +108,17 @@ class _FilesPanel extends ConsumerWidget {
 
 class _DetailsPanel extends StatelessWidget {
   const _DetailsPanel(this.task);
+  final TaskItem task;
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    spacing: DesignSpace.section,
+    children: [_ChecklistSection(task), _DetailFacts(task)],
+  );
+}
+
+class _DetailFacts extends StatelessWidget {
+  const _DetailFacts(this.task);
   final TaskItem task;
   @override
   Widget build(BuildContext context) => DesignSection(

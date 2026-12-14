@@ -14,14 +14,8 @@ import '../../data/club_reference.dart';
 import '../../domain/club_attendance_mark.dart';
 
 class ClubOverview extends StatelessWidget {
-  const ClubOverview({
-    super.key,
-    required this.view,
-    required this.onTab,
-    this.live = false,
-  });
+  const ClubOverview({super.key, required this.view, required this.onTab});
   final ClubView view;
-  final bool live;
   final ValueChanged<ClubTab> onTab;
   @override
   Widget build(BuildContext c) {
@@ -59,8 +53,6 @@ class ClubOverview extends StatelessWidget {
                   : DateFormat('EEE d', locale).format(next.date!),
               next == null
                   ? c.tr('club.kpi.no_session')
-                  : live && next.fields['time']?.isNotEmpty != true
-                  ? next.title
                   : '${next.title} · ${DateFormat.Hm(locale).format(next.date!)}',
               TmsIcons.calendar,
               DesignColor.blue,
@@ -78,8 +70,8 @@ class ClubOverview extends StatelessWidget {
               () => onTab(ClubTab.fees),
             ),
             (
-              '${view.marked(0, live: live)}/${view.attendance.length}',
-              c.tr(live ? 'club.live.attendance_present' : 'club.kpi.coming'),
+              '${view.marked(0)}/${view.attendance.length}',
+              c.tr('club.kpi.coming'),
               TmsIcons.people,
               DesignColor.amber,
               () => onTab(ClubTab.attendance),
@@ -88,8 +80,6 @@ class ClubOverview extends StatelessWidget {
               '${view.notices.length}',
               view.notices.isEmpty
                   ? c.tr('club.kpi.no_notice')
-                  : live
-                  ? c.tr('club.tabs.notices')
                   : c.plural('club.kpi.notices', view.notices.length),
               TmsIcons.announcement,
               null,
@@ -120,13 +110,10 @@ class ClubAttendance extends StatelessWidget {
     required this.view,
     required this.onMark,
     required this.onAdd,
-    this.live = false,
-    this.busy = false,
   });
   final ClubView view;
   final void Function(WorkspaceRecord, ClubAttendanceMark) onMark;
   final VoidCallback onAdd;
-  final bool live, busy;
   static const _tones = [KitColor.done, KitColor.submitted, KitColor.overdue];
 
   @override
@@ -134,10 +121,7 @@ class ClubAttendance extends StatelessWidget {
     physics: const AlwaysScrollableScrollPhysics(),
     padding: const EdgeInsets.fromLTRB(20, 14, 20, 110),
     children: [
-      specialIntro(
-        c,
-        live ? 'club.live.attendance_intro' : 'club.attendance_intro',
-      ),
+      specialIntro(c, 'club.attendance_intro'),
       DesignEntrance(
         child: Row(
           spacing: 8,
@@ -150,7 +134,7 @@ class ClubAttendance extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        '${view.marked(mark.index, live: live)}',
+                        '${view.marked(mark.index)}',
                         style: TextStyle(
                           fontSize: 20,
                           fontWeight: FontWeight.w800,
@@ -170,10 +154,7 @@ class ClubAttendance extends StatelessWidget {
       ),
       const SizedBox(height: 12),
       if (view.attendance.isEmpty)
-        SpecialEmpty(
-          'attendance',
-          detailKey: live ? 'club.live.attendance_empty' : null,
-        )
+        const SpecialEmpty('attendance')
       else
         DesignEntrance(
           order: 1,
@@ -222,13 +203,11 @@ class ClubAttendance extends StatelessWidget {
                       const SizedBox(height: 10),
                       KitSegment<ClubAttendanceMark>(
                         values: ClubAttendanceMark.values,
-                        selected: live
-                            ? ClubAttendanceMark.fromStatus(a.status)
-                            : ClubAttendanceMark.values
-                                  .where((mark) => mark.index == a.mark)
-                                  .firstOrNull,
+                        selected: ClubAttendanceMark.values
+                            .where((mark) => mark.index == a.mark)
+                            .firstOrNull,
                         label: (mark) => c.tr('club.marks.${mark.name}'),
-                        onChanged: busy ? null : (mark) => onMark(a, mark),
+                        onChanged: (mark) => onMark(a, mark),
                       ),
                     ],
                   ),
@@ -237,11 +216,7 @@ class ClubAttendance extends StatelessWidget {
           ),
         ),
       const SizedBox(height: 12),
-      DesignButton(
-        c.tr('club.add_member'),
-        secondary: true,
-        onPressed: busy ? null : onAdd,
-      ),
+      DesignButton(c.tr('club.add_member'), secondary: true, onPressed: onAdd),
     ],
   );
 }

@@ -36,6 +36,7 @@ import '../../workspace/presentation/widgets/workspace_quick_add.dart';
 import '../../workspace/presentation/widgets/workspace_ui.dart';
 import '../application/estate_controller.dart';
 import '../application/estate_space.dart';
+import '../../../shared/widgets/tms_icon_action.dart';
 import '../data/estate_space_repository.dart' show EstateResident;
 
 part 'widgets/estate_live_forms.dart';
@@ -281,10 +282,10 @@ class _LiveEstateIssues extends ConsumerWidget {
       busy: busy,
       onAdd: () => _showIssueForm(context, workspaceId),
       onStage: onStage,
-      recordActions: (issue) => IconButton(
+      recordActions: (issue) => TmsIconAction(
+        icon: TmsIcons.delete,
         tooltip: context.tr('workspaces.remove'),
-        icon: const Icon(TmsIcons.delete, size: 17),
-        onPressed: busy ? null : () => onRemove(issue),
+        onTap: busy ? null : () => onRemove(issue),
       ),
     );
   }

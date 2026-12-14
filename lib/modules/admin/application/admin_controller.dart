@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/config/environment.dart';
@@ -6,6 +8,7 @@ import '../../home/application/live_home.dart';
 import '../../workspace/application/local_workspaces.dart';
 import '../../workspace/domain/workspace_kind.dart';
 import '../data/admin_repository.dart';
+import '../data/people_admin_repository.dart';
 import '../domain/admin.dart';
 
 /// The open workspace's kind, in mock and live mode.
@@ -273,3 +276,18 @@ String? workspaceNameError(String name) => switch (name.trim().length) {
   > 100 => 'admin.settings.long_name',
   _ => null,
 };
+
+/// The People CSV, or null in the preview.
+final exportPeopleProvider = Provider<Future<Uint8List> Function()?>((ref) {
+  final repository = ref.watch(peopleAdminRepositoryProvider);
+  if (repository == null) return null;
+  return () => guardSession(ref, repository.exportPeople);
+});
+
+/// A pending invite's link to copy, or null in the preview.
+final inviteLinkProvider =
+    Provider<Future<String> Function(WorkspaceMember invite)?>((ref) {
+      final repository = ref.watch(peopleAdminRepositoryProvider);
+      if (repository == null) return null;
+      return (invite) => guardSession(ref, () => repository.inviteLink(invite));
+    });

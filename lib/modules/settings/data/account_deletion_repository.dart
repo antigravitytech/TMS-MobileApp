@@ -1,22 +1,26 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// Sends a request to delete the signed-in account.
+import '../../../core/config/environment.dart';
+import '../../../core/network/network_calls_repository.dart';
+import '../../authentication/domain/account.dart';
+
+part 'live_account_deletion_repository.dart';
+part 'mock_account_deletion_repository.dart';
+
+/// Deletes the signed-in account. The server soft-deletes it at once, so
+/// every token stops working and the app has to sign out afterwards.
 abstract interface class AccountDeletionRepository {
-  Future<void> requestDeletion({required String reason, String details = ''});
+  /// [reason] is recorded with the deletion; a blank one is left out.
+  Future<void> deleteAccount({String reason = ''});
 }
 
-final accountDeletionRepositoryProvider = Provider<AccountDeletionRepository>(
-  (ref) => const PendingAccountDeletionRepository(),
-);
-
-/// Stands in until the backend deletion endpoint is available: it waits like
-/// a network call and always succeeds, without contacting the server.
-// TODO(account-deletion): replace with a live implementation that posts the
-// reason to the backend endpoint through networkCallsRepositoryProvider.
-class PendingAccountDeletionRepository implements AccountDeletionRepository {
-  const PendingAccountDeletionRepository();
-
-  @override
-  Future<void> requestDeletion({required String reason, String details = ''}) =>
-      Future.delayed(const Duration(seconds: 2));
-}
+final accountDeletionRepositoryProvider = Provider<AccountDeletionRepository>((
+  ref,
+) {
+  if (!ref.watch(environmentProvider).isLive) {
+    return const MockAccountDeletionRepository();
+  }
+  return LiveAccountDeletionRepository(
+    ref.watch(networkCallsRepositoryProvider),
+  );
+});

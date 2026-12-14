@@ -53,7 +53,7 @@ List<QuickAddAction> quickAddActions(WorkspaceKind kind) {
       ? const [
           (
             'workspace_quick_add.take_attendance',
-            TmsIcons.checkSquare,
+            TmsIcons.people,
             Color(0xffb3a8f2),
             WorkspaceSection.attendance,
           ),
@@ -75,6 +75,12 @@ List<QuickAddAction> quickAddActions(WorkspaceKind kind) {
             DesignColor.amber,
             WorkspaceSection.notices,
           ),
+          (
+            'workspace_quick_add.new_task',
+            TmsIcons.checkSquare,
+            DesignColor.green,
+            WorkspaceSection.tasks,
+          ),
         ]
       : kind == WorkspaceKind.committee
       ? const [
@@ -86,7 +92,7 @@ List<QuickAddAction> quickAddActions(WorkspaceKind kind) {
           ),
           (
             'workspace_quick_add.action_item',
-            TmsIcons.checkSquare,
+            TmsIcons.check,
             DesignColor.teal,
             WorkspaceSection.actions,
           ),
@@ -101,6 +107,12 @@ List<QuickAddAction> quickAddActions(WorkspaceKind kind) {
             TmsIcons.barChart,
             DesignColor.amber,
             WorkspaceSection.decisions,
+          ),
+          (
+            'workspace_quick_add.new_task',
+            TmsIcons.checkSquare,
+            DesignColor.green,
+            WorkspaceSection.tasks,
           ),
         ]
       : kind == WorkspaceKind.estate

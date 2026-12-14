@@ -107,3 +107,19 @@ class ProjectTeam {
     ];
   }
 }
+
+/// Someone invited to the project by email who hasn't answered yet.
+class ProjectInvite {
+  const ProjectInvite({
+    required this.id,
+    required this.email,
+    this.role = 'member',
+    this.expiresAt,
+  });
+
+  final String id, email;
+
+  /// The project role they'll have, as the API names it.
+  final String role;
+  final DateTime? expiresAt;
+}

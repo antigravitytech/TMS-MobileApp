@@ -102,6 +102,10 @@ abstract final class TmsIcons {
   static const quote = Iconsax.quote_up_copy;
   static const history = Iconsax.refresh_left_square_copy;
   static const home = Iconsax.home_2_copy;
+  static const catering = LucideIcons.utensilsCrossed;
+  static const music = Iconsax.music_copy;
+  static const attire = LucideIcons.shirt;
+  static const gem = Iconsax.diamonds_copy;
   static const image = Iconsax.image_copy;
   static const insights = Iconsax.activity_copy;
   static const keyboard = Iconsax.keyboard_copy;
@@ -162,6 +166,9 @@ abstract final class TmsIcons {
   static const trophy = Iconsax.cup_copy;
   static const thread = Iconsax.messages_2_copy;
   static const upload = Iconsax.document_upload_copy;
+
+  /// Pasting a list in, such as a guest list.
+  static const importList = Iconsax.clipboard_import_copy;
   static const verified = Iconsax.verify_copy;
   static const visibility = Iconsax.eye_copy;
   static const visibilityOff = Iconsax.eye_slash_copy;

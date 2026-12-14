@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../workspace/presentation/widgets/workspace_vocab.dart';
+import '../../../core/services/media_service.dart';
 import '../../../router/tms_routes.dart';
 import '../../../shared/design/design_tokens.dart';
 import '../../../shared/design/design_widgets.dart';
@@ -28,6 +29,29 @@ class _PerformanceScreenState extends ConsumerState<PerformanceScreen> {
   int tab = 0;
   ReportPeriod period = ReportPeriod.thisMonth;
 
+  /// Saves the period's appraisal CSV; the preview opens Profile instead.
+  Future<void> _export() async {
+    final export = ref.read(exportAppraisalProvider);
+    if (export == null) return TmsRoute.profile.open(context);
+    final name =
+        'appraisal-${DateFormat('yyyy-MM-dd').format(DateTime.now())}.csv';
+    try {
+      final saved = await MediaService.saveDocument(
+        bytes: await export(period),
+        fileName: name,
+        mimeType: 'text/csv',
+      );
+      if (saved != null && mounted) {
+        designToast(
+          context,
+          context.tr('reports.exported', namedArgs: {'name': name}),
+        );
+      }
+    } catch (error) {
+      if (mounted) designToast(context, taskErrorMessage(context, error));
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     // Families see chores, school and points per person, not work metrics.
@@ -49,7 +73,7 @@ class _PerformanceScreenState extends ConsumerState<PerformanceScreen> {
         DesignIcon(
           icon: TmsIcons.download,
           label: context.tr('reports.export_appraisal'),
-          onPressed: () => TmsRoute.profile.open(context),
+          onPressed: _export,
         ),
       ],
       children: [
@@ -145,7 +169,7 @@ class _PerformanceScreenState extends ConsumerState<PerformanceScreen> {
           ],
         ],
         OutlinedButton(
-          onPressed: () => TmsRoute.profile.open(context),
+          onPressed: _export,
           style: OutlinedButton.styleFrom(
             minimumSize: const Size(double.infinity, 52),
             foregroundColor: context.foreground,
