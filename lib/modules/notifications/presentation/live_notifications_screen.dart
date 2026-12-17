@@ -170,6 +170,10 @@ class _LiveNotificationList extends StatelessWidget {
       physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.fromLTRB(20, 4, 20, 16),
       children: [
+        const ProjectInvites(
+          later: false,
+          padding: EdgeInsets.only(top: 8, bottom: 8),
+        ),
         if (groups.isEmpty)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 44),

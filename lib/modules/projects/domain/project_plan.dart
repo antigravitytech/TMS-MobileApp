@@ -1,286 +1,312 @@
-import 'project.dart';
+import 'dart:convert';
+
+import 'plan_items.dart';
+import 'plan_json.dart';
 import 'project_controls.dart';
+import 'work_calendar.dart';
 
-enum DeliverableState {
-  notStarted('not_started'),
-  inProgress('in_progress'),
-  submitted('submitted'),
-  accepted('accepted'),
-  returned('returned'),
-  changed('changed'),
-  notRecorded('not_recorded'),
-  cancelled('cancelled');
+export 'plan_items.dart';
+export 'plan_json.dart' show Json, PlanNote, newPlanId;
+export 'project_controls.dart';
 
-  const DeliverableState(this.code);
-  final String code;
-  static DeliverableState parse(String? code) =>
-      values.firstWhere((s) => s.code == code, orElse: () => notStarted);
+/// The plan's levels of detail, least first.
+const planModes = ['Simple', 'Intermediate', 'Advanced'];
 
-  /// The owner can send it for review.
-  bool get submittable =>
-      this == notStarted ||
-      this == inProgress ||
-      this == returned ||
-      this == changed;
-}
+int modeLevel(String mode) => planModes.indexOf(mode).clamp(0, 2);
 
-enum PlanTaskState { todo, doing, blocked, done, cancelled }
+/// An activity line: [who] is a person id, or `system`.
+typedef PlanEntry = ({String at, String who, String text});
 
-typedef PlanNote = ({DateTime at, String text});
+/// A manager's own judgement of the health, until [expires].
+typedef HealthOverride = ({
+  String status,
+  String reason,
+  DateTime expires,
+  String by,
+});
 
-/// A file attached as evidence, or an activity line with who did it.
-typedef PlanEntry = ({DateTime at, String who, String text});
+typedef Closeout = ({String lesson, String followup, String? exception});
 
-/// Something someone accepts, like "Design package". Tasks hang off it.
-class Deliverable {
-  const Deliverable({
-    required this.id,
-    required this.name,
-    required this.owner,
-    required this.reviewer,
-    this.accept = '',
-    this.state = DeliverableState.notStarted,
-    this.version = 1,
-    this.acceptedVersion,
-    this.acceptedBy,
-    this.returnReason = '',
-    this.due,
-    this.evidence = const [],
-    this.history = const [],
-    this.budget,
-    this.submittedBy,
-    this.submittedAt,
-  });
-
-  /// [owner], [reviewer] and [acceptedBy] are person ids.
-  final String id, name, owner, reviewer, accept, returnReason;
-  final DeliverableState state;
-  final int version;
-  final int? acceptedVersion;
-  final String? acceptedBy;
-  final DateTime? due;
-  final List<PlanNote> evidence, history;
-
-  /// The deliverable's share of the budget, in naira, for earned value.
-  final double? budget;
-
-  /// Who sent it for review (a person id) and when.
-  final String? submittedBy;
-  final DateTime? submittedAt;
-
-  Deliverable copyWith({
-    DeliverableState? state,
-    int? version,
-    int? acceptedVersion,
-    String? acceptedBy,
-    String? returnReason,
-    List<PlanNote>? evidence,
-    List<PlanNote>? history,
-    String? submittedBy,
-    DateTime? submittedAt,
-  }) => Deliverable(
-    id: id,
-    name: name,
-    owner: owner,
-    reviewer: reviewer,
-    accept: accept,
-    state: state ?? this.state,
-    version: version ?? this.version,
-    acceptedVersion: acceptedVersion ?? this.acceptedVersion,
-    acceptedBy: acceptedBy ?? this.acceptedBy,
-    returnReason: returnReason ?? this.returnReason,
-    due: due,
-    evidence: evidence ?? this.evidence,
-    history: history ?? this.history,
-    budget: budget,
-    submittedBy: submittedBy ?? this.submittedBy,
-    submittedAt: submittedAt ?? this.submittedAt,
-  );
-}
-
-class PlanTask {
-  const PlanTask({
-    required this.id,
-    required this.title,
-    required this.deliverable,
-    required this.owner,
-    required this.start,
-    this.duration = 1,
-    this.state = PlanTaskState.todo,
-    this.effort,
-    this.deps = const [],
-    this.blocker = '',
-    this.taskId,
-  });
-
-  final String id, title, deliverable, owner;
-
-  /// The real task this plan row created, which task screens open by id.
-  /// Rows saved before plans kept it have none.
-  final String? taskId;
-  final DateTime start;
-
-  /// Hours of work, spread over the task's working days.
-  final double? effort;
-
-  /// Tasks that must finish first.
-  final List<String> deps;
-
-  /// What help a blocked task needs.
-  final String blocker;
-
-  /// Working days, Monday to Friday.
-  final int duration;
-  final PlanTaskState state;
-
-  DateTime get end => addWorkingDays(start, duration - 1);
-
-  PlanTask moved(DateTime to) => PlanTask(
-    id: id,
-    title: title,
-    deliverable: deliverable,
-    owner: owner,
-    start: to,
-    duration: duration,
-    state: state,
-    effort: effort,
-    deps: deps,
-    blocker: blocker,
-    taskId: taskId,
-  );
-  bool get open =>
-      state != PlanTaskState.done && state != PlanTaskState.cancelled;
-}
-
-class PlanMilestone {
-  const PlanMilestone({
-    required this.id,
-    required this.name,
-    this.date,
-    this.deliverables = const [],
-  });
-  final String id, name;
-  final DateTime? date;
-
-  /// Deliverable ids due by this milestone.
-  final List<String> deliverables;
-}
-
-/// A project with its plan: outcome, deliverables, tasks and milestones.
-class ProjectDetail {
-  const ProjectDetail({
-    required this.id,
-    required this.name,
-    required this.health,
-    required this.me,
-    required this.people,
+/// A project's plan document, as the server keeps it. Changes are made to a
+/// [clone] and the whole document is saved back; fields this app doesn't
+/// read travel along untouched.
+class ProjectPlan {
+  ProjectPlan({
+    this.projectId = '',
     this.version = 1,
     this.mode = 'Simple',
     this.outcome = '',
     this.brief = '',
     this.acceptOwner = '',
-    this.start,
+    List<String>? acceptOwners,
+    this.acceptRule,
+    DateTime? start,
+    this.draft = false,
     this.closed = false,
     this.closedAt,
+    this.closeout,
     this.migrated = false,
-    this.lesson = '',
-    this.canManage = false,
-    this.deliverables = const [],
-    this.tasks = const [],
-    this.milestones = const [],
-    this.activity = const [],
-    this.controls = const ProjectControls(),
-  });
+    this.reviewDays = 7,
+    this.override,
+    List<Deliverable>? deliverables,
+    List<PlanTask>? tasks,
+    List<PlanMilestone>? milestones,
+    List<Baseline>? baselines,
+    List<ProjectRisk>? risks,
+    List<ScopeChange>? changes,
+    List<StageGate>? gates,
+    List<ProjectDecision>? decisions,
+    PlanBudget? budget,
+    this.costBaseline,
+    List<Benefit>? benefits,
+    List<CapacityBooking>? bookings,
+    List<PlanFile>? files,
+    List<PlanSnapshot>? snapshots,
+    List<AutomationRun>? runs,
+    Map<String, bool>? automations,
+    List<PlanEntry>? activity,
+    Json? rest,
+  }) : start = start ?? today(),
+       acceptOwners = acceptOwners ?? [],
+       deliverables = deliverables ?? [],
+       tasks = tasks ?? [],
+       milestones = milestones ?? [],
+       baselines = baselines ?? [],
+       risks = risks ?? [],
+       changes = changes ?? [],
+       gates = gates ?? [],
+       decisions = decisions ?? [],
+       budget = budget ?? PlanBudget(),
+       benefits = benefits ?? [],
+       bookings = bookings ?? [],
+       files = files ?? [],
+       snapshots = snapshots ?? [],
+       runs = runs ?? [],
+       automations = automations ?? {},
+       activity = activity ?? [],
+       rest = rest ?? {};
 
-  final String id, name, mode, outcome, brief, acceptOwner;
-  final ProjectHealth health;
+  factory ProjectPlan.fromJson(Json r) {
+    final start = parseDay(r['start']) ?? today();
+    final at = isoDay(start);
+    final accepts = jsonText(r['accept_owner']);
+    final closeout = jsonObject(r['closeout']);
+    final own = jsonObject(r['override']);
+    List<T> rows<T>(Object? v, T Function(Json) read) => [
+      for (final row in jsonRows(v)) read(row),
+    ];
+    return ProjectPlan(
+      projectId: jsonText(r['project_id']),
+      version: jsonNumber(r['version'])?.toInt() ?? 1,
+      mode: planModes.contains(r['mode']) ? r['mode'] as String : 'Simple',
+      outcome: jsonText(r['outcome']),
+      brief: jsonText(r['brief'], jsonText(r['outcome'])),
+      acceptOwner: accepts,
+      acceptOwners: jsonTexts(r['accept_owners']),
+      acceptRule: switch (r['accept_rule']) {
+        'all' => 'all',
+        'any' => 'any',
+        _ => null,
+      },
+      start: start,
+      draft: r['draft'] == true,
+      closed: r['closed'] == true,
+      closedAt: parseDay(r['closed_at']),
+      closeout: closeout.isEmpty
+          ? null
+          : (
+              lesson: jsonText(closeout['lesson']),
+              followup: jsonText(closeout['followup']),
+              exception: jsonMaybe(closeout['exception']),
+            ),
+      migrated: r['migrated'] == true,
+      reviewDays: jsonNumber(r['review_days'])?.toInt() ?? 7,
+      override: switch (parseDay(own['expires'])) {
+        final expires? => (
+          status: jsonText(own['status'], 'amber'),
+          reason: jsonText(own['reason']),
+          expires: expires,
+          by: jsonText(own['by']),
+        ),
+        null => null,
+      },
+      deliverables: rows(
+        r['deliverables'],
+        (d) => Deliverable.fromJson(d, at: at, accepts: accepts),
+      ),
+      tasks: rows(r['tasks'], (t) => PlanTask.fromJson(t, planStart: start)),
+      milestones: rows(r['milestones'], PlanMilestone.fromJson),
+      baselines: rows(r['baselines'], (b) => Baseline.fromJson(b, start)),
+      risks: rows(r['risks'], (k) => ProjectRisk.fromJson(k, start)),
+      changes: rows(r['changes'], (c) => ScopeChange.fromJson(c, start)),
+      gates: rows(r['gates'], StageGate.fromJson),
+      decisions: rows(r['decisions'], ProjectDecision.fromJson),
+      budget: PlanBudget.fromJson(jsonObject(r['budget']), start),
+      costBaseline: CostBaseline.fromJson(r['cost_baseline'], start),
+      benefits: rows(r['benefits'], Benefit.new),
+      bookings: rows(r['bookings'], CapacityBooking.fromJson),
+      files: rows(r['files'] ?? r['documents'], PlanFile.new),
+      snapshots: rows(r['snapshots'], PlanSnapshot.new),
+      runs: rows(r['runs'], AutomationRun.fromJson),
+      automations: _automations(r['automations']),
+      activity: rows(
+        r['activity'],
+        (a) => (
+          at: jsonText(a['at'], DateTime.now().toUtc().toIso8601String()),
+          who: jsonText(a['who'] ?? a['by'] ?? a['user']),
+          text: jsonText(
+            a['text'] ?? a['narrative'] ?? a['message'] ?? a['what'],
+          ),
+        ),
+      ),
+      rest: r,
+    );
+  }
 
-  /// My person id, and every person's name by id.
-  final String me;
-  final Map<String, String> people;
+  /// The server lists the rules that are on; older rows say which are off.
+  static Map<String, bool> _automations(Object? v) => switch (v) {
+    final List<dynamic> list => {
+      for (final a in list)
+        if (a is String)
+          a: true
+        else if (a is Map)
+          ?jsonMaybe(a['key'] ?? a['id'] ?? a['name']): a['enabled'] != false,
+    },
+    final Map<dynamic, dynamic> map => {
+      for (final MapEntry(:key, :value) in map.entries) '$key': value == true,
+    },
+    _ => {},
+  };
 
-  /// The plan version the next save is based on.
-  final int version;
-  final DateTime? start, closedAt;
-  final bool closed, migrated;
+  final String projectId;
 
-  /// The lesson recorded when the project closed.
-  final String lesson;
+  /// The version the next save is based on.
+  int version;
+  String mode, outcome, brief, acceptOwner;
 
-  /// I own the project or run the workspace.
-  final bool canManage;
+  /// Who confirms the work, when more than one person may.
+  List<String> acceptOwners;
+
+  /// `any` one of them is enough, or `all` must accept.
+  String? acceptRule;
+  DateTime start;
+  bool draft, closed;
+  DateTime? closedAt;
+  Closeout? closeout;
+  final bool migrated;
+
+  /// Days without an update before the health can't be trusted.
+  final int reviewDays;
+  HealthOverride? override;
   final List<Deliverable> deliverables;
-  final List<PlanTask> tasks;
+  List<PlanTask> tasks;
   final List<PlanMilestone> milestones;
+  final List<Baseline> baselines;
+  final List<ProjectRisk> risks;
+  final List<ScopeChange> changes;
+  final List<StageGate> gates;
+  final List<ProjectDecision> decisions;
+  final PlanBudget budget;
+  final CostBaseline? costBaseline;
+  final List<Benefit> benefits;
+  final List<CapacityBooking> bookings;
+  final List<PlanFile> files;
+  final List<PlanSnapshot> snapshots;
+  final List<AutomationRun> runs;
+
+  /// Whether each automation rule is switched on.
+  final Map<String, bool> automations;
+
+  /// Newest first.
   final List<PlanEntry> activity;
-  final ProjectControls controls;
+  final Json rest;
 
   bool get simple => mode == 'Simple';
   bool get advanced => mode == 'Advanced';
 
-  String nameOf(String id) => people[id] ?? id;
+  Deliverable? deliverable(String? id) =>
+      deliverables.where((d) => d.id == id).firstOrNull;
+  PlanTask? task(String? id) => tasks.where((t) => t.id == id).firstOrNull;
 
-  Iterable<PlanTask> tasksOf(Deliverable d) =>
-      tasks.where((t) => t.deliverable == d.id);
+  /// Tasks under deliverable [id] that weren't cancelled.
+  List<PlanTask> tasksOf(String id) => [
+    for (final t in tasks)
+      if (t.deliverable == id && t.state != PlanTaskState.cancelled) t,
+  ];
 
-  ProjectDetail copyWith({
-    Map<String, String>? people,
-    int? version,
-    String? mode,
-    ProjectControls? controls,
-    bool? closed,
-    DateTime? Function()? closedAt,
-    String? lesson,
-    List<Deliverable>? deliverables,
-    List<PlanTask>? tasks,
-    List<PlanMilestone>? milestones,
-    List<PlanEntry>? activity,
-  }) => ProjectDetail(
-    id: id,
-    name: name,
-    health: health,
-    me: me,
-    people: people ?? this.people,
-    version: version ?? this.version,
-    mode: mode ?? this.mode,
-    outcome: outcome,
-    brief: brief,
-    acceptOwner: acceptOwner,
-    start: start,
-    closed: closed ?? this.closed,
-    closedAt: closedAt == null ? this.closedAt : closedAt(),
-    migrated: migrated,
-    lesson: lesson ?? this.lesson,
-    canManage: canManage,
-    deliverables: deliverables ?? this.deliverables,
-    tasks: tasks ?? this.tasks,
-    milestones: milestones ?? this.milestones,
-    activity: activity ?? this.activity,
-    controls: controls ?? this.controls,
-  );
-}
+  void log(String who, String text) => activity.insert(0, (
+    at: DateTime.now().toUtc().toIso8601String(),
+    who: who,
+    text: text,
+  ));
 
-/// [days] working days after [from], skipping weekends.
-DateTime addWorkingDays(DateTime from, int days) {
-  var day = DateTime(from.year, from.month, from.day);
-  while (day.weekday >= DateTime.saturday) {
-    day = day.add(const Duration(days: 1));
+  /// A deep copy to change.
+  ProjectPlan clone() =>
+      ProjectPlan.fromJson(jsonDecode(jsonEncode(toJson())) as Json);
+
+  /// The document. [wire] also shapes the lists the way `update-plan`
+  /// stores them: only the rules that are on, and files as documents.
+  Json toJson({bool wire = false}) {
+    final kept = [for (final f in files) f.toJson()];
+    return {
+        ...rest,
+        'project_id': projectId,
+        'version': version,
+        'mode': mode,
+        'outcome': outcome,
+        'brief': brief,
+        'accept_owner': acceptOwner,
+        'start': isoDay(start),
+        'draft': draft,
+        'closed': closed,
+        'closed_at': isoOrNull(closedAt),
+        'closeout': switch (closeout) {
+          final c? => {
+            ...jsonObject(rest['closeout']),
+            'lesson': c.lesson,
+            'followup': c.followup,
+            'exception': c.exception,
+          },
+          null => null,
+        },
+        'migrated': migrated,
+        'review_days': reviewDays,
+        'override': switch (override) {
+          final o? => {
+            'status': o.status,
+            'reason': o.reason,
+            'expires': isoDay(o.expires),
+            'by': o.by,
+          },
+          null => null,
+        },
+        'deliverables': [for (final d in deliverables) d.toJson()],
+        'tasks': [for (final t in tasks) t.toJson()],
+        'milestones': [for (final m in milestones) m.toJson()],
+        'baselines': [for (final b in baselines) b.toJson()],
+        'risks': [for (final r in risks) r.toJson()],
+        'changes': [for (final c in changes) c.toJson()],
+        'gates': [for (final g in gates) g.toJson()],
+        'decisions': [for (final d in decisions) d.toJson()],
+        'budget': budget.toJson(),
+        'cost_baseline': costBaseline?.toJson(),
+        'benefits': [for (final b in benefits) b.toJson()],
+        'bookings': [for (final b in bookings) b.toJson()],
+        'files': kept,
+        if (wire || rest.containsKey('documents')) 'documents': kept,
+        'snapshots': [for (final s in snapshots) s.toJson()],
+        'runs': [for (final r in runs) r.toJson()],
+        'automations': wire
+            ? [
+                for (final MapEntry(:key, :value) in automations.entries)
+                  if (value) key,
+              ]
+            : automations,
+        'activity': [
+          for (final a in activity) {'at': a.at, 'who': a.who, 'text': a.text},
+        ],
+      }
+      ..put('accept_owners', acceptOwners.isEmpty ? null : [...acceptOwners])
+      ..put('accept_rule', acceptRule);
   }
-  for (var left = days; left > 0;) {
-    day = day.add(const Duration(days: 1));
-    if (day.weekday < DateTime.saturday) left--;
-  }
-  return day;
-}
-
-/// Working days from [from] to [to]; 0 when [to] isn't later.
-int workingDaysBetween(DateTime from, DateTime to) {
-  var day = DateTime(from.year, from.month, from.day);
-  final end = DateTime(to.year, to.month, to.day);
-  var count = 0;
-  while (day.isBefore(end)) {
-    day = day.add(const Duration(days: 1));
-    if (day.weekday < DateTime.saturday) count++;
-  }
-  return count;
 }

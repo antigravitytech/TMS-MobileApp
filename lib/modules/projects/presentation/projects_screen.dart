@@ -1,84 +1,62 @@
-import 'package:easy_localization/easy_localization.dart';
-import '../../../shared/widgets/tms_chip.dart';
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-
+import '../../../router/tms_routes.dart';
 import '../../church/presentation/widgets/church_programme_ideas.dart';
 import '../../individual/presentation/new_gig_screen.dart' show openNewGig;
+import '../../workspace/application/active_workspace_kind.dart';
 import '../../workspace/domain/workspace_kind.dart';
 import '../../workspace/presentation/widgets/workspace_vocab.dart';
-import '../../workspace/application/active_workspace_kind.dart';
-import '../../../router/tms_routes.dart';
-import '../../../shared/design/design_tokens.dart';
-import '../../../shared/design/design_widgets.dart';
-import '../../../shared/design/tms_icons.dart';
-import '../../../shared/kit/kit.dart';
-import '../../tasks/presentation/tasks_screen.dart' show taskErrorMessage;
-import '../application/project_detail_controller.dart';
+import '../application/project_drafts_controller.dart';
+import '../application/project_members_controller.dart';
 import '../application/projects_controller.dart';
-import '../domain/project.dart';
+import 'widgets/project_drafts.dart';
+import 'widgets/project_invite_card.dart';
+import 'widgets/project_list_card.dart';
+import 'widgets/project_ui.dart';
+import 'widgets/projects_filters.dart';
 
-part 'widgets/project_card.dart';
-part 'widgets/project_widgets.dart';
-
-class ProjectsScreen extends ConsumerStatefulWidget {
+/// The workspace's projects, with the ones still being set up above them. A
+/// church sees its programmes, with ideas to start from.
+class ProjectsScreen extends ConsumerWidget {
   const ProjectsScreen({super.key});
-  @override
-  ConsumerState<ProjectsScreen> createState() => _ProjectsScreenState();
-}
-
-class _ProjectsScreenState extends ConsumerState<ProjectsScreen> {
-  /// The filter chips; null is "All".
-  static const filters = [null, ProjectHealth.offTrack, ProjectHealth.atRisk];
-
-  ProjectHealth? filter;
-  String? expanded;
-
-  /// Whether this is a church's Programmes, as on the web: template cards
-  /// and New programme instead of the project wizard, and no filters.
-  bool get _church =>
-      ref.read(activeWorkspaceKindProvider) == WorkspaceKind.church;
-
-  /// Opens the New project wizard, or New programme in a church.
-  void addProject({String? template}) => _church
-      ? openNewGig(context, null, template: template)
-      : TmsRoute.newProject.open(context);
 
   @override
-  Widget build(BuildContext context) {
-    final async = ref.watch(projectsProvider);
-    final projects = async.value;
-    final church =
-        ref.watch(activeWorkspaceKindProvider) == WorkspaceKind.church;
+  Widget build(BuildContext context, WidgetRef ref) {
+    final kind = ref.watch(activeWorkspaceKindProvider);
+    final church = kind == WorkspaceKind.church;
+    final view = ref.watch(projectListViewProvider);
+    final provider = projectListProvider(view.filter);
+    final list = ref.watch(provider);
+    final projects = list.value;
+    final shown = view.apply(projects ?? const []);
+    final add = context.tr(
+      church ? 'church.programme.title' : 'projects.new_project',
+    );
+    void start([String? template]) => church
+        ? openNewGig(context, null, template: template)
+        : TmsRoute.newProject.open(context);
+
     return DesignPage(
       title: workspaceWord(
         context,
-        ref.watch(activeWorkspaceKindProvider),
+        kind,
         WorkspaceWord.projects,
         'common.projects',
       ),
       actions: [
-        SizedBox(
-          width: 48,
-          height: 48,
-          child: IconButton.filled(
-            style: IconButton.styleFrom(
-              backgroundColor: DesignColor.purple,
-              foregroundColor: DesignColor.ink,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(15),
-              ),
-            ),
-            tooltip: context.tr(
-              church ? 'church.programme.title' : 'projects.new_project',
-            ),
-            icon: const Icon(TmsIcons.add, size: 24),
-            onPressed: projects == null ? null : addProject,
-          ),
+        KitIconButton(
+          icon: TmsIcons.add,
+          tooltip: add,
+          primary: true,
+          onPressed: start,
         ),
       ],
       children: [
-        if (projects == null && !async.hasError)
+        if (ref.watch(waitingInvitesProvider).isNotEmpty)
+          const ProjectInvites(),
+        ProjectsFilters(simple: church),
+        if (church) ChurchProgrammeIdeas(onPick: start),
+        if (ref.watch(projectDraftsProvider).value?.isNotEmpty ?? false)
+          const ProjectDraftsStrip(),
+        if (projects == null && !list.hasError)
           const Padding(
             padding: EdgeInsets.all(40),
             child: Center(child: CircularProgressIndicator()),
@@ -86,72 +64,46 @@ class _ProjectsScreenState extends ConsumerState<ProjectsScreen> {
         else if (projects == null) ...[
           DesignEmpty(
             context.tr('projects.load_failed'),
-            taskErrorMessage(context, async.error),
+            projectErrorText(context, list.error!),
+            icon: TmsIcons.warning,
           ),
           DesignButton(
             context.tr('workspaces.try_again'),
             secondary: true,
-            onPressed: () => ref.invalidate(projectsProvider),
+            onPressed: () {
+              ref
+                ..invalidate(provider)
+                ..invalidate(projectDraftsProvider);
+            },
           ),
-        ] else ...[
-          if (church)
-            ChurchProgrammeIdeas(
-              onPick: (template) => addProject(template: template),
-            )
-          else
-            SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: Row(
-                spacing: 8,
-                children: [
-                  for (final (i, health) in filters.indexed)
-                    _ProjectFilter(
-                      label: health == null
-                          ? context.tr('common.all')
-                          : context.tr('projects.${health.code}'),
-                      count: projects
-                          .where((p) => health == null || p.health == health)
-                          .length,
-                      color: [
-                        const Color(0xffc4bdf6),
-                        DesignColor.red,
-                        DesignColor.amber,
-                      ][i],
-                      selected: filter == health,
-                      onTap: () => setState(() => filter = health),
-                    ),
-                ],
-              ),
+        ] else if (shown.isEmpty && view.searching) ...[
+          DesignEmpty(
+            context.tr('projects.no_match'),
+            '',
+            icon: TmsIcons.search,
+          ),
+          DesignButton(
+            context.tr('projects.clear_filters'),
+            secondary: true,
+            onPressed: ref.read(projectListViewProvider.notifier).clear,
+          ),
+        ] else if (shown.isEmpty) ...[
+          DesignEmpty(
+            context.tr(
+              church
+                  ? 'church.programme.empty_title'
+                  : 'project.list.empty_title',
             ),
-          if (projects.isEmpty && church) ...[
-            DesignEmpty(
-              context.tr('church.programme.empty_title'),
-              context.tr('church.programme.empty_body'),
+            context.tr(
+              church
+                  ? 'church.programme.empty_body'
+                  : 'project.list.empty_body',
             ),
-            DesignButton(
-              context.tr('church.programme.title'),
-              secondary: true,
-              onPressed: addProject,
-            ),
-          ] else if (projects.isEmpty)
-            DesignEmpty(
-              context.tr('common.nothing_here'),
-              context.tr('projects.empty'),
-            ),
-          for (final (i, project)
-              in projects
-                  .where((p) => filter == null || p.health == filter)
-                  .indexed)
-            _ProjectCard(
-              key: ValueKey(project.id),
-              project: project,
-              // The first card starts open, as in the design.
-              open: expanded == null ? i == 0 : expanded == project.id,
-              onToggle: () => setState(
-                () => expanded = expanded == project.id ? '' : project.id,
-              ),
-            ),
+            icon: TmsIcons.folder,
+          ),
+          DesignButton(add, secondary: true, onPressed: start),
         ],
+        for (final p in shown) ProjectListCard(p, key: ValueKey(p.id)),
       ],
     );
   }

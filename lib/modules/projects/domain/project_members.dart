@@ -14,6 +14,8 @@ class ProjectMember {
     this.completed = 0,
     this.onTime = 0,
     this.projectRole = 'member',
+    this.title = '',
+    this.guest = false,
   });
 
   /// The membership id, used to remove it.
@@ -34,10 +36,30 @@ class ProjectMember {
   /// `sponsor`, `reviewer`, `team_lead`, `finance`, `member` or `viewer`.
   final String projectRole;
 
+  /// What they do on this project, such as "Site engineer".
+  final String title;
+
+  /// From outside the workspace: they see this project only.
+  final bool guest;
+
   bool get removable => role == ProjectMemberRole.member;
 
   /// The owner is always a project manager; everyone else's role can change.
   bool get roleChangeable => role != ProjectMemberRole.pm;
+
+  ProjectMember withTitle(String to) => ProjectMember(
+    id: id,
+    userId: userId,
+    name: name,
+    detail: detail,
+    role: role,
+    assigned: assigned,
+    completed: completed,
+    onTime: onTime,
+    projectRole: projectRole,
+    title: to,
+    guest: guest,
+  );
 
   ProjectMember withRole(String to) => ProjectMember(
     id: id,
@@ -52,6 +74,8 @@ class ProjectMember {
     completed: completed,
     onTime: onTime,
     projectRole: to,
+    title: title,
+    guest: guest,
   );
 
   String get initials => name
@@ -62,51 +86,8 @@ class ProjectMember {
       .join();
 }
 
-/// The roles a project in [mode] offers, as on the web. More detailed
-/// modes add more; someone keeps a role the mode no longer lists.
-List<String> projectRolesFor(String mode, [String? current]) {
-  final roles = switch (mode) {
-    'Advanced' => const [
-      'project_manager',
-      'sponsor',
-      'reviewer',
-      'team_lead',
-      'finance',
-      'member',
-      'viewer',
-    ],
-    'Intermediate' => const [
-      'project_manager',
-      'reviewer',
-      'team_lead',
-      'member',
-      'viewer',
-    ],
-    _ => const ['project_manager', 'member', 'viewer'],
-  };
-  return current == null || roles.contains(current)
-      ? roles
-      : [...roles, current];
-}
-
 /// An active workspace member who could join the project.
 typedef ProjectCandidate = ({String id, String name, String detail});
-
-/// The project's members and who else in the workspace can be added.
-class ProjectTeam {
-  const ProjectTeam({required this.members, required this.candidates});
-  final List<ProjectMember> members;
-  final List<ProjectCandidate> candidates;
-
-  /// Workspace members not already on the project.
-  List<ProjectCandidate> get available {
-    final on = {for (final m in members) m.userId};
-    return [
-      for (final c in candidates)
-        if (!on.contains(c.id)) c,
-    ];
-  }
-}
 
 /// Someone invited to the project by email who hasn't answered yet.
 class ProjectInvite {
@@ -123,3 +104,16 @@ class ProjectInvite {
   final String role;
   final DateTime? expiresAt;
 }
+
+/// An invitation waiting for my answer, from any workspace.
+typedef MyProjectInvite = ({
+  String token,
+  String project,
+  String color,
+  String workspace,
+  String from,
+  String role,
+});
+
+/// The project joined, and the workspace it belongs to.
+typedef JoinedProject = ({String projectId, String workspaceId});

@@ -4,6 +4,7 @@ import 'dart:ui' as ui show TextDirection;
 
 import 'package:auto_route/auto_route.dart';
 import 'package:easy_localization/easy_localization.dart';
+import '../../projects/presentation/widgets/project_invite_card.dart';
 import '../../../shared/widgets/tms_chip.dart';
 import '../../authentication/presentation/widgets/sign_out.dart';
 import 'package:material_ui/material_ui.dart';

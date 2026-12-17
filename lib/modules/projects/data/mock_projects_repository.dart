@@ -1,111 +1,138 @@
 part of 'projects_repository.dart';
 
-/// The prototype's projects, with milestones dated around today. New
-/// projects are kept for the session.
+/// The preview's projects, with plans dated around today. New projects are
+/// kept for the session.
 class MockProjectsRepository implements ProjectsRepository {
-  MockProjectsRepository(this._me, {Map<String, ProjectDetail>? plans})
+  MockProjectsRepository(this.me, {Map<String, ProjectDetail>? plans})
     : _plans = plans ?? {};
 
-  final String _me;
+  final String me;
 
-  /// Plans the project page reads, so a new project opens on its plan.
+  /// Plans the project page reads, so a new project opens on its plan and a
+  /// card always shows the same figures as the page.
   final Map<String, ProjectDetail> _plans;
-  late final List<ProjectItem> _projects = _seed();
+  late final List<ProjectItem> _projects = mockProjects(me);
   var _next = 0;
 
-  List<ProjectItem> _seed() {
-    final now = DateTime.now();
-    DateTime at(int days) => DateTime(now.year, now.month, now.day + days);
-    return [
+  @override
+  Future<List<ProjectItem>> list([ProjectFilter filter = allProjects]) async =>
+      [
+        for (final item in _projects)
+          if (_plans.putIfAbsent(item.id, () => seedProject(item, me))
+              case final detail when _matches(detail, filter))
+            cardWithPlan(
+              ProjectItem(
+                id: item.id,
+                name: detail.name,
+                health: item.health,
+                owner: detail.nameOf(detail.info.ownerId),
+                ownerId: detail.info.ownerId,
+                outcome: detail.info.description,
+                color: detail.info.color,
+                createdAt: item.createdAt,
+                updatedAt: item.updatedAt,
+              ),
+              detail.plan,
+            ),
+      ];
+
+  bool _matches(ProjectDetail p, ProjectFilter filter) =>
+      (!filter.mine ||
+          p.info.ownerId == me ||
+          p.info.members.any((m) => m.userId == me)) &&
+      (filter.ownerId == null || p.info.ownerId == filter.ownerId) &&
+      (filter.confidential == null ||
+          p.info.confidential == filter.confidential);
+
+  void remove(String id) {
+    _projects.removeWhere((p) => p.id == id);
+    _plans.remove(id);
+  }
+
+  ProjectItem _add(ProjectInfo info, ProjectPlan plan) {
+    _plans[info.id] = ProjectDetail(
+      info: info,
+      plan: plan,
+      me: me,
+      admin: true,
+    );
+    final item = cardWithPlan(
       ProjectItem(
-        id: 'mock-portal',
-        name: 'Customer Portal Revamp',
-        health: ProjectHealth.offTrack,
-        owner: _me,
-        mode: 'Simple',
-        progress: 36,
-        milestone: ProjectMilestone('Discovery', at(-27), forecast: at(-1)),
+        id: info.id,
+        name: info.name,
+        health: ProjectHealth.onTrack,
+        owner: info.people[info.ownerId] ?? info.ownerId,
+        ownerId: info.ownerId,
+        outcome: info.description,
+        color: info.color,
+        createdAt: DateTime.now(),
+        updatedAt: DateTime.now(),
       ),
-      ProjectItem(
-        id: 'mock-pos',
-        name: 'POS rollout — Lagos, Abuja, Kano',
-        health: ProjectHealth.offTrack,
-        owner: 'Ibrahim Musa',
-        mode: 'Advanced',
-        progress: 40,
-        accepted: 40,
-        milestone: ProjectMilestone('Abuja live', at(-15), forecast: at(4)),
-      ),
-      ProjectItem(
-        id: 'mock-app',
-        name: 'Mobile App Launch',
-        health: ProjectHealth.atRisk,
-        owner: _me,
-        mode: 'Simple',
-        progress: 25,
-        milestone: ProjectMilestone('Beta', at(-2)),
-      ),
-      ProjectItem(
-        id: 'mock-hiring',
-        name: 'Q4 hiring plan',
-        health: ProjectHealth.atRisk,
-        owner: _me,
-        mode: 'Intermediate',
-        progress: 62,
-        milestone: ProjectMilestone('Discovery', at(3)),
-      ),
-    ];
+      plan,
+    );
+    _projects.add(item);
+    return item;
   }
 
   @override
-  Future<List<ProjectItem>> list() async => List.of(_projects);
-
-  @override
   Future<ProjectItem> create(String name) async {
-    final project = ProjectItem(
-      id: 'mock-new-${_next++}',
-      name: name.trim(),
-      health: ProjectHealth.onTrack,
-      owner: _me,
-      mode: 'Simple',
+    final id = 'mock-new-${_next++}';
+    return _add(
+      ProjectInfo(
+        id: id,
+        name: name.trim(),
+        ownerId: me,
+        people: {me: me},
+        members: [mockMember(id, me, owner: me, role: 'project_manager')],
+      ),
+      ProjectPlan(projectId: id, acceptOwner: me)..log(me, 'Project created'),
     );
-    _projects.add(project);
-    return project;
   }
 
   @override
   Future<ProjectItem> createWithPlan(NewProjectRequest request) async {
     final id = 'mock-new-${_next++}';
-    Map<String, dynamic> person(String name) => {
-      'user': {'id': name, 'first_name': name, 'last_name': ''},
-    };
-    final project = {
-      'id': id,
-      'name': request.name.trim(),
-      'health': 'on_track',
-      'owner': person(request.ownerId)['user'],
-      'members': [
-        for (final p in {request.ownerId, ...request.memberIds}) person(p),
-      ],
-    };
-    final detail = LiveProjectDetailRepository.detailFromJson(project, {
-      ...request.plan,
-      'project_id': id,
-      'draft': request.draft,
-    }, me: _me);
-    _plans[id] = detail;
-    final first = detail.milestones.where((m) => m.date != null).firstOrNull;
-    final item = ProjectItem(
-      id: id,
-      name: request.name.trim(),
-      health: ProjectHealth.onTrack,
-      owner: request.ownerId,
-      mode: detail.mode,
-      milestone: first == null
-          ? null
-          : ProjectMilestone(first.name, first.date!),
+    final owner = request.ownerId;
+    final team = request.members.isEmpty
+        ? [
+            for (final p in request.memberIds)
+              (id: p, role: 'member', title: ''),
+          ]
+        : request.members;
+    return _add(
+      ProjectInfo(
+        id: id,
+        name: request.name.trim(),
+        description: request.description.trim(),
+        color: request.color ?? projectColors.first,
+        confidential: request.confidential,
+        start: request.start,
+        target: request.target,
+        ownerId: owner,
+        alternateId: request.alternateId,
+        people: {owner: owner, for (final m in team) m.id: m.id},
+        members: [
+          if (!team.any((m) => m.id == owner))
+            mockMember(id, owner, owner: owner, role: 'project_manager'),
+          for (final m in team)
+            mockMember(id, m.id, owner: owner, role: m.role, title: m.title),
+        ],
+        invites: [
+          for (final i in request.invites)
+            ProjectInvite(
+              id: 'invite-${i.email}',
+              email: i.email,
+              role: i.role,
+              expiresAt: DateTime.now().add(const Duration(days: 7)),
+            ),
+        ],
+      ),
+      ProjectPlan.fromJson({
+        ...request.plan,
+        'project_id': id,
+        'version': 3,
+        'draft': false,
+      }),
     );
-    _projects.add(item);
-    return item;
   }
 }

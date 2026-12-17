@@ -44,7 +44,8 @@ class MockFilesRepository implements FilesRepository {
   }();
 
   @override
-  Future<List<FileItem>> list() async => List.of(_files);
+  Future<List<FileItem>> list({String? projectId}) async =>
+      projectId == null ? List.of(_files) : const [];
 
   @override
   Future<FileItem> upload(PickedFile file, TaskItem task) async {

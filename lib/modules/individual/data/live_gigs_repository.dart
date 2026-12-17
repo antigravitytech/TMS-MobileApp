@@ -136,7 +136,14 @@ class LiveGigsRepository implements GigsRepository {
       accountPayload(
         await _network.put<_Json>(
           '/project/update-plan/${Uri.encodeComponent(projectId)}/',
-          data: newPlanJson(plan.project, projectId),
+          data: {
+            'base_version': 1,
+            'plan': {
+              ...plan.project.plan,
+              'project_id': projectId,
+              'draft': false,
+            },
+          },
         ),
       );
     } on AccountFailure catch (error) {

@@ -102,7 +102,14 @@ void main() {
     final created = transport.projectWrites.first;
     expect(created['name'], 'Harvest thanksgiving');
     expect(created['approval_policy'], 'pm');
-    expect(transport.projectWrites, hasLength(2));
+    // The plan is kept as a draft first, then published.
+    expect(
+      [
+        for (final w in transport.projectWrites.skip(1))
+          (w['plan'] as Map)['draft'],
+      ],
+      [true, false],
+    );
     expect(
       (transport.projectWrites.last['plan'] as Map)['tasks'],
       hasLength(9),

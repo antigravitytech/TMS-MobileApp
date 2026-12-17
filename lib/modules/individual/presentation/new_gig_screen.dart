@@ -15,8 +15,10 @@ import '../../../shared/widgets/tms_picker_box.dart';
 import '../../../shared/widgets/tms_text_field.dart';
 import '../../admin/application/admin_controller.dart';
 import '../../admin/presentation/widgets/invite_sheet.dart';
-import '../../projects/application/new_project_controller.dart';
+import '../../projects/application/project_members_controller.dart'
+    show projectPeopleProvider;
 import '../../projects/application/project_detail_controller.dart';
+import '../../projects/domain/project.dart' show ProjectNotPublished;
 import '../../projects/domain/project_templates.dart';
 import '../../projects/presentation/widgets/new_project_template_card.dart';
 import '../../tasks/application/individual_task_extras.dart';
@@ -163,6 +165,20 @@ class _NewGigScreenState extends ConsumerState<NewGigScreen> {
         context.tr(_key('created'), namedArgs: {'name': name}),
       );
       ref.read(openedProjectProvider.notifier).open(project.id, project.name);
+      await context.router.replacePath(TmsRoute.project.path);
+    } on ProjectNotPublished catch (error) {
+      // It exists, with its plan kept as a draft to publish from its page.
+      if (!mounted) return;
+      designToast(
+        context,
+        context.tr(
+          'project.new.not_published',
+          namedArgs: {'why': taskErrorMessage(context, error.cause)},
+        ),
+      );
+      ref
+          .read(openedProjectProvider.notifier)
+          .open(error.project.id, error.project.name);
       await context.router.replacePath(TmsRoute.project.path);
     } catch (error) {
       if (mounted) designToast(context, taskErrorMessage(context, error));

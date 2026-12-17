@@ -38,6 +38,7 @@ import '../../individual/presentation/widgets/individual_rhythm.dart';
 import '../../individual/presentation/widgets/live_individual_quick_add.dart';
 import '../../individual/presentation/widgets/live_quick_task_entry.dart';
 import '../../notifications/presentation/widgets/live_notification_bell.dart';
+import '../../projects/presentation/widgets/project_invite_card.dart';
 import '../../specials/presentation/special_home_shell.dart';
 import '../../specials/presentation/widgets/special_live_workers.dart';
 import '../../tasks/domain/task.dart';
@@ -168,6 +169,7 @@ class _LiveSpaceDashboardState extends State<LiveSpaceDashboard> {
               padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
               child: DesignLabel(context.tr('home.live_partial')),
             ),
+          const ProjectInvites(padding: EdgeInsets.fromLTRB(20, 8, 20, 0)),
           Expanded(
             child: RefreshIndicator(
               onRefresh: widget.refresh,

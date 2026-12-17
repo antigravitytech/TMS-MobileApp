@@ -139,16 +139,19 @@ Future<T?> designSheet<T>(
 );
 
 /// Shows a short message. Pass [action] and [onAction] for a button such as
-/// Undo.
+/// Undo, and [duration] to take such a message away again by itself.
 void designToast(
   BuildContext context,
   String text, {
   String? action,
   VoidCallback? onAction,
+  Duration? duration,
 }) => ScaffoldMessenger.of(context)
   ..hideCurrentSnackBar()
   ..showSnackBar(
     SnackBar(
+      duration: duration ?? const Duration(seconds: 4),
+      persist: duration == null ? null : false,
       content: Text(text),
       action: action == null || onAction == null
           ? null

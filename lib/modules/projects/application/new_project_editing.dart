@@ -1,153 +1,290 @@
-import '../domain/project_templates.dart';
-import 'new_project_controller.dart';
+part of 'new_project_controller.dart';
 
-var _keys = 0;
-String _newKey() =>
-    'd${DateTime.now().microsecondsSinceEpoch.toRadixString(36)}${_keys++}';
+/// The team and who confirms the work.
+extension NewProjectTeam on NewProjectController {
+  /// Who from the workspace is on the team. The owner always is.
+  void setTeam(List<String> ids) => change(
+    (d) => d.copyWith(
+      team: [
+        for (final m in d.team)
+          if (m.id == d.owner || ids.contains(m.id)) m,
+        for (final id in ids)
+          if (!d.teamIds.contains(id)) (id: id, role: 'member', title: ''),
+      ],
+    ),
+  );
 
-/// Changes to the template being customised on the wizard's third step.
-extension NewProjectEditing on NewProjectController {
+  /// Invites [emails] as [role]. Someone already in the workspace, by
+  /// [known] address, goes straight on the team instead.
+  void invite(List<String> emails, String role, Map<String, String> known) =>
+      change(
+        (d) => d.copyWith(
+          team: [
+            ...d.team,
+            for (final id in {for (final e in emails) ?known[e]})
+              if (!d.teamIds.contains(id)) (id: id, role: role, title: ''),
+          ],
+          invites: [
+            ...d.invites,
+            for (final e in emails)
+              if (known[e] == null && !d.invites.any((i) => i.email == e))
+                (email: e, role: role),
+          ],
+        ),
+      );
+
+  void _member(String id, DraftPerson Function(DraftPerson m) to) => change(
+    (d) => d.copyWith(team: [for (final m in d.team) m.id == id ? to(m) : m]),
+  );
+
+  void setRole(String id, String role) =>
+      _member(id, (m) => (id: m.id, role: role, title: m.title));
+  void setTitle(String id, String title) =>
+      _member(id, (m) => (id: m.id, role: m.role, title: title));
+
+  /// The old owner stays on as a project manager.
+  void makeOwner(String id) => change(
+    (d) => d.copyWith(
+      owner: id,
+      team: [
+        for (final m in d.team)
+          m.id == d.owner || m.id == id
+              ? (id: m.id, role: 'project_manager', title: m.title)
+              : m,
+      ],
+    ),
+  );
+
+  void removeMember(String id) => change(
+    (d) => d.copyWith(
+      team: [
+        for (final m in d.team)
+          if (m.id != id || id == d.owner) m,
+      ],
+    ),
+  );
+
+  void setInviteRole(String email, String role) => change(
+    (d) => d.copyWith(
+      invites: [
+        for (final i in d.invites)
+          i.email == email ? (email: email, role: role) : i,
+      ],
+    ),
+  );
+
+  void removeInvite(String email) => change(
+    (d) => d.copyWith(
+      invites: [
+        for (final i in d.invites)
+          if (i.email != email) i,
+      ],
+    ),
+  );
+}
+
+/// The work plan.
+extension NewProjectWork on NewProjectController {
+  /// Starts from [template], or from nothing.
+  void pick(ProjectTemplate? template) => change(
+    (d) => d.copyWith(base: () => template, plan: () => template?.toEdit()),
+  );
+
+  void startFromList(List<TemplateDeliverable> list) => change(
+    (d) => d.copyWith(base: () => null, plan: () => planFromList(list)),
+  );
+
+  void edit(ProjectTemplate Function(ProjectTemplate p) to) {
+    final plan = current.plan;
+    if (plan != null) change((d) => d.copyWith(plan: () => to(plan)));
+  }
+
+  /// The plan was saved as [template], or updated it.
+  void keptAs(ProjectTemplate template) => change(
+    (d) => d.copyWith(
+      base: () => template,
+      plan: () => d.plan?.copyWith(
+        id: template.id,
+        key: template.key,
+        name: template.name,
+        custom: true,
+      ),
+    ),
+  );
+
   void _deliverables(
-    List<TemplateDeliverable> Function(List<TemplateDeliverable>) change,
-  ) => edit((t) => t.copyWith(deliverables: change([...t.deliverables])));
+    List<TemplateDeliverable> Function(List<TemplateDeliverable> list) to,
+  ) => edit((p) => p.copyWith(deliverables: to(p.deliverables)));
 
   void updateDeliverable(
     String key,
-    TemplateDeliverable Function(TemplateDeliverable d) change,
-  ) => _deliverables(
-    (list) => [for (final d in list) d.key == key ? change(d) : d],
-  );
+    TemplateDeliverable Function(TemplateDeliverable d) to,
+  ) =>
+      _deliverables((list) => [for (final d in list) d.key == key ? to(d) : d]);
 
-  /// Adds an empty deliverable after the last, waiting for it; returns its
-  /// key so the screen can open it.
-  String addDeliverable() {
-    final key = _newKey();
-    edit((t) {
-      final last = t.deliverables.lastOrNull;
-      return t.copyWith(
-        deliverables: [
-          ...t.deliverables,
-          TemplateDeliverable(
-            key: key,
-            name: '',
-            phase: last?.phase,
-            role: t.roles.firstOrNull ?? 'Owner',
-            after: last == null ? const [] : [last.key],
-            accept: '',
-            tasks: const [TemplateTask('', 2, 8)],
-          ),
-        ],
-      );
-    });
-    return key;
-  }
+  /// Adds an empty deliverable that waits for the last one.
+  void addDeliverable() => _deliverables((list) {
+    final last = list.lastOrNull;
+    return [
+      ...list,
+      newTemplateDeliverable(
+        after: [if (last != null) last.key],
+        phase: last?.phase,
+      ),
+    ];
+  });
 
-  /// Removes a deliverable and anything waiting on it stops waiting.
-  void removeDeliverable(String key) => _deliverables(
+  /// Adds [added] after the work already there.
+  void addList(List<TemplateDeliverable> added) => _deliverables(
     (list) => [
-      for (final d in list)
-        if (d.key != key)
-          d.copyWith(
-            after: [
-              for (final a in d.after)
-                if (a != key) a,
-            ],
-          ),
+      ...list,
+      for (final (i, d) in added.indexed)
+        i == 0 && list.isNotEmpty ? d.copyWith(after: [list.last.key]) : d,
     ],
   );
 
-  void moveDeliverable(int index, int by) => _deliverables((list) {
-    final to = index + by;
+  void removeDeliverable(String key) => _deliverables(
+    (list) => list.length < 2
+        ? list
+        : relink(list, [
+            for (final d in list)
+              if (d.key != key) d,
+          ]),
+  );
+
+  void moveDeliverable(int from, int to) => _deliverables((list) {
     if (to < 0 || to >= list.length) return list;
-    final d = list.removeAt(index);
-    return list..insert(to, d);
+    final next = [...list];
+    next.insert(to, next.removeAt(from));
+    return relink(list, next);
   });
 
   /// Copies a deliverable below itself, without its milestone.
-  String duplicateDeliverable(int index, String Function(String) copyName) {
-    final key = _newKey();
-    _deliverables((list) {
-      final d = list[index];
-      return list..insert(
-        index + 1,
-        d.copyWith(key: key, name: copyName(d.name), milestone: () => null),
-      );
+  void duplicateDeliverable(int at, String name) => _deliverables((list) {
+    final d = list[at];
+    return relink(list, [
+      ...list.take(at + 1),
+      d.copyWith(
+        key: newPlanId('k'),
+        name: name,
+        milestone: () => null,
+        tasks: [for (final t in d.tasks) t.copyWith(uid: newPlanId('k'))],
+      ),
+      ...list.skip(at + 1),
+    ]);
+  });
+
+  void _tasks(
+    String key,
+    List<TemplateTask> Function(TemplateDeliverable d) to,
+  ) => updateDeliverable(
+    key,
+    (d) => d.copyWith(tasks: reorderTasks(d.tasks, to(d))),
+  );
+
+  /// Adds an empty task at [at], given to [owner]; returns its key.
+  String addTask(String key, int at, {String? owner}) {
+    final task = newTemplateTask().copyWith(owner: () => owner);
+    _tasks(key, (d) {
+      final together = flowOf(d) == TaskFlow.together && d.tasks.length > 1;
+      return [
+        ...d.tasks.take(at),
+        together ? task.copyWith(deps: () => const []) : task,
+        ...d.tasks.skip(at),
+      ];
     });
-    return key;
+    return task.uid;
   }
+
+  void removeTask(String key, String uid) => _tasks(
+    key,
+    (d) => d.tasks.length < 2
+        ? d.tasks
+        : [
+            for (final t in d.tasks)
+              if (t.uid != uid) t,
+          ],
+  );
+
+  void moveTask(String key, int from, int to) => _tasks(key, (d) {
+    if (to < 0 || to >= d.tasks.length) return d.tasks;
+    final next = [...d.tasks];
+    next.insert(to, next.removeAt(from));
+    return next;
+  });
+
+  void updateTask(
+    String key,
+    String uid,
+    TemplateTask Function(TemplateTask t) to,
+  ) => updateDeliverable(
+    key,
+    (d) =>
+        d.copyWith(tasks: [for (final t in d.tasks) t.uid == uid ? to(t) : t]),
+  );
+
+  /// Between 1 and 250 days; the hours follow at the same pace.
+  void setDays(String key, String uid, int days) => updateTask(key, uid, (t) {
+    final to = days.clamp(1, 250);
+    return t.copyWith(
+      duration: to,
+      effort: t.duration < 1 ? t.effort : (t.effort / t.duration * to).round(),
+    );
+  });
+
+  /// One after another, or all at the same time.
+  void setFlow(String key, {required bool together}) => updateDeliverable(
+    key,
+    (d) => d.copyWith(
+      tasks: [
+        for (final t in d.tasks)
+          t.copyWith(deps: () => together ? const [] : null),
+      ],
+    ),
+  );
 
   void toggleAfter(String key, String other) => updateDeliverable(
     key,
     (d) => d.copyWith(
-      after: d.after.contains(other)
-          ? [
-              for (final a in d.after)
-                if (a != other) a,
-            ]
-          : [...d.after, other],
-    ),
-  );
-
-  void addTask(String key) => updateDeliverable(
-    key,
-    (d) => d.copyWith(tasks: [...d.tasks, const TemplateTask('', 1, 4)]),
-  );
-
-  void removeTask(String key, int index) => updateDeliverable(
-    key,
-    (d) => d.copyWith(tasks: [...d.tasks]..removeAt(index)),
-  );
-
-  void updateTask(
-    String key,
-    int index,
-    TemplateTask Function(TemplateTask t) change,
-  ) => updateDeliverable(
-    key,
-    (d) => d.copyWith(
-      tasks: [for (final (i, t) in d.tasks.indexed) i == index ? change(t) : t],
-    ),
-  );
-
-  void addRole(String name) =>
-      edit((t) => t.copyWith(roles: [...t.roles, name]));
-
-  /// Removes a role; its deliverables go to the first role left.
-  void removeRole(String role) => edit((t) {
-    final roles = [
-      for (final r in t.roles)
-        if (r != role) r,
-    ];
-    final fallback = roles.firstOrNull ?? 'Owner';
-    return t.copyWith(
-      roles: roles,
-      deliverables: [
-        for (final d in t.deliverables)
-          d.role == role ? d.copyWith(role: fallback) : d,
+      after: [
+        for (final a in d.after)
+          if (a != other) a,
+        if (!d.after.contains(other)) other,
       ],
-    );
-  });
+    ),
+  );
+
+  void shareOut() => edit((p) => p.shareOut(current.workers));
+
+  void toggleAutomation(String rule) => edit(
+    (p) => p.copyWith(
+      automations: [
+        for (final a in p.automations)
+          if (a != rule) a,
+        if (!p.automations.contains(rule)) rule,
+      ],
+    ),
+  );
 
   void addRisk() =>
-      edit((t) => t.copyWith(risks: [...t.risks, const TemplateRisk('', '')]));
-
-  void updateRisk(int index, TemplateRisk risk) => edit(
-    (t) => t.copyWith(
-      risks: [for (final (i, r) in t.risks.indexed) i == index ? risk : r],
+      edit((p) => p.copyWith(risks: [...p.risks, const TemplateRisk('', '')]));
+  void updateRisk(int at, TemplateRisk risk) => edit(
+    (p) => p.copyWith(
+      risks: [for (final (i, r) in p.risks.indexed) i == at ? risk : r],
     ),
   );
-
-  void removeRisk(int index) =>
-      edit((t) => t.copyWith(risks: [...t.risks]..removeAt(index)));
-
-  void toggleAutomation(String code) => edit(
-    (t) => t.copyWith(
-      automations: t.automations.contains(code)
-          ? [
-              for (final a in t.automations)
-                if (a != code) a,
-            ]
-          : [...t.automations, code],
+  void removeRisk(int at) => edit(
+    (p) => p.copyWith(
+      risks: [
+        for (final (i, r) in p.risks.indexed)
+          if (i != at) r,
+      ],
     ),
   );
+  void setBudget(double? to) =>
+      edit((p) => p.copyWith(budget: () => to == null || to < 0 ? null : to));
 }
+
+/// How many automations [mode] offers.
+int automationsIn(String mode) =>
+    projectAutomations.where((a) => automationAllowed(a.$1, mode)).length;

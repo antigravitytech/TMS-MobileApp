@@ -139,7 +139,7 @@ void main() {
     expect(router.topRoute.name, TmsRoute.newProject.name);
     await tester.pumpAndSettle();
     expect(container.read(newProjectSeedProvider), isNull);
-    expect(container.read(newProjectProvider).base?.key, 'birthday');
+    expect(container.read(newProjectProvider).draft.base?.key, 'birthday');
   });
 
   testWidgets('creating returns to Family plans, not the first section', (

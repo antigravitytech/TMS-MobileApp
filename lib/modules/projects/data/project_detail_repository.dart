@@ -9,9 +9,10 @@ import '../../workspace/application/workspace_preview.dart';
 import '../../workspace/domain/local_workspace.dart';
 import '../../workspace/domain/workspace_kind.dart';
 import '../domain/project.dart';
+import '../domain/project_capacity.dart';
+import '../domain/project_detail.dart';
 import '../domain/project_plan.dart';
 import '../domain/project_reviews.dart';
-import '../domain/project_rules.dart';
 import 'live_project_detail_repository.dart';
 import 'mock_project_detail_repository.dart';
 import 'projects_repository.dart';
@@ -61,26 +62,59 @@ final projectDetailRepositoryProvider = Provider<ProjectDetailRepository>((
   );
 });
 
-/// One project with its plan.
+/// A file uploaded to a project, ready to attach by its id.
+typedef ProjectFile = ({String id, String url, String name});
+
+/// One project with its plan. Each save is based on the version that was
+/// read, and throws a conflict failure when someone else saved first.
 abstract class ProjectDetailRepository {
   Future<ProjectDetail> load(String projectId);
 
   /// Deliverables across the workspace waiting for me to review.
   Future<List<ProjectReview>> reviews();
 
-  /// Saves [next], a change made to [previous]. Throws a conflict failure
-  /// when someone else saved the plan first.
-  Future<ProjectDetail> save(ProjectDetail previous, ProjectDetail next);
+  /// Every plan I can see, for people's workload.
+  Future<List<NamedPlan>> plans();
 
-  /// Submits, accepts or returns deliverable [d], or adds evidence to it.
+  /// Approved leave in the workspace.
+  Future<List<Leave>> leave();
+
+  /// Saves the whole plan. [fileIds] are uploads its text uses.
+  Future<ProjectDetail> savePlan(
+    ProjectDetail current,
+    ProjectPlan next, {
+    List<String> fileIds = const [],
+  });
+
+  /// Saves only what a task's own person may change, which needs no rights
+  /// on the plan. [log] is the activity line it leaves.
+  Future<ProjectDetail> saveTask(
+    ProjectDetail current,
+    PlanTask task, {
+    String? log,
+  });
+
+  /// Submits, accepts or returns a deliverable, or adds evidence to it.
   /// Reviewers and owners may do this without edit rights on the plan.
-  /// [text] is the return reason or the evidence's name.
   Future<ProjectDetail> act(
     ProjectDetail current,
-    Deliverable d,
+    String deliverable,
     DeliverableAction action, {
-    String text = '',
+    String? reason,
+    String? name,
+    ProjectFile? file,
   });
+
+  Future<ProjectFile> upload(String projectId, String path, String name);
+
+  /// Runs [rule] now, or every rule that is on.
+  Future<ProjectDetail> runAutomations(ProjectDetail current, {String? rule});
+
+  /// Changes the project around the plan.
+  Future<ProjectDetail> updateProject(
+    ProjectDetail current,
+    ProjectChange change,
+  );
 }
 
 /// What [ProjectDetailRepository.act] does to a deliverable.
@@ -94,17 +128,4 @@ enum DeliverableAction {
 
   /// The server's name for it.
   final String code;
-
-  /// [current] with this action applied to [d], as the server applies it.
-  ProjectDetail apply(
-    ProjectDetail current,
-    Deliverable d,
-    String text,
-    DateTime now,
-  ) => switch (this) {
-    submit => current.submit(d, now),
-    accept => current.accept(d, now),
-    giveBack => current.returnFor(d, text.trim(), now),
-    evidence => current.addEvidence(d, text.trim(), now),
-  };
 }

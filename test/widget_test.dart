@@ -60,6 +60,9 @@ void main() {
     ]);
     await tester.pumpAndSettle();
     final initial = container.read(workspacePreviewProvider).reviewQueue.first;
+    // Project work waiting for review is listed above it.
+    await tester.ensureVisible(find.text(initial.title));
+    await tester.pumpAndSettle();
     await tester.drag(find.text(initial.title), const Offset(210, 0));
     await tester.pumpAndSettle();
     // The swipe asks for an optional closing comment before approving.
@@ -475,90 +478,6 @@ void main() {
     await tester.tap(find.text('Undo'));
     await tester.pumpAndSettle();
     expect(find.text('Tunde Bakare'), findsOneWidget);
-    await tester.pumpWidget(const SizedBox());
-    await tester.pump(const Duration(seconds: 5));
-  });
-
-  testWidgets('project card buttons open the project on that tab', (
-    tester,
-  ) async {
-    final container = await _openWorkspaceApp(
-      tester,
-      localeLoader,
-      TmsRoute.projects,
-    );
-    Future<void> button(String label) async {
-      await tester.tap(find.widgetWithText(OutlinedButton, label).first);
-      await tester.pumpAndSettle();
-    }
-
-    await button('Files');
-    expect(find.text('Files and evidence'), findsOneWidget);
-    expect(find.text('Customer Portal Revamp'), findsOneWidget);
-    await container.read(routerConfigProvider).maybePop();
-    await tester.pumpAndSettle();
-    await button('Tasks');
-    expect(container.read(routerConfigProvider).topRoute.name, 'project');
-    await container.read(routerConfigProvider).maybePop();
-    await tester.pumpAndSettle();
-    await button('People');
-    expect(find.textContaining(RegExp(r'^\d+ members$')), findsOneWidget);
-    expect(find.text('PM'), findsOneWidget);
-
-    // Add a workspace member from the sheet.
-    await tester.tap(find.widgetWithText(TextButton, 'Add'));
-    await tester.pumpAndSettle();
-    expect(find.text('Add members'), findsOneWidget);
-    await tester.tap(find.text('Ngozi Adeyemi'));
-    await tester.pumpAndSettle();
-    expect(find.text('Added'), findsOneWidget);
-    await tester.tap(find.text('Done'));
-    await tester.pumpAndSettle();
-    final row = find.text('Ngozi Adeyemi');
-    await tester.scrollUntilVisible(
-      row,
-      200,
-      scrollable: find.byType(Scrollable).first,
-    );
-    expect(row, findsOneWidget);
-    expect(tester.takeException(), isNull);
-    await tester.pumpWidget(const SizedBox());
-    await tester.pump(const Duration(seconds: 5));
-  });
-
-  testWidgets('the new project wizard publishes a plan from a template', (
-    tester,
-  ) async {
-    final container = await _openWorkspaceApp(
-      tester,
-      localeLoader,
-      TmsRoute.newProject,
-    );
-    Future<void> next() async {
-      await tester.tap(find.text('Next'));
-      await tester.pumpAndSettle();
-    }
-
-    expect(find.text('Outcome'), findsOneWidget);
-    await next();
-    expect(find.text('Give the project a name'), findsOneWidget);
-    await tester.enterText(find.byType(TextFormField).first, 'Lagos outreach');
-    await next();
-    expect(find.text('Start blank'), findsOneWidget);
-    await tester.tap(find.text('Event / community outreach'));
-    await tester.pumpAndSettle();
-    await next();
-    expect(find.text('Level of detail'), findsOneWidget);
-    await next();
-    expect(find.text('Who plays each role?'), findsOneWidget);
-    await next();
-    expect(find.text('Lagos outreach'), findsOneWidget);
-    expect(find.text('Timeline'), findsOneWidget);
-    await tester.tap(find.text('Publish plan'));
-    await tester.pumpAndSettle();
-    expect(container.read(routerConfigProvider).topRoute.name, 'project');
-    expect(find.text('Lagos outreach'), findsWidgets);
-    expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 5));
   });

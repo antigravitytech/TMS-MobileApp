@@ -1,117 +1,52 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/config/environment.dart';
 import '../../authentication/application/account_session.dart';
 import '../../tasks/application/tasks_controller.dart';
 import '../../workspace/application/workspace_preview.dart';
-import '../data/project_members_repository.dart';
+import '../data/project_setup_repository.dart';
 import '../data/projects_repository.dart';
 import '../domain/project.dart';
-import '../domain/project_members.dart';
+import '../domain/project_automations.dart';
+import '../domain/project_draft.dart';
+import '../domain/project_plan.dart' show newPlanId;
+import '../domain/project_roles.dart';
 import '../domain/project_templates.dart';
 import '../domain/project_wizard.dart';
+import '../domain/work_calendar.dart';
+import '../domain/work_plan.dart';
+import 'new_project_state.dart';
+import 'project_drafts_controller.dart';
 import 'projects_controller.dart';
 
-/// Workspace people for the wizard's owner, approver and role pickers.
-final projectPeopleProvider =
-    FutureProvider.autoDispose<List<ProjectCandidate>>(
-      (ref) => guardSession(
-        ref,
-        () => ref.watch(projectMembersRepositoryProvider).workspacePeople(),
-      ),
-      retry: (_, _) => null,
-    );
+export '../domain/project_draft.dart';
+export 'new_project_state.dart';
+export 'project_drafts_controller.dart';
 
-/// The wizard's steps, in order.
-enum NewProjectStep { outcome, template, customise, people, preview }
-
-/// Why the wizard can't move on yet.
-enum NewProjectIssue { nameTooShort, pickTemplate, fixTemplate }
-
-class NewProjectDraft {
-  const NewProjectDraft({
-    required this.owner,
-    required this.accept,
-    required this.start,
-    this.step = NewProjectStep.outcome,
-    this.name = '',
-    this.outcome = '',
-    this.due,
-    this.roles = const {},
-    this.base,
-    this.template,
-    this.customised = false,
-    this.busy = false,
-  });
-
-  final NewProjectStep step;
-  final String name, outcome, owner, accept;
-  final DateTime start;
-  final DateTime? due;
-
-  /// The person chosen for each of the template's roles.
-  final Map<String, String> roles;
-
-  /// The picked template, and the copy being customised.
-  final ProjectTemplate? base, template;
-  final bool customised, busy;
-
-  List<TemplateIssue> get issues =>
-      template == null ? const [] : templateIssues(template!);
-
-  bool get canPublish =>
-      name.trim().length >= 2 && template != null && issues.isEmpty && !busy;
-
-  NewProjectDraft copyWith({
-    NewProjectStep? step,
-    String? name,
-    String? outcome,
-    String? owner,
-    String? accept,
-    DateTime? start,
-    DateTime? Function()? due,
-    Map<String, String>? roles,
-    ProjectTemplate? base,
-    ProjectTemplate? template,
-    bool? customised,
-    bool? busy,
-  }) => NewProjectDraft(
-    step: step ?? this.step,
-    name: name ?? this.name,
-    outcome: outcome ?? this.outcome,
-    owner: owner ?? this.owner,
-    accept: accept ?? this.accept,
-    start: start ?? this.start,
-    due: due == null ? this.due : due(),
-    roles: roles ?? this.roles,
-    base: base ?? this.base,
-    template: template ?? this.template,
-    customised: customised ?? this.customised,
-    busy: busy ?? this.busy,
-  );
-}
-
-/// A template for the next New project wizard to start from, such as the
-/// one picked in a family plan before opening the full planner. The wizard
-/// takes it once.
-final newProjectSeedProvider = NotifierProvider<NewProjectSeed, String?>(
-  NewProjectSeed.new,
-);
-
-class NewProjectSeed extends Notifier<String?> {
-  @override
-  String? build() => null;
-  void set(String? key) => state = key;
-}
+part 'new_project_editing.dart';
 
 final newProjectProvider =
-    NotifierProvider.autoDispose<NewProjectController, NewProjectDraft>(
+    NotifierProvider.autoDispose<NewProjectController, NewProjectState>(
       NewProjectController.new,
     );
 
-class NewProjectController extends Notifier<NewProjectDraft> {
+/// The New project wizard. Each change is kept on the device at once and
+/// sent to the server a moment later, so nothing typed is ever lost.
+class NewProjectController extends Notifier<NewProjectState> {
+  static const saveAfter = Duration(milliseconds: 1200);
+
+  late ProjectSetupRepository _repository;
+  Timer? _timer;
+  ProjectDraft? _pending;
+  Future<void> _writing = Future.value(), _sending = Future.value();
+
+  /// The project exists or the draft was discarded: nothing more is kept.
+  var _finished = false;
+
   /// My person id: my account in live mode, my name in the preview.
-  String get me {
+  String _me() {
     if (ref.read(environmentProvider).isLive) {
       return ref.read(accountSessionProvider)?.id ?? '';
     }
@@ -120,173 +55,242 @@ class NewProjectController extends Notifier<NewProjectDraft> {
   }
 
   @override
-  NewProjectDraft build() {
-    final now = DateTime.now();
-    final draft = NewProjectDraft(
-      owner: me,
-      accept: me,
-      start: DateTime(now.year, now.month, now.day),
-    );
+  NewProjectState build() {
+    _repository = ref.read(projectSetupRepositoryProvider);
+    ref.onDispose(_flush);
+    final me = _me();
+    final kept = ref.read(continuedDraftProvider);
     final seed = ref.read(newProjectSeedProvider);
-    if (seed == null) return draft;
-    // Another provider can't change while this one starts, so the seed is
-    // cleared just after.
-    Future.microtask(() => ref.read(newProjectSeedProvider.notifier).set(null));
-    final t = [
-      ...familyTemplates,
-      ...businessTemplates,
-      ...gigTemplates,
-      ...churchTemplates,
-    ].where((t) => t.key == seed).firstOrNull;
-    return t == null
-        ? draft
-        : draft.copyWith(base: t, template: t.withMode('Simple'));
-  }
-
-  void setName(String v) => state = state.copyWith(name: v);
-  void setOutcome(String v) => state = state.copyWith(outcome: v);
-  void setOwner(String id) => state = state.copyWith(owner: id);
-  void setAccept(String id) => state = state.copyWith(accept: id);
-  void setDue(DateTime? date) => state = state.copyWith(due: () => date);
-  void setStart(DateTime date) => state = state.copyWith(start: date);
-  void setRole(String role, String person) =>
-      state = state.copyWith(roles: {...state.roles, role: person});
-
-  /// Starts from [t]. Like the web app, the copy starts in Simple mode.
-  void pick(ProjectTemplate t) => state = state.copyWith(
-    base: t,
-    template: t.withMode('Simple'),
-    customised: false,
-    roles: const {},
-  );
-
-  /// Changes the customised copy.
-  void edit(ProjectTemplate Function(ProjectTemplate t) change) {
-    final t = state.template;
-    if (t == null) return;
-    state = state.copyWith(template: change(t), customised: true);
-  }
-
-  /// Renames a role everywhere it's used, keeping who plays it.
-  void renameRole(String from, String to) {
-    final roles = {...state.roles};
-    if (roles.remove(from) case final person?) roles[to] = person;
-    state = state.copyWith(roles: roles);
-    edit(
-      (t) => t.copyWith(
-        roles: [for (final r in t.roles) r == from ? to : r],
-        deliverables: [
-          for (final d in t.deliverables)
-            d.role == from ? d.copyWith(role: to) : d,
-        ],
+    // Another provider can't change while this one starts, so what it was
+    // given is cleared just after.
+    if (kept != null || seed != null) {
+      final draft = ref.read(continuedDraftProvider.notifier);
+      final template = ref.read(newProjectSeedProvider.notifier);
+      Future.microtask(() {
+        draft.set(null);
+        template.set(null);
+      });
+    }
+    if (kept != null) {
+      return NewProjectState(kept, me: me, saved: DraftSaved.server);
+    }
+    final base = builtInTemplate(seed);
+    return NewProjectState(
+      ProjectDraft(
+        id: newPlanId('pd_'),
+        owner: me,
+        start: today(),
+        color: projectColors.first,
+        team: [(id: me, role: 'project_manager', title: '')],
+        confirmers: [me],
+        base: base,
+        plan: base?.toEdit(),
       ),
+      me: me,
     );
   }
 
-  void setMode(String mode) => edit((t) => t.withMode(mode));
+  ProjectDraft get current => state.draft;
 
-  /// Puts back the template as picked.
-  void reset() {
-    final base = state.base;
-    if (base == null) return;
-    state = state.copyWith(
-      template: base.withMode('Simple'),
-      customised: false,
-    );
+  /// Applies [change] and keeps the draft.
+  void change(ProjectDraft Function(ProjectDraft d) change) {
+    final next = change(
+      state.draft,
+    ).copyWith(updatedAt: DateTime.now().toUtc().toIso8601String());
+    state = state.copyWith(draft: next, saved: DraftSaved.saving);
+    if (_finished) return;
+    _pending = next;
+    _writing = _writing.then((_) async {
+      if (_finished) return;
+      final kept = await _repository.keepDraft(next);
+      if (!kept && ref.mounted) {
+        state = state.copyWith(saved: DraftSaved.failed);
+      }
+    });
+    _timer?.cancel();
+    _timer = Timer(saveAfter, _flush);
+  }
+
+  /// Sends what's pending, one at a time, so an older copy never arrives
+  /// last.
+  void _flush() {
+    _timer?.cancel();
+    final draft = _pending;
+    _pending = null;
+    if (draft == null || _finished) return;
+    _sending = _sending.then((_) async {
+      await _writing;
+      if (_finished) return;
+      final sent = await _repository.sendDraft(draft);
+      if (!ref.mounted || _pending != null) return;
+      if (state.saved == DraftSaved.failed && !sent) return;
+      state = state.copyWith(
+        saved: sent ? DraftSaved.server : DraftSaved.device,
+      );
+    });
+  }
+
+  Future<void> _drop() async {
+    _finished = true;
+    _timer?.cancel();
+    _pending = null;
+    await _writing;
+    await _sending;
+    await _repository.removeDraft(state.draft.id);
+  }
+
+  /// Deletes the draft, so the wizard can close.
+  Future<void> discard() async {
+    state = state.copyWith(busy: true);
+    await _drop();
+  }
+
+  // ── Moving between steps ────────────────────────────────────────────
+
+  /// Opens [step] when everything before it is ready.
+  void goTo(ProjectStep step) {
+    if (state.canOpen(step)) change((d) => d.copyWith(step: step.index));
   }
 
   /// Moves on, or says what's missing first.
   NewProjectIssue? next() {
-    final issue = switch (state.step) {
-      NewProjectStep.outcome when state.name.trim().length < 2 =>
-        NewProjectIssue.nameTooShort,
-      NewProjectStep.template when state.template == null =>
-        NewProjectIssue.pickTemplate,
-      NewProjectStep.customise when state.issues.isNotEmpty =>
-        NewProjectIssue.fixTemplate,
-      _ => null,
-    };
-    if (issue == null && state.step != NewProjectStep.preview) {
-      state = state.copyWith(step: NewProjectStep.values[state.step.index + 1]);
+    if (!state.ready(state.step)) {
+      return switch (state.step) {
+        ProjectStep.basics when state.badDates => NewProjectIssue.badDates,
+        ProjectStep.basics => NewProjectIssue.nameTooShort,
+        _ when state.draft.plan == null => NewProjectIssue.pickTemplate,
+        _ => NewProjectIssue.fixPlan,
+      };
     }
-    return issue;
+    if (state.step != ProjectStep.review) {
+      goTo(ProjectStep.values[state.draft.step + 1]);
+    }
+    return null;
   }
 
   void back() {
-    if (state.step.index == 0) return;
-    state = state.copyWith(step: NewProjectStep.values[state.step.index - 1]);
+    if (state.draft.step > 0) {
+      goTo(ProjectStep.values[state.draft.step - 1]);
+    }
   }
 
-  /// Goes back to a step already passed.
-  void goTo(NewProjectStep step) {
-    if (step.index < state.step.index) state = state.copyWith(step: step);
+  // ── Creating the project ────────────────────────────────────────────
+
+  /// The work as it will be created at the chosen level, with everyone's
+  /// name on it.
+  ProjectTemplate? get work {
+    final d = state.draft;
+    return d.plan?.withPeople(d.owner, d.workers).atLevel(d.mode);
   }
 
-  PlanInputs _inputs(String templateName) => PlanInputs(
-    owner: state.owner,
-    accept: state.accept,
-    start: state.start,
-    outcome: state.outcome,
-    roles: state.roles,
-    due: state.due,
-    activityName: templateName,
-  );
-
-  var _ids = 0;
-  String _id(String prefix) =>
-      '$prefix${DateTime.now().microsecondsSinceEpoch.toRadixString(36)}'
-      '${(_ids++).toRadixString(36)}';
-
-  /// The plan as it will be created, for the Preview step.
-  BuiltPlan? preview(String templateName) {
-    final t = state.template;
-    if (t == null || state.issues.isNotEmpty) return null;
-    return buildPlan(t, _inputs(templateName), newId: _id);
+  /// The plan as it will be created, for the last step. Null while the work
+  /// still needs fixing.
+  BuiltPlan? preview(String templateName, {bool draft = false}) {
+    final plan = work;
+    if (plan == null || state.issues.isNotEmpty) return null;
+    final d = state.draft;
+    return buildPlan(
+      plan,
+      PlanInputs(
+        owner: d.owner,
+        accept: state.confirmers.first,
+        confirmers: state.confirmers,
+        everyone: d.everyone,
+        managers: state.managers,
+        outcome: d.outcome,
+        start: d.start,
+        due: d.due,
+        activityName: d.base == null || d.base!.blank ? '' : templateName,
+      ),
+      newId: newPlanId,
+      draft: draft,
+    );
   }
 
-  /// Creates the project with its plan; [draft] keeps it unpublished.
-  Future<ProjectItem?> publish({
-    required bool draft,
-    required String templateName,
-  }) async {
-    final t = state.template;
-    if (t == null || !state.canPublish) return null;
+  /// With several people, a deliverable only its own owner would confirm is
+  /// stuck. The owners of those.
+  List<String> stuck(BuiltPlan built) => state.draft.team.length < 2
+      ? const []
+      : [
+          for (final d in built.document.deliverables)
+            if (built.document.confirmersOf(d, state.managers).first == d.owner)
+              d.owner,
+        ];
+
+  /// Creates and publishes the project. Throws [ProjectNotPublished] when it
+  /// exists but its plan couldn't be published; its draft is gone then too.
+  Future<void> create(String templateName) async {
+    final built = preview(templateName, draft: true);
+    if (built == null || state.unfinished != null || state.busy) return;
+    final d = state.draft;
     state = state.copyWith(busy: true);
+    final link = ref.keepAlive();
+    var created = false;
     try {
-      final built = buildPlan(
-        t,
-        _inputs(templateName),
-        newId: _id,
-        draft: draft,
-      );
-      var target = state.due ?? built.finish;
-      if (target.isBefore(state.start)) target = state.start;
+      final target = d.due ?? built.finish;
       final project = await guardSession(
         ref,
         () => ref
             .read(projectsRepositoryProvider)
             .createWithPlan(
               NewProjectRequest(
-                name: state.name,
-                description: state.outcome,
-                ownerId: state.owner,
-                memberIds: {
-                  state.accept,
-                  for (final r in t.roles) state.roles[r] ?? state.owner,
-                }.where((id) => id != state.owner).toList(),
-                start: state.start,
-                target: target,
+                name: d.name,
+                description: d.outcome,
+                ownerId: d.owner,
+                alternateId: state.managers.elementAtOrNull(1),
+                members: [
+                  for (final m in d.team)
+                    (
+                      id: m.id,
+                      role: m.id == d.owner ? 'project_manager' : m.role,
+                      title: m.title.trim(),
+                    ),
+                ],
+                invites: d.invites,
+                color: d.color,
+                confidential: d.confidential,
+                start: d.start,
+                target: target.isBefore(d.start) ? d.start : target,
                 plan: built.plan,
-                draft: draft,
               ),
             ),
       );
-      ref
-        ..invalidate(projectsProvider)
-        ..invalidate(taskOptionsProvider);
-      return project;
+      created = true;
+      _created(link.close);
+      if (ref.mounted) {
+        state = state.copyWith(
+          launched: (
+            project: project,
+            deliverables: built.deliverableCount,
+            tasks: built.taskCount,
+            people: d.team.length + d.invites.length,
+            invites: d.invites.length,
+          ),
+        );
+      }
+    } on ProjectNotPublished {
+      created = true;
+      _created(link.close);
+      rethrow;
     } finally {
       if (ref.mounted) state = state.copyWith(busy: false);
+      if (!created) link.close();
     }
+  }
+
+  /// The project exists from here on, so its draft goes. [release]
+  /// lets the wizard go once it has.
+  void _created(void Function() release) {
+    unawaited(
+      _drop().whenComplete(() {
+        if (ref.mounted) ref.invalidate(projectDraftsProvider);
+        release();
+      }),
+    );
+    ref
+      ..invalidate(projectsProvider)
+      ..invalidate(projectListProvider)
+      ..invalidate(tasksListProvider)
+      ..invalidate(taskOptionsProvider);
   }
 }

@@ -1,4 +1,5 @@
 import 'project_plan.dart';
+import 'project_roles.dart';
 
 /// A deliverable waiting for the signed-in person to accept or return,
 /// listed under "Project work" in Approvals.
@@ -19,38 +20,28 @@ class ProjectReview {
   final DateTime? sentAt;
 }
 
-/// Who confirms [d]: its reviewer, else the person who accepts the
-/// project's work, but never its owner. Empty when nobody else is named.
-String confirmerOf(ProjectDetail p, Deliverable d) {
-  if (d.reviewer.isNotEmpty && d.reviewer != d.owner) return d.reviewer;
-  return p.acceptOwner != d.owner ? p.acceptOwner : '';
-}
-
-/// Submitted deliverables in [p] that wait on its viewer, as the web's
-/// Approvals lists them. Drafts and closed projects have none.
-/// [nameOf] names people the plan doesn't list.
+/// Submitted deliverables in [p] that still need [me] to answer, as the
+/// web's Approvals lists them. Drafts and closed projects have none.
 List<ProjectReview> reviewsWaiting(
-  ProjectDetail p, {
-  bool draft = false,
-  String Function(String id)? nameOf,
-}) {
-  if (draft || p.closed || p.me.isEmpty) return const [];
-  String name(String id) => p.people[id] ?? nameOf?.call(id) ?? id;
-  return [
+  ProjectPlan p, {
+  required String project,
+  required String me,
+  required List<String> managers,
+  required String Function(String id) nameOf,
+}) => [
+  if (!p.draft && !p.closed && me.isNotEmpty)
     for (final d in p.deliverables)
       if (d.state == DeliverableState.submitted &&
-          d.owner != p.me &&
-          confirmerOf(p, d) == p.me)
+          p.stillToConfirm(d, managers).contains(me))
         ProjectReview(
-          projectId: p.id,
-          project: p.name,
+          projectId: p.projectId,
+          project: project,
           deliverableId: d.id,
           name: d.name,
-          from: name(d.submittedBy ?? d.owner),
+          from: nameOf(d.submittedBy ?? d.owner),
           sentAt: d.submittedAt,
         ),
-  ];
-}
+];
 
 /// Newest first, as on the web.
 List<ProjectReview> newestReviews(Iterable<ProjectReview> reviews) =>

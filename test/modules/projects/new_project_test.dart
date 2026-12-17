@@ -1,223 +1,225 @@
-import 'package:dio/dio.dart';
+import 'dart:convert';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sabi_pipu_tms/core/config/environment.dart';
 import 'package:sabi_pipu_tms/core/network/api_response.dart';
-import 'package:sabi_pipu_tms/core/network/network_calls_repository.dart';
-import 'package:sabi_pipu_tms/modules/authentication/domain/account.dart';
-import 'package:sabi_pipu_tms/modules/home/application/live_home.dart';
+import 'package:sabi_pipu_tms/core/services/shared_pref_service.dart';
 import 'package:sabi_pipu_tms/modules/projects/application/new_project_controller.dart';
-import 'package:sabi_pipu_tms/modules/projects/application/new_project_editing.dart';
-import 'package:sabi_pipu_tms/modules/projects/application/project_detail_controller.dart';
-import 'package:sabi_pipu_tms/modules/projects/data/projects_repository.dart';
 import 'package:sabi_pipu_tms/modules/projects/domain/project.dart';
 import 'package:sabi_pipu_tms/modules/projects/domain/project_templates.dart';
-import 'package:sabi_pipu_tms/modules/projects/domain/project_wizard.dart';
-import 'package:sabi_pipu_tms/modules/workspace/domain/workspace_kind.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'project_fixtures.dart';
+
+const _create = 'POST /project/create-project/ws/';
+const _save = 'PUT /project/update-plan/new/';
 
 void main() {
-  var n = 0;
-  String id(String prefix) => '$prefix${n++}';
+  TestWidgetsFlutterBinding.ensureInitialized();
+  late FakeNetwork network;
+  late ProviderContainer c;
+  late Map<String, Map<String, dynamic>> drafts;
 
-  test('each workspace kind gets the web app\'s templates', () {
-    expect(templatesFor(WorkspaceKind.business).map((t) => t.key), [
-      'outreach',
-      'onboarding',
-      'website',
-      'release',
-      'rollout',
-    ]);
-    expect(templatesFor(WorkspaceKind.family), hasLength(5));
-    expect(templatesFor(WorkspaceKind.individual), hasLength(10));
-    expect(templatesFor(WorkspaceKind.church), hasLength(8));
+  setUp(() async {
+    SharedPreferences.setMockInitialValues({});
+    await SharedPreferencesService.init();
+    drafts = {};
+    network = FakeNetwork({
+      _create: (_) => {'id': 'new', 'name': 'Launch'},
+      _save: (s) => {
+        ...(s.data! as Map<String, dynamic>)['plan'] as Map<String, dynamic>,
+        'version': ((s.data! as Map)['base_version'] as int) + 1,
+      },
+      'GET /project/list-drafts/ws/': (_) => {'items': drafts.values.toList()},
+    });
+    c = liveContainer(network);
   });
 
-  test('a plan chains tasks on working days and dates milestones', () {
-    final brand = gigTemplates.firstWhere((t) => t.key == 'brand');
-    // Monday 7 December 2026.
-    final built = buildPlan(
-      brand,
-      PlanInputs(owner: 'me', accept: 'sam', start: DateTime(2026, 12, 7)),
-      newId: id,
-      now: DateTime(2026, 12, 1),
-    );
-    final tasks = (built.plan['tasks'] as List).cast<Map<String, dynamic>>();
-    expect(tasks.map((t) => t['start']).take(4), [
-      '2026-12-07', // Discovery call, 1 day
-      '2026-12-08', // Write the brief, after it
-      '2026-12-09', // Moodboard, once the brief is done
-      '2026-12-10', // Three logo concepts, 3 days
-    ]);
-    expect(tasks[2]['deps'], [
-      {'id': tasks[1]['id'], 'type': 'FS', 'lag': 0},
-    ]);
-    // Concepts run 10–14 Dec over the weekend; the final pack follows.
-    expect(tasks[4]['start'], '2026-12-15');
-    expect(built.milestones.map((m) => m.name), ['Concepts', 'Handover']);
-    expect(built.finish, DateTime(2026, 12, 21));
-    expect(built.plan['automations'], {'AUTO-01': true, 'AUTO-02': true});
-    expect((built.plan['risks'] as List).single['owner'], 'me');
-    final deliverables = (built.plan['deliverables'] as List).cast<Map>();
-    expect(deliverables.first['reviewer'], 'sam');
-    expect(built.lateBy(DateTime(2026, 12, 17)), 2);
-
-    final due = buildPlan(
-      brand,
-      PlanInputs(
-        owner: 'me',
-        accept: 'me',
-        start: DateTime(2026, 12, 7),
-        due: DateTime(2026, 12, 31),
-      ),
-      newId: id,
-    );
-    expect((due.plan['milestones'] as List).last['date'], '2026-12-31');
-  });
-
-  test('a customised template is checked before going on', () {
-    expect(templateIssues(blankTemplate).map((i) => i.key), [
-      'unnamed_deliverable',
-      'unnamed_task',
-    ]);
-    final advanced = businessTemplates.firstWhere((t) => t.mode == 'Advanced');
-    expect(advanced.withMode('Simple').automations, [
-      for (final a in advanced.automations)
-        if (automationAllowed(a, 'Simple')) a,
-    ]);
-  });
-
-  test('the preview wizard creates a project with its plan', () async {
-    final c = ProviderContainer.test(
-      overrides: [
-        networkCallsRepositoryProvider.overrideWith(
-          (_) => fail('The preview contacted the network'),
-        ),
-      ],
-    );
+  /// Starts the wizard and answers the calls its draft makes.
+  NewProjectController start() {
     final sub = c.listen(newProjectProvider, (_, _) {});
     addTearDown(sub.close);
-    final wizard = c.read(newProjectProvider.notifier);
-    expect(wizard.next(), NewProjectIssue.nameTooShort);
-    wizard.setName('Shop opening');
-    expect(wizard.next(), isNull);
-    expect(wizard.next(), NewProjectIssue.pickTemplate);
-    wizard.pick(blankTemplate);
-    expect(wizard.next(), isNull);
-    expect(wizard.next(), NewProjectIssue.fixTemplate);
-    final key = c.read(newProjectProvider).template!.deliverables.single.key;
-    wizard
-      ..updateDeliverable(key, (d) => d.copyWith(name: 'Shop ready'))
-      ..updateTask(key, 0, (t) => t.copyWith(title: 'Paint the walls'));
-    expect(c.read(newProjectProvider).customised, isTrue);
-    expect(wizard.next(), isNull);
-    expect(wizard.next(), isNull);
-    expect(c.read(newProjectProvider).step, NewProjectStep.preview);
-    final project = await wizard.publish(draft: false, templateName: '');
-    expect(project!.name, 'Shop opening');
-    final detail = await c.read(projectDetailProvider(project.id).future);
-    expect(detail.deliverables.single.name, 'Shop ready');
-    expect(detail.tasks.single.title, 'Paint the walls');
-    final list = await c.read(projectsRepositoryProvider).list();
-    expect(list.map((p) => p.name), contains('Shop opening'));
-  });
-
-  test('live creation sends the project, then its first plan', () async {
-    final transport = _Transport();
-    final c = ProviderContainer.test(
-      overrides: [
-        environmentProvider.overrideWithValue(
-          const AppEnvironment(source: DataSource.live),
-        ),
-        networkCallsRepositoryProvider.overrideWithValue(transport),
-        activeLiveWorkspaceProvider.overrideWithValue(
-          AccountWorkspace.fromJson({
-            'id': 'ws',
-            'name': 'Acme',
-            'kind': 'business',
-            'approval_status': 'approved',
-          }),
-        ),
-      ],
-    );
-    final project = await c
-        .read(projectsRepositoryProvider)
-        .createWithPlan(
-          NewProjectRequest(
-            name: ' Rebrand ',
-            description: 'New look',
-            ownerId: 'u1',
-            memberIds: const ['u2'],
-            start: DateTime(2026, 12, 7),
-            target: DateTime(2026, 12, 21),
-            plan: const {'mode': 'Simple', 'tasks': []},
-            draft: true,
-          ),
-        );
-    expect(project.id, 'p9');
-    final (path, body) = transport.posts.single;
-    expect(path, '/project/create-project/ws/');
-    expect(body, containsPair('name', 'Rebrand'));
-    expect(body, containsPair('owner_id', 'u1'));
-    expect(body, containsPair('member_ids', ['u2']));
-    expect(body, containsPair('start_date', '2026-12-07'));
-    expect(body, containsPair('target_date', '2026-12-21'));
-    expect(body, containsPair('approval_policy', 'pm_alt'));
-    expect(transport.planSave?.$1, '/project/update-plan/p9/');
-    expect(transport.planSave?.$2, {
-      'base_version': 1,
-      'plan': {
-        'mode': 'Simple',
-        'tasks': [],
-        'project_id': 'p9',
-        'draft': true,
-      },
-    });
-  });
-}
-
-class _Transport implements NetworkCallsRepository {
-  final posts = <(String, Map<String, dynamic>)>[];
-  (String, Object?)? planSave;
-
-  @override
-  Future<ApiResponse<T>> post<T>(
-    String path, {
-    Object? data,
-    Map<String, dynamic>? queryParameters,
-    bool withToken = true,
-    CancelToken? cancelToken,
-    bool logResponse = false,
-    void Function(int, int)? onSendProgress,
-    void Function(int, int)? onReceiveProgress,
-    ResponseType? responseType,
-  }) async {
-    posts.add((path, data! as Map<String, dynamic>));
-    return ApiResponse<T>.success(
-      <String, dynamic>{
-            'id': 'p9',
-            'name': 'Rebrand',
-            'health': 'on_track',
-            'owner': {'first_name': 'Ari', 'last_name': 'Lee'},
-          }
-          as T,
-    );
+    final id = c.read(newProjectProvider).draft.id;
+    network.answers['PUT /project/save-draft/ws/$id/'] = (s) {
+      drafts[id] = jsonDecode(jsonEncode(s.data)) as Map<String, dynamic>;
+      return null;
+    };
+    network.answers['DELETE /project/delete-draft/ws/$id/'] = (_) {
+      drafts.remove(id);
+      return null;
+    };
+    return c.read(newProjectProvider.notifier);
   }
 
-  @override
-  Future<ApiResponse<T>> put<T>(
-    String path, {
-    Object? data,
-    Map<String, dynamic>? queryParameters,
-    bool withToken = true,
-    CancelToken? cancelToken,
-    bool logResponse = false,
-    void Function(int, int)? onSendProgress,
-    void Function(int, int)? onReceiveProgress,
-  }) async {
-    planSave = (path, data);
-    return ApiResponse<T>.success(<String, dynamic>{'version': 2} as T);
-  }
+  NewProjectState state() => c.read(newProjectProvider);
+  ProjectTemplate template() => builtInTemplate('website')!;
+  Future<void> settle() =>
+      Future<void>.delayed(const Duration(milliseconds: 30));
 
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+  NewProjectController ready() => start()
+    ..change((d) => d.copyWith(name: 'Launch', outcome: 'Live'))
+    ..pick(template());
+
+  test('each step says what is missing before moving on', () {
+    final w = start();
+    expect(w.next(), NewProjectIssue.nameTooShort);
+    w.change((d) => d.copyWith(name: 'Launch'));
+    w.change(
+      (d) => d.copyWith(due: () => d.start.subtract(const Duration(days: 1))),
+    );
+    expect(w.next(), NewProjectIssue.badDates);
+    w.change((d) => d.copyWith(due: () => null));
+    for (final step in [
+      ProjectStep.level,
+      ProjectStep.people,
+      ProjectStep.work,
+    ]) {
+      expect(w.next(), isNull);
+      expect(state().step, step);
+    }
+    expect(w.next(), NewProjectIssue.pickTemplate);
+    w
+      ..pick(template())
+      ..updateDeliverable(
+        state().draft.plan!.deliverables.first.key,
+        (d) => d.copyWith(name: ''),
+      );
+    expect(w.next(), NewProjectIssue.fixPlan);
+    w.goTo(ProjectStep.review);
+    expect(state().step, ProjectStep.work);
+  });
+
+  test('creating saves the plan as a draft, then publishes it', () async {
+    final w = ready()
+      ..setTeam(['me', 'ada'])
+      ..setRole('ada', 'member')
+      ..invite(['zoe@x.test'], 'viewer', const {});
+    await w.create('Website');
+    final body = network.bodies(_create).single;
+    expect(body['name'], 'Launch');
+    expect(body['owner_id'], 'me');
+    expect(body['members'], [
+      {'user_id': 'me', 'role': 'project_manager'},
+      {'user_id': 'ada', 'role': 'member'},
+    ]);
+    expect(body['invites'], [
+      {'email': 'zoe@x.test', 'role': 'viewer'},
+    ]);
+    final [first, second] = network.bodies(_save);
+    expect((first['base_version'], (first['plan'] as Map)['draft']), (1, true));
+    expect(
+      (second['base_version'], (second['plan'] as Map)['draft']),
+      (2, false),
+    );
+    expect((second['plan'] as Map)['project_id'], 'new');
+    final launched = state().launched!;
+    expect(launched.project.id, 'new');
+    expect((launched.people, launched.invites), (3, 1));
+    expect(
+      launched.tasks,
+      template().deliverables.fold<int>(0, (n, d) => n + d.tasks.length),
+    );
+    await settle();
+    expect(drafts, isEmpty);
+    expect(await c.read(projectDraftsProvider.future), isEmpty);
+  });
+
+  test('a plan that cannot be published still names its project', () async {
+    final w = ready();
+    var saves = 0;
+    final ok = network.answers[_save]!;
+    network.answers[_save] = (s) =>
+        saves++ == 0 ? ok(s) : const Refused(500, NetworkFailureType.server);
+    await expectLater(
+      w.create(''),
+      throwsA(
+        isA<ProjectNotPublished>().having((e) => e.project.id, 'id', 'new'),
+      ),
+    );
+    expect(state().busy, isFalse);
+    await settle();
+  });
+
+  test('a project that cannot be created keeps its draft', () async {
+    final w = ready();
+    network.answers[_create] = (_) =>
+        const Refused(400, NetworkFailureType.validation);
+    await expectLater(w.create(''), failsWith(NetworkFailureType.validation));
+    expect(state().busy, isFalse);
+    expect(state().launched, isNull);
+    await Future<void>.delayed(NewProjectController.saveAfter * 1.2);
+    expect(drafts, hasLength(1));
+  });
+
+  test('typing is kept on the device, then sent once', () async {
+    final w = start();
+    for (final name in ['L', 'La', 'Launch']) {
+      w.change((d) => d.copyWith(name: name));
+    }
+    await settle();
+    expect(drafts, isEmpty);
+    final raw = (await SharedPreferences.getInstance()).getString(
+      'project-drafts:ws:me',
+    );
+    expect(raw, contains('Launch'));
+    await Future<void>.delayed(NewProjectController.saveAfter * 1.2);
+    expect(drafts.values.single['name'], 'Launch');
+    expect(
+      network.sent.where((s) => s.path.contains('save-draft')),
+      hasLength(1),
+    );
+    expect(state().saved, DraftSaved.server);
+  });
+
+  test('a draft left behind can be continued where it stopped', () async {
+    ready().next();
+    final id = state().draft.id;
+    await Future<void>.delayed(NewProjectController.saveAfter * 1.2);
+    final kept = (await c.read(projectDraftsProvider.future)).single;
+    expect((kept.id, kept.name, kept.step), (id, 'Launch', 1));
+    expect(kept.plan!.deliverables, hasLength(template().deliverables.length));
+    c.read(continuedDraftProvider.notifier).set(kept);
+    c.invalidate(newProjectProvider);
+    expect(state().draft.id, id);
+    expect(state().step, ProjectStep.level);
+    await settle();
+    expect(c.read(continuedDraftProvider), isNull);
+  });
+
+  test('without a connection the draft stays on this device', () async {
+    final w = start();
+    network.answers.removeWhere((k, _) => k.contains('save-draft'));
+    network.answers['PUT /project/save-draft/ws/${state().draft.id}/'] = (_) =>
+        const Refused(0, NetworkFailureType.connection);
+    network.answers['GET /project/list-drafts/ws/'] = (_) =>
+        const Refused(0, NetworkFailureType.connection);
+    w.change((d) => d.copyWith(name: 'Offline'));
+    await Future<void>.delayed(NewProjectController.saveAfter * 1.2);
+    expect(state().saved, DraftSaved.device);
+    expect((await c.read(projectDraftsProvider.future)).single.name, 'Offline');
+  });
+
+  test('a discarded draft does not come back', () async {
+    final w = ready();
+    await w.discard();
+    await Future<void>.delayed(NewProjectController.saveAfter * 1.2);
+    expect(drafts, isEmpty);
+    expect(await c.read(projectDraftsProvider.future), isEmpty);
+  });
+
+  test('leaving the team also leaves the plan and the reviews', () {
+    final w = ready()
+      ..setTeam(['me', 'ada'])
+      ..change((d) => d.copyWith(confirmers: ['ada']));
+    final first = state().draft.plan!.deliverables.first;
+    w.updateTask(
+      first.key,
+      first.tasks.first.uid,
+      (t) => t.copyWith(owner: () => 'ada'),
+    );
+    w.removeMember('ada');
+    expect(state().confirmers, ['me']);
+    final doc = w.preview('')!.document;
+    expect({for (final t in doc.tasks) t.owner}, {'me'});
+  });
 }

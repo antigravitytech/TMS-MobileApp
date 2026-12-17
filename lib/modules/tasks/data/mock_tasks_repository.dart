@@ -141,15 +141,17 @@ class MockTasksRepository implements TasksRepository {
     ),
   );
 
+  /// The preview's tasks don't say which project they belong to, so only a
+  /// search finds them.
   @override
-  Future<TaskItem?> planTask({
-    required String projectId,
-    required String title,
-    required String owner,
-  }) async {
-    final match = _preview.tasks.where((t) => t.title == title).firstOrNull;
-    return match == null ? null : _item(match);
-  }
+  Future<List<TaskItem>> projectTasks(
+    String projectId, {
+    String search = '',
+  }) async => [
+    if (search.isNotEmpty)
+      for (final t in _preview.tasks)
+        if (t.title.toLowerCase().contains(search.toLowerCase())) _item(t),
+  ];
 
   @override
   Future<TaskList> list(TaskScope scope, {int page = 1}) async {

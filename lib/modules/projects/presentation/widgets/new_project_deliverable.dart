@@ -1,247 +1,330 @@
-import 'package:easy_localization/easy_localization.dart';
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../../shared/widgets/tms_option_sheet.dart';
+import 'new_project_ui.dart';
 
-import '../../../../shared/design/design_tokens.dart';
-import '../../../../shared/design/tms_icons.dart';
-import '../../../../shared/widgets/tms_chip.dart';
-import '../../../../shared/widgets/tms_form_section.dart';
-import '../../../../shared/widgets/tms_text_field.dart';
-import '../../application/new_project_controller.dart';
-import '../../application/new_project_editing.dart';
-import '../../domain/project_templates.dart';
+part 'new_project_task_row.dart';
 
-part 'new_project_deliverable_parts.dart';
+/// Picks someone from the team, or nobody. Null when nothing was picked; an
+/// empty id stands for nobody.
+Future<String?> _pickPerson(
+  BuildContext context,
+  NewProjectPeople people,
+  List<String> team, {
+  required String title,
+  required String? selected,
+  required String none,
+}) => showTmsOptionSheet<String>(
+  context,
+  title: title,
+  options: [
+    for (final id in team) (value: id, label: people.nameOf(id)),
+    (value: '', label: none),
+  ],
+  selected: selected ?? '',
+);
 
-/// One deliverable on the Customise step: a summary that opens into its
-/// fields and tasks.
-class DeliverableEditor extends ConsumerWidget {
-  const DeliverableEditor({
+/// A number typed into a budget box; null when it's empty or not a number.
+double? budgetOf(String text) =>
+    double.tryParse(text.trim().replaceAll(',', ''));
+
+/// A budget as it's typed: no decimals when there are none.
+String budgetText(double? amount) => amount == null
+    ? ''
+    : amount == amount.roundToDouble()
+    ? '${amount.round()}'
+    : '$amount';
+
+/// A deliverable of the work plan with its tasks.
+class PlannedDeliverable extends ConsumerStatefulWidget {
+  const PlannedDeliverable(
+    this.item, {
     super.key,
-    required this.index,
-    required this.template,
-    required this.open,
-    required this.onToggle,
-    required this.onOpen,
+    required this.at,
+    required this.giver,
   });
-  final int index;
-  final ProjectTemplate template;
-  final bool open;
-  final VoidCallback onToggle;
+  final TemplateDeliverable item;
+  final int at;
 
-  /// Opens another deliverable, such as a new copy.
-  final ValueChanged<String> onOpen;
+  /// Whoever tapping a task's face gives it to.
+  final String? giver;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final d = template.deliverables[index];
+  ConsumerState<PlannedDeliverable> createState() => _PlannedState();
+}
+
+class _PlannedState extends ConsumerState<PlannedDeliverable> {
+  var _open = true;
+  var _more = false;
+
+  /// The task just added, to type into straight away.
+  String? _added;
+
+  void _add(int at) {
+    final uid = ref
+        .read(newProjectProvider.notifier)
+        .addTask(widget.item.key, at, owner: widget.giver);
+    setState(() => _added = uid);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final d = ref.watch(newProjectProvider.select((s) => s.draft));
     final n = ref.read(newProjectProvider.notifier);
-    final level = modeLevel(template.mode);
-    final name = d.name.trim().isEmpty
-        ? context.tr('projects.wizard.untitled')
-        : d.name.trim();
-    final others = [
-      for (final o in template.deliverables)
-        if (o.key != d.key) o,
-    ];
-    return AnimatedContainer(
-      duration: DesignMotion.duration(context, DesignMotion.fast),
-      decoration: BoxDecoration(
-        color: context.panel,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(
-          color: open
-              ? DesignColor.purple.withValues(alpha: .6)
-              : context.outline,
-        ),
-      ),
-      child: Material(
-        type: MaterialType.transparency,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+    final people = ref.watch(newProjectPeopleProvider);
+    final item = widget.item;
+    final days = item.tasks.fold(0, (n, t) => n + t.duration);
+    final flow = flowOf(item);
+    return ProjectCard(
+      children: [
+        Row(
+          spacing: 8,
           children: [
-            InkWell(
-              onTap: onToggle,
-              borderRadius: BorderRadius.circular(18),
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(14, 12, 10, 12),
-                child: Row(
-                  spacing: 12,
-                  children: [
-                    CircleAvatar(
-                      radius: 14,
-                      backgroundColor: DesignColor.purple.withValues(
-                        alpha: .18,
-                      ),
-                      child: Text(
-                        '${index + 1}',
-                        style: TextStyle(
-                          color: context.lavender,
-                          fontSize: 12.5,
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                    ),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        spacing: 2,
-                        children: [
-                          Text(
-                            name,
-                            style: const TextStyle(
-                              fontSize: 15,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                          Text(
-                            context.plural(
-                              'projects.wizard.collapsed',
-                              d.tasks.length,
-                              namedArgs: {'role': d.role, 'days': '${d.days}'},
-                            ),
-                            style: TextStyle(
-                              color: context.muted,
-                              fontSize: 12,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    if (d.milestone != null)
-                      Icon(TmsIcons.flag, size: 16, color: DesignColor.amber),
-                    AnimatedRotation(
-                      turns: open ? .5 : 0,
-                      duration: DesignMotion.duration(
-                        context,
-                        DesignMotion.fast,
-                      ),
-                      child: Icon(TmsIcons.chevronDown, color: context.muted),
-                    ),
-                  ],
-                ),
+            Expanded(
+              child: TmsTextField(
+                label: context.tr('project.te.del_name'),
+                hideLabel: true,
+                hint: context.tr('project.te.del_ph'),
+                initialValue: item.name,
+                maxLength: 200,
+                fillColor: context.background,
+                onChanged: (v) =>
+                    n.updateDeliverable(item.key, (d) => d.copyWith(name: v)),
               ),
             ),
-            AnimatedSize(
-              duration: DesignMotion.duration(context, DesignMotion.fast),
-              curve: DesignMotion.curve,
-              alignment: Alignment.topCenter,
-              child: !open
-                  ? const SizedBox(width: double.infinity)
-                  : Padding(
-                      padding: const EdgeInsets.fromLTRB(14, 4, 14, 14),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        spacing: DesignSpace.field,
-                        children: [
-                          TmsTextField(
-                            key: ValueKey('name-${d.key}'),
-                            label: context.tr('projects.wizard.del_name'),
-                            hint: context.tr('projects.wizard.del_ph'),
-                            initialValue: d.name,
-                            onChanged: (v) => n.updateDeliverable(
-                              d.key,
-                              (x) => x.copyWith(name: v),
-                            ),
-                          ),
-                          TmsFormSection(
-                            label: context.tr('projects.wizard.done_by'),
-                            child: Wrap(
-                              spacing: 8,
-                              runSpacing: 8,
-                              children: [
-                                for (final role in template.roles)
-                                  TmsChip(
-                                    label: role,
-                                    compact: true,
-                                    selected: d.role == role,
-                                    onTap: () => n.updateDeliverable(
-                                      d.key,
-                                      (x) => x.copyWith(role: role),
-                                    ),
-                                  ),
-                              ],
-                            ),
-                          ),
-                          if (level >= 1)
-                            TmsTextField(
-                              key: ValueKey('phase-${d.key}'),
-                              label: context.tr('projects.wizard.phase'),
-                              hint: context.tr('projects.wizard.phase_ph'),
-                              initialValue: d.phase ?? '',
-                              onChanged: (v) => n.updateDeliverable(
-                                d.key,
-                                (x) => x.copyWith(
-                                  phase: () => v.trim().isEmpty ? null : v,
-                                ),
-                              ),
-                            ),
-                          TmsTextField(
-                            key: ValueKey('accept-${d.key}'),
-                            label: context.tr('projects.wizard.accept_when'),
-                            hint: context.tr('projects.wizard.accept_ph'),
-                            initialValue: d.accept,
-                            minLines: 2,
-                            maxLines: 4,
-                            onChanged: (v) => n.updateDeliverable(
-                              d.key,
-                              (x) => x.copyWith(accept: v),
-                            ),
-                          ),
-                          _MilestoneField(deliverable: d),
-                          if (others.isNotEmpty)
-                            TmsFormSection(
-                              label: context.tr('projects.wizard.after'),
-                              helper: context.tr(
-                                d.after.isEmpty
-                                    ? 'projects.wizard.parallel'
-                                    : 'projects.wizard.after_hint',
-                              ),
-                              child: Wrap(
-                                spacing: 8,
-                                runSpacing: 8,
-                                children: [
-                                  for (final o in others)
-                                    TmsChip(
-                                      label: o.name.trim().isEmpty
-                                          ? context.tr(
-                                              'projects.wizard.untitled',
-                                            )
-                                          : o.name.trim(),
-                                      compact: true,
-                                      selected: d.after.contains(o.key),
-                                      onTap: () => n.toggleAfter(d.key, o.key),
-                                    ),
-                                ],
-                              ),
-                            ),
-                          if (level >= 2)
-                            TmsTextField(
-                              key: ValueKey('budget-${d.key}'),
-                              label: context.tr('projects.wizard.del_budget'),
-                              initialValue: d.budget?.round().toString() ?? '',
-                              keyboardType: TextInputType.number,
-                              onChanged: (v) => n.updateDeliverable(
-                                d.key,
-                                (x) => x.copyWith(
-                                  budget: () => double.tryParse(v.trim()),
-                                ),
-                              ),
-                            ),
-                          _Tasks(deliverable: d, hours: level >= 1),
-                          _Actions(
-                            index: index,
-                            count: template.deliverables.length,
-                            deliverable: d,
-                            onOpen: onOpen,
-                          ),
-                        ],
-                      ),
-                    ),
+            KitIconButton(
+              icon: _open ? TmsIcons.chevronUp : TmsIcons.chevronDown,
+              tooltip: context.tr(
+                _open ? 'project.wp.hide' : 'project.wp.show',
+              ),
+              onPressed: () => setState(() => _open = !_open),
             ),
           ],
         ),
-      ),
+        DesignLabel(
+          context.plural(
+            'project.wp.size',
+            item.tasks.length,
+            namedArgs: {'days': '$days'},
+          ),
+        ),
+        if (_open) ...[
+          for (final (i, t) in item.tasks.indexed)
+            _TaskRow(
+              t,
+              key: ValueKey(t.uid),
+              item: item,
+              at: i,
+              giver: widget.giver,
+              lead: leadOf(item, d.owner, d.workers),
+              autofocus: t.uid == _added,
+              onEnter: () => _add(i + 1),
+            ),
+          ProjectAdd(
+            context.tr('project.te.add_task'),
+            () => _add(item.tasks.length),
+          ),
+          if (item.tasks.length > 1)
+            TmsFormSection(
+              label: context.tr('project.wp.flow'),
+              child: KitSegment<TaskFlow>(
+                values: const [TaskFlow.line, TaskFlow.together],
+                selected: flow == TaskFlow.mixed ? null : flow,
+                label: (f) => context.tr('project.wp.${f.name}'),
+                onChanged: (f) =>
+                    n.setFlow(item.key, together: f == TaskFlow.together),
+              ),
+            ),
+          DesignButton(
+            context.tr('project.wp.more'),
+            icon: TmsIcons.settings,
+            secondary: true,
+            onPressed: () => setState(() => _more = !_more),
+          ),
+          if (_more) _Details(item, at: widget.at, people: people),
+        ],
+      ],
+    );
+  }
+}
+
+/// What a deliverable needs beyond its tasks, by level of detail.
+class _Details extends ConsumerWidget {
+  const _Details(this.item, {required this.at, required this.people});
+  final TemplateDeliverable item;
+  final int at;
+  final NewProjectPeople people;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final d = ref.watch(newProjectProvider.select((s) => s.draft));
+    final n = ref.read(newProjectProvider.notifier);
+    final all = d.plan!.deliverables;
+    final level = modeLevel(d.mode);
+    void update(TemplateDeliverable Function(TemplateDeliverable d) to) =>
+        n.updateDeliverable(item.key, to);
+    Widget field(
+      String label,
+      String value,
+      ValueChanged<String> onChanged, {
+      String? hint,
+      bool number = false,
+      bool lines = false,
+      Key? key,
+    }) => TmsTextField(
+      key: key,
+      label: context.tr(label),
+      hint: hint == null ? null : context.tr(hint),
+      initialValue: value,
+      fillColor: context.background,
+      minLines: lines ? 2 : null,
+      maxLines: lines ? 5 : 1,
+      keyboardType: number
+          ? const TextInputType.numberWithOptions(decimal: true)
+          : null,
+      onChanged: onChanged,
+    );
+    final lead = d.workers.contains(item.owner) ? item.owner : null;
+    final auto = context.tr(
+      'project.wp.lead_auto',
+      namedArgs: {
+        'name': people.firstOf(
+          leadOf(item.copyWith(owner: () => null), d.owner, d.workers),
+        ),
+      },
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: DesignSpace.field,
+      children: [
+        field(
+          'project.te.accept',
+          item.accept,
+          (v) => update((d) => d.copyWith(accept: v)),
+          hint: 'project.te.accept_ph',
+          lines: true,
+        ),
+        if (d.workers.length > 1)
+          TmsFormSection(
+            label: context.tr('project.wp.lead'),
+            child: DesignSection(
+              children: [
+                DesignTile(
+                  title: lead == null ? auto : people.nameOf(lead),
+                  icon: TmsIcons.person,
+                  onTap: () async {
+                    final to = await _pickPerson(
+                      context,
+                      people,
+                      d.workers,
+                      title: context.tr('project.wp.lead'),
+                      selected: lead,
+                      none: auto,
+                    );
+                    if (to != null) {
+                      update(
+                        (d) => d.copyWith(owner: () => to.isEmpty ? null : to),
+                      );
+                    }
+                  },
+                ),
+              ],
+            ),
+          ),
+        if (level >= 1)
+          field(
+            'project.te.phase',
+            item.phase ?? '',
+            (v) => update(
+              (d) => d.copyWith(phase: () => v.trim().isEmpty ? null : v),
+            ),
+            hint: 'project.te.phase_ph',
+          ),
+        if (level >= 2)
+          field(
+            'project.te.del_budget',
+            budgetText(item.budget),
+            (v) => update(
+              (d) => d.copyWith(
+                budget: () => switch (budgetOf(v)) {
+                  final n? when n >= 0 => n,
+                  _ => null,
+                },
+              ),
+            ),
+            number: true,
+          ),
+        if (at > 0)
+          TmsFormSection(
+            label: context.tr('project.te.after'),
+            helper: context.tr(
+              item.after.isEmpty
+                  ? 'project.te.parallel'
+                  : 'project.te.after_hint',
+            ),
+            child: Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (final (i, other) in all.take(at).indexed)
+                  TmsChip(
+                    label: other.name.isEmpty ? '#${i + 1}' : other.name,
+                    selected: item.after.contains(other.key),
+                    onTap: () => n.toggleAfter(item.key, other.key),
+                  ),
+              ],
+            ),
+          ),
+        SwitchListTile(
+          value: item.milestone != null,
+          title: Text(context.tr('project.te.milestone_toggle')),
+          contentPadding: EdgeInsets.zero,
+          onChanged: (on) => update(
+            (d) => d.copyWith(
+              milestone: () => !on
+                  ? null
+                  : d.name.trim().isEmpty
+                  ? context.tr('project.te.milestone_default')
+                  : d.name,
+            ),
+          ),
+        ),
+        if (item.milestone case final name?)
+          field(
+            'project.te.milestone_ph',
+            name,
+            (v) => update((d) => d.copyWith(milestone: () => v)),
+          ),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            if (at > 0)
+              KitMiniButton(
+                context.tr('projects.wizard.up'),
+                onPressed: () => n.moveDeliverable(at, at - 1),
+              ),
+            if (at < all.length - 1)
+              KitMiniButton(
+                context.tr('projects.wizard.down'),
+                onPressed: () => n.moveDeliverable(at, at + 1),
+              ),
+            KitMiniButton(
+              context.tr('project.te.duplicate'),
+              onPressed: () => n.duplicateDeliverable(
+                at,
+                context.tr(
+                  'project.te.copy_of',
+                  namedArgs: {'name': item.name},
+                ),
+              ),
+            ),
+            if (all.length > 1)
+              KitMiniButton(
+                context.tr('project.te.remove_del'),
+                onPressed: () => n.removeDeliverable(item.key),
+              ),
+          ],
+        ),
+      ],
     );
   }
 }

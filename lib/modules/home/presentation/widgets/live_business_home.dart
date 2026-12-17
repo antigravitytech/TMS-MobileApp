@@ -100,6 +100,9 @@ class _LiveBusinessHomeState extends ConsumerState<_LiveBusinessHome> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
+                          const ProjectInvites(
+                            padding: EdgeInsets.only(bottom: 16),
+                          ),
                           DesignEntrance(
                             key: _top,
                             child: _HomeOverview(

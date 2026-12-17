@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../shared/design/design_tokens.dart';
 import '../../../../shared/design/tms_icons.dart';
+import '../../../../shared/kit/kit.dart';
 import '../../domain/project_templates.dart';
 
 /// App icons for the web app's template icon names.
@@ -35,6 +36,23 @@ IconData templateIcon(String name) => switch (name) {
   _ => TmsIcons.blankPage,
 };
 
+/// A template's name and purpose: a custom one's own words, else the
+/// catalog's.
+({String name, String purpose}) templateText(
+  BuildContext context,
+  ProjectTemplate t,
+) => t.blank
+    ? (
+        name: context.tr('projects.wizard.blank'),
+        purpose: context.tr('projects.wizard.blank_body'),
+      )
+    : t.custom
+    ? (name: t.name, purpose: t.purpose)
+    : (
+        name: context.tr('projects.templates.${t.key}.name'),
+        purpose: context.tr('projects.templates.${t.key}.purpose'),
+      );
+
 const _tones = [
   DesignColor.purple,
   DesignColor.green,
@@ -53,7 +71,11 @@ class TemplateCard extends StatelessWidget {
     required this.tone,
     required this.selected,
     required this.onTap,
+    this.onDelete,
   });
+
+  /// Deletes a template made in this workspace.
+  final VoidCallback? onDelete;
   final ProjectTemplate template;
   final int tone;
   final bool selected;
@@ -64,12 +86,7 @@ class TemplateCard extends StatelessWidget {
     final t = template;
     final color = _tones[tone % _tones.length];
     final icon = templateIcon(t.icon);
-    final title = t.blank
-        ? context.tr('projects.wizard.blank')
-        : context.tr('projects.templates.${t.key}.name');
-    final body = t.blank
-        ? context.tr('projects.wizard.blank_body')
-        : context.tr('projects.templates.${t.key}.purpose');
+    final (:name, :purpose) = templateText(context, t);
     final duration = DesignMotion.duration(context, DesignMotion.fast);
     return Semantics(
       button: true,
@@ -132,7 +149,7 @@ class TemplateCard extends StatelessWidget {
                           children: [
                             Expanded(
                               child: Text(
-                                title,
+                                name,
                                 style: const TextStyle(
                                   fontSize: 15.5,
                                   fontWeight: FontWeight.w700,
@@ -144,6 +161,12 @@ class TemplateCard extends StatelessWidget {
                               _Pill(
                                 context.tr('project.mode.${t.mode}'),
                                 DesignColor.teal,
+                              ),
+                            if (onDelete case final delete?)
+                              KitIconButton(
+                                icon: TmsIcons.delete,
+                                tooltip: context.tr('project.te.delete'),
+                                onPressed: delete,
                               ),
                             AnimatedScale(
                               scale: selected ? 1 : 0,
@@ -157,7 +180,7 @@ class TemplateCard extends StatelessWidget {
                           ],
                         ),
                         Text(
-                          body,
+                          purpose,
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(

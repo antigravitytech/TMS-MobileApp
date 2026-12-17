@@ -216,167 +216,95 @@ Home refreshes every 60 s while it's on screen and the app is in the foreground.
 
 ## Projects
 
-**Code:** [`lib/modules/projects/`](../lib/modules/projects/)
+**Code:** [`lib/modules/projects/`](../lib/modules/projects/). The rules follow the web engine, so both apps give the same answer for the same plan.
 
-| Layer | File | Role |
+| Layer | Files | Role |
 |---|---|---|
-| Models | `domain/project.dart` | `ProjectItem` has health, owner, optional plan mode, progress, accepted rate and the next milestone. `ProjectMilestone` works out the working days late. |
-| Repository | `data/projects_repository.dart` with `live_projects_repository.dart` | `ProjectsRepository` and `projectsRepositoryProvider`. |
-| Controller | `application/projects_controller.dart` | `projectsProvider` loads the list. `create` appends the new project and refreshes New task's project picker. |
-| Screen | `presentation/projects_screen.dart` with `widgets/project_card.dart` and `widgets/project_widgets.dart` | Health filter chips, expandable project cards and the New project sheet. |
+| Plan | `domain/project_plan.dart`, `plan_items.dart`, `project_controls.dart` | The plan document. Fields the app doesn't know are kept and sent back. |
+| Rules | `domain/plan_schedule.dart`, `project_health.dart`, `project_money.dart`, `project_capacity.dart`, `project_roles.dart`, `rescue_rules.dart`, `project_automations.dart` | Dates on working days and public holidays, health, money, workload, permissions, rescue options and automation previews. |
+| Changes | `domain/plan_editor*.dart` | Every change to a plan, with its history line. |
+| Data | `data/*_repository.dart` with `live_*` and `mock_*` | List, page, people, and templates with drafts. |
+| State | `application/` | One notifier per screen. `projectDetailProvider(id)` queues saves, shows them at once and reloads on a conflict. |
 
-**Minimal loading:**
-
-- **List:** one request fills every card: health, owner, next milestone, progress and acceptance.
-- **New project:** added to the list without a reload.
-- **Plan mode:** not fetched per card. The mode tag is hidden, because only `get-plan` returns it and that call creates a plan when a project has none.
-
-### Live mode
+### Project list
 
 | Screen action | Endpoint |
 |---|---|
-| Project cards and filter counts | `GET /project/list-projects/{workspace_id}/?page_size=100` |
-| Card figures from the plan | `GET /project/list-plans/{workspace_id}/` (an array of plans, not in the backend docs; the web uses it). Fetched alongside the list; if it fails the cards keep the project's own figures. |
-| New project | `POST /project/create-project/{workspace_id}/` `{ "name" }` (the server fills in the other fields) |
+| Cards, Mine, team, owner and visibility filters | `GET /project/list-projects/{workspace_id}/?page_size=100` with `mine`, `team_id`, `owner_id`, `visibility` |
+| Figures on the cards | `GET /project/list-plans/{workspace_id}/`. Without it, cards show the project's own figures. |
+| Drafts above the list | `GET /project/list-drafts/{workspace_id}/`, `DELETE /project/delete-draft/{workspace_id}/{draft_id}/` |
+| Invitations (also on Home and in Notifications) | `GET /project/list-my-invites/`, `POST /project/respond-invite/{token}/` `{ "accept" }`. Accepting switches to the project's workspace. |
 
-**Card mapping:**
-
-| Card element | Source |
-|---|---|
-| Health tag | The plan's health check, as on the project page; a closed plan shows Closed. Falls back to `health`. |
-| Owner avatar | `owner` |
-| Tasks done | Percent of plan tasks done; falls back to `stats.progress` |
-| Accepted | Percent of deliverables accepted; falls back to `stats.first_time_right_rate` |
-| Draft tag | A plan that hasn't been published |
-
-**Promise line:** taken from `next_milestone`.
-
-- **Late milestone:** "Next promise · {name} · {n} working days late". Working days are counted Monday to Friday.
-- **On time:** "Next promise · {name} · {due}".
-- **Expanded card:** shows "Promised {due}". No forecast date is shown, because the list has none.
-
-**Errors:** a failure shows an error with "Try again", or a toast when creating. 
-
-**Routing:** `projects` is on the live router allowlist.
-
-### Tests
-
-[`test/modules/projects/projects_test.dart`](../test/modules/projects/projects_test.dart) covers:
-
-- **Lateness:** working days late skip weekends.
-- **Live list:** one request maps every card field.
-- **Live create:** the new project joins the list without a reload.
-- **Errors:** a broken response shows an error.
-- [`test/modules/projects/project_card_rules_test.dart`](../test/modules/projects/project_card_rules_test.dart): card health, accepted and draft from the plan, and roles per mode.
-
-### Not yet integrated
-
-- **Card buttons:** Tasks, Files and Chat open the general screens. Filtering Tasks by project (`list-tasks?project_id=`), a project's files, and its chat aren't wired yet.
-- **Not on mobile yet:** milestone editing, project editing, templates and leave, and the extra create fields (team, owner, dates, visibility).
-- **Project page:** see [Project detail](#project-detail).
-- **Live-only gaps:** there's no "On track" filter chip (the design shows only Off track and At risk), and the plan mode tag doesn't show.
-- **Paging:** the list loads up to 100 projects.
+Search, level, status and sorting work on the loaded list, which holds up to 100 projects.
 
 ## New project
 
-**Code:** `projects/presentation/new_project_screen.dart` with `widgets/new_project_*.dart`, `application/new_project_controller.dart` and `new_project_editing.dart`, `domain/project_templates.dart` (with the generated `domain/templates/` catalog) and `domain/project_wizard.dart`.
+**Code:** `presentation/new_project_screen.dart`, `application/new_project_controller.dart` (with `_state`, `_editing` and `_people`), `domain/project_wizard.dart`, `domain/work_plan.dart` and `domain/project_templates.dart`.
 
-The wizard from the web app replaces the name-only sheet. It has five steps: Outcome (name, outcome, owner, who accepts, needed by), Template (Start blank, or the built-in templates for the workspace type), Customise (level of detail, deliverables and tasks, roles, risks, automations), People & dates (start date, a person per role) and Preview (stats, a warning if the plan runs past the needed-by date, timeline, milestones, risks). Its 28 built-in templates come from the web app: Business and most Specials get five, Family five, Individual ten and Church eight. As on the web, a customised copy starts in Simple mode.
-
-`buildPlan` makes the same plan the web app makes. Each deliverable's tasks run one after another on working days, a deliverable starts when those it waits for finish, milestones come from the deliverables that mark one, and the needed-by date dates the last milestone. Tasks are saved with their computed start dates.
+Five steps: Basics, Level of detail, People, Work plan and Review. The work can start from a typed or pasted list, a template or nothing.
 
 | Action | Endpoint |
-| --- | --- |
-| People for the pickers | `GET /workspace/list-members/{workspace_id}/?status=active` |
-| Publish or save a draft | `POST /project/create-project/{workspace_id}/` (name, description, `owner_id`, `member_ids` from the approver and roles, `start_date`, `target_date`, `approval_policy: pm_alt`, a colour), then `PUT /project/update-plan/{project_id}/` with `base_version: 1` and the plan, with `draft` set for Save draft |
+|---|---|
+| Keep the draft | On the device at once, then `PUT /project/save-draft/{workspace_id}/{draft_id}/` 1.2 seconds after the last change. The newest copy wins. |
+| My templates | `GET /project/list-templates/{workspace_id}/`, `POST /project/save-template/{workspace_id}/`, `DELETE /project/delete-template/{template_id}/` |
+| Create | `POST /project/create-project/{workspace_id}/` with `members` (`user_id`, `role`, `title`) and `invites` (`email`, `role`) |
+| Save and publish the plan | `PUT /project/update-plan/{project_id}/` twice: first with `draft: true`, then with `draft: false` |
 
-After creating, the app opens the new project.
-
-**Not yet integrated:** "My templates" (`save-template`, `delete-template`) and saved wizard drafts (`save-draft`, `delete-draft`). The web uses them; the backend docs don't describe them.
+If publishing fails, the project opens as a draft with a **Publish** button, so no work is lost.
 
 ## Project detail
 
-**Code:** `lib/modules/projects/` — `domain/project_plan.dart`, `domain/project_rules.dart`, `data/project_detail_repository.dart` with `live_project_detail_repository.dart`, `application/project_detail_controller.dart`, and `presentation/project_detail_screen.dart` with its widgets.
+The level of detail decides the tabs:
 
-**Open project** on an expanded project card opens the page in Simple mode, the mode every plan starts in:
+- **Simple:** Tasks, Overview, People, Dates, Files.
+- **Intermediate:** Tasks, Overview, Plan, People, Money, Files, Reports.
+- **Advanced:** Tasks, Command centre, Plan, People, Commercials, Governance, Analytics, Files.
 
-- **Overview:** outcome and brief, accepted delivery (separate from tasks done), next milestone with its forecast, needs attention, milestones, deliverables, health (schedule, cost, quality) with a "Why?" sheet, priority actions and activity.
-- **Work:** plan tasks grouped by deliverable, filtered by All, Today, Upcoming, Waiting and Done. A task opens its task page when it is also a workspace task.
-- **Dates:** milestones and task finish dates by month.
-- **Files:** evidence attached to deliverables, and a link to Files.
-- **Sheets:** review a deliverable (accept or return with a reason), submit or re-submit for review, add evidence, add a deliverable, and close or reopen the project with a lesson or reason.
-
-`project_rules.dart` works out forecasts (the last task finish of a milestone's deliverables, in Monday-to-Friday working days), lateness, health and priority actions, and applies each change with a history and activity line. Health follows the web rule: schedule is amber 1–5 working days late and red after that, and the worst dimension wins.
-
-### Live mode
+Automations, the weekly report, Save as template, Close and Delete are in the ⋯ menu. Money tabs show only with `can_see_money`.
 
 | Screen action | Endpoint |
 |---|---|
-| Project, people and health | `GET /project/get-project/{project_id}/` |
-| Plan | `GET /project/get-plan/{project_id}/` (the server creates a Simple plan when there is none) |
-| Every change | `PUT /project/update-plan/{project_id}/` `{ "base_version", "plan" }` |
-| Submit, accept, return, add evidence | `POST /project/deliverable-action/{project_id}/{deliverable_id}/` `{ "base_version", "action": "submit" \| "accept" \| "return" \| "evidence", "reason"?, "name"? }`. Not in the backend docs; the web uses it so a reviewer who can't edit the plan can still decide. |
-| Open a plan task | The plan row's `task_id`; older rows without one are found with `GET /task/list-tasks/{workspace_id}/?scope=all&project_id=…&search=…` by title and assignee. |
+| Project, people, invites and `permissions` | `GET /project/get-project/{project_id}/` |
+| Plan | `GET /project/get-plan/{project_id}/` |
+| A change to the plan | `PUT /project/update-plan/{project_id}/` `{ "base_version", "plan" }` |
+| My own task's progress, blocker, checklist or comments | `PUT /project/update-plan-task/{project_id}/{task_id}/` `{ "base_version", "task", "log" }`. This needs no rights on the plan. |
+| Submit, accept, return, attach evidence | `POST /project/deliverable-action/{project_id}/{deliverable_id}/` `{ "base_version", "action", "reason", "name", "file_id" }` |
+| Upload a file | `POST /project/upload-file/{project_id}/` (multipart) |
+| Run an automation now | `POST /project/run-automations/{project_id}/` `{ "rule" }` |
+| Edit details, owner, alternate and visibility | `PUT /project/update-project/{project_id}/` |
+| Workload across projects | `GET /project/list-plans/{workspace_id}/`, `GET /project/list-leave/{workspace_id}/` |
+| Work waiting for me (Approvals) | `list-plans`, `list-projects` and `GET /workspace/list-members/{workspace_id}/` |
+| Delete | `DELETE /project/delete-project/{project_id}/` |
 
-- **Whole-plan saves:** the repository keeps the last plan it read and writes back only what the app changes: deliverable state, version, acceptance, return reason, evidence and history, new tasks and milestones, activity, and closing. Risks, budget, baselines and the other Intermediate and Advanced fields are sent back unchanged.
-- **Conflicts:** a stale `base_version` returns 409. The page reloads the plan and asks the person to try again.
-- **Permissions:** the project owner, alternate owner and members with the `project_manager` role can add deliverables and close the project. Reviewers accept or return, and owners submit. As on the web, a project manager or workspace admin can review in the reviewer's place, but nobody reviews their own deliverable.
-- **Routing:** `project` is on the live router allowlist.
+- **Conflicts:** a stale `base_version` returns `409`. The page reloads and asks the person to try again. Undo is refused when someone saved since.
+- **Permissions:** the server's `permissions` decide what shows. The role table in `project_roles.dart` only stands in when a response has none.
+- **Reviews:** nobody accepts their own work unless they are alone on the project. "All of them" needs every confirmer. A project manager can stand in.
 
-### Intermediate and Advanced modes
-
-The ⋯ menu's **Change mode** switches a project between Simple, Intermediate and Advanced (owners and alternate owners). The tabs follow the web app:
-
-- **Intermediate:** Overview, Work, **Plan** (timeline bars per task with the critical task outlined, Approve baseline, Compare with a baseline, a delay-ripple preview and the dependency list), **People** (workload by week from task effort on a 40-hour week, capacity conflicts with who has room and Request a swap, and members), **Money** (budget, actual, outstanding commitments, remaining estimate, forecast, available, exposure, entries, and adding an expense or commitment) and **Reports** (the weekly promise report, milestones against baseline v1, and saved snapshots).
-- **Advanced:** **Command centre** (exceptions with a shortcut to the right tab, the decision clock and the promise map), **Delivery** (work plus the plan), **Resources** (people), **Commercials** (money plus revenue, margin and earned value: PV, EV, AC, SPI, CPI, CV, SV, EAC), **Governance** (stage gates with approve, approve with conditions or reject, decisions, risks and issues, scope changes, and the outcome ledger) and **Analytics** (the rescue studio comparing keep plan, add capacity and reduce scope, with Commit saving a new baseline, plus earned value).
-
-The figures live in `domain/controls_rules.dart` and `domain/rescue_rules.dart`, and each change is a step in `domain/controls_workflow.dart` with an activity line. Live mode reads `budget`, `cost_baseline`, `baselines`, `risks`, `changes`, `gates`, `decisions`, `benefits` and `snapshots` from the plan, along with task `effort`, `deps` and `blocker` and deliverable `budget`. A save writes back only the lists that changed, laid over the server's rows by id, plus `mode` and task start, duration and state.
-
-### Members
-
-**Code:** `domain/project_members.dart`, `data/project_members_repository.dart` (with its live part), `application/project_members_controller.dart`, and `presentation/widgets/project_members.dart` with `project_member_sheet.dart`. Email invites and deleting use `data/project_access_repository.dart` (live part `live_project_access.dart`), `application/project_access_controller.dart` and `presentation/widgets/project_invites.dart`.
-
-The People tab (Resources in Advanced, and now in Simple mode too) starts with the Members card from the web app's Members tab. It lists each member with their role (PM, alternate PM or member) and their assigned, done and on-time numbers. The PM, the alternate PM and workspace owners and admins can add people and remove members. The PM and alternate PM can't be removed.
+### People
 
 | Action | Endpoint |
-| --- | --- |
-| Members, roles and task numbers | `GET /project/get-project/{project_id}/` (`members`, `owner`, `alternate_owner`) |
-| Who can be added | `GET /workspace/list-members/{workspace_id}/?status=active&page_size=100`, minus current members |
-| Add | `POST /project/add-member/{project_id}/` `{ "user_id" }`. A `409` (already a member) shows "already on this project". |
-| Change role | `PUT /project/update-member/{project_id}/{membership_id}/` `{ "role" }` (not in the backend docs). Roles follow the mode: Simple has project manager, member and viewer; Intermediate adds reviewer and team lead; Advanced adds sponsor and finance. |
-| Remove | `DELETE /project/remove-member/{project_id}/{membership_id}/`. A `409` (open tasks) puts the member back and asks for their tasks to be reassigned. |
-
-Each change reloads the plan, so new members show up in its people pickers.
-
-**Invited by email** sits under the members for whoever can manage the project. It lists open invitations with their role and expiry, and offers Invite by email, Send again and Cancel. Invites, resends and cancels aren't in the backend docs; the web uses them.
-
-| Action | Endpoint |
-| --- | --- |
-| Open invitations | `GET /project/get-project/{project_id}/` (`invites[]`: `id`, `email`, `role`, `expires_at`) |
-| Invite by email (an email and a role from the mode's list, without project manager) | `POST /project/invite-to-project/{project_id}/` `{ "email", "role" }`. The toast offers Copy link with the answer's `invite_url`. |
-| Send again | `POST /project/resend-project-invite/{project_id}/{invite_id}/`, with Copy link for the fresh link |
-| Cancel (leaves the list at once and comes back if refused) | `DELETE /project/cancel-project-invite/{project_id}/{invite_id}/` |
-
-**Delete project** is in the ⋯ menu for the PM and workspace owners and admins. After a confirm it sends `DELETE /project/delete-project/{project_id}/`, refreshes the project list and leaves the page.
-
-**Project card:** Tasks, Files and People open the project on the tab that holds them (`openedProjectProvider` takes a `ProjectSection`). Tasks opens Work (Delivery in Advanced). Files opens Files, now a tab in every mode. People opens People (Resources in Advanced). People replaced the Chat button, because projects have no chat.
+|---|---|
+| Who can be added (guests left out) | `GET /workspace/list-members/{workspace_id}/?status=active&page_size=100` |
+| Add | `POST /project/add-member/{project_id}/` `{ "user_id", "role", "title" }`, once per person |
+| Role or title | `PUT /project/update-member/{project_id}/{membership_id}/` |
+| Remove | Their unfinished work is handed over with `update-plan` first, then `DELETE /project/remove-member/{project_id}/{membership_id}/` |
+| Invite, send again, cancel | `POST /project/invite-to-project/{project_id}/`, `POST /project/resend-project-invite/{project_id}/{invite_id}/`, `DELETE /project/cancel-project-invite/{project_id}/{invite_id}/` |
 
 ### Tests
 
-- `test/modules/projects/project_members_test.dart`: live roles, stats and candidates, the add and remove requests, and a refused removal rolling back. The card buttons and the add sheet are covered in `test/widget_test.dart`.
-- `test/modules/projects/project_access_test.dart`: the invites list, the email check, invite, resend and cancel bodies, a refused cancel coming back, and delete-project.
+In [`test/modules/projects/`](../test/modules/projects/):
 
-[`test/modules/projects/project_detail_test.dart`](../test/modules/projects/project_detail_test.dart) and [`project_controls_test.dart`](../test/modules/projects/project_controls_test.dart) cover working days, forecasts and health, money and earned value, capacity conflicts, delay ripple, rescue options, governance steps, the review queue, submit/return/resubmit/accept versions, the live load and a save that keeps unknown plan fields, and the 409 conflict.
+- `plan_rules_test.dart`: the web engine's own acceptance checks, by number.
+- `plan_health_test.dart`, `work_plan_test.dart`: health, changes, templates, pasted lists and drafts.
+- `live_project_test.dart`, `project_team_test.dart`, `project_lists_test.dart`, `new_project_test.dart`: request bodies, queued saves, conflicts, undo, permissions, invitations, drafts and creating a project.
+- `project_screen_test.dart`, `new_project_screen_test.dart`: the preview app on a 360-wide phone. They open every tab at each level, press every button, and run the wizard from start to finish.
 
-### Not yet integrated
+### Not on mobile
 
-- **Modes:** publishing a draft plan, gate evidence and conditions editing, benefit measurements, budget overrides, capacity bookings and automations.
-- **Evidence:** "Add photo or file" records the file name on the deliverable. The file itself isn't uploaded to the file library yet.
-- **Tasks:** plan task state changes, blockers, checklists and comments are read-only on mobile.
-- **Closing:** the authorised exception and follow-up fields.
-- **Notifications (server):** submitting, accepting or returning a deliverable sends no notification yet, so reviewers and owners only see changes on the project page.
-- **Web-only plan calls:** `update-plan-task` (a task owner editing their own row without a whole-plan save), `run-automations`, and `upload-file` for evidence.
-- **Answering an invitation:** `respond-invite` and `accept-invite-public` work from the emailed link on the web; the app has no deep link for it.
+- The web's board, checklist, table and portfolio views. The Gantt chart is a dated list here.
+- Dragging to reorder; the app has move up and move down.
+- Pictures pasted into comments.
+- The public invitation page: the emailed link opens on the web, and the app answers invitations in the app.
 
 ## Teams
 

@@ -1394,11 +1394,6 @@
     "no_milestone": "No upcoming milestone",
     "milestone_named": "{name} milestone",
     "promised_forecast": "Promised {due} · forecast {forecast}",
-    "modes": {
-      "simple": "Simple",
-      "intermediate": "Intermediate",
-      "advanced": "Advanced"
-    },
     "templates": {
       "outreach": {
         "name": "Event / community outreach",
@@ -1513,111 +1508,18 @@
         "purpose": "Collect food and clothes, then give them out."
       }
     },
-    "automations": {
-      "AUTO-01": {
-        "when": "a due date is close and the work is unfinished",
-        "then": "add it to the owner’s digest"
-      },
-      "AUTO-02": {
-        "when": "work is submitted and has a reviewer",
-        "then": "create a review request"
-      },
-      "AUTO-03": {
-        "when": "a blocker is recorded",
-        "then": "tell the helper and set a follow-up"
-      },
-      "AUTO-04": {
-        "when": "every required deliverable is accepted",
-        "then": "invite the owner to close"
-      },
-      "AUTO-05": {
-        "when": "the weekly schedule comes round",
-        "then": "draft a factual status report"
-      },
-      "AUTO-06": {
-        "when": "a predecessor’s date changes",
-        "then": "work out a downstream proposal"
-      },
-      "AUTO-07": {
-        "when": "an approval waits too long",
-        "then": "send it to the set delegate"
-      },
-      "AUTO-08": {
-        "when": "the forecast passes 80% of budget",
-        "then": "raise a budget exception"
-      },
-      "AUTO-09": {
-        "when": "someone is booked over capacity",
-        "then": "raise a conflict and suggest who has room"
-      },
-      "AUTO-10": {
-        "when": "a new request is approved",
-        "then": "draft a project from a template"
-      },
-      "AUTO-11": {
-        "when": "a change is approved",
-        "then": "update scope and the plan revision"
-      },
-      "AUTO-12": {
-        "when": "a contract milestone is accepted",
-        "then": "prepare an invoice request"
-      },
-      "AUTO-13": {
-        "when": "the critical path slips",
-        "then": "recalculate exposure and open a scenario"
-      },
-      "AUTO-14": {
-        "when": "a gate decision is requested",
-        "then": "check evidence and reviewers in parallel"
-      },
-      "AUTO-15": {
-        "when": "an approved finance entry syncs",
-        "then": "update actuals and reconcile commitments"
-      },
-      "AUTO-16": {
-        "when": "delivery closes and a benefit review is due",
-        "then": "ask for the result and evidence"
-      },
-      "AUTO-17": {
-        "when": "a signed webhook arrives",
-        "then": "apply the mapped, authorised event"
-      },
-      "AUTO-18": {
-        "when": "an approved scenario is picked",
-        "then": "apply versioned plan changes"
-      }
-    },
     "wizard": {
       "title_project": "New project",
       "title_plan": "New family plan",
       "title_gig": "New gig",
-      "close": "Close",
-      "steps": {
-        "outcome": "Outcome",
-        "template": "Template",
-        "customise": "Customise",
-        "people": "People & dates",
-        "preview": "Preview"
-      },
       "name_project": "Project name",
       "name_plan": "Plan name",
       "name_gig": "Gig name",
       "name_ph": "e.g. Unique Engineering office fit-out",
-      "outcome": "What must be delivered? (the outcome)",
-      "outcome_ph": "e.g. 300 families receive food packs on outreach day",
-      "owner": "Who owns it?",
-      "accept": "Who confirms it’s right?",
-      "due": "When is it needed? (optional — you can add it later)",
-      "pick_date": "Pick a date",
-      "clear_date": "Clear the date",
-      "choose_person": "Choose a person",
       "people_failed": "Couldn't load the people in this workspace.",
       "name_it_project": "Give the project a name",
       "name_it_plan": "Give the plan a name",
       "name_it_gig": "Give the gig a name",
-      "pick_template": "Pick a template or start blank",
-      "pick_hint": "Pick a starting point. On the next step you can rename, remove or add anything before you publish.",
-      "built_in": "Templates",
       "blank": "Start blank",
       "blank_body": "Add deliverables yourself.",
       "stat_d": {
@@ -1632,125 +1534,37 @@
         "one": "{} automation",
         "other": "{} automations"
       },
-      "intro": "This is your own copy. Change any text, remove what you don’t need and add your own steps — the original template stays as it was.",
-      "editing": "You’ve customised this template.",
-      "reset": "Undo my changes",
-      "detail_level": "Level of detail",
-      "mode_help": {
-        "Simple": "Simple: a list of work with who does it and by when. Right for most projects.",
-        "Intermediate": "Intermediate adds phases, what has to wait for what, hours of effort, risks and a budget.",
-        "Advanced": "Advanced adds a budget for each deliverable, to compare value delivered with money spent, and every automation. For large projects run formally."
-      },
-      "tab": {
-        "work": "Deliverables & tasks",
-        "roles": "Roles",
-        "risks": "Risks",
-        "automations": "Automations"
-      },
-      "untitled": "Untitled",
-      "collapsed": {
-        "one": "{role} · {} task · {days} days",
-        "other": "{role} · {} tasks · {days} days"
-      },
-      "del_name": "Deliverable name",
-      "del_ph": "Deliverable name, e.g. Venue confirmed",
-      "done_by": "Done by (role)",
-      "phase": "Phase",
-      "phase_ph": "e.g. Design",
-      "accept_when": "Accepted when",
-      "accept_ph": "How will you know it’s right? e.g. Client signs off the design",
-      "milestone_toggle": "Accepting this is a milestone",
-      "milestone_default": "Milestone",
-      "milestone_name": "Milestone name",
-      "after": "Starts after",
-      "after_hint": "Starts when the selected deliverables finish.",
-      "parallel": "Nothing selected: starts at the beginning, in parallel.",
-      "del_budget": "Budget for this deliverable (₦)",
-      "tasks": "Tasks",
-      "days": "Days",
-      "hours": "Hours",
-      "task_name": "Task name",
-      "remove_task": "Remove task",
-      "add_task": "Add task",
-      "add_deliverable": "Add deliverable",
       "up": "Move up",
       "down": "Move down",
-      "duplicate": "Duplicate",
-      "remove_del": "Remove",
-      "copy_of": "{name} (copy)",
-      "roles_hint": "Roles are filled with real people on the next step. Renaming a role updates every deliverable that uses it.",
-      "role_name": "Role name",
-      "used_by": {
-        "zero": "Not used yet",
-        "one": "Used by {} deliverable",
-        "other": "Used by {} deliverables"
-      },
-      "remove_role": "Remove role",
-      "new_role": "Role {n}",
-      "add_role": "Add role",
-      "risks_hint": "Risks you already expect. They start in the project’s risk register.",
-      "risk_ph": "What could go wrong?",
-      "mitigation_ph": "What you’ll do about it",
-      "remove_risk": "Remove risk",
-      "add_risk": "Add risk",
-      "auto_hint": "Pick the automations this project starts with. You can change them later in the project.",
-      "auto_sentence": "When {when}, then {then}.",
-      "available_in": "available in {mode} mode",
-      "issue": {
-        "need_deliverable": "Keep at least one deliverable.",
-        "unnamed_deliverable": "Deliverable {n} needs a name.",
-        "no_tasks": "“{name}” needs at least one task.",
-        "unnamed_task": "Task {n} in “{name}” needs a name.",
-        "need_role": "Keep at least one role."
-      },
-      "start": "Start date",
-      "roles": "Who plays each role?",
-      "no_roles": "No roles to fill for a blank project.",
-      "invites": "Invitations go through your workspace. Nothing is sent outside until you confirm.",
-      "customised": "Customised",
-      "edit_template": "Edit the template",
-      "blank_preview": "Blank project: you’ll be asked to add your first deliverable.",
-      "pv_deliverables": "Deliverables",
-      "pv_tasks": "Tasks",
-      "pv_days": "Working days",
-      "pv_finish": "Finishes",
-      "too_early_title": "The plan runs past your needed-by date",
-      "too_early_body": {
-        "one": "Needed by {due}, but the plan finishes {finish} — {} working day late. Shorten tasks or remove some before you publish.",
-        "other": "Needed by {due}, but the plan finishes {finish} — {} working days late. Shorten tasks or remove some before you publish."
-      },
-      "adjust": "Adjust",
-      "pv_dates": "Dates",
-      "pv_owner": "Owner",
-      "pv_accepts": "Accepted by",
-      "pv_needed": "Needed by",
-      "pv_timeline": "Timeline",
-      "pv_automations": {
-        "zero": "No automations",
-        "one": "{} automation",
-        "other": "{} automations"
-      },
-      "pv_risks": {
-        "zero": "No risks to watch",
-        "one": "{} risk to watch",
-        "other": "{} risks to watch"
-      },
-      "pv_note": "Durations are planning assumptions — you can change any of them after publishing.",
-      "none": "None",
-      "back": "Back",
-      "next": "Next",
-      "save_draft": "Save draft",
-      "publish": "Publish plan",
-      "draft_saved": "Draft saved — publish when you’re ready",
-      "created": "Project created with {d} deliverables and {t} tasks",
-      "discard_title_project": "Discard this project?",
-      "discard_title_plan": "Discard this plan?",
-      "discard_title_gig": "Discard this gig?",
-      "discard_body": "What you’ve entered so far will be lost.",
-      "discard": "Discard"
+      "next": "Next"
     },
     "closed": "Closed",
-    "draft": "Draft"
+    "draft": "Draft",
+    "all_teams": "All teams",
+    "any_level": "Any level",
+    "any_owner": "Any owner",
+    "any_status": "Any status",
+    "any_visibility": "Public and confidential",
+    "clear_filters": "Clear filters",
+    "filter": "Filter",
+    "mine": "Mine",
+    "no_match": "No projects match these filters",
+    "owner": "Owner",
+    "show": "Show projects",
+    "status": "Status",
+    "team": "Team",
+    "public": "Public",
+    "confidential": "Confidential",
+    "not_assessed": "Not assessed",
+    "needs_update": "Needs update",
+    "complete": "Complete",
+    "sort": {
+      "title": "Sort by",
+      "newest": "Newest first",
+      "oldest": "Oldest first",
+      "updated": "Recently updated",
+      "name": "Name"
+    }
   },
   "quick_create": {
     "close_quick_create": "Close quick create",
@@ -6606,12 +6420,38 @@
     }
   },
   "project": {
-    "open": "Open project",
+    "undo": "Undo",
+    "show_brief": "Show the brief",
+    "no_outcome": "Outcome not written yet",
+    "change_mode": "Change level of detail",
+    "why_health": "Why? See the evidence",
+    "owner": "Owner",
     "actions": "Project actions",
-    "add_task": "Add task",
-    "tabs": {
+    "weekly_report": "Weekly promise report",
+    "reopen_project": "Reopen project",
+    "close_project": "Close project",
+    "brief_meta": "Outcome accepted by {name} · started {date} · Mon–Fri working calendar",
+    "draft_banner": "This plan is a draft. Its health isn't checked and its work doesn't count in anyone's workload yet. Publish it to start tracking and let the team know.",
+    "published": "Published. The team can start.",
+    "publish_plan": "Publish plan",
+    "publish_needs_work": "Add at least one task before you publish.",
+    "closed_banner": "Closed {date}. Follow-ups stay open.",
+    "reopen": "Reopen",
+    "migrated_banner": {
+      "one": "Migrated project: {} finished deliverable shows “acceptance not recorded”. Nothing was back-dated.",
+      "other": "Migrated project: {} finished deliverables show “acceptance not recorded”. Nothing was back-dated."
+    },
+    "active_controls": "Active controls still enforced",
+    "active_controls_note": "These came from {mode} mode. They stay active and visible until someone authorised turns them off.",
+    "control": {
+      "gate": "Stage gate",
+      "baseline": "Approved baseline",
+      "costBaseline": "Financial baseline",
+      "dependencies": "Dependency rules"
+    },
+    "tab": {
       "overview": "Overview",
-      "work": "Work",
+      "work": "Tasks",
       "dates": "Dates",
       "files": "Files",
       "plan": "Plan",
@@ -6619,39 +6459,36 @@
       "money": "Money",
       "reports": "Reports",
       "command": "Command centre",
-      "delivery": "Delivery",
-      "resources": "Resources",
       "commercials": "Commercials",
       "governance": "Governance",
-      "analytics": "Analytics"
+      "analytics": "Analytics",
+      "automations": "Automations",
+      "close": "Close project"
     },
-    "migrated": {
-      "one": "Migrated project: {} finished deliverable shows “acceptance not recorded”. Nothing was back-dated.",
-      "other": "Migrated project: {} finished deliverables show “acceptance not recorded”. Nothing was back-dated."
+    "mode": {
+      "Simple": "Simple",
+      "Intermediate": "Intermediate",
+      "Advanced": "Advanced"
     },
-    "closed_banner": "Closed {date}. Follow-ups stay open.",
-    "outcome": "Outcome",
-    "no_outcome": "Outcome not written yet",
-    "accepted_by": "Accepted by {name}",
-    "show_brief": "Show the brief",
-    "brief": "Brief",
-    "accepted_delivery": "Accepted delivery",
-    "delivery_note": "{n} of {of} deliverables accepted · tasks done {tasks}% (not the same thing)",
-    "next_milestone": "Next milestone",
-    "forecast_late": {
-      "one": "Forecast {date} · {} working day late",
-      "other": "Forecast {date} · {} working days late"
+    "health": {
+      "green": "On track",
+      "amber": "At risk",
+      "red": "Off track",
+      "not_assessed": "Not assessed",
+      "needs_update": "Needs update",
+      "complete": "Complete",
+      "closed": "Closed",
+      "paused": "Paused",
+      "na": "N/A"
     },
-    "forecast": "Forecast {date}",
-    "on_time": "On time",
-    "no_milestone": "No milestones yet",
-    "needs_attention": "Needs attention",
-    "needs_attention_hint": "blocked, overdue or waiting for review",
-    "milestones": "Milestones",
-    "deliverables": "Deliverables",
-    "add": "Add",
-    "del_meta": "{owner} · reviewer {reviewer} · {done}/{total} tasks",
-    "due": "due {date}",
+    "work": {
+      "todo": "To do",
+      "doing": "Doing",
+      "blocked": "Blocked",
+      "done": "Done",
+      "cancelled": "Cancelled",
+      "title": "Tasks"
+    },
     "del": {
       "not_started": "Not started",
       "in_progress": "In progress",
@@ -6662,448 +6499,1100 @@
       "not_recorded": "Done · acceptance not recorded",
       "cancelled": "Cancelled"
     },
-    "review": "Review",
-    "submit_for_review": "Submit for review",
-    "resubmit": "Re-submit for review",
-    "with_reviewer": "With {name}",
-    "first_deliverable": "Add your first deliverable",
-    "first_deliverable_body": "A deliverable is something someone will accept, like “Venue confirmed” or “Design package”. Tasks hang off deliverables.",
-    "health": {
-      "title": "Health",
-      "why": "Why?",
-      "why_title": "Why is it {level}?",
-      "green": "On track",
-      "amber": "At risk",
-      "red": "Off track",
-      "na": "N/A",
+    "state": {
+      "not_started": "not started",
+      "in_progress": "in progress",
+      "submitted": "awaiting review",
+      "returned": "returned",
+      "changed": "edited",
+      "requested": "waiting for a decision",
+      "conditional": "approved with conditions",
+      "rejected": "rejected",
+      "accepted": "accepted",
+      "not_recorded": "done, acceptance not recorded",
+      "cancelled": "cancelled",
+      "approved": "approved"
+    },
+    "dim": {
       "schedule": "Schedule",
       "cost": "Cost",
-      "quality": "Quality",
-      "schedule_late": {
+      "quality": "Quality"
+    },
+    "reason": {
+      "closedOn": "Closed {date}",
+      "closedOpen": "Closed {date} with work still open (an authorised exception)",
+      "milestonesNeedDates": "Milestones need dates",
+      "noWorkPlanned": "No work planned yet",
+      "planNeedsDates": "The plan needs dates",
+      "noUpdateSince": "No update since {date}",
+      "circular": "The plan has a circular dependency",
+      "unsupported": "The plan uses a dependency type that isn’t supported yet",
+      "mandatoryPassed": "The mandatory date for “{name}” ({date}) has passed without acceptance",
+      "deliverableLate": {
+        "one": "“{name}” is due {date} but forecast {forecast} · {} working day late",
+        "other": "“{name}” is due {date} but forecast {forecast} · {} working days late"
+      },
+      "milestoneLate": {
         "one": "“{name}” forecast {forecast} vs {date} · {} working day late",
         "other": "“{name}” forecast {forecast} vs {date} · {} working days late"
       },
-      "schedule_ok": "No milestone is forecast late",
-      "cost_na": "No budget set — cost health is N/A",
-      "quality_ok": "No open blockers or returned work",
-      "quality_bad": "{blocked} blocked · {returned} returned",
-      "rule": "Schedule is amber 1–5 working days late and red after that. Quality is amber with returned work and red with a blocker. The worst one sets the overall health."
+      "onBaseline": "All open milestones forecast on or before baseline v{version}",
+      "onCommitted": "All open milestones forecast on or before their committed dates",
+      "noBaseline": "No approved baseline — comparing to committed milestone dates",
+      "noBudget": "No budget set — cost health is N/A",
+      "overBudget": "Forecast {forecast} is {pct}% over the {budget} budget",
+      "withinBudget": "Forecast {forecast} is within the {budget} budget ({pct}% exposure)",
+      "releaseBlocker": "Release blocker: “{name}” — {reason}",
+      "blocked": "Blocked: “{name}” — {reason}",
+      "returned": "Returned: “{name}” — {reason}",
+      "noBlockers": "No open blockers or returned work",
+      "notAccepted": "“{name}” is not accepted ({state})",
+      "gateOpen": "Mandatory gate “{name}” is {state}",
+      "taskBlocked": "“{name}” is blocked",
+      "changeUndecided": "Change request “{name}” is undecided",
+      "milestoneLateBaseline": {
+        "one": "“{name}” forecast {forecast} vs {date} in baseline v{version} · {} working day late",
+        "other": "“{name}” forecast {forecast} vs {date} in baseline v{version} · {} working days late"
+      }
     },
-    "priority": "Priority actions",
-    "pa_review": "Review: {name}",
-    "pa_you_review": "You are the reviewer · submitted by {who}",
-    "pa_blocked": "Blocked: {name}",
-    "pa_overdue": "Overdue: {name}",
-    "pa_was_due": "Was due {date} · {who}",
-    "pa_none": "Nothing needs you right now.",
-    "open_item": "Open",
+    "pa": {
+      "blocked": "Blocked: {name}",
+      "blocked_sub": "{help} · {who} checks {date}",
+      "review": "Review: {name}",
+      "you_review": "You were asked to confirm it",
+      "submitted_by": "Submitted by {who}",
+      "overdue": "Overdue: {name}",
+      "was_due": "Was due {date} · {who}",
+      "decision": "Decision needed: {name}",
+      "decision_sub": {
+        "one": "Waiting {} working day · needed by {date}",
+        "other": "Waiting {} working days · needed by {date}"
+      }
+    },
+    "open": "Open",
+    "review": "Review",
+    "decide": "Decide",
+    "with_reviewer": "With {name}",
+    "tasks_left": {
+      "one": "{} task left",
+      "other": "{} tasks left"
+    },
+    "resubmit": "Re-submit for review",
+    "submit_for_review": "Submit for review",
+    "first_deliverable": "Add your first deliverable",
+    "first_deliverable_body": "A deliverable is something someone will accept, like “Venue confirmed” or “Design package”. Tasks hang off deliverables, and progress counts only what is accepted.",
+    "add_deliverable": "Add deliverable",
+    "health_now": "Health: {h} — {why}",
+    "outcome": "Outcome",
+    "accepted_by": "Accepted by {name}",
+    "accepted_delivery": "Accepted delivery",
+    "delivery_note": "{n} of {of} deliverables accepted · tasks done {tasks} (not the same thing)",
+    "next_milestone": "Next milestone",
+    "forecast_late": {
+      "one": "Forecast {date} · {} working day late",
+      "other": "Forecast {date} · {} working days late"
+    },
+    "forecast_on_time": "Forecast on time",
+    "plan_needs_dates": "The plan needs dates",
+    "none_open": "None open",
+    "needs_attention": "Needs attention",
+    "budget_exposure": "Budget exposure",
+    "needs_attention_sub": "blocked, overdue or waiting for review",
+    "forecast_of": "Forecast {f} of {b}",
+    "no_budget": "No budget set",
+    "money_hidden": "Hidden",
+    "money_hidden_hint": "Only people who handle this project’s money can see it",
+    "milestone": "Milestone",
+    "milestones": "Milestones",
+    "forecast_short": "Forecast {date}",
+    "on_time": "On time",
+    "no_forecast": "No forecast",
+    "add": "Add",
+    "deliverables": "Deliverables",
+    "del_meta": "{owner} · confirmed by {reviewer} · {done}/{total} tasks · due {date}",
+    "late_by": {
+      "one": "{} working day late",
+      "other": "{} working days late"
+    },
+    "why": "Why?",
+    "health_title": "Health",
+    "override_computed": "override · computed {h}",
+    "health_rules": "Schedule is amber 1–5 working days late and red after that. Cost is amber up to 10% over and red after that. The worst one sets the overall health.",
+    "priority_actions": "Priority actions",
+    "more_in_work": {
+      "one": "+{} more in Work",
+      "other": "+{} more in Work"
+    },
+    "nothing_needs_you": "Nothing needs you right now.",
+    "money": "Money",
+    "spent": "Spent",
+    "budget": "Budget",
+    "remaining": "Remaining",
+    "expense": "Expense",
     "activity": "Activity",
-    "no_activity": "Nothing has happened yet.",
-    "work": {
+    "system": "System",
+    "add_deliverable_hint": "Something someone will accept. Tasks hang off it.",
+    "f": {
+      "at_least": "Can’t be less than {min}.",
+      "new_budget": "New budget (₦)",
+      "name": "Name",
+      "del_placeholder": "e.g. Venue confirmed",
+      "accepted_when": "Accepted when (optional)",
+      "milestone_name": "A dated promise",
+      "milestone_placeholder": "e.g. Client walkthrough",
+      "date": "Date",
+      "achieved_when": "Achieved when these are accepted",
+      "what_for": "What for?",
+      "amount": "Amount (₦)",
+      "against": "Against a commitment",
+      "not_against": "Not against a commitment",
+      "invoice_no": "Invoice or receipt number (stops duplicates)",
+      "type": "Type",
+      "risk_title": "What could go wrong (or has)?",
+      "next_action": "Next action",
+      "what_changes": "What changes?",
+      "extra_days": "Extra working days",
+      "extra_cost": "Extra cost (₦)",
+      "new_deliverable": "New deliverable (optional)",
+      "reason": "Reason",
+      "skill": "Skill, e.g. POS installer",
+      "hours": "Hours"
+    },
+    "prepare": "Prepare {name}",
+    "saved": "Saved",
+    "add_milestone": "Add a milestone",
+    "record_expense": "Record an expense or invoice",
+    "record_commitment": "Record a commitment (purchase order)",
+    "duplicate_invoice": "That invoice number is already recorded. Nothing was added.",
+    "moved_to": "“{name}” → {state}",
+    "quick_add": "Add a task",
+    "deliverable": "Deliverable",
+    "mark_done": "Mark done",
+    "no_date": "No date",
+    "other": "Other",
+    "nothing_here": "Nothing here.",
+    "filter": {
       "all": "All",
       "today": "Today",
       "upcoming": "Upcoming",
       "waiting": "Waiting",
-      "done": "Done",
-      "todo": "To do",
-      "doing": "Doing",
-      "blocked": "Blocked",
-      "cancelled": "Cancelled",
-      "empty": "No tasks here."
+      "done": "Done"
     },
-    "dates_empty": "Nothing dated yet.",
+    "evidence": "Files and evidence",
+    "upload": "Upload",
+    "evidence_for": "Evidence for {name}",
+    "uploading": "Uploading…",
+    "open_file": "Open {name}",
+    "no_files": "No files yet. Attach evidence to a deliverable when you submit it.",
+    "cycle_error": "The plan has a circular dependency: {path}",
+    "unsupported_error": "The plan uses a dependency type that isn’t supported yet (only finish-to-start).",
+    "compare_baseline": "Compare with baseline v{v}",
+    "baseline_bar": "Baseline v{v}: {a} – {z}",
+    "bar_title": "{name}: {a} – {z} · float {n} days",
+    "legend_diamonds": "◇ committed · ◆ forecast",
+    "legend_baseline": "Grey line = baseline v{v}",
+    "legend_critical": "Red outline = critical path (no float)",
+    "legend_calendar": "Mon–Fri calendar with public holidays",
+    "fix_plan_first": "Fix the plan first: it has a dependency problem",
+    "baseline_saved": "Baseline v{v} saved. Earlier versions stay available.",
+    "dep_self": "A task can’t depend on itself.",
+    "dep_exists": "That link already exists.",
+    "dep_loop": "Rejected — this would make a loop: {path}. Nothing was changed.",
+    "dep_added": "Link added and the plan recalculated.",
+    "slip_change_title": {
+      "one": "Accept a {}-day slip on “{name}”",
+      "other": "Accept a {}-day slip on “{name}”"
+    },
+    "change_raised": "Change request raised. The plan and baseline stay as they are until it’s approved.",
+    "schedule_critical": "Schedule & critical path",
+    "approve_baseline_n": "Approve baseline v{v}",
+    "approve_baseline1": "Approve baseline v1",
+    "no_baseline_hint": "No baseline yet. Check the dates below, then approve baseline v1. Later changes are compared to it, and it never changes by itself.",
+    "preview_only": "preview only — nothing changes",
+    "delay_ripple": "Delay ripple",
+    "slip_days": {
+      "one": "slip {} working day",
+      "other": "slip {} working days"
+    },
+    "preview": "Preview",
+    "pick_task": "Pick a task to see what moves.",
+    "cannot_preview": "Can’t preview: the plan has a problem.",
+    "ripple_head": {
+      "one": "A {}-day slip on “{name}”",
+      "other": "A {}-day slip on “{name}”"
+    },
+    "ripple_moves": {
+      "one": "moves the finish by {} working day ({a} → {z}).",
+      "other": "moves the finish by {} working days ({a} → {z})."
+    },
+    "ripple_absorbed": "is absorbed by float — the finish date doesn’t move.",
+    "raise_change": "Raise a change request",
+    "fs": "finish-to-start",
+    "dependencies": "Dependencies",
+    "must_finish_before": "must finish before",
+    "dep_note": "Start-to-start, finish-to-finish and start-to-finish links stay off until they’re fully supported, rather than being approximated.",
+    "change_approved": "Approved: plan revised and a new baseline version saved. The original is kept.",
+    "change_rejected": "Rejected: the plan is unchanged",
+    "risks_issues": "Risks & issues",
+    "risk_type": {
+      "Risk": "Risk",
+      "Issue": "Issue"
+    },
+    "risk_meta": {
+      "one": "{who} · next: {next} · open {} working day",
+      "other": "{who} · next: {next} · open {} working days"
+    },
+    "closed": "Closed",
+    "close": {
+      "closed_on": "Closed {date}. Lesson: “{lesson}”.",
+      "why_reopen": "Why reopen?",
+      "reopened": "Project reopened",
+      "open": {
+        "one": "{} thing still open",
+        "other": "{} things still open"
+      },
+      "ready": "Ready to close",
+      "in_review": "“{name}” is waiting for review. Accept or return it before closing the project.",
+      "exception": "Authorised exception (needed to close with open items)",
+      "exception_ph": "Why is it OK to close now?",
+      "lesson": "One lesson for next time",
+      "lesson_ph": "e.g. Pay vendor deposits a week earlier",
+      "followup": "Follow-up (stays open after closing)",
+      "followup_ph": "e.g. Thank-you notes to volunteers",
+      "benefits": "Benefit reviews stay scheduled after closing.",
+      "closed": "Project closed. Well done, team!",
+      "closed_open": {
+        "one": "Project closed with {} thing still open. The exception is on record.",
+        "other": "Project closed with {} things still open. The exception is on record."
+      },
+      "never_auto": "Record an exception or finish the open items first. Projects never close with open obligations.",
+      "managers_only": "Only project managers can close or reopen a project.",
+      "reason_needed": "Write a reason to reopen it. The reason is kept in the history."
+    },
+    "nothing_recorded": "Nothing recorded.",
+    "request": "Request",
+    "scope_changes": "Scope changes",
+    "change_status": {
+      "pending": "Awaiting approval",
+      "approved": "Approved",
+      "rejected": "Rejected"
+    },
+    "impact": {
+      "one": "Impact: +{} working day · {cost}",
+      "other": "Impact: +{} working days · {cost}"
+    },
+    "no_cost": "no cost",
+    "new_items": "new: {list}",
+    "moves": "moves {list}",
+    "approve": "Approve",
+    "reject": "Reject",
+    "applied_revision": "Applied as a plan revision; the original baseline is kept",
+    "plan_unchanged": "Plan unchanged",
+    "no_changes": "No change requests.",
+    "add_to_register": "Add to the register",
+    "request_change": "Request a scope change",
+    "request_change_hint": "The approver checks the impact. The original baseline stays available.",
+    "send_for_approval": "Send for approval",
+    "workload_note": "all projects · leave included · 40-hour week",
+    "workload_by_week": "Workload by week",
+    "week_of": "w/c {date}",
+    "hours_of": "{h}h booked of {cap}h available",
+    "away": "Away",
+    "legend_room": "Green = room",
+    "legend_near": "Amber = 80–100%",
+    "legend_over": "Red = over capacity",
+    "legend_leave": "Grey = on leave",
+    "capacity_conflicts": "Capacity conflicts",
+    "conflict_line": "{name} is booked for {h}h of {cap}h available in the week of {date}.",
+    "has_room": "Has room: {list}",
+    "no_room": "No one with room this week",
+    "exchange_hint": "ask other teams for hours",
+    "capacity_exchange": "Capacity exchange",
+    "specialist": "Specialist",
+    "request_booking": "Request booking",
+    "approve_as_rm": "Approve as resource manager",
+    "load_title": "{name} · week of {date}",
+    "nothing_booked": "Nothing booked.",
+    "load_note": "Effort is spread evenly over each task’s working days.",
+    "no_budget_yet": "No budget yet",
+    "no_budget_hint": "Cost health shows N/A until a budget is set — never a fake green.",
+    "actual_cost": "Actual cost",
+    "actual_sub": "approved spend",
+    "outstanding": "Outstanding commitments",
+    "outstanding_sub": "ordered, not yet invoiced",
+    "remaining_estimate": "Remaining estimate",
+    "remaining_sub": "not yet committed",
+    "forecast_final": "Forecast final cost",
+    "forecast_sub": "actual + commitments + remaining",
+    "available_to_commit": "Available to commit",
+    "available_sub": "budget − actual − commitments",
+    "exposure": "Exposure",
+    "exposure_note": "The warning line is at 80%; a budget exception is raised there. Currency: naira.",
+    "revenue": "Revenue · {basis}",
+    "margin": "Forecast margin",
+    "margin_pct": "Margin %",
+    "entries": "Entries",
+    "expense_invoice": "Expense / invoice",
+    "commitment": "Commitment",
+    "entry_kind": {
+      "actual": "Actual",
+      "commitment": "Commitment"
+    },
+    "commit_progress": "{a} invoiced, {b} outstanding",
+    "set_budget": "Set a budget",
+    "change_budget": "Change budget",
+    "change_budget_hint": "The current budget is {amount}.",
+    "change_budget_baselined": "The current budget is {amount}. This plan has an approved baseline, so the change goes to the approver as a change request.",
+    "budget_change_title": "Budget from {from} to {to}",
+    "ev_unavailable": "Earned value needs an approved cost baseline and accepted deliverables with budgets. It isn’t available for this project.",
+    "ev": {
+      "pv": "Planned value (PV)",
+      "pv_sub": "baseline curve today",
+      "ev": "Earned value (EV)",
+      "ev_sub": "budget of accepted deliverables",
+      "ac": "Actual cost (AC)",
+      "ac_sub": "approved actuals",
+      "spi": "Schedule performance (SPI)",
+      "cpi": "Cost performance (CPI)",
+      "cv": "Cost variance (CV)",
+      "sv": "Schedule variance (SV)",
+      "eac": "Estimate at completion (EAC)",
+      "eac_sub": "BAC ÷ CPI — assumes current efficiency continues",
+      "approved": "cost baseline approved {date}",
+      "title": "Earned value",
+      "note": "SPI isn’t a date forecast and isn’t the same as delivery progress. The bottom-up forecast above may suit better than BAC ÷ CPI."
+    },
+    "today": "Today",
+    "accept_x": "Accept “{name}”",
+    "change_x": "Change: {name}",
+    "rep": {
+      "delivered": "Delivered this week",
+      "due": "Due in the next 7 days",
+      "overdue": "Overdue",
+      "del_overdue": "{name} (deliverable, was due {date})",
+      "blocked": "Blocked",
+      "decisions": "Decisions needed"
+    },
+    "none": "None",
+    "snap_saved": "Snapshot saved. Later plan edits won’t change it.",
+    "save_snapshot": "Save snapshot",
+    "your_note": "Your note (editing it never changes the facts above)",
+    "missing_baseline_report": "Missing data: no approved baseline, so lateness is measured against committed milestone dates.",
+    "ms_vs_forecast": "Milestones: {ref} vs forecast",
+    "committed": "committed",
+    "plus_days": {
+      "one": "+{} day",
+      "other": "+{} days"
+    },
+    "minus_days": {
+      "one": "−{} day",
+      "other": "−{} days"
+    },
+    "on_plan": "On plan",
+    "working_days_right": "Working days. Right of the line = later than plan.",
+    "frozen": "frozen when saved",
+    "saved_snapshots": "Saved snapshots",
+    "accepted_pct": "Accepted {pct}",
+    "none_yet": "None yet.",
+    "snapshot_of": "Snapshot · {date}",
+    "frozen_note": "Frozen facts. Today’s plan may differ.",
+    "snap_facts": "Accepted delivery {a} · tasks done {b}",
+    "cc": {
+      "threat": "{name} is under threat",
+      "threat_body": {
+        "one": "Forecast {f} vs {ref} — {} working day late.",
+        "other": "Forecast {f} vs {ref} — {} working days late."
+      },
+      "rescue": "Open rescue options",
+      "exposure": "Budget exposure {pct}",
+      "see_money": "See money",
+      "over": "{name} over capacity w/c {date}",
+      "see_workload": "See workload",
+      "exceptions": {
+        "one": "{} exception",
+        "other": "{} exceptions"
+      },
+      "all_good": "No exceptions. Everything is running to plan.",
+      "clock": "Decision clock",
+      "waiting": "working days waiting",
+      "until": "days until needed ({date})",
+      "affects": "Affects: {list}",
+      "delay_cost": "Delay cost: {n} a day",
+      "no_delay_cost": "Delay cost: not set — no estimate is invented",
+      "decide_now": "Decide now",
+      "no_decisions": "No decisions waiting."
+    },
+    "pm": {
+      "title": "Promise map",
+      "threatened": "Threatened",
+      "none": "No threatened deliverables.",
+      "note": "Open the earliest blocker you can act on first. Rescue options live in Analytics."
+    },
+    "critical": "Critical",
+    "ends": "ends {date}",
+    "gov": {
+      "need_evidence": "Tick all the evidence before approving. Use “Approve with conditions” to track what’s missing.",
+      "gate_set": "Gate “{name}”: {st}",
+      "gates": "Stage gates",
+      "mandatory": "Mandatory",
+      "condition": "Condition: {text} · {who} by {date}",
+      "evidence_count": "{n}/{of} evidence items",
+      "approve_conditions": "Approve with conditions",
+      "request": "Request a gate decision",
+      "no_gates": "No gates set up for this project.",
+      "decisions": "Decisions",
+      "pending_meta": "Requested {a} · needed by {b}",
+      "decided_meta": "{d} by {who} · {date}",
+      "on_version": "on version {v}",
+      "no_decisions": "No decisions recorded.",
+      "ledger": "Outcome ledger",
+      "benefit_line": "baseline {a} → target {b}",
+      "measure_by": "measure by {date} · {who}",
+      "ledger_note": "Benefits stay open after the project closes. Delivering isn’t the same as getting the benefit.",
+      "reject_title": "Reject this gate"
+    },
+    "gate_status": {
+      "not_started": "Not started",
+      "requested": "Decision requested",
+      "approved": "Approved",
+      "conditional": "Approved with conditions",
+      "rejected": "Rejected"
+    },
+    "decline": "Decline",
+    "rs": {
+      "no_change": "No change",
+      "cap_a": "Contractor help on {list} cuts their time by 30%",
+      "cap_b": "Contractor rate ₦7,500 an hour (an assumption — check before committing)",
+      "scope_a": "Move “{name}” to a follow-up project",
+      "scope_b": "Needs sponsor approval; the outcome is only partly delivered",
+      "stale": "This comparison is out of date: the project changed since you opened it. Refreshing the options.",
+      "committed": "“{name}” committed as a new baseline version. The previous baseline is kept.",
+      "sandbox": "a separate sandbox · the live plan isn’t touched",
+      "title": "Rescue studio",
+      "nothing": "No milestone is forecast late, so there’s nothing to rescue.",
+      "intro": "“{name}” is forecast {f} against {ref}. Three options, side by side:",
+      "recommended": "recommended",
+      "finish": "Finish",
+      "cost": "Cost change",
+      "assumptions": "Assumptions",
+      "best_note": "“{name}” is the cheapest option that brings “{ms}” back on plan. The sponsor chooses.",
+      "none_recovers": "No option fully recovers the date. Compare the trade-offs.",
+      "commit": "Commit “{name}”",
+      "commit_note": "Committing checks that nobody changed the project since you opened this comparison, then saves a new baseline version.",
+      "keep": "Keep plan",
+      "capacity": "Add capacity",
+      "scope": "Reduce scope"
+    },
+    "auto": {
+      "how": "Rules that are on run by themselves, after each change and once a day. Nobody is told the same thing twice.",
+      "available_in": "Needs the {mode} level",
+      "last_ran": "Last ran {date}",
+      "never_ran": "Hasn’t run yet",
+      "preview": "Preview",
+      "run_now": "Run now",
+      "ran": {
+        "one": "{} thing done",
+        "other": "{} things done"
+      },
+      "nothing_new": "Nothing new to do",
+      "turned_on": "Switched on",
+      "turned_off": "Switched off",
+      "log": "What has run",
+      "no_runs": "Nothing yet.",
+      "preview_note": "What this rule sees right now. Looking here changes nothing and tells nobody.",
+      "no_events": "Nothing matches right now.",
+      "tells": "Tells {list}",
+      "already": "already done",
+      "running": "Running…"
+    },
+    "ts": {
+      "closed_note": "This project is closed. Reopen it to work on its tasks.",
+      "details": "Details",
+      "checklist": "Checklist & evidence",
+      "discussion": "Discussion",
+      "history": "History",
+      "owner": "Owner (one accountable person)",
+      "duration": "Duration (working days)",
+      "scheduled": "Scheduled",
+      "critical": "On the critical path",
+      "float": {
+        "one": "Float: {} working day",
+        "other": "Float: {} working days"
+      },
+      "effort": "Effort",
+      "accepted_by": "Accepted by",
+      "reviewer": "Confirmed by",
+      "waits_for": "Waits for",
+      "blocker_line": "Help needed: {help} · {who} · next check {date}",
+      "start": "Start",
+      "im_blocked": "I’m blocked",
+      "unblock": "Unblock",
+      "no_checklist": "No checklist items.",
+      "add_item": "Add an item",
+      "no_comments": "No comments yet.",
+      "write_comment": "Write a comment",
+      "no_history": "No history yet.",
+      "evidence": "Evidence (goes with the deliverable when it’s submitted)",
+      "no_evidence": "None yet.",
+      "add_evidence": "Add photo or file",
+      "evidence_added": "Evidence attached",
+      "name": "Task name",
+      "loop": "That would make the tasks wait for each other in a loop.",
+      "remove_title": "Remove this task?",
+      "remove_body": "“{name}” leaves the plan. Tasks that waited for it no longer do.",
+      "remove": "Remove task",
+      "removed": "Task removed",
+      "unlink": "No longer wait for this",
+      "add_dep": "Add a task this one waits for",
+      "early_note": "{name} let this start early: {reason}",
+      "held": "Can’t start yet. Waiting for “{name}” ({who}).",
+      "held_toast": "This waits for “{name}”. A project manager can let it start early.",
+      "start_early": "Let it start early",
+      "early_title": "Let this start early?",
+      "early_hint": "“{name}” still waits for {list}. Your reason is kept in its history.",
+      "hours": "{n}h",
+      "open_task": "Open the full task",
+      "not_found": "This task isn’t in Tasks yet. Refresh and try again.",
+      "send_comment": "Send comment"
+    },
+    "ds": {
+      "submitted": "Review request sent to {name}. Submitted isn’t accepted yet.",
+      "accepted": "Accepted “{name}” v{v}",
+      "version": "version {v}",
+      "due": "Due",
+      "tasks": "Tasks",
+      "tasks_done": "{a} of {b} done",
+      "accepted_when": "Accepted when",
+      "changed_note": "Edited after acceptance (v{a} → v{b}). The earlier approval doesn’t cover this version, so it needs re-approval.",
+      "finish_first": {
+        "one": "Finish {} task before submitting.",
+        "other": "Finish {} tasks before submitting."
+      },
+      "self_review": "This is your own work, so someone else needs to accept it.",
+      "accept": "Accept v{v}",
+      "return": "Return",
+      "waiting": "Waiting for {name}.",
+      "material_edit": "Make a material edit",
+      "no_decisions": "No decisions yet.",
+      "return_title": "Return with a reason",
+      "return_hint": "Be specific so it can be fixed in one go.",
+      "returned": "Returned with your reason",
+      "stand_in": "{name} was asked to confirm this. As a project manager you can decide in their place.",
+      "partly": "You accepted it. Still waiting for {name}."
+    },
+    "bk": {
+      "title": "What’s blocking you?",
+      "hint": "One sentence is enough. The helper is told and a follow-up date is set.",
+      "reason": "What’s blocking you",
+      "reason_ph": "e.g. Vendor wants 70% payment upfront",
+      "help": "What help do you need?",
+      "helper": "Who can help",
+      "check": "Check again on",
+      "release": "This blocks the release",
+      "submit": "Report blocker",
+      "done": "Blocker recorded. {name} has been asked to help.",
+      "done_quiet": "Blocker recorded. Let {name} know: automatic blocker messages are off in this project."
+    },
+    "lens": {
+      "title": "Why is this {h}?",
+      "override": "Override until {date} · computed: {h} · “{reason}”",
+      "not_assessed": "Not assessed yet.",
+      "missing": "Missing data",
+      "rules": "Schedule amber at 1–5 working days late, red above 5 or a passed mandatory date; cost amber up to 10% over, red above; a release blocker makes it red. The worst one sets the overall health. No budget = cost N/A. No update in {n} working days = “Needs update”.",
+      "record_override": "Record an override",
+      "override_hint": "Needs a reason and an end date. The computed status stays visible.",
+      "save": "Save override",
+      "remove": "Remove override",
+      "until": "Until"
+    },
+    "md": {
+      "title": "Level of detail",
+      "intro": "It decides which views and controls show. Nothing is ever deleted when you switch.",
+      "pitch": {
+        "Simple": "Make a promise and keep it.",
+        "Intermediate": "Coordinate the moving parts.",
+        "Advanced": "Optimise delivery, money, capacity and outcomes."
+      },
+      "preview": "Here’s what changes before anything does.",
+      "views": "Views",
+      "new": "New: {list}",
+      "available": "Newly available",
+      "gain": {
+        "Simple": "Overview, work, dates and files",
+        "Intermediate": "Phases, baseline dates, dependencies, workload, commitments, risks & changes, reports",
+        "Advanced": "Critical path, stage gates, earned value, rescue scenarios, decision clock"
+      },
+      "empty_fields": "New fields start empty and say so — nothing is invented.",
+      "controls": "Active controls affected",
+      "stays_active": "stays active and visible",
+      "data": "Data",
+      "data_kept": "Every id, history, approval, file, baseline and cost is kept.",
+      "permissions": "Permissions",
+      "perm_unchanged": "Unchanged — roles are separate from mode.",
+      "switched": "Now at the {mode} level. Nothing was deleted.",
+      "switch_to": "Switch to {mode}"
+    },
+    "list": {
+      "next_promise": "Next promise",
+      "no_milestones": "No open milestones",
+      "tasks_done": "Tasks done {pct}",
+      "draft": "Draft",
+      "migrated": "Migrated",
+      "search": "Search projects",
+      "empty_title": "No projects here yet",
+      "empty_body": "Start from a template that already has deliverables, dates and owners — or start blank."
+    },
+    "wz": {
+      "name_it": "Give the project a name",
+      "name": "Project name",
+      "name_ph": "e.g. Unique Engineering office fit-out",
+      "outcome": "What must be delivered? (the outcome)",
+      "outcome_ph": "e.g. 300 families receive food packs on outreach day",
+      "start": "Start date",
+      "pick_template": "Pick a template or start blank",
+      "mine": "My templates",
+      "built_in": "Templates"
+    },
+    "close_it": "Close",
+    "te": {
+      "need_deliverable": "Keep at least one deliverable.",
+      "no_tasks": "“{name}” needs at least one task.",
+      "unnamed_task": "Task {n} in “{name}” needs a name.",
+      "copy_of": "{name} (copy)",
+      "name": "Template name",
+      "del_ph": "Deliverable name, e.g. Venue confirmed",
+      "del_name": "Deliverable name",
+      "duplicate": "Duplicate",
+      "remove_del": "Remove deliverable",
+      "phase": "Phase",
+      "phase_ph": "e.g. Design",
+      "accept": "Accepted when",
+      "accept_ph": "How will you know it’s right? e.g. Client signs off the design",
+      "milestone_toggle": "Accepting this is a milestone",
+      "milestone_default": "Milestone",
+      "milestone_ph": "Milestone name",
+      "after": "Starts after",
+      "after_hint": "Starts when the selected deliverables finish.",
+      "parallel": "Nothing selected: starts at the beginning, in parallel.",
+      "del_budget": "Budget for this deliverable",
+      "hours": "Hours",
+      "task_ph": "What needs doing?",
+      "task_name": "Task name",
+      "remove_task": "Remove task",
+      "add_task": "Add task",
+      "add_deliverable": "Add deliverable",
+      "budget": "Budget",
+      "risks_hint": "Risks you already expect. They start in the project’s risk register.",
+      "risk_ph": "What could go wrong?",
+      "risk": "Risk",
+      "mitigation_ph": "What you’ll do about it",
+      "mitigation": "Mitigation",
+      "remove_risk": "Remove risk",
+      "add_risk": "Add risk",
+      "auto_hint": "Pick the automations this project starts with. You can change them later in the project.",
+      "save": "Save as my template",
+      "update": "Update my template",
+      "save_title": "Save as a template",
+      "saved": "“{name}” saved to My templates",
+      "updated": "“{name}” updated",
+      "delete_title": "Delete this template?",
+      "deleted": "Template deleted",
+      "customised": "customised",
+      "back_to_edit": "Edit the template",
+      "from_project": "Save as template",
+      "from_project_hint": "Keeps the deliverables, tasks, risks and automations. People, done work and dates are left out.",
+      "delete": "Delete template",
+      "load_failed": "Couldn’t load your templates.",
+      "unnamed_deliverable": "Deliverable {n} needs a name."
+    },
+    "pv": {
+      "deliverables": "Deliverables",
+      "tasks": "Tasks",
+      "working_days": "Working days",
+      "finish": "Finishes",
+      "owner": "Owner",
+      "accepts": "Accepted by",
+      "dates": "Dates",
+      "needed_by": "Needed by",
+      "too_early_title": "The plan runs past your needed-by date",
+      "too_early_body": {
+        "one": "Needed by {due}, but the plan finishes {finish} — {} working day late. Shorten tasks or remove some before you publish.",
+        "other": "Needed by {due}, but the plan finishes {finish} — {} working days late. Shorten tasks or remove some before you publish."
+      },
+      "shorten": "Adjust",
+      "timeline": "Timeline",
+      "automations": {
+        "one": "{} automation",
+        "other": "{} automations"
+      },
+      "risks": {
+        "one": "{} risk to watch",
+        "other": "{} risks to watch"
+      },
+      "note": "Durations are planning assumptions — you can change any of them after publishing."
+    },
+    "filter_show": "Show",
+    "not_your_role": "Your role on this project can’t make this change. Ask a project manager.",
+    "waits_for": "Waits for “{name}”",
+    "other_tasks_hint": "Linked to this project, but not part of its plan.",
+    "hand_over": "Hand over a task",
+    "hand_over_title": "Hand over a task from {name}",
+    "hand_over_task": "Task",
+    "hand_over_to": "Who takes it?",
+    "edit": {
+      "title": "Edit project",
+      "target": "Target date",
+      "bad_dates": "This can’t be before the start date.",
+      "visibility": "Who can see it?",
+      "everyone": "Whole workspace",
+      "team_only": "Project team",
+      "color": "Colour",
+      "color_n": "Colour {n}"
+    },
+    "people": {
+      "title": {
+        "one": "{} person",
+        "other": "{} people"
+      },
+      "add": "Add people",
+      "add_n": {
+        "one": "Add {} person",
+        "other": "Add {} people"
+      },
+      "added": {
+        "one": "{} person added",
+        "other": "{} people added"
+      },
+      "guest": "Guest",
+      "tasks": {
+        "one": "{done} of {} task done",
+        "other": "{done} of {} tasks done"
+      },
+      "role": "Role",
+      "title_ph": "Title, e.g. Site engineer",
+      "title_optional": "Title (optional)",
+      "title_for": "Title for {name}",
+      "make_owner": "Make owner",
+      "owner_title": "Change the owner?",
+      "demote_title": "Stop managing this project?",
+      "demote_body": "You will no longer be able to change the plan, the people or the money. Only another project manager can make you a manager again.",
+      "demote_confirm": "Change my role",
+      "owner_body": "{name} becomes the owner. The current owner stays on as a project manager.",
+      "invited": "Invited · waiting for an answer · expires {date}",
+      "resend": "Send the invitation again",
+      "resent": "Sent again to {email}",
+      "copy_link": "Copy link",
+      "cancel_invite": "Cancel invitation",
+      "cancelled": "Invitation cancelled",
+      "guide": "What each role can do",
+      "inside": "From the workspace",
+      "outside": "From outside",
+      "inside_hint": "They can see the project straight away.",
+      "outside_hint": "Enter an email and choose a role.",
+      "email": "Email",
+      "invite_sent": "Invitation sent to {email}",
+      "remove": "Remove",
+      "remove_title": "Remove {name} from this project?",
+      "remove_body": "They have no unfinished work here.",
+      "remove_work": {
+        "one": "They have {} unfinished piece of work. Choose who takes it.",
+        "other": "They have {} unfinished pieces of work. Choose who takes them."
+      },
+      "hand_to": "Who takes it over?",
+      "removed": "{name} was removed"
+    },
+    "role": {
+      "project_manager": {
+        "name": "Project manager",
+        "hint": "Runs the project: the plan, the people and the settings. Can accept work."
+      },
+      "sponsor": {
+        "name": "Sponsor",
+        "hint": "Decides changes, gates and big decisions. Sees the money."
+      },
+      "reviewer": {
+        "name": "Reviewer",
+        "hint": "Accepts or returns the work sent to them."
+      },
+      "team_lead": {
+        "name": "Team lead",
+        "hint": "Adds and changes tasks in the deliverables they own."
+      },
+      "finance": {
+        "name": "Finance",
+        "hint": "Records costs and keeps the budget up to date."
+      },
+      "member": {
+        "name": "Member",
+        "hint": "Does their own tasks and sends work for acceptance."
+      },
+      "viewer": {
+        "name": "Viewer",
+        "hint": "Sees the project but changes nothing."
+      }
+    },
+    "rule": {
+      "AUTO-01": "When a task is due within two working days, remind whoever is doing it.",
+      "AUTO-06": "When the earlier task is done, tell the next person they can start.",
+      "AUTO-02": "When submitted work has waited a day, remind the reviewer.",
+      "AUTO-03": "When a task is blocked, ask the person who can help, and follow up on the check date.",
+      "AUTO-04": "When everything is accepted, tell the project managers they can close the project.",
+      "AUTO-05": "Every week, prepare a status report for the project managers.",
+      "AUTO-07": "When submitted work has waited three working days, pass it to another project manager.",
+      "AUTO-08": "When the forecast passes 80% of the budget, and again at 100%, tell the project managers and finance.",
+      "AUTO-09": "When someone is booked for more hours than they have this week, tell the project managers.",
+      "AUTO-12": "When a milestone is reached, tell finance an invoice can be prepared.",
+      "AUTO-13": "When a milestone is going to be late, tell the project managers and sponsors.",
+      "AUTO-14": "When a gate needs a decision, tell the sponsors and list any missing evidence.",
+      "AUTO-16": "When a promised benefit is due to be measured, ask its owner for the result."
+    },
+    "auto_event": {
+      "AUTO-01": "“{name}” is due {date}",
+      "AUTO-06": "“{name}” can start",
+      "AUTO-02": {
+        "one": "“{name}” has waited {} working day for review",
+        "other": "“{name}” has waited {} working days for review"
+      },
+      "AUTO-03": "“{name}” is blocked: {reason}. Check again {date}",
+      "AUTO-04": "Everything is accepted, so the project can close",
+      "AUTO-05": "Status report for the week of {date}",
+      "AUTO-07": {
+        "one": "“{name}” has waited {} working day and moves to another project manager",
+        "other": "“{name}” has waited {} working days and moves to another project manager"
+      },
+      "AUTO-08": "The forecast is at {pct}% of the budget",
+      "AUTO-09": "{who} is booked for {hours} of {cap} hours this week",
+      "AUTO-12": "Milestone reached: “{name}”",
+      "AUTO-13": "“{name}” is now expected {date}, not {ref}",
+      "AUTO-14": {
+        "one": "“{name}” needs a decision; {} evidence item is missing",
+        "other": "“{name}” needs a decision; {} evidence items are missing"
+      },
+      "AUTO-16": "Measure “{name}”"
+    },
+    "new": {
+      "past_start": "This date has passed. Work that hasn't started is planned from today.",
+      "step": {
+        "basics": "Basics",
+        "level": "Level of detail",
+        "people": "People",
+        "work": "Work plan",
+        "review": "Review"
+      },
+      "title": {
+        "basics": "What is this project?",
+        "level": "How much detail do you need?",
+        "people": "Who is on it?",
+        "work": "What work is there?",
+        "review": "Check it over"
+      },
+      "hint": {
+        "basics": "A name is enough to start.",
+        "level": "Pick what fits today. You can change it at any time and nothing is lost.",
+        "people": "Add people and choose what each of them can do.",
+        "work": "Type a list, pick a template or start blank. Everything can be changed, now or later.",
+        "review": "Creating the project tells the people on it."
+      },
+      "level": {
+        "Simple": {
+          "for": "Small jobs and one team.",
+          "gets": "Tasks, owners and dates\nWork sent for acceptance\nFiles and a costs list"
+        },
+        "Intermediate": {
+          "for": "Several teams or a few months of work.",
+          "gets": "Everything in Simple\nTimeline and phases\nWorkload, budget, risks and changes\nWeekly reports"
+        },
+        "Advanced": {
+          "for": "Large projects run formally.",
+          "gets": "Everything in Intermediate\nStage gates and decisions\nCritical path and rescue options\nValue delivered against money spent"
+        }
+      },
+      "automations": {
+        "one": "{} automation",
+        "other": "{} automations"
+      },
+      "roles_are": "Roles: {list}",
+      "due": "Needed by (optional)",
+      "you": "you",
+      "from": "From “{name}”",
+      "change_template": "Start differently",
+      "change_title": "Start the work plan again?",
+      "change_body": "Your changes to this work plan will be lost.",
+      "guests_later": "People you invited can be given tasks once they accept.",
+      "stuck_title": "Some work has nobody else to approve it",
+      "stuck_body": "Some of this work is {name}’s own, and nobody approves their own work. Add another project manager, or someone else to confirm it.",
+      "make_pm": "Make {name} a project manager",
+      "create": "Create project",
+      "unnamed": "Untitled project",
+      "not_published": "The project was created, but its plan wasn’t published: {why}",
+      "from_workspace": "From your workspace",
+      "by_email": "Invite by email",
+      "ready": "{pct}% ready",
+      "invites_go": {
+        "one": "{} invitation goes out when the project is created.",
+        "other": "{} invitations go out when the project is created."
+      }
+    },
+    "cf": {
+      "title": "Who confirms the work?",
+      "any": "Any one of them",
+      "all": "All of them",
+      "none": "Nobody picked: the owner confirms it.",
+      "one": "Add as many people as you need. You can change this at any time.",
+      "any_hint": {
+        "one": "One person can confirm it.",
+        "other": "Any one of these {} people can confirm it. You can change this at any time."
+      },
+      "all_hint": {
+        "one": "This person must accept.",
+        "other": "All {} people must accept. Nobody confirms their own work."
+      },
+      "progress": {
+        "one": "{done} of {} person has accepted.",
+        "other": "{done} of {} people have accepted."
+      },
+      "keep_one": "Keep at least one person."
+    },
+    "inv": {
+      "ph": "Email, or several with commas",
+      "invite": "Invite",
+      "need": "Enter an email address.",
+      "bad": "“{email}” isn’t an email address.",
+      "hint": "They get an email and can accept or decline. They see only this project.",
+      "will_ask": "Will be asked to accept",
+      "title": "You’re invited to “{project}”",
+      "from": "{name} · {workspace}",
+      "later": "Decide later",
+      "accept": "Accept",
+      "decline": "Decline",
+      "joined": "You joined “{project}” as {role}",
+      "declined": "You declined “{project}”"
+    },
+    "dr": {
+      "title": {
+        "one": "{} draft",
+        "other": "{} drafts"
+      },
+      "at": "{step} · {when}",
+      "continue": "Continue",
+      "discard": "Delete draft",
+      "discard_title": "Delete this draft?",
+      "discard_body": "Nobody else has seen it. It can’t be brought back.",
+      "saving": "Saving…",
+      "device": "Saved on this device",
+      "server": "Draft saved",
+      "failed": "Not saved: this device’s storage is full"
+    },
+    "wp": {
+      "brush_on": "Tap a task’s face to give it to {name}. Tap {name} again to stop.",
+      "brush_off": "Every task has someone. Tap a person to give them more.",
+      "free": {
+        "one": "{} task has nobody yet. Tap a person, then tap tasks.",
+        "other": "{} tasks have nobody yet. Tap a person, then tap tasks."
+      },
+      "share": "Share out",
+      "load": {
+        "one": "{} task · {days}d",
+        "other": "{} tasks · {days}d"
+      },
+      "no_load": "Nothing yet",
+      "list": "Type or paste a list",
+      "list_body": "One task per line. It becomes your work plan.",
+      "list_hint": "One task per line. End a line with “:” to start a deliverable. Add “3 days” to say how long a task takes.",
+      "list_ph": "Venue:\nVisit three venues 2 days\nPay the deposit\nFood:\nAgree the menu\nBook the caterer 3 days",
+      "list_count": "Deliverables: {d} · Tasks: {t}",
+      "list_fallback": "Everything to do",
+      "make": "Make my work plan",
+      "add_list": "Add from a list",
+      "add_these": "Add these",
+      "own": "Your own work plan",
+      "extras": "Automations, risks and budget",
+      "automations": "Automations",
+      "risks": "Risks",
+      "more": "More",
+      "lead": "Responsible",
+      "lead_auto": "Whoever has most tasks ({name})",
+      "flow": "Order of the tasks",
+      "line": "One after another",
+      "together": "All at once",
+      "move": "Move {name}",
+      "size": {
+        "one": "{} task · {days}d",
+        "other": "{} tasks · {days}d"
+      },
+      "show": "Show tasks",
+      "hide": "Hide tasks",
+      "days": {
+        "one": "{} day",
+        "other": "{} days"
+      },
+      "fewer": "One day less",
+      "more_days": "One day more",
+      "h": "h",
+      "nobody": "Nobody yet",
+      "who_is": "{task}: {name}. Change person",
+      "who_none": "{task}: choose a person",
+      "who_auto": "{task}: goes to {name} unless you choose someone",
+      "goes_to": "Goes to {name}",
+      "give": "{task}: give to {name}"
+    },
+    "done": {
+      "title": "{name} is live",
+      "body": "Everyone on it has been told.",
+      "body_invites": {
+        "one": "Everyone on it has been told, and {} invitation is on its way.",
+        "other": "Everyone on it has been told, and {} invitations are on their way."
+      },
+      "deliverables": {
+        "one": "deliverable",
+        "other": "deliverables"
+      },
+      "tasks": {
+        "one": "task",
+        "other": "tasks"
+      },
+      "people": {
+        "one": "person",
+        "other": "people"
+      },
+      "open": "Open project"
+    },
+    "add_task": "Add task",
+    "all_deliverables": "All deliverables",
+    "other_tasks": "Other tasks",
+    "conflict": "Someone else changed this project at the same time. It’s up to date now, so try again.",
+    "conflict_why": "{why}",
+    "critical_short": "Critical",
+    "delay": "Delay",
+    "dep_first": "This task",
+    "dep_add": "Add link",
+    "declined": "Declined",
     "dates": {
       "previous": "Previous month",
       "next": "Next month",
       "month_empty": "Nothing is due this month.",
       "day_empty": "Nothing is due on this day."
     },
-    "add_milestone": {
-      "title": "Add milestone",
-      "name": "Milestone",
-      "name_hint": "For example, Design approved",
-      "date": "Date",
-      "added": "Milestone added"
-    },
-    "quick_add": {
-      "hint": "Add a task",
-      "added": "Added “{name}”",
-      "deliverable": "Deliverable",
-      "owner": "Who does it",
-      "under": "Goes under {name}"
-    },
-    "files_title": "Files and evidence",
-    "files_empty": "No files yet. Attach evidence to a deliverable when you submit it.",
-    "open_files": "Open all files",
-    "sheet": {
-      "version": "version {n}",
-      "owner": "Owner",
-      "reviewer": "Reviewer",
-      "due": "Due",
-      "tasks": "Tasks",
-      "tasks_done": "{done} of {total} done",
-      "accept_when": "Accepted when",
-      "evidence": "Evidence (goes with the deliverable when it’s submitted)",
-      "no_evidence": "None yet.",
-      "add_evidence": "Add photo or file",
-      "evidence_added": "Evidence attached",
-      "accept": "Accept v{n}",
-      "return": "Return",
-      "return_title": "Return “{name}”",
-      "return_reason": "What needs to change?",
-      "return_hint": "e.g. Add the error states from the mockup",
-      "history": "History",
-      "no_history": "No decisions yet.",
-      "accepted": "“{name}” accepted",
-      "returned": "Returned to {name}",
-      "submitted": "Sent to {name} for review",
-      "last_return": "Returned: {reason}",
-      "stand_in": "You’re standing in for {name}, who was asked to review this.",
-      "waiting": "Waiting for {name} to review it.",
-      "self_review": "Someone else needs to review this: it’s your own work."
-    },
-    "add_deliverable": {
-      "title": "Add deliverable",
-      "name": "Name",
-      "name_hint": "e.g. Venue confirmed",
-      "owner": "Owner",
-      "accept": "Accepted when (optional)",
-      "accept_hint": "e.g. Signed off by the client",
-      "added": "Deliverable added"
-    },
-    "close": {
-      "title": "Close project",
-      "open_items": {
-        "zero": "Ready to close",
-        "one": "{} thing still open",
-        "other": "{} things still open"
-      },
-      "open_body": "Open deliverables stay on record as not accepted.",
-      "lesson": "One lesson for next time",
-      "lesson_hint": "e.g. Pay vendor deposits a week earlier",
-      "closed": "Project closed. Well done, team!",
-      "reopen": "Reopen project",
-      "why_reopen": "Why reopen?",
-      "why_reopen_hint": "e.g. The client asked for a second phase",
-      "reopened": "Project reopened"
-    },
-    "conflict": "Someone else changed this project. It's reloaded, so try again.",
-    "need_reason": "Say what needs to change",
-    "need_name": "Give the deliverable a name",
-    "need_lesson": "Write one lesson for next time",
-    "load_failed": "Couldn't load this project",
-    "you": "You",
-    "mode": {
-      "title": "Change mode",
-      "body": "Modes add tools as a project grows. Your work, deliverables and history stay as they are.",
-      "Simple": "Simple",
-      "Intermediate": "Intermediate",
-      "Advanced": "Advanced",
-      "Simple_hint": "Outcome, deliverables, work and dates.",
-      "Intermediate_hint": "Adds a plan with baselines, workload, money and weekly reports.",
-      "Advanced_hint": "Adds the command centre, governance, earned value and rescue options.",
-      "changed": "Mode changed to {mode}"
-    },
-    "ctl": {
-      "schedule": "Schedule & critical path",
-      "approve_baseline": "Approve baseline v{n}",
-      "baseline_approved": "Baseline v{n} approved",
-      "compare": "Compare with baseline v{n}",
-      "legend": "◇ committed · ◆ forecast · grey = baseline",
-      "critical": "Critical",
-      "ripple": "Delay ripple",
-      "ripple_hint": "preview only — nothing changes",
-      "ripple_pick": "Pick a task to see what moves.",
-      "slip": {
-        "one": "slip {} working day",
-        "other": "slip {} working days"
-      },
-      "moves": "{task} moves to {date}",
-      "nothing_moves": "Nothing else moves.",
-      "deps": "Dependencies",
-      "must_finish": "{before} must finish before {after}",
-      "no_deps": "No dependencies yet.",
-      "workload": "Workload by week",
-      "workload_hint": "all projects · leave included · 40-hour week",
-      "workload_legend": "Green = room · Amber = 80–100% · Red = over capacity",
-      "week": "w/c {date}",
-      "conflicts": "Capacity conflicts",
-      "conflict": "{name} is booked for {pct}% of a 40-hour week in the week of {date}.",
-      "has_room": "Has room: {list}",
-      "no_room": "Nobody else has room that week.",
-      "swap": "Request a swap",
-      "swap_sent": "Swap requested. It's in the project activity.",
-      "no_conflicts": "Nobody is over capacity.",
-      "members": "Members",
-      "tasks_open": {
-        "one": "{} open task",
-        "other": "{} open tasks"
-      },
-      "budget": "Budget",
-      "actual": "Actual cost",
-      "actual_hint": "approved spend",
-      "commitments": "Outstanding commitments",
-      "commitments_hint": "ordered, not yet invoiced",
-      "remaining": "Remaining estimate",
-      "remaining_hint": "not yet committed",
-      "forecast": "Forecast final cost",
-      "forecast_hint": "actual + commitments + remaining",
-      "available": "Available to commit",
-      "available_hint": "budget − actual − commitments",
-      "exposure": "Exposure",
-      "exposure_hint": "The warning line is at 80%; a budget exception is raised there. Currency: naira.",
-      "revenue": "Revenue · Contracted",
-      "margin": "Forecast margin",
-      "margin_pct": "Margin %",
-      "no_budget": "No budget set — cost health is N/A",
-      "entries": "Entries",
-      "entry_kind": {
-        "actual": "Actual",
-        "commitment": "Commitment"
-      },
-      "add_expense": "Expense / invoice",
-      "add_commitment": "Commitment",
-      "entry_label": "What it's for",
-      "entry_label_hint": "e.g. Hosting — 12 months",
-      "entry_amount": "Amount (₦)",
-      "entry_supplier": "Supplier (optional)",
-      "entry_added": "Entry added",
-      "entry_error": "Add what it's for and an amount above zero",
-      "invoiced": "{paid} invoiced, {left} outstanding",
-      "ev": "Earned value",
-      "ev_hint": "cost baseline approved {date}",
-      "ev_none": "No cost baseline yet, so earned value isn't shown.",
-      "pv": "Planned value (PV)",
-      "pv_hint": "baseline curve today",
-      "evv": "Earned value (EV)",
-      "ev_hint2": "budget of accepted deliverables",
-      "ac": "Actual cost (AC)",
-      "ac_hint": "approved actuals",
-      "spi": "Schedule performance (SPI)",
-      "spi_hint": "EV ÷ PV",
-      "cpi": "Cost performance (CPI)",
-      "cpi_hint": "EV ÷ AC",
-      "cv": "Cost variance (CV)",
-      "cv_hint": "EV − AC",
-      "sv": "Schedule variance (SV)",
-      "sv_hint": "EV − PV",
-      "eac": "Estimate at completion (EAC)",
-      "eac_hint": "BAC ÷ CPI — assumes current efficiency continues",
-      "ev_note": "SPI isn’t a date forecast and isn’t the same as delivery progress. The bottom-up forecast above may suit better than BAC ÷ CPI.",
-      "report": "Weekly promise report",
-      "save_snapshot": "Save snapshot",
-      "snapshot_saved": "Snapshot saved",
-      "delivered": "Delivered this week",
-      "due7": "Due in the next 7 days",
-      "overdue": "Overdue",
-      "blocked": "Blocked",
-      "decisions_needed": "Decisions needed",
-      "none": "None",
-      "note": "Your note (editing it never changes the facts above)",
-      "vs_baseline": "Milestones: v1 vs forecast",
-      "on_plan": "On plan",
-      "days_late": {
-        "one": "+{} day",
-        "other": "+{} days"
-      },
-      "days_early": {
-        "one": "−{} day",
-        "other": "−{} days"
-      },
-      "vs_hint": "Working days. Later than plan shows as +.",
-      "snapshots": "Saved snapshots",
-      "snapshots_hint": "frozen when saved",
-      "no_snapshots": "None yet.",
-      "attention": "Needs attention",
-      "exceptions": {
-        "one": "{} exception",
-        "other": "{} exceptions"
-      },
-      "no_exceptions": "Nothing needs attention.",
-      "threat": "{name} is under threat",
-      "threat_body": "Forecast {forecast} vs {date} — {days} working days late.",
-      "open_rescue": "Open rescue options",
-      "budget_exception": "Budget exposure {pct}%",
-      "budget_exception_body": "Forecast {forecast} of {budget}",
-      "see_money": "See money",
-      "capacity_exception": "{name} over capacity w/c {date}",
-      "see_workload": "See workload",
-      "gate_exception": "{name} is waiting for a decision",
-      "see_governance": "See governance",
-      "blocked_exception": "Blocked: {name}",
-      "clock": "Decision clock",
-      "waiting": {
-        "one": "working day waiting",
-        "other": "working days waiting"
-      },
-      "until": {
-        "zero": "needed today",
-        "one": "day until needed ({date})",
-        "other": "days until needed ({date})"
-      },
-      "overdue_need": "Overdue: needed {date}",
-      "affects": "Affects: {list}",
-      "delay_cost": "Delay cost: not set — no estimate is invented",
-      "decide": "Decide now",
-      "approve": "Approve",
-      "decline": "Decline",
-      "decided": "Decision recorded",
-      "map": "Promise map",
-      "map_hint": "outcome → deliverables → work · red = threatened",
-      "threatened": "Threatened",
-      "ends": "{who} · ends {date}",
-      "gates": "Stage gates",
-      "mandatory": "Mandatory",
-      "gate_status": {
-        "notStarted": "Not started",
-        "requested": "Decision requested",
-        "approved": "Approved",
-        "conditional": "Approved with conditions",
-        "rejected": "Rejected"
-      },
-      "evidence": "{done}/{total} evidence items",
-      "approve_conditions": "Approve with conditions",
-      "reject": "Reject",
-      "request_gate": "Request a gate decision",
-      "gate_reason": "Conditions or reason (optional)",
-      "gate_saved": "Gate updated",
-      "decisions": "Decisions",
-      "requested_line": "Requested {date} · needed by {need}",
-      "decided_line": "{decision} by {who} · {date}",
-      "risks": "Risks & issues",
-      "risk": "Risk",
-      "issue": "Issue",
-      "risk_line": "{owner} · next: {next}",
-      "close": "Close",
-      "closed": "Closed",
-      "risk_closed": "Closed",
-      "add_risk": "Add a risk or issue",
-      "risk_title": "What could go wrong?",
-      "risk_next": "Next step",
-      "risk_added": "Added to the register",
-      "changes": "Scope changes",
-      "request": "Request",
-      "no_changes": "No change requests.",
-      "change_title": "What should change?",
-      "change_days": "Delay (working days)",
-      "change_cost": "Cost (₦)",
-      "change_line": "{by} · +{days} days · {cost}",
-      "change_status": {
-        "pending": "Waiting",
-        "approved": "Approved",
-        "rejected": "Rejected"
-      },
-      "change_saved": "Change request saved",
-      "benefits": "Outcome ledger",
-      "benefits_hint": "value promised vs measured",
-      "benefit_line": "baseline {baseline} → target {target}",
-      "benefit_due": "measure by {date} · {owner}",
-      "benefits_note": "Benefits stay open after the project closes. Delivering isn’t the same as getting the benefit.",
-      "no_benefits": "No benefits recorded.",
-      "need_title": "Add a title",
-      "rescue": "Rescue studio",
-      "rescue_hint": "a separate sandbox · the live plan isn’t touched",
-      "rescue_none": "No milestone is forecast late, so there’s nothing to rescue.",
-      "rescue_intro": "“{name}” is forecast {forecast} against {date}. Three options, side by side:",
-      "option": {
-        "keep": "Keep plan",
-        "capacity": "Add capacity",
-        "scope": "Reduce scope"
-      },
-      "finish": "Finish",
-      "cost_change": "Cost change",
-      "capacity_note": "Contractor help on {task} cuts their time by 30%, at ₦7,500 an hour (an assumption — check before committing).",
-      "scope_note": "Move “{name}” to a follow-up project. Needs sponsor approval; the outcome is only partly delivered.",
-      "commit": "Commit “{name}”",
-      "commit_note": "Committing checks that nobody changed the project since you opened this comparison, then saves a new baseline version.",
-      "committed": "“{name}” committed as a new baseline version. The previous baseline is kept."
-    },
-    "members": {
-      "title": "Members",
-      "count": {
-        "one": "{} member",
-        "other": "{} members"
-      },
-      "add": "Add",
-      "add_title": "Add members",
-      "add_body": "Pick people from your workspace. They can see the project and be given its tasks.",
-      "search": "Search people",
-      "no_match": "Nobody matches that search",
-      "everyone_added": "Everyone in the workspace is already on this project.",
-      "add_one": "Add",
-      "added": "Added",
-      "done": "Done",
-      "already": "{name} is already on this project",
-      "remove_name": "Remove {name}",
-      "remove_title": "Remove {name} from the project?",
-      "remove_body": "They'll no longer be on this project, and if it's confidential they'll lose access to it. Their open tasks need reassigning first.",
-      "remove": "Remove",
-      "removed": "{name} removed from the project",
-      "has_open_tasks": "{name} still has open tasks on this project. Reassign them first.",
-      "stats": "{assigned} assigned · {done} done · {on_time} on time",
-      "role": {
-        "pm": "PM",
-        "alternate": "Alternate PM",
-        "member": "Member"
-      },
-      "manage_name": "Manage {name}",
-      "change_role": "Role on this project",
-      "role_changed": "{name} is now {role}",
-      "owner_role": "The owner is always a project manager. Make someone else the owner on the web first.",
-      "roles": {
-        "project_manager": {
-          "name": "Project manager",
-          "hint": "Runs the project: the plan, the people and the settings. Can accept work."
-        },
-        "sponsor": {
-          "name": "Sponsor",
-          "hint": "Decides changes, gates and big decisions. Sees the money."
-        },
-        "reviewer": {
-          "name": "Reviewer",
-          "hint": "Accepts or returns the work sent to them."
-        },
-        "team_lead": {
-          "name": "Team lead",
-          "hint": "Adds and changes tasks in the deliverables they own."
-        },
-        "finance": {
-          "name": "Finance",
-          "hint": "Records costs and keeps the budget up to date."
-        },
-        "member": {
-          "name": "Member",
-          "hint": "Does their own tasks and sends work for acceptance."
-        },
-        "viewer": {
-          "name": "Viewer",
-          "hint": "Sees the project but changes nothing."
-        }
-      }
-    },
-    "task_not_found": "This task is only in the plan. Ask a project manager to save the plan so it gets a task.",
+    "dates_empty": "Dates show here once the project has tasks, deliverables or milestones.",
     "delete": {
-      "title": "Delete project",
-      "confirm_title": "Delete {name}?",
-      "confirm_body": "Its tasks are deleted with it. Members and milestones can no longer be opened.",
+      "action": "Delete project",
+      "title": "Delete project?",
+      "body": "“{name}” and all of its tasks will be deleted. This can’t be undone.",
       "done": "Project deleted"
     },
-    "invites": {
-      "title": "Invited by email",
-      "invite": "Invite by email",
-      "none": "No one is waiting to join. Invite people outside the workspace by email.",
-      "body": "They get an email with a link. Nobody joins until they accept.",
-      "email": "Email address",
-      "email_hint": "name@example.com",
-      "email_invalid": "Enter a valid email address.",
-      "send": "Send invite",
-      "sent": "Invite sent to {email}",
-      "resend": "Send again",
-      "resent": "Invite sent again to {email}",
-      "cancel": "Cancel invite",
-      "cancelled": "Invite cancelled",
-      "expires": "Expires {date}",
-      "copy_link": "Copy link"
+    "files": {
+      "open_library": "Open Files",
+      "task_files_empty": "No files on this project’s tasks yet."
+    },
+    "task_files": "Files on tasks",
+    "load_failed": "Couldn’t open this project",
+    "save": "Save",
+    "sort": {
+      "title": "Sort tasks by",
+      "dueSoon": "Due date",
+      "newest": "Newest first",
+      "oldest": "Oldest first",
+      "name": "Name"
     }
   },
   "family_task": {

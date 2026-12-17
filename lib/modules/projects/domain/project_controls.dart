@@ -1,8 +1,13 @@
+import 'plan_json.dart';
+import 'work_calendar.dart';
+
+part 'project_governance.dart';
+
 /// Money spent (an approved actual) or promised (a commitment).
 enum EntryKind { actual, commitment }
 
 class BudgetEntry {
-  const BudgetEntry({
+  BudgetEntry({
     required this.id,
     required this.kind,
     required this.amount,
@@ -10,7 +15,24 @@ class BudgetEntry {
     required this.at,
     this.supplier = '',
     this.consumes,
-  });
+    this.externalId,
+    this.by,
+    Json? rest,
+  }) : rest = rest ?? {};
+
+  factory BudgetEntry.fromJson(Json e, DateTime start) => BudgetEntry(
+    id: jsonText(e['id']),
+    kind: e['kind'] == 'commitment' ? EntryKind.commitment : EntryKind.actual,
+    amount: jsonNumber(e['amount'])?.toDouble() ?? 0,
+    label: jsonText(e['label']),
+    supplier: jsonText(e['supplier']),
+    consumes: jsonMaybe(e['consumes']),
+    externalId: jsonMaybe(e['external_id']),
+    by: jsonMaybe(e['by']),
+    at: parseDay(e['at']) ?? start,
+    rest: e,
+  );
+
   final String id, label, supplier;
   final EntryKind kind;
 
@@ -20,178 +42,259 @@ class BudgetEntry {
 
   /// The commitment an actual invoices against.
   final String? consumes;
+
+  /// The invoice number, so one invoice never counts twice.
+  final String? externalId;
+  final String? by;
+  final Json rest;
+
+  Json toJson() =>
+      {
+          ...rest,
+          'id': id,
+          'kind': kind.name,
+          'amount': amount,
+          'label': label,
+          if (!rest.containsKey('at')) 'at': isoDay(at),
+        }
+        ..put('supplier', supplier.isEmpty ? null : supplier)
+        ..put('consumes', consumes)
+        ..put('external_id', externalId)
+        ..put('by', by);
 }
 
-typedef CostBaseline = ({
-  double bac,
-  DateTime approved,
-  List<(DateTime, double)> curve,
-});
+/// The budget: [cap] is what may be spent, [remaining] the estimate for
+/// work not yet spent or promised.
+class PlanBudget {
+  PlanBudget({
+    this.cap = 0,
+    double? remaining,
+    this.revenue,
+    this.revenueBasis,
+    List<BudgetEntry>? entries,
+    Json? rest,
+  }) : remaining = remaining ?? cap,
+       entries = entries ?? [],
+       rest = rest ?? {};
+
+  factory PlanBudget.fromJson(Json b, DateTime start) => PlanBudget(
+    cap: jsonNumber(b['cap'])?.toDouble() ?? 0,
+    remaining: jsonNumber(b['remaining'])?.toDouble(),
+    revenue: jsonNumber(b['revenue'])?.toDouble(),
+    revenueBasis: jsonMaybe(b['revenue_basis']),
+    entries: [
+      for (final e in jsonRows(b['entries'])) BudgetEntry.fromJson(e, start),
+    ],
+    rest: b,
+  );
+
+  double cap, remaining;
+  final double? revenue;
+  final String? revenueBasis;
+  final List<BudgetEntry> entries;
+  final Json rest;
+
+  Json toJson() =>
+      {
+          ...rest,
+          'cap': cap,
+          'remaining': remaining,
+          'entries': [for (final e in entries) e.toJson()],
+        }
+        ..put('revenue', revenue)
+        ..put('revenue_basis', revenueBasis);
+}
+
+class CostBaseline {
+  CostBaseline({
+    required this.bac,
+    required this.approved,
+    required this.curve,
+    Json? rest,
+  }) : rest = rest ?? {};
+
+  static CostBaseline? fromJson(Object? v, DateTime start) {
+    final c = jsonObject(v);
+    if (c.isEmpty) return null;
+    return CostBaseline(
+      bac: jsonNumber(c['bac'])?.toDouble() ?? 0,
+      approved: parseDay(c['approved']) ?? start,
+      curve: [
+        if (c['curve'] case final List<dynamic> points)
+          for (final p in points)
+            if (p is List && p.length > 1)
+              if (parseDay(p[0]) case final at?)
+                (at, jsonNumber(p[1])?.toDouble() ?? 0),
+      ],
+      rest: c,
+    );
+  }
+
+  /// The whole approved budget, and how much of it should be earned by
+  /// each date.
+  final double bac;
+  final DateTime approved;
+  final List<(DateTime, double)> curve;
+  final Json rest;
+  Json toJson() => rest.isNotEmpty
+      ? rest
+      : {
+          'bac': bac,
+          'approved': isoDay(approved),
+          'curve': [
+            for (final (at, amount) in curve) [isoDay(at), amount],
+          ],
+        };
+}
 
 /// A frozen plan: each task's planned start and finish, and milestone dates.
 class Baseline {
-  const Baseline({
+  Baseline({
     required this.version,
     required this.at,
     this.approved = true,
     this.by = '',
     this.note = '',
-    this.tasks = const {},
-    this.milestones = const {},
-  });
+    Map<String, (DateTime, DateTime)>? tasks,
+    Map<String, DateTime?>? milestones,
+    Json? rest,
+  }) : tasks = tasks ?? {},
+       milestones = milestones ?? {},
+       rest = rest ?? {};
+
+  factory Baseline.fromJson(Json b, DateTime start) => Baseline(
+    version: jsonNumber(b['v'])?.toInt() ?? 1,
+    at: parseDay(b['at']) ?? start,
+    approved: b['approved'] == true,
+    by: jsonText(b['by']),
+    note: jsonText(b['note']),
+    tasks: {
+      for (final MapEntry(:key, :value) in jsonObject(b['tasks']).entries)
+        if (value is Map)
+          if ((parseDay(value['es']), parseDay(value['ef'])) case (
+            final es?,
+            final ef?,
+          ))
+            key: (es, ef),
+    },
+    milestones: {
+      for (final MapEntry(:key, :value) in jsonObject(b['milestones']).entries)
+        key: parseDay(value),
+    },
+    rest: b,
+  );
+
   final int version;
   final DateTime at;
   final bool approved;
   final String by, note;
   final Map<String, (DateTime, DateTime)> tasks;
   final Map<String, DateTime?> milestones;
+  final Json rest;
+
+  /// A baseline is never edited, so one the server sent goes back as it is.
+  Json toJson() => rest.isNotEmpty
+      ? rest
+      : {
+          'v': version,
+          'at': isoDay(at),
+          'approved': approved,
+          'by': by,
+          'note': note,
+          'tasks': {
+            for (final MapEntry(:key, :value) in tasks.entries)
+              key: {'es': isoDay(value.$1), 'ef': isoDay(value.$2)},
+          },
+          'milestones': {
+            for (final MapEntry(:key, :value) in milestones.entries)
+              key: isoOrNull(value),
+          },
+        };
 }
 
-class ProjectRisk {
-  const ProjectRisk({
-    required this.id,
-    required this.title,
-    required this.owner,
-    required this.opened,
-    this.issue = false,
-    this.impact = 'medium',
-    this.likelihood = 'medium',
-    this.next = '',
-    this.open = true,
-  });
-  final String id, title, owner, impact, likelihood, next;
-  final DateTime opened;
-
-  /// An issue has already happened; a risk might.
-  final bool issue;
-  final bool open;
+/// A weekly report frozen when saved, with the facts of that day.
+class PlanSnapshot {
+  PlanSnapshot(this.rest);
+  final Json rest;
+  String get id => jsonText(rest['id']);
+  String get at => jsonText(rest['at']);
+  String get narrative => jsonText(rest['narrative']);
+  Json get _facts => jsonObject(rest['facts']);
+  double? get delivery => jsonNumber(_facts['delivery'])?.toDouble();
+  double? get completion => jsonNumber(_facts['completion'])?.toDouble();
+  List<(String, DateTime?)> get milestones => [
+    for (final m in jsonRows(_facts['milestones']))
+      (jsonText(m['name']), parseDay(m['date'])),
+  ];
+  Json toJson() => rest;
 }
 
-enum ChangeStatus { pending, approved, rejected }
+/// A file kept with the plan, which grows a version when replaced.
+class PlanFile {
+  PlanFile(this.rest);
+  final Json rest;
+  String get id => jsonText(rest['id']);
+  String get name => jsonText(rest['name']);
+  String? get url => jsonMaybe(rest['url']);
+  int get version => jsonNumber(rest['version'])?.toInt() ?? 1;
+  String get by => jsonText(rest['by']);
+  String? get deliverable => jsonMaybe(rest['deliverable']);
+  DateTime? get day => parseDay(rest['at']);
+  Json toJson() => rest;
+}
 
-class ScopeChange {
-  const ScopeChange({
-    required this.id,
-    required this.title,
-    required this.by,
+/// Something an automation did, and the event it did it for.
+class AutomationRun {
+  AutomationRun({
     required this.at,
-    this.status = ChangeStatus.pending,
-    this.days = 0,
-    this.cost = 0,
+    required this.rule,
+    required this.key,
+    this.skipped = false,
+    this.result = '',
   });
-  final String id, title, by;
-  final DateTime at;
-  final ChangeStatus status;
-  final int days;
-  final double cost;
-}
-
-enum GateStatus { notStarted, requested, approved, conditional, rejected }
-
-class StageGate {
-  const StageGate({
-    required this.id,
-    required this.name,
-    this.mandatory = true,
-    this.status = GateStatus.notStarted,
-    this.evidence = const [],
-    this.decidedBy = '',
-    this.at,
-    this.reason = '',
-  });
-  final String id, name, decidedBy, reason;
-  final bool mandatory;
-  final GateStatus status;
-  final List<(String, bool)> evidence;
-  final DateTime? at;
-}
-
-class ProjectDecision {
-  const ProjectDecision({
-    required this.id,
-    required this.title,
-    this.decided = false,
-    this.decision = '',
-    this.by = '',
-    this.at,
-    this.requested,
-    this.requiredBy,
-    this.affects = const [],
-  });
-  final String id, title, decision, by;
-  final bool decided;
-  final DateTime? at, requested, requiredBy;
-
-  /// Milestone ids the decision holds up.
-  final List<String> affects;
-}
-
-class Benefit {
-  const Benefit({
-    required this.id,
-    required this.name,
-    required this.baseline,
-    required this.target,
-    required this.owner,
-    this.due,
-    this.status = '',
-  });
-  final String id, name, baseline, target, owner, status;
-  final DateTime? due;
-}
-
-/// A weekly promise report frozen when saved.
-typedef PlanSnapshot = ({String id, DateTime at, String narrative});
-
-/// Intermediate and Advanced plan controls: money, baselines, governance
-/// and reports.
-class ProjectControls {
-  const ProjectControls({
-    this.budget = 0,
-    this.revenue,
-    this.entries = const [],
-    this.costBaseline,
-    this.baselines = const [],
-    this.risks = const [],
-    this.changes = const [],
-    this.gates = const [],
-    this.decisions = const [],
-    this.benefits = const [],
-    this.snapshots = const [],
-  });
-
-  /// Budget cap and contracted revenue, in naira.
-  final double budget;
-  final double? revenue;
-  final List<BudgetEntry> entries;
-  final CostBaseline? costBaseline;
-  final List<Baseline> baselines;
-  final List<ProjectRisk> risks;
-  final List<ScopeChange> changes;
-  final List<StageGate> gates;
-  final List<ProjectDecision> decisions;
-  final List<Benefit> benefits;
-  final List<PlanSnapshot> snapshots;
-
-  ProjectControls copyWith({
-    List<BudgetEntry>? entries,
-    List<Baseline>? baselines,
-    List<ProjectRisk>? risks,
-    List<ScopeChange>? changes,
-    List<StageGate>? gates,
-    List<ProjectDecision>? decisions,
-    List<PlanSnapshot>? snapshots,
-  }) => ProjectControls(
-    budget: budget,
-    revenue: revenue,
-    entries: entries ?? this.entries,
-    costBaseline: costBaseline,
-    baselines: baselines ?? this.baselines,
-    risks: risks ?? this.risks,
-    changes: changes ?? this.changes,
-    gates: gates ?? this.gates,
-    decisions: decisions ?? this.decisions,
-    benefits: benefits,
-    snapshots: snapshots ?? this.snapshots,
+  factory AutomationRun.fromJson(Json r) => AutomationRun(
+    at: jsonText(r['at']),
+    rule: jsonText(r['rule']),
+    key: jsonText(r['key']),
+    skipped: r['skipped'] == true,
+    result: jsonText(r['result']),
   );
+  final String at, rule, key, result;
+  final bool skipped;
+  Json toJson() => {
+    'at': at,
+    'rule': rule,
+    'key': key,
+    'skipped': skipped,
+    'result': result,
+  };
+}
+
+/// A specialist asked for from outside the team, for a number of hours.
+class CapacityBooking {
+  CapacityBooking({
+    required this.id,
+    required this.skill,
+    required this.hours,
+    this.pending = true,
+    Json? rest,
+  }) : rest = rest ?? {};
+  factory CapacityBooking.fromJson(Json b) => CapacityBooking(
+    id: jsonText(b['id']),
+    skill: jsonText(b['skill']),
+    hours: jsonNumber(b['hours'])?.toInt() ?? 0,
+    pending: jsonText(b['status'], 'pending') == 'pending',
+    rest: b,
+  );
+  final String id, skill;
+  final int hours;
+  bool pending;
+  final Json rest;
+  Json toJson() => {
+    ...rest,
+    'id': id,
+    'skill': skill,
+    'hours': hours,
+    'status': pending ? 'pending' : 'approved',
+  };
 }

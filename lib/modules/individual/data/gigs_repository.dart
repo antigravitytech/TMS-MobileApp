@@ -7,8 +7,7 @@ import '../../../core/network/api_response.dart';
 import '../../../core/network/network_calls_repository.dart';
 import '../../authentication/domain/account.dart';
 import '../../home/application/live_home.dart';
-import '../../projects/data/projects_repository.dart'
-    show newPlanJson, newProjectJson;
+import '../../projects/data/projects_repository.dart' show newProjectJson;
 import '../../projects/domain/project.dart';
 import '../../workspace/application/local_workspaces.dart';
 import '../../workspace/domain/local_workspace.dart';

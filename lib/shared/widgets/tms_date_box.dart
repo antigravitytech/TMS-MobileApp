@@ -28,11 +28,15 @@ class TmsDateBox extends StatelessWidget {
 
   Future<void> _pick(BuildContext context) async {
     final today = DateUtils.dateOnly(DateTime.now());
+    final first = firstDate ?? DateTime(today.year - 1);
+    final last = DateTime(today.year + 3);
+    final initial = value ?? (first.isAfter(today) ? first : today);
     final day = await showDatePicker(
       context: context,
-      initialDate: value ?? today,
-      firstDate: firstDate ?? DateTime(today.year - 1),
-      lastDate: DateTime(today.year + 3),
+      initialDate: initial,
+      // A date already picked is offered even when it's outside the range.
+      firstDate: initial.isBefore(first) ? initial : first,
+      lastDate: initial.isAfter(last) ? initial : last,
       switchToInputEntryModeIcon: const Icon(TmsIcons.keyboard),
       switchToCalendarEntryModeIcon: const Icon(TmsIcons.calendar),
     );

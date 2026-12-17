@@ -1,14 +1,18 @@
-part of 'project_members_repository.dart';
+import '../../../core/network/api_response.dart';
+import '../../authentication/domain/account.dart';
+import '../domain/project_detail.dart';
+import '../domain/project_members.dart';
+import 'mock_project_seeds.dart';
+import 'project_members_repository.dart';
+import 'projects_repository.dart';
 
-/// Preview memberships built from each project's plan people, kept for the
-/// session. Adding or removing someone also updates the plan's people, so
-/// they show up in the plan's pickers. Makes no network requests.
+/// Keeps each preview project's people with its saved plan, so they show up
+/// in the plan's pickers. Makes no network requests.
 class MockProjectMembersRepository implements ProjectMembersRepository {
   MockProjectMembersRepository(
     this._projects, {
     required this.me,
     required this.plans,
-    required this.store,
   });
 
   final ProjectsRepository _projects;
@@ -16,120 +20,138 @@ class MockProjectMembersRepository implements ProjectMembersRepository {
   /// The preview user's name, which is also their id here.
   final String me;
 
-  /// The preview's saved plans, and memberships by project id.
+  /// The preview's projects with their plans, by id.
   final Map<String, ProjectDetail> plans;
-  final Map<String, List<ProjectMember>> store;
 
-  /// The preview workspace's people.
-  static const _workspace = [
-    ('Sarah Johnson', 'Product designer'),
-    ('Tunde Bakare', 'Backend engineer'),
-    ('Amaka Eze', 'QA lead'),
-    ('David Mensah', 'Frontend engineer'),
-    ('Ngozi Adeyemi', 'Data analyst'),
-    ('Kemi Oladipo', 'Customer success'),
-    ('Musa Danjuma', 'Finance'),
-    ('Femi Akande', 'DevOps engineer'),
-  ];
-
-  static String _detail(String name) =>
-      _workspace.where((p) => p.$1 == name).firstOrNull?.$2 ?? '';
-
-  Future<List<ProjectMember>> _members(String projectId) async {
-    if (store[projectId] case final saved?) return saved;
-    final ProjectItem project = (await _projects.list()).firstWhere(
-      (p) => p.id == projectId,
-    );
-    final names = {
-      project.owner,
-      ...?plans[projectId]?.people.values,
-      if (plans[projectId] == null) ...['Sarah Johnson', 'Tunde Bakare'],
-    };
-    var n = 0;
-    return store[projectId] = [
-      for (final name in names)
-        ProjectMember(
-          id: 'm-$projectId-${n++}',
-          userId: name,
-          name: name,
-          detail: _detail(name),
-          role: name == project.owner
-              ? ProjectMemberRole.pm
-              : ProjectMemberRole.member,
-          assigned: 3 + name.length % 5,
-          completed: 1 + name.length % 3,
-          onTime: 70 + (name.length * 7) % 30,
-        ),
-    ];
+  Future<void> _change(
+    String projectId,
+    ProjectInfo Function(ProjectInfo info) change,
+  ) async {
+    if (!plans.containsKey(projectId)) await _projects.list();
+    final project = plans[projectId];
+    if (project == null) throw StateError('No project $projectId');
+    plans[projectId] = project.withInfo(change(project.info));
   }
-
-  void _syncPlan(String projectId, List<ProjectMember> members) {
-    final plan = plans[projectId];
-    if (plan == null) return;
-    plans[projectId] = plan.copyWith(
-      people: {for (final m in members) m.userId: m.name},
-    );
-  }
-
-  @override
-  Future<ProjectTeam> load(String projectId) async => ProjectTeam(
-    members: List.of(await _members(projectId)),
-    candidates: [
-      for (final (name, job) in _workspace) (id: name, name: name, detail: job),
-    ],
-  );
 
   @override
   Future<List<ProjectCandidate>> workspacePeople() async => [
     (id: me, name: me, detail: ''),
-    for (final (name, job) in _workspace)
+    for (final MapEntry(key: name, value: job) in mockProjectPeople.entries)
       if (name != me) (id: name, name: name, detail: job),
   ];
 
   @override
-  Future<ProjectMember> add(String projectId, ProjectCandidate person) async {
-    final members = await _members(projectId);
-    if (members.any((m) => m.userId == person.id)) {
-      throw const AccountFailure(NetworkFailureType.conflict);
-    }
-    final member = ProjectMember(
-      id: 'm-$projectId-${person.id}',
-      userId: person.id,
-      name: person.name,
-      detail: person.detail,
-    );
-    store[projectId] = [...members, member];
-    _syncPlan(projectId, store[projectId]!);
-    return member;
-  }
-
-  @override
-  Future<ProjectMember> setRole(
+  Future<void> add(
     String projectId,
-    ProjectMember member,
-    String role,
-  ) async {
-    if (!member.roleChangeable) {
+    String userId, {
+    required String role,
+    String title = '',
+  }) => _change(projectId, (info) {
+    if (info.members.any((m) => m.userId == userId)) {
       throw const AccountFailure(NetworkFailureType.conflict);
     }
-    final updated = member.withRole(role);
-    store[projectId] = [
-      for (final m in await _members(projectId))
-        m.id == member.id ? updated : m,
-    ];
-    return updated;
+    return info.copyWith(
+      people: {...info.people, userId: userId},
+      members: [
+        ...info.members,
+        mockMember(
+          projectId,
+          userId,
+          owner: info.ownerId,
+          role: role,
+          title: title,
+        ),
+      ],
+    );
+  });
+
+  @override
+  Future<void> update(
+    String projectId,
+    ProjectMember member, {
+    String? role,
+    String? title,
+  }) => _change(
+    projectId,
+    (info) => info.copyWith(
+      alternateId:
+          member.userId == info.alternateId &&
+              role != null &&
+              role != 'project_manager'
+          ? () => null
+          : null,
+      members: [
+        for (final m in info.members)
+          m.id == member.id
+              ? m.withRole(role ?? m.projectRole).withTitle(title ?? m.title)
+              : m,
+      ],
+    ),
+  );
+
+  @override
+  Future<void> remove(String projectId, ProjectMember member) =>
+      _change(projectId, (info) {
+        if (member.userId == info.ownerId) {
+          throw const AccountFailure(NetworkFailureType.conflict);
+        }
+        return info.copyWith(
+          members: [
+            for (final m in info.members)
+              if (m.id != member.id) m,
+          ],
+        );
+      });
+
+  @override
+  Future<String> invite(String projectId, String email, String role) async {
+    final address = email.trim().toLowerCase();
+    await _change(projectId, (info) {
+      if (info.invites.any((i) => i.email == address)) {
+        throw const AccountFailure(NetworkFailureType.conflict);
+      }
+      return info.copyWith(
+        invites: [
+          ...info.invites,
+          ProjectInvite(
+            id: 'invite-$address',
+            email: address,
+            role: role,
+            expiresAt: DateTime.now().add(const Duration(days: 7)),
+          ),
+        ],
+      );
+    });
+    return '';
   }
 
   @override
-  Future<void> remove(String projectId, ProjectMember member) async {
-    if (!member.removable) {
-      throw const AccountFailure(NetworkFailureType.conflict);
-    }
-    final members = await _members(projectId);
-    store[projectId] = [
-      for (final m in members)
-        if (m.id != member.id) m,
-    ];
-    _syncPlan(projectId, store[projectId]!);
+  Future<void> cancelInvite(String projectId, ProjectInvite invite) => _change(
+    projectId,
+    (info) => info.copyWith(
+      invites: [
+        for (final i in info.invites)
+          if (i.id != invite.id) i,
+      ],
+    ),
+  );
+
+  @override
+  Future<String> resendInvite(String projectId, ProjectInvite invite) async =>
+      '';
+
+  @override
+  Future<List<MyProjectInvite>> myInvites() async => const [];
+
+  @override
+  Future<JoinedProject?> answer(
+    MyProjectInvite invite, {
+    required bool accept,
+  }) async => null;
+
+  @override
+  Future<void> deleteProject(String projectId) async {
+    final projects = _projects;
+    if (projects is MockProjectsRepository) projects.remove(projectId);
   }
 }

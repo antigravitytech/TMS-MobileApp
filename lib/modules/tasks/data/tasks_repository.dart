@@ -48,14 +48,8 @@ abstract class TasksRepository {
   /// One task by id, for screens that only know its id.
   Future<TaskItem> byId(String id);
 
-  /// The task a project plan row created, for rows saved without its id:
-  /// the same title for the same person in the same project. Null when
-  /// there is none.
-  Future<TaskItem?> planTask({
-    required String projectId,
-    required String title,
-    required String owner,
-  });
+  /// A project's newest tasks, or the ones that match [search].
+  Future<List<TaskItem>> projectTasks(String projectId, {String search = ''});
 
   /// A task's tabs, each loaded only when its tab is shown.
   Future<List<TaskActivity>> activity(TaskItem task);
@@ -98,4 +92,23 @@ abstract class TasksRepository {
     },
   });
   Future<TaskItem> create(TaskDraft draft);
+}
+
+extension PlanTaskLookup on TasksRepository {
+  /// The task a project plan row created, for rows saved without its id:
+  /// the same title for the same person in the same project. Null when
+  /// there is none.
+  Future<TaskItem?> planTask({
+    required String projectId,
+    required String title,
+    required String owner,
+  }) async {
+    final name = title.trim().toLowerCase();
+    final same = [
+      for (final t in await projectTasks(projectId, search: title))
+        if (t.title.trim().toLowerCase() == name) t,
+    ];
+    return same.where((t) => t.assignee?.id == owner).firstOrNull ??
+        same.firstOrNull;
+  }
 }

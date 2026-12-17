@@ -70,31 +70,19 @@ class LiveTasksRepository implements TasksRepository {
   }
 
   @override
-  Future<TaskItem?> planTask({
-    required String projectId,
-    required String title,
-    required String owner,
+  Future<List<TaskItem>> projectTasks(
+    String projectId, {
+    String search = '',
   }) async {
     final page = await _get('/task/list-tasks/$_ws/', {
       'scope': 'all',
       'project_id': projectId,
-      'search': title,
-      'page_size': 50,
+      if (search.isNotEmpty) 'search': search,
+      'sort_by': 'created',
+      'sort_dir': 'desc',
+      'page_size': 100,
     });
-    return _parse(() {
-      final same = [
-        for (final t in _items(page))
-          if ((t['title'] as String?)?.trim().toLowerCase() ==
-              title.trim().toLowerCase())
-            t,
-      ];
-      final match =
-          same
-              .where((t) => (t['assignee'] as _Json?)?['id'] == owner)
-              .firstOrNull ??
-          same.firstOrNull;
-      return match == null ? null : _item(match, null);
-    });
+    return _parse(() => [for (final t in _items(page)) _item(t, null)]);
   }
 
   @override

@@ -1,213 +1,217 @@
-import 'package:easy_localization/easy_localization.dart';
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-
-import '../../../../core/network/api_response.dart';
-import '../../../../shared/design/design_tokens.dart';
-import '../../../../shared/design/design_widgets.dart';
-import '../../../../shared/design/tms_icons.dart';
-import '../../../authentication/domain/account.dart';
-import '../../../tasks/presentation/tasks_screen.dart' show taskErrorMessage;
+import '../../../../shared/widgets/tms_dropdown_field.dart';
 import '../../application/project_members_controller.dart';
 import '../../domain/project_members.dart';
+import 'project_form.dart';
+import 'project_ui.dart';
 
-/// Picks workspace members to add to a project. Each tap adds one person
-/// straight away and marks them added, so several can be added in a row.
-Future<void> showAddProjectMembers(BuildContext context, String projectId) =>
-    designSheet<void>(
-      context,
-      title: context.tr('project.members.add_title'),
-      builder: (_) => _AddMembers(projectId: projectId),
-    );
+/// One person on the project: their title and role, making them the owner
+/// and removing them.
+Future<void> showProjectMember(
+  BuildContext context,
+  WidgetRef ref,
+  String projectId,
+  String memberId,
+) => showProjectSheet<void>(
+  context,
+  builder: (_) => _MemberPanel(context, projectId, memberId),
+);
 
-class _AddMembers extends ConsumerStatefulWidget {
-  const _AddMembers({required this.projectId});
-  final String projectId;
-  @override
-  ConsumerState<_AddMembers> createState() => _AddMembersState();
-}
+class _MemberPanel extends ConsumerWidget {
+  const _MemberPanel(this.page, this.projectId, this.memberId);
 
-class _AddMembersState extends ConsumerState<_AddMembers> {
-  String _query = '';
-  final _added = <String>{};
-  final _busy = <String>{};
+  /// The page under the sheet, for what is said after it closes.
+  final BuildContext page;
+  final String projectId, memberId;
 
-  /// Everyone who could be added when the sheet opened, so people stay in
-  /// place (marked added) instead of jumping out of the list.
-  List<ProjectCandidate>? _people;
-
-  Future<void> _add(ProjectCandidate person) async {
-    if (_busy.contains(person.id) || _added.contains(person.id)) return;
-    setState(() => _busy.add(person.id));
-    try {
-      await ref
-          .read(projectMembersProvider(widget.projectId).notifier)
-          .add(person);
-      if (mounted) setState(() => _added.add(person.id));
-    } catch (error) {
-      if (!mounted) return;
-      designToast(
-        context,
-        error is AccountFailure && error.type == NetworkFailureType.conflict
-            ? context.tr(
-                'project.members.already',
-                namedArgs: {'name': person.name},
-              )
-            : taskErrorMessage(context, error),
-      );
-    } finally {
-      if (mounted) setState(() => _busy.remove(person.id));
+  Future<void> _setRole(
+    BuildContext context,
+    WidgetRef ref,
+    ProjectDetail p,
+    ProjectMember m,
+    String role,
+  ) async {
+    final done = context.tr('project.saved');
+    // Nobody can give themselves the manager role back, so ask first.
+    final stepsDown =
+        m.userId == p.me &&
+        p.info.roleOf(m.userId) == 'project_manager' &&
+        role != 'project_manager';
+    if (stepsDown &&
+        !await showTmsConfirmDialog(
+          context,
+          title: context.tr('project.people.demote_title'),
+          message: context.tr('project.people.demote_body'),
+          confirmLabel: context.tr('project.people.demote_confirm'),
+          icon: TmsIcons.person,
+          destructive: true,
+        )) {
+      return;
     }
+    if (!context.mounted) return;
+    await runProject(
+      context,
+      () => ref.read(projectTeamProvider(projectId)).setRole(m, role),
+      done: done,
+    );
+  }
+
+  Future<void> _makeOwner(
+    BuildContext context,
+    WidgetRef ref,
+    ProjectMember m,
+  ) async {
+    final done = context.tr('project.saved');
+    final sure = await showTmsConfirmDialog(
+      context,
+      title: context.tr('project.people.owner_title'),
+      message: context.tr(
+        'project.people.owner_body',
+        namedArgs: {'name': m.name},
+      ),
+      confirmLabel: context.tr('project.people.make_owner'),
+      icon: TmsIcons.crown,
+    );
+    if (!sure || !context.mounted) return;
+    await runProject(
+      context,
+      () => ref.read(projectTeamProvider(projectId)).makeOwner(m),
+      done: done,
+    );
+  }
+
+  /// Their unfinished work goes to someone else first, so nothing is left
+  /// without an owner.
+  Future<void> _remove(
+    BuildContext context,
+    WidgetRef ref,
+    ProjectDetail p,
+    ProjectMember m,
+  ) async {
+    final work = unfinishedWork(p, m.userId);
+    final handOver = work > 0 || p.plan.confirmers.contains(m.userId);
+    final text = context.tr(
+      'project.people.removed',
+      namedArgs: {'name': m.name},
+    );
+    final others = [
+      for (final id in p.team)
+        if (id != m.userId) (id, p.nameOf(id)),
+    ];
+    final removed = await showProjectForm(
+      context,
+      title: context.tr(
+        'project.people.remove_title',
+        namedArgs: {'name': m.name},
+      ),
+      hint: work > 0
+          ? context.plural('project.people.remove_work', work)
+          : context.tr('project.people.remove_body'),
+      fields: [
+        if (work > 0)
+          FormFieldSpec.choice(
+            'to',
+            context.tr('project.people.hand_to'),
+            others,
+            p.info.ownerId,
+          ),
+      ],
+      button: context.tr('project.people.remove'),
+      save: (v) async {
+        await ref
+            .read(projectTeamProvider(projectId))
+            .remove(
+              m,
+              to: !handOver
+                  ? null
+                  : work > 0
+                  ? v.text('to')
+                  : p.info.ownerId,
+            );
+        return null;
+      },
+    );
+    if (!removed) return;
+    if (context.mounted) Navigator.pop(context);
+    if (page.mounted) designToast(page, text);
   }
 
   @override
-  Widget build(BuildContext context) {
-    final team = ref.watch(projectMembersProvider(widget.projectId)).value;
-    final people = _people ??= team?.available;
-    final q = _query.trim().toLowerCase();
-    final shown = [
-      for (final p in people ?? const <ProjectCandidate>[])
-        if (q.isEmpty || '${p.name} ${p.detail}'.toLowerCase().contains(q)) p,
-    ];
+  Widget build(BuildContext context, WidgetRef ref) {
+    final p = ref.watch(projectDetailProvider(projectId)).value;
+    final m = p?.info.members.where((m) => m.id == memberId).firstOrNull;
+    if (p == null || m == null) return const SizedBox(height: 200);
+    final owner = m.userId == p.info.ownerId;
+    final role = p.info.roleOf(m.userId) ?? m.projectRole;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 12,
+      spacing: DesignSpace.field,
       children: [
-        DesignLabel(context.tr('project.members.add_body')),
-        TextField(
-          onChanged: (v) => setState(() => _query = v),
-          textInputAction: TextInputAction.search,
-          decoration: InputDecoration(
-            hintText: context.tr('project.members.search'),
-            prefixIcon: const Icon(TmsIcons.search, size: 20),
-            filled: true,
-            fillColor: context.panel,
-            contentPadding: const EdgeInsets.symmetric(vertical: 12),
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(15),
-              borderSide: BorderSide(color: context.outline),
-            ),
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(15),
-              borderSide: BorderSide(color: context.outline),
-            ),
-          ),
-        ),
-        if (people == null)
-          const LinearProgressIndicator()
-        else if (shown.isEmpty)
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 24),
-            child: Center(
-              child: DesignLabel(
-                context.tr(
-                  people.isEmpty
-                      ? 'project.members.everyone_added'
-                      : 'project.members.no_match',
-                ),
+        Row(
+          spacing: 12,
+          children: [
+            PersonFace(m.name, size: 48),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    m.name,
+                    style: const TextStyle(
+                      fontSize: 19,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  if (m.detail.isNotEmpty) DesignLabel(m.detail),
+                ],
               ),
             ),
+          ],
+        ),
+        if (p.can.manage)
+          SavedField(
+            label: context.tr('project.people.title_optional'),
+            hint: context.tr('project.people.title_ph'),
+            value: m.title,
+            mayBeEmpty: true,
+            maxLength: 80,
+            onSave: (title) => runProject(
+              context,
+              () => ref.read(projectTeamProvider(projectId)).setTitle(m, title),
+              done: context.tr('project.saved'),
+            ),
+          ),
+        if (p.can.manage && !owner)
+          TmsDropdownField<String>(
+            label: context.tr('project.people.role'),
+            value: role,
+            options: projectRolesFor(p.plan.mode, role),
+            format: (r) => roleName(context, r),
+            onChanged: (r) {
+              if (r != role) _setRole(context, ref, p, m, r);
+            },
           )
         else
-          ConstrainedBox(
-            constraints: BoxConstraints(
-              maxHeight: MediaQuery.sizeOf(context).height * .5,
-            ),
-            child: SingleChildScrollView(
-              child: DesignSection(
-                children: [
-                  for (final p in shown)
-                    _CandidateRow(
-                      person: p,
-                      added: _added.contains(p.id),
-                      busy: _busy.contains(p.id),
-                      onAdd: () => _add(p),
-                    ),
-                ],
-              ),
-            ),
+          ProjectFact(
+            context.tr('project.people.role'),
+            roleName(context, role),
           ),
-        DesignButton(
-          context.tr(_added.isEmpty ? 'common.cancel' : 'project.members.done'),
-          secondary: _added.isEmpty,
-          onPressed: () => Navigator.pop(context),
-        ),
+        DesignLabel(context.tr('project.role.$role.hint')),
+        if (p.can.manage && !owner) ...[
+          if (role == 'project_manager')
+            DesignButton(
+              context.tr('project.people.make_owner'),
+              icon: TmsIcons.crown,
+              secondary: true,
+              onPressed: () => _makeOwner(context, ref, m),
+            ),
+          DesignButton(
+            context.tr('project.people.remove'),
+            icon: TmsIcons.removePerson,
+            color: DesignColor.red,
+            onPressed: () => _remove(context, ref, p, m),
+          ),
+        ],
       ],
-    );
-  }
-}
-
-class _CandidateRow extends StatelessWidget {
-  const _CandidateRow({
-    required this.person,
-    required this.added,
-    required this.busy,
-    required this.onAdd,
-  });
-  final ProjectCandidate person;
-  final bool added, busy;
-  final VoidCallback onAdd;
-
-  @override
-  Widget build(BuildContext context) {
-    final initials = person.name
-        .split(RegExp(r'\s+'))
-        .where((w) => w.isNotEmpty)
-        .take(2)
-        .map((w) => w.substring(0, 1).toUpperCase())
-        .join();
-    return ListTile(
-      onTap: added || busy ? null : onAdd,
-      leading: DesignAvatar(initials, size: 38, color: const Color(0xffc9cbe0)),
-      title: Text(
-        person.name,
-        style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
-      ),
-      subtitle: person.detail.isEmpty ? null : DesignLabel(person.detail),
-      trailing: AnimatedSwitcher(
-        duration: DesignMotion.duration(context, DesignMotion.fast),
-        child: busy
-            ? const SizedBox.square(
-                key: ValueKey('busy'),
-                dimension: 20,
-                child: CircularProgressIndicator(strokeWidth: 2.4),
-              )
-            : added
-            ? Row(
-                key: const ValueKey('added'),
-                mainAxisSize: MainAxisSize.min,
-                spacing: 4,
-                children: [
-                  const Icon(
-                    TmsIcons.checkCircle,
-                    size: 18,
-                    color: DesignColor.green,
-                  ),
-                  Text(
-                    context.tr('project.members.added'),
-                    style: const TextStyle(
-                      color: DesignColor.green,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ],
-              )
-            : Row(
-                key: const ValueKey('add'),
-                mainAxisSize: MainAxisSize.min,
-                spacing: 4,
-                children: [
-                  Icon(TmsIcons.add, size: 18, color: context.lavender),
-                  Text(
-                    context.tr('project.members.add_one'),
-                    style: TextStyle(
-                      color: context.lavender,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ],
-              ),
-      ),
     );
   }
 }

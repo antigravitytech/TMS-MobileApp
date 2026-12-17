@@ -1,14 +1,22 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/network/api_response.dart';
+import '../../admin/application/admin_controller.dart'
+    show canManageWorkspaceProvider;
 import '../../authentication/application/account_session.dart';
 import '../../authentication/domain/account.dart';
+import '../../tasks/application/tasks_controller.dart';
 import '../data/project_detail_repository.dart';
-import '../domain/plan_task_rules.dart';
+import '../domain/plan_editor.dart';
+import '../domain/project_capacity.dart';
+import '../domain/project_detail.dart';
 import '../domain/project_plan.dart';
 import '../domain/project_reviews.dart';
-import '../domain/project_rules.dart';
+import '../domain/project_roles.dart';
+import 'project_links_controller.dart';
 import 'projects_controller.dart';
+
+export '../data/project_detail_repository.dart' show DeliverableAction;
 
 /// Project work waiting for me, for Approvals' "Project work" section.
 final projectReviewsProvider = FutureProvider.autoDispose<List<ProjectReview>>(
@@ -19,12 +27,32 @@ final projectReviewsProvider = FutureProvider.autoDispose<List<ProjectReview>>(
   retry: (_, _) => null,
 );
 
-/// The project a card opened: its id and name, shown while it loads.
+/// Every plan and everyone's leave, for workload across projects.
+final projectCapacityProvider =
+    FutureProvider.autoDispose<({List<NamedPlan> plans, List<Leave> leave})>((
+      ref,
+    ) async {
+      final repository = ref.watch(projectDetailRepositoryProvider);
+      final (plans, leave) = await guardSession(
+        ref,
+        () => (repository.plans(), repository.leave()).wait,
+      );
+      return (plans: plans, leave: leave);
+    }, retry: (_, _) => null);
+
 /// A part of the project page another screen can open it on. The page
 /// picks the tab that holds it in the project's mode.
 enum ProjectSection { work, files, people }
 
-typedef OpenedProjectRef = ({String id, String name, ProjectSection? section});
+/// The project a card opened: its id and name, shown while it loads, and
+/// the deliverable or task to open on top of it.
+typedef OpenedProjectRef = ({
+  String id,
+  String name,
+  ProjectSection? section,
+  String? deliverable,
+  String? task,
+});
 
 final openedProjectProvider =
     NotifierProvider<OpenedProject, OpenedProjectRef?>(OpenedProject.new);
@@ -34,17 +62,29 @@ class OpenedProject extends Notifier<OpenedProjectRef?> {
   OpenedProjectRef? build() => null;
 
   /// Opens a project, on [section] when given, otherwise on its first tab.
-  void open(String id, String name, {ProjectSection? section}) =>
-      state = (id: id, name: name, section: section);
+  void open(
+    String id,
+    String name, {
+    ProjectSection? section,
+    String? deliverable,
+    String? task,
+  }) => state = (
+    id: id,
+    name: name,
+    section: section,
+    deliverable: deliverable,
+    task: task,
+  );
 }
 
-/// The catalog key of what's wrong with a change, or null.
-String? projectChangeError({String? reason, String? name, String? lesson}) {
-  if (reason != null && reason.trim().isEmpty) return 'project.need_reason';
-  if (name != null && name.trim().isEmpty) return 'project.need_name';
-  if (lesson != null && lesson.trim().isEmpty) return 'project.need_lesson';
-  return null;
+/// My role on the project doesn't allow a change.
+class PlanNotAllowed implements Exception {
+  const PlanNotAllowed();
 }
+
+/// Puts the plan back as it was before a change. It fails with a conflict
+/// when the plan changed again since.
+typedef UndoPlan = Future<void> Function();
 
 final projectDetailProvider = AsyncNotifierProvider.autoDispose
     .family<ProjectDetailController, ProjectDetail, String>(
@@ -52,115 +92,217 @@ final projectDetailProvider = AsyncNotifierProvider.autoDispose
       retry: (_, _) => null,
     );
 
-/// One project's plan. Each change is saved whole; when someone else saved
-/// first, the plan reloads and the change fails with a conflict.
+/// One project with its plan. Changes are saved one after another, each on
+/// the version the one before it made, and show at once. When someone else
+/// saved first, the plan reloads and the change fails with a conflict.
 class ProjectDetailController extends AsyncNotifier<ProjectDetail> {
   ProjectDetailController(this.projectId);
   final String projectId;
+
+  Future<void> _last = Future.value();
 
   ProjectDetailRepository get _repository =>
       ref.read(projectDetailRepositoryProvider);
 
   @override
-  Future<ProjectDetail> build() => guardSession(
-    ref,
-    () => ref.watch(projectDetailRepositoryProvider).load(projectId),
-  );
+  Future<ProjectDetail> build() async {
+    final project = await guardSession(
+      ref,
+      () => ref.watch(projectDetailRepositoryProvider).load(projectId),
+    );
+    if (project.info.permissions != null || project.admin) return project;
+    return ProjectDetail(
+      info: project.info,
+      plan: project.plan,
+      me: project.me,
+      admin: ref.watch(canManageWorkspaceProvider),
+    );
+  }
 
-  Future<void> _change(ProjectDetail Function(ProjectDetail, DateTime) edit) =>
-      _store(
-        (current) => _repository.save(current, edit(current, DateTime.now())),
-      );
-
-  /// Saves through [write] and shows its result. A conflict reloads the plan.
-  Future<void> _store(
-    Future<ProjectDetail> Function(ProjectDetail current) write,
-  ) async {
-    final current = state.value;
-    if (current == null) return;
-    try {
-      final saved = await guardSession(ref, () => write(current));
-      if (!ref.mounted) return;
-      state = AsyncData(saved);
-      // Cards show the project's health and progress, and Approvals what
-      // still waits for review.
-      ref
-        ..invalidate(projectsProvider)
-        ..invalidate(projectReviewsProvider);
-    } on AccountFailure catch (failure) {
-      if (failure.type == NetworkFailureType.conflict && ref.mounted) {
-        ref.invalidateSelf();
+  /// Runs [save] after the saves before it and shows its result.
+  Future<ProjectDetail> _queued(
+    Future<ProjectDetail> Function(ProjectDetail current) save,
+  ) {
+    // Leaving the page must not lose a save that is on its way.
+    final link = ref.keepAlive();
+    Future<ProjectDetail> run() async {
+      final before = await future;
+      try {
+        final saved = await guardSession(ref, () => save(before));
+        if (ref.mounted) {
+          state = AsyncData(saved);
+          _refreshOthers();
+        }
+        return saved;
+      } catch (error) {
+        if (ref.mounted) {
+          state = AsyncData(before);
+          if (error is AccountFailure &&
+              error.type == NetworkFailureType.conflict) {
+            await _reload();
+          }
+        }
+        rethrow;
+      } finally {
+        link.close();
       }
-      rethrow;
+    }
+
+    final result = _last.then((_) => run());
+    _last = result.then((_) {}, onError: (_) {});
+    return result;
+  }
+
+  /// Reads the project again, keeping what is shown if that fails.
+  Future<void> _reload() async {
+    ref.invalidateSelf();
+    try {
+      await future;
+    } on Object {
+      // The page offers a retry.
     }
   }
 
-  Future<void> _act(
-    Deliverable d,
-    DeliverableAction action, [
-    String text = '',
-  ]) => _store((current) => _repository.act(current, d, action, text: text));
+  /// A save also moves the real tasks, the cards and what waits for review.
+  void _refreshOthers() => ref
+    ..invalidate(projectsProvider)
+    ..invalidate(projectListProvider)
+    ..invalidate(projectReviewsProvider)
+    ..invalidate(projectCapacityProvider)
+    ..invalidate(tasksListProvider)
+    ..invalidate(projectTasksProvider(projectId));
 
-  /// Applies a plan change, such as a controls workflow step, and saves it.
-  Future<void> edit(ProjectDetail Function(ProjectDetail, DateTime) edit) =>
-      _change(edit);
+  /// Applies [change] to a copy of the plan and saves it. Only my own
+  /// task's progress is saved by itself, which needs no rights on the plan.
+  Future<UndoPlan> edit(void Function(PlanEditor edit) change) async =>
+      (await _edit((e) {
+        change(e);
+        return true;
+      }))!;
 
-  Future<void> submit(Deliverable d) => _act(d, DeliverableAction.submit);
+  /// Like [edit], for a change that may turn out not to apply, such as an
+  /// invoice already recorded. False when it didn't; nothing is saved then.
+  Future<bool> tryEdit(bool Function(PlanEditor edit) change) async =>
+      await _edit(change) != null;
 
-  Future<void> accept(Deliverable d) => _act(d, DeliverableAction.accept);
+  Future<UndoPlan?> _edit(bool Function(PlanEditor edit) change) async {
+    UndoPlan? undo;
+    await _queued((before) async {
+      final next = before.plan.clone();
+      if (!change(before.editor(next))) return before;
+      final own = ownTaskEdit(before.plan, next, before.me);
+      if (own == null &&
+          !planWriteAllowed(before.can, before.me, before.plan, next)) {
+        throw const PlanNotAllowed();
+      }
+      if (ref.mounted) state = AsyncData(before.withPlan(next));
+      final repository = _repository;
+      final logged = next.activity.length > before.plan.activity.length;
+      final saved = own == null
+          ? await repository.savePlan(before, next)
+          : await repository.saveTask(
+              before,
+              own,
+              log: logged ? next.activity.first.text : null,
+            );
+      undo = () => _putBack(repository, before.plan, saved, own?.id);
+      return saved;
+    });
+    return undo;
+  }
 
-  Future<void> returnFor(Deliverable d, String reason) =>
-      _act(d, DeliverableAction.giveBack, reason);
+  Future<void> _putBack(
+    ProjectDetailRepository repository,
+    ProjectPlan was,
+    ProjectDetail saved,
+    String? ownTask,
+  ) async {
+    Future<ProjectDetail> write(ProjectDetail current) => ownTask == null
+        ? repository.savePlan(
+            current,
+            was.clone()..version = current.plan.version,
+          )
+        : repository.saveTask(current, was.task(ownTask)!);
+    if (!ref.mounted) {
+      await write(saved);
+      return;
+    }
+    await _queued((current) {
+      if (current.plan.version != saved.plan.version) {
+        throw const AccountFailure(NetworkFailureType.conflict);
+      }
+      return write(current);
+    });
+  }
 
-  Future<void> addEvidence(Deliverable d, String file) =>
-      _act(d, DeliverableAction.evidence, file);
-
-  Future<void> addDeliverable({
-    required String name,
-    required String owner,
-    String accept = '',
-  }) => _change(
-    (p, now) => p.addDeliverable(
-      'd${now.microsecondsSinceEpoch}',
-      name: name.trim(),
-      owner: owner,
-      accept: accept.trim(),
-      now: now,
-    ),
+  /// Submits, accepts or returns a deliverable. The server decides who may.
+  Future<void> act(
+    String deliverable,
+    DeliverableAction action, {
+    String? reason,
+  }) => _queued(
+    (current) =>
+        _repository.act(current, deliverable, action, reason: reason?.trim()),
   );
 
-  /// Adds a task under a deliverable, as the Work tab's quick add does.
-  /// Without one, the task goes under a deliverable named after the
-  /// project, made in the same save.
-  Future<void> addTask({
-    required String title,
-    String? deliverable,
-    required String owner,
-  }) => _change((p, now) {
-    final made = 'd${now.microsecondsSinceEpoch}';
-    final plan = deliverable == null ? p.withDeliverable(made) : p;
-    return plan.addPlanTask(
-      't${now.microsecondsSinceEpoch}',
-      title: title,
-      deliverable: deliverable ?? made,
-      owner: owner,
-      now: now,
+  /// Uploads [files] and attaches each to a deliverable as evidence.
+  Future<void> addEvidence(
+    String deliverable,
+    List<({String name, String path, int size})> files,
+  ) async {
+    for (final file in files) {
+      await _queued((current) async {
+        final uploaded = await _repository.upload(
+          projectId,
+          file.path,
+          file.name,
+        );
+        return _repository.act(
+          current,
+          deliverable,
+          DeliverableAction.evidence,
+          file: uploaded,
+        );
+      });
+    }
+  }
+
+  /// Uploads a file that belongs to the project as a whole.
+  Future<void> addFile(({String name, String path, int size}) file) async {
+    final uploaded = await guardSession(
+      ref,
+      () => _repository.upload(projectId, file.path, file.name),
     );
-  });
+    await edit(
+      (e) => e.addFile(name: file.name, fileId: uploaded.id, url: uploaded.url),
+    );
+  }
 
-  Future<void> addMilestone({required String title, required DateTime date}) =>
-      _change(
-        (p, now) => p.addMilestone(
-          'm${now.microsecondsSinceEpoch}',
-          title: title,
-          date: date,
-          now: now,
-        ),
-      );
+  /// Runs [rule] now and answers how many things it did.
+  Future<int> runAutomation(String rule) async {
+    var before = 0;
+    final saved = await _queued((current) {
+      before = current.plan.runs.length;
+      return _repository.runAutomations(current, rule: rule);
+    });
+    final ran = saved.plan.runs.length - before;
+    return ran < 0 ? 0 : ran;
+  }
 
-  Future<void> close(String lesson) =>
-      _change((p, now) => p.close(lesson.trim(), now));
+  /// Changes the project's details. A new [outcome] or [start] also changes
+  /// the plan, whose dates follow the start.
+  Future<void> updateProject(
+    ProjectChange change, {
+    String? outcome,
+    DateTime? start,
+  }) async {
+    await _queued((current) => _repository.updateProject(current, change));
+    final plan = (await future).plan;
+    final text = outcome ?? plan.outcome, from = start ?? plan.start;
+    if (text == plan.outcome && from == plan.start) return;
+    await edit((e) => e.editDetails(outcome: text, start: from));
+  }
 
-  Future<void> reopen(String reason) =>
-      _change((p, now) => p.reopen(reason.trim(), now));
+  /// Reads the project again after its people changed.
+  Future<void> refresh() => _queued((current) => _repository.load(projectId));
 }

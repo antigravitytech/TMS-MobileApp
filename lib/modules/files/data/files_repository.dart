@@ -25,8 +25,9 @@ final filesRepositoryProvider = Provider<FilesRepository>((ref) {
 });
 
 abstract class FilesRepository {
-  /// Files on tasks the user can see, newest first.
-  Future<List<FileItem>> list();
+  /// Files on tasks the user can see, newest first; only one project's with
+  /// [projectId].
+  Future<List<FileItem>> list({String? projectId});
 
   /// Attaches [file] to [task].
   Future<FileItem> upload(PickedFile file, TaskItem task);

@@ -16,11 +16,11 @@ class LiveFilesRepository implements FilesRepository {
   }
 
   @override
-  Future<List<FileItem>> list() async {
+  Future<List<FileItem>> list({String? projectId}) async {
     final page = accountPayload(
       await _network.get<_Json>(
         '/file/list-files/$_ws/',
-        queryParameters: {'page_size': 100},
+        queryParameters: {'page_size': 100, 'project_id': ?projectId},
       ),
     );
     return _parse(

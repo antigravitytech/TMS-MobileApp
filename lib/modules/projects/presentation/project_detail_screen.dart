@@ -1,134 +1,83 @@
-import 'package:easy_localization/easy_localization.dart';
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:auto_route/auto_route.dart';
 
-import '../../../core/network/api_response.dart';
-import '../../../router/tms_routes.dart';
-import '../../../shared/design/design_tokens.dart';
-import '../../../shared/design/design_widgets.dart';
-import '../../../shared/design/tms_icons.dart';
-import '../../../shared/kit/kit.dart';
-import '../../../shared/kit/kit_controls.dart';
-import '../../../shared/widgets/tms_chip.dart';
-import '../../../shared/widgets/tms_text_field.dart';
-import '../../authentication/domain/account.dart';
-import '../../tasks/application/tasks_controller.dart';
-import '../../tasks/data/tasks_repository.dart';
-import '../../tasks/presentation/tasks_screen.dart' show taskErrorMessage;
-import '../application/project_detail_controller.dart';
-import '../domain/project.dart';
-import '../domain/plan_task_rules.dart';
-import '../domain/project_plan.dart';
-import '../domain/controls_rules.dart';
-import '../domain/controls_workflow.dart';
-import '../domain/project_controls.dart';
-import '../domain/project_rules.dart';
-import '../domain/rescue_rules.dart';
-import '../../admin/application/admin_controller.dart'
-    show canManageWorkspaceProvider;
-import '../../../core/config/environment.dart';
-import '../../../shared/widgets/tms_confirm_dialog.dart';
-import '../application/project_access_controller.dart';
-import 'widgets/project_invites.dart';
-import 'widgets/project_members.dart';
-import 'widgets/project_sheets.dart';
+import 'widgets/project_analytics_tab.dart';
+import 'widgets/project_automations_tab.dart';
+import 'widgets/project_close_tab.dart';
+import 'widgets/project_command_tab.dart';
+import 'widgets/project_dates_tab.dart';
+import 'widgets/project_deliverable_sheet.dart';
+import 'widgets/project_files_tab.dart';
+import 'widgets/project_governance_tab.dart';
+import 'widgets/project_header.dart';
+import 'widgets/project_menu.dart';
+import 'widgets/project_mode_sheet.dart';
+import 'widgets/project_money_tab.dart';
+import 'widgets/project_overview_tab.dart';
+import 'widgets/project_people_tab.dart';
+import 'widgets/project_plan_tab.dart';
+import 'widgets/project_reports_tab.dart';
+import 'widgets/project_tabs.dart';
+import 'widgets/project_task_sheet.dart';
+import 'widgets/project_ui.dart';
+import 'widgets/project_work_tab.dart';
 
-part 'widgets/project_overview.dart';
-part 'widgets/project_deliverables.dart';
-part 'widgets/project_work.dart';
-part 'widgets/project_quick_add.dart';
-part 'widgets/project_dates.dart';
-part 'widgets/project_schedule.dart';
-part 'widgets/project_people.dart';
-part 'widgets/project_money.dart';
-part 'widgets/project_reports.dart';
-part 'widgets/project_command.dart';
-part 'widgets/project_governance.dart';
-part 'widgets/project_risks.dart';
-part 'widgets/project_rescue.dart';
-part 'widgets/project_helpers.dart';
-part 'widgets/project_detail_menu.dart';
-
-enum _Tab {
-  overview,
-  work,
-  dates,
-  files,
-  plan,
-  people,
-  money,
-  reports,
-  command,
-  delivery,
-  resources,
-  commercials,
-  governance,
-  analytics,
-}
-
-/// One project: its outcome, deliverables, milestones, work and files.
+/// One project and its plan. Its level of detail decides the tabs.
 class ProjectDetailScreen extends ConsumerStatefulWidget {
   const ProjectDetailScreen({super.key});
+
   @override
   ConsumerState<ProjectDetailScreen> createState() =>
       _ProjectDetailScreenState();
 }
 
 class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
-  _Tab? _tab;
-  final _addFocus = FocusNode();
+  /// Null for the project's first tab.
+  ProjectTab? _tab;
+
+  /// The project a notification or a review opened something on, once its
+  /// sheet has been shown.
+  OpenedProjectRef? _followed;
 
   @override
-  void dispose() {
-    _addFocus.dispose();
-    super.dispose();
+  void initState() {
+    super.initState();
+    _tab = sectionTab(ref.read(openedProjectProvider)?.section);
   }
 
-  /// Work's quick add, so a task made here belongs to this project.
-  void _addTask() {
-    setState(() => _tab = _Tab.work);
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _addFocus.requestFocus();
-    });
-  }
-
-  /// Opens the real task behind a plan row. The row's own id belongs to
-  /// the plan, so the task is found by `task_id`, or for older rows by its
-  /// title and owner.
-  Future<void> _openTask(PlanTask task) async {
-    final tasks = ref.read(tasksRepositoryProvider);
-    try {
-      final item = switch (task.taskId) {
-        final id? => await tasks.byId(id),
-        null => await tasks.planTask(
-          projectId: ref.read(openedProjectProvider)?.id ?? '',
-          title: task.title,
-          owner: task.owner,
-        ),
-      };
-      if (!mounted) return;
-      if (item == null) {
-        designToast(context, context.tr('project.task_not_found'));
-        return;
-      }
-      ref.read(openedTaskProvider.notifier).open(item);
-      TmsRoute.task.open(context);
-    } catch (error) {
-      if (mounted) projectError(context, error);
-    }
-  }
+  void _setTab(ProjectTab? tab) => setState(() => _tab = tab);
 
   Future<void> _changeMode(ProjectDetail p) async {
-    final mode = await _pickMode(context, p.mode);
-    if (mode == null || mode == p.mode || !mounted) return;
-    setState(() => _tab = null);
-    await saveProjectChange(
+    final to = await pickProjectMode(context, p);
+    if (to == null || !mounted) return;
+    final saved = await saveProject(
       context,
       ref,
-      p,
-      (q, now) => q.changeMode(mode, now),
-      context.tr('project.mode.changed', namedArgs: {'mode': mode}),
+      p.id,
+      (e) => e.changeMode(to),
+      done: context.tr(
+        'project.md.switched',
+        namedArgs: {'mode': modeName(context, to)},
+      ),
+      undo: true,
     );
+    if (saved && mounted) _setTab(null);
+  }
+
+  /// Opens the deliverable or task the project was opened for, once.
+  void _follow(OpenedProjectRef opened, ProjectDetail p) {
+    if (_followed == opened) return;
+    _followed = opened;
+    final deliverable = p.plan.deliverable(opened.deliverable)?.id;
+    final task = p.plan.task(opened.task)?.id;
+    if (deliverable == null && task == null) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      if (deliverable != null) {
+        showDeliverable(context, ref, p.id, deliverable);
+      } else {
+        showPlanTask(context, ref, p.id, task!);
+      }
+    });
   }
 
   @override
@@ -137,159 +86,96 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
     if (opened == null) {
       return DesignPage(
         title: context.tr('common.projects'),
+        children: [DesignEmpty(context.tr('project.load_failed'), '')],
+      );
+    }
+    final project = ref.watch(projectDetailProvider(opened.id));
+    final p = project.value;
+    if (p == null) {
+      return DesignPage(
+        title: opened.name,
         children: [
-          DesignEmpty(
-            context.tr('project.load_failed'),
-            context.tr('projects.empty'),
-          ),
+          if (project.hasError) ...[
+            DesignEmpty(
+              context.tr('project.load_failed'),
+              projectErrorText(context, project.error!),
+              icon: TmsIcons.warning,
+            ),
+            DesignButton(
+              context.tr('workspaces.try_again'),
+              secondary: true,
+              onPressed: () => ref.invalidate(projectDetailProvider(opened.id)),
+            ),
+          ] else
+            const Padding(
+              padding: EdgeInsets.all(40),
+              child: Center(child: CircularProgressIndicator()),
+            ),
         ],
       );
     }
-    final async = ref.watch(projectDetailProvider(opened.id));
-    final p = async.value;
-    final health = p == null ? null : healthCheck(p);
-    final tabs = _tabsFor(p?.mode ?? 'Simple');
-    final tab = tabs.contains(_tab)
-        ? _tab!
-        : _tabFor(opened.section, tabs) ?? tabs.first;
+    _follow(opened, p);
+    final tabs = projectTabs(p);
+    // The overview stays reachable at the Advanced level, which has no tab
+    // for it, as the weekly report does at the Simple one.
+    final tab = switch (_tab) {
+      null => tabs.first,
+      final t
+          when tabs.contains(t) ||
+              t == ProjectTab.automations ||
+              t == ProjectTab.close =>
+        t,
+      _ => tabs.first,
+    };
     return DesignPage(
-      title: p?.name ?? opened.name,
+      title: p.name,
       actions: [
-        if (p != null)
-          KitIconButton(
-            icon: TmsIcons.more,
-            tooltip: context.tr('project.actions'),
-            onPressed: () => _actions(p),
+        KitIconButton(
+          icon: TmsIcons.more,
+          tooltip: context.tr('project.actions'),
+          onPressed: () => showProjectMenu(
+            context,
+            ref,
+            p,
+            onMode: () => _changeMode(p),
+            onTab: _setTab,
+            onDeleted: () {
+              if (mounted) context.router.maybePop();
+            },
           ),
+        ),
       ],
       children: [
-        if (p == null && !async.hasError)
-          const Padding(
-            padding: EdgeInsets.all(40),
-            child: Center(child: CircularProgressIndicator()),
-          )
-        else if (p == null) ...[
-          DesignEmpty(
-            context.tr('project.load_failed'),
-            taskErrorMessage(context, async.error),
-          ),
-          DesignButton(
-            context.tr('workspaces.try_again'),
-            secondary: true,
-            onPressed: () => ref.invalidate(projectDetailProvider(opened.id)),
-          ),
-        ] else ...[
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
+        ProjectHeader(p, onMode: () => _changeMode(p), onTab: _setTab),
+        TmsChipRow(
+          padding: 0,
+          children: [
+            for (final t in [...tabs, if (!tabs.contains(tab)) tab])
               TmsChip(
-                label: context.tr('projects.${planHealth(p).code}'),
-                color: switch (planHealth(p)) {
-                  ProjectHealth.offTrack => DesignColor.red,
-                  ProjectHealth.atRisk => DesignColor.amber,
-                  ProjectHealth.onTrack => DesignColor.green,
-                  ProjectHealth.closed => DesignColor.teal,
-                },
-                dot: true,
-                compact: true,
+                label: context.tr('project.tab.${t.name}'),
+                selected: t == tab,
+                onTap: () => _setTab(t),
               ),
-              KitTag(p.mode),
-              if (p.people[p.acceptOwner] case final owner?)
-                TmsChip(
-                  label: owner.split(' ').first,
-                  compact: true,
-                  leading: DesignAvatar(
-                    kitPerson(owner).$1,
-                    color: kitPerson(owner).$2,
-                    size: 20,
-                  ),
-                ),
-            ],
-          ),
-          if (p.closed)
-            _Banner(
-              color: DesignColor.green,
-              text: context.tr(
-                'project.closed_banner',
-                namedArgs: {
-                  'date': p.closedAt == null
-                      ? ''
-                      : projectDay(context, p.closedAt!),
-                },
-              ),
-            )
-          else if (p.migrated)
-            _Banner(
-              color: DesignColor.amber,
-              text: context.plural(
-                'project.migrated',
-                p.deliverables
-                    .where((d) => d.state == DeliverableState.notRecorded)
-                    .length,
-              ),
-            ),
-          if (tabs.length <= 4)
-            KitSegment<_Tab>(
-              values: tabs,
-              selected: tab,
-              label: (t) => context.tr('project.tabs.${t.name}'),
-              onChanged: (t) => setState(() => _tab = t),
-            )
-          else
-            TmsChipRow(
-              padding: 0,
-              children: [
-                for (final t in tabs)
-                  TmsChip(
-                    label: context.tr('project.tabs.${t.name}'),
-                    selected: t == tab,
-                    onTap: () => setState(() => _tab = t),
-                  ),
-              ],
-            ),
-          ...switch (tab) {
-            _Tab.overview => _overview(context, p, health!),
-            _Tab.work => [
-              _Work(project: p, onOpen: _openTask, focus: _addFocus),
-            ],
-            _Tab.dates => [_Dates(project: p)],
-            _Tab.files => [_Files(project: p)],
-            _Tab.plan => [_Schedule(project: p)],
-            _Tab.delivery => [
-              _Work(project: p, onOpen: _openTask),
-              _Schedule(project: p),
-            ],
-            _Tab.people || _Tab.resources => [
-              ProjectMembersCard(
-                projectId: p.id,
-                canManage: p.canManage || ref.watch(canManageWorkspaceProvider),
-              ),
-              ProjectInvitesSection(
-                projectId: p.id,
-                mode: p.mode,
-                canManage: p.canManage || ref.watch(canManageWorkspaceProvider),
-              ),
-              _People(project: p),
-            ],
-            _Tab.money => [_Money(project: p)],
-            _Tab.commercials => [
-              _Money(project: p, commercial: true),
-              _EarnedValueCard(project: p),
-            ],
-            _Tab.reports => [_Reports(project: p)],
-            _Tab.command => [
-              _Command(project: p, onTab: (t) => setState(() => _tab = t)),
-            ],
-            _Tab.governance => [_Governance(project: p), _Risks(project: p)],
-            _Tab.analytics => [
-              _Rescue(project: p),
-              _EarnedValueCard(project: p),
-            ],
-          },
-        ],
+          ],
+        ),
+        KeyedSubtree(key: ValueKey(tab), child: _body(p, tab)),
       ],
     );
   }
+
+  Widget _body(ProjectDetail p, ProjectTab tab) => switch (tab) {
+    ProjectTab.work => ProjectWorkTab(p),
+    ProjectTab.overview => ProjectOverviewTab(p, onTab: _setTab),
+    ProjectTab.plan => ProjectPlanTab(p),
+    ProjectTab.people => ProjectPeopleTab(p),
+    ProjectTab.money || ProjectTab.commercials => ProjectMoneyTab(p),
+    ProjectTab.dates => ProjectDatesTab(p),
+    ProjectTab.files => ProjectFilesTab(p),
+    ProjectTab.reports => ProjectReportsTab(p),
+    ProjectTab.command => ProjectCommandTab(p, onTab: _setTab),
+    ProjectTab.governance => ProjectGovernanceTab(p),
+    ProjectTab.analytics => ProjectAnalyticsTab(p),
+    ProjectTab.automations => ProjectAutomationsTab(p),
+    ProjectTab.close => ProjectCloseTab(p, onDone: () => _setTab(null)),
+  };
 }
