@@ -42,7 +42,7 @@ import '../data/live_home_repository.dart';
 import 'live_space_dashboard.dart';
 import 'widgets/report_log_sheet.dart';
 
-import '../../search/presentation/widgets/voice_search_sheet.dart';
+import '../../voice/presentation/voice_command_sheet.dart';
 
 import '../../profile/application/profile_controller.dart';
 import '../application/report_week.dart';

@@ -14,6 +14,7 @@ import '../../../shared/kit/kit.dart';
 import '../../authentication/application/account_session.dart';
 import '../../authentication/domain/account.dart';
 import '../../authentication/presentation/widgets/account_action_form.dart';
+import '../../voice/application/voice_handoff.dart';
 import '../../workspace/application/active_workspace_kind.dart';
 import '../../workspace/domain/workspace_kind.dart';
 import '../application/tasks_controller.dart';
@@ -69,6 +70,32 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
         () => ref.read(taskStatusRequestProvider.notifier).clear(),
       );
     }
+    _applyVoice(rebuild: false);
+  }
+
+  /// "Show work that was sent back to me": the scope, status and priority
+  /// a voice request asked for. Unnamed filters are cleared.
+  void _applyVoice({bool rebuild = true}) {
+    final voice = ref
+        .read(voiceHandoffProvider.notifier)
+        .take(TmsRoute.tasks.name);
+    if (voice == null) return;
+    final p = voice.params;
+    void apply() {
+      scope = TaskScope.values.asNameMap()[p['scope']] ?? TaskScope.mine;
+      status = TaskStatus.values
+          .where((s) => s.code == p['status'])
+          .firstOrNull;
+      filters = (
+        priority: TaskPriority.values
+            .where((x) => x.code == p['priority'])
+            .firstOrNull,
+        place: null,
+        sort: filters.sort,
+      );
+    }
+
+    rebuild ? setState(apply) : apply();
   }
 
   /// Shows my tasks with [requested], as "Returned to me" asks.
@@ -125,6 +152,9 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
 
   Widget _buildPage(BuildContext context) {
     ref.listen(taskStatusRequestProvider, (_, next) => _apply(next));
+    ref.listen(voiceHandoffProvider, (_, next) {
+      if (next?.route == TmsRoute.tasks.name) _applyVoice();
+    });
     final list = ref.watch(tasksListProvider(scope));
     final loaded = list.value;
     final today = DateTime.now();

@@ -9,7 +9,9 @@ import '../../../shared/design/design_tokens.dart';
 import '../../../shared/design/design_widgets.dart';
 import '../../../shared/design/tms_icons.dart';
 import '../../../shared/voice_capture/voice_capture_sheet.dart';
+import '../../../router/tms_routes.dart';
 import '../../tasks/presentation/tasks_screen.dart' show taskErrorMessage;
+import '../../voice/application/voice_handoff.dart';
 import '../application/journal_controller.dart';
 import '../domain/note.dart';
 import '../../../shared/widgets/tms_bottom_sheet.dart';
@@ -53,8 +55,23 @@ class _JournalScreenState extends ConsumerState<JournalScreen> {
     }
   }
 
-  Future<void> compose() async {
-    final draft = await _showJournalComposer(context);
+  @override
+  void initState() {
+    super.initState();
+    // "Make a note to call the bank" opens the composer with the words.
+    final voice = ref
+        .read(voiceHandoffProvider.notifier)
+        .take(TmsRoute.journal.name);
+    if (voice?.action == 'new_note') {
+      final text = voice?.params['text'];
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) compose(body: text is String ? text : null);
+      });
+    }
+  }
+
+  Future<void> compose({String? body}) async {
+    final draft = await _showJournalComposer(context, body: body);
     if (!mounted || draft == null) return;
     await _run((notes) => notes.create(draft));
     if (mounted) setState(() => tab = 0);

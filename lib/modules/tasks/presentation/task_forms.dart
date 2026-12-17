@@ -11,6 +11,9 @@ import '../../../shared/design/design_tokens.dart';
 import '../../../shared/design/design_widgets.dart';
 import '../../../shared/design/tms_icons.dart';
 import '../../../shared/kit/kit.dart';
+import '../../../router/tms_routes.dart';
+import '../../voice/application/voice_handoff.dart';
+import '../../voice/application/voice_prefill.dart';
 import '../../workspace/application/active_workspace_kind.dart';
 import '../../workspace/domain/workspace_kind.dart';
 import '../application/task_draft_attachments.dart';
@@ -92,6 +95,27 @@ class _StandardTaskFormState extends ConsumerState<_StandardTaskForm> {
   static DateTime get _friday {
     final ahead = (DateTime.friday - _today.weekday) % 7;
     return _today.add(Duration(days: ahead == 0 ? 7 : ahead));
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    final voice = ref
+        .read(voiceHandoffProvider.notifier)
+        .take(TmsRoute.newTask.name);
+    if (voice == null) return;
+    // "Assign Tunde the sales report by Friday" fills the form to check.
+    final fill = voiceTaskPrefill(voice, widget.options);
+    title.text = fill.title;
+    description.text = fill.description;
+    priority = fill.priority ?? priority;
+    person = fill.assignee;
+    type = fill.type ?? type;
+    place = fill.place;
+    if (fill.due case final day?) {
+      due = day;
+      customDue = true;
+    }
   }
 
   @override

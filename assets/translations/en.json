@@ -1854,14 +1854,9 @@
     "exported": "Saved {name}"
   },
   "search": {
-    "voice_search": "Voice search",
     "voice_starting": "Getting the microphone ready…",
     "voice_listening": "Listening…",
-    "voice_finishing": "Finishing your search…",
-    "voice_prompt": "Say a task, person or action.",
     "voice_empty": "I didn’t catch that. Try speaking again.",
-    "voice_unavailable": "Voice search is unavailable. Check microphone and speech permissions.",
-    "voice_failed": "Voice search couldn’t hear you. Try again.",
     "voice_done": "Done speaking",
     "clear_search": "Clear search",
     "no_results_for_query": "No results for “{query}”",
@@ -7322,5 +7317,30 @@
       "taken": "This number is already linked to an account.",
       "too_many": "Too many tries. Send LINK on WhatsApp for a new code."
     }
+  },
+  "voice": {
+    "title": "Voice command",
+    "prompt": "Say what you want to do, such as “Assign Tunde the sales report by Friday” or “Open my approvals”.",
+    "finishing": "Got it…",
+    "unavailable": "Voice isn't available. Allow microphone and speech access in your phone's settings.",
+    "capture_failed": "Couldn't hear that. Try again.",
+    "working": "Finding the right place…",
+    "heard": "“{words}”",
+    "no_match": "I couldn't match that to anything in the app. Try saying it another way.",
+    "failed": "Couldn't work that out right now. Check your connection and try again.",
+    "search_instead": "Search instead",
+    "not_found": "Couldn't find “{name}”, so here's the list.",
+    "message_ready": "Your message is ready. Check it, then tap Send.",
+    "finish_here": "Here's the page. Finish it here.",
+    "clock_in_title": "Clock in now?",
+    "clock_in_message": "This records your attendance for today.",
+    "clock_in": "Clock in",
+    "clock_out_title": "Clock out now?",
+    "clock_out_message": "This ends your working day in Attendance.",
+    "clock_out": "Clock out",
+    "already_clocked_in": "You've already clocked in today.",
+    "not_clocked_in": "You haven't clocked in today.",
+    "clocked_out": "Clocked out.",
+    "theme_changed": "Theme updated."
   }
 }

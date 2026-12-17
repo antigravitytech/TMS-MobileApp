@@ -18,6 +18,7 @@ import '../../../router/tms_routes.dart';
 import '../../../shared/design/design_tokens.dart';
 import '../../../shared/design/design_widgets.dart';
 import '../../../shared/design/tms_icons.dart';
+import '../../voice/application/voice_handoff.dart';
 import '../../workspace/application/workspace_preview.dart';
 import '../../home/application/live_home.dart';
 import '../../workspace/domain/workspace_kind.dart';
@@ -127,6 +128,17 @@ class _ThreadState extends ConsumerState<_Thread> {
   final scroll = ScrollController();
   final reactions = <int>{};
   bool voiceReaction = false;
+
+  @override
+  void initState() {
+    super.initState();
+    // "Tell Tunde I'm running late" waits in the composer for Send.
+    final voice = ref
+        .read(voiceHandoffProvider.notifier)
+        .take(TmsRoute.conversation.name);
+    if (voice?.params['text'] case final String text) input.text = text;
+  }
+
   @override
   void dispose() {
     input.dispose();

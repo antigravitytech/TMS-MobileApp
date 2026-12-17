@@ -25,16 +25,20 @@ int _paletteIndex(String color) =>
 Future<NoteDraft?> _showJournalComposer(
   BuildContext context, {
   JournalNote? note,
+  String? body,
 }) => showTmsBottomSheet<NoteDraft>(
   context: context,
   backgroundColor: Colors.transparent,
-  builder: (_) => _JournalComposer(note: note),
+  builder: (_) => _JournalComposer(note: note, body: body),
 );
 
 class _JournalComposer extends StatefulWidget {
-  const _JournalComposer({this.note});
+  const _JournalComposer({this.note, this.body});
 
   final JournalNote? note;
+
+  /// Words for a new note, such as a note dictated from the home mic.
+  final String? body;
 
   @override
   State<_JournalComposer> createState() => _JournalComposerState();
@@ -42,7 +46,9 @@ class _JournalComposer extends StatefulWidget {
 
 class _JournalComposerState extends State<_JournalComposer> {
   late final _title = TextEditingController(text: widget.note?.title);
-  late final _body = TextEditingController(text: widget.note?.body);
+  late final _body = TextEditingController(
+    text: widget.note?.body ?? widget.body,
+  );
   late int _color = widget.note == null ? 0 : _paletteIndex(widget.note!.color);
   late DateTime? _remindAt = widget.note?.remindAt;
 

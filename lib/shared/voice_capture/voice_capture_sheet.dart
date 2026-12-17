@@ -35,10 +35,15 @@ class VoiceCaptureSheet extends ConsumerStatefulWidget {
     super.key,
     required this.copy,
     this.dictation = false,
+    this.onComplete,
   });
 
   final VoiceCaptureCopy copy;
   final bool dictation;
+
+  /// Receives the recognized words instead of the sheet closing with them,
+  /// for a sheet that goes on to use them.
+  final ValueChanged<String>? onComplete;
 
   @override
   ConsumerState<VoiceCaptureSheet> createState() => VoiceCaptureSheetState();
@@ -86,7 +91,12 @@ class VoiceCaptureSheetState extends ConsumerState<VoiceCaptureSheet>
     ref.listen(voiceCaptureProvider.select((value) => value.phase), (_, phase) {
       if (phase == VoiceCapturePhase.complete &&
           ModalRoute.isCurrentOf(context) == true) {
-        Navigator.of(context).pop(ref.read(voiceCaptureProvider).transcript);
+        final words = ref.read(voiceCaptureProvider).transcript;
+        if (widget.onComplete case final complete?) {
+          complete(words);
+        } else {
+          Navigator.of(context).pop(words);
+        }
       }
     });
 

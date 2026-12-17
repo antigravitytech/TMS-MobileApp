@@ -1004,6 +1004,86 @@ Guests open `/pass/:code` without signing in. Public reads and actions explicitl
 - **In-flight requests:** a superseded request isn't cancelled at the network level; its result is simply dropped.
 - **"Jump to":** has no live content.
 
+## Voice commands
+
+**Code:** [`lib/modules/voice/`](../lib/modules/voice/). **Contract:** [`voice_docs.md`](../design/backend/docs/voice_docs.md). **Catalog:** [`assets/voice/voice_destinations.json`](../assets/voice/voice_destinations.json), the app's copy of the backend's `tms/voice/voice_destinations.json`.
+
+The mic beside Home's search bar no longer searches. The person says what they want to do, the phone turns it into text, and the backend picks a destination from the catalog. The app then opens that page.
+
+| Layer | File | Role |
+|---|---|---|
+| Models | `domain/voice_catalog.dart`, `domain/voice_command.dart`, `domain/voice_match.dart` | The catalog (destinations, actions, params). `VoiceCatalog.check` drops what the app's copy doesn't allow. `VoiceRequest`/`VoiceCommand` follow the contract. `bestVoiceMatch` finds spoken names. |
+| Repository | `data/voice_repository.dart` with its live part | `voiceCatalogProvider` reads the bundled catalog. `voiceRepositoryProvider.resolve(request)`. |
+| Controller | `application/voice_command_controller.dart` | `voiceCommandProvider`: listening → resolving → done, unmatched or failed. |
+| Lookups | `application/voice_targets.dart`, `application/voice_prefill.dart` | Turn spoken task, project, team and person names into the opened item, and fill the new task form. |
+| Handoff | `application/voice_handoff.dart` | `voiceHandoffProvider`: params the opened page takes once, such as a task title or message text. Expires after a minute. |
+| Screen | `presentation/voice_command_sheet.dart`, `presentation/voice_command_runner.dart` | `VoiceCommandButton` on Home. The sheet listens, shows what was heard and any question back. The runner opens the page and confirms data changes. |
+
+### Live mode
+
+| Step | Endpoint |
+|---|---|
+| Resolve | `POST /voice/resolve-destination/{workspace_id}/` with `transcript`, `locale` (app language) and `now` (device time with its UTC offset) |
+| Task by name | `GET /task/list-tasks/{workspace_id}/?search=` (through Search) |
+| Project by name | `GET /project/list-projects/{workspace_id}/?search=` (through Search) |
+| Team by name | `GET /team/list-teams/{workspace_id}/` (through `teamsProvider`) |
+| Person by name | The chat directory first, then `GET /people/list-people/{workspace_id}/?search=` and `POST /chat/start-dm/{workspace_id}/` |
+
+- **What's sent:** `timezone` and `roles` are left out. The backend uses the workspace's zone and derives `member`/`admin`/`desk_staff` from the membership. `live` uses its default, `true`.
+- **Checking the answer:** the backend already filters the catalog. The app checks again against its own copy for the active workspace kind:
+  - An unknown destination becomes no match.
+  - An unknown action only opens the page.
+  - Unknown params and invalid enum, date or time values are dropped.
+  - An action missing a required param only opens the page.
+- **No match:** `matched: false` shows `clarify` (or `reply`), what was heard, **Try again**, and **Search instead**, which searches for the words.
+- **Failures:** auth and workspace errors (`401`/`403`/`404`) show their typed message. AI problems come back from the server as no match.
+
+**What each answer does:**
+
+| Destination / action | In the app |
+|---|---|
+| Any destination | Opens its route, with its catalog query (for example `/workspace/plan?section=invoices` or `/setup?from=switch`). The server's `reply` shows as a message. |
+| `search` + `query` | Search, with the words in the box. |
+| `tasks` + `scope`/`status`/`priority` | Tasks with those filters. |
+| `task`, `project` (+ `section`), `team`, `conversation` | Finds the item by name and opens it. When nothing matches, the list opens and says so. |
+| `new_task` · `prefill` | The form, filled: title, description, assignee ("me" or a name), due date, priority, and project or team. |
+| `chat` · `new_conversation` | Opens or starts the direct message. |
+| `conversation` · `send_message` | Opens the chat with the message in the composer. The person taps Send. |
+| `journal` · `new_note` | Opens the composer with the words. |
+| `attendance` · `clock_in` / `clock_out` | Opens Attendance, asks first, then clocks in or out. |
+| `settings` · `set_theme` | Saves the theme as Appearance does. |
+| `go_back` / `sign_out` | Goes back / opens the sign-out confirmation. |
+| Other actions that change data | The page opens with "Here's the page. Finish it here." Voice never deletes, pays, removes anyone or signs out on its own. |
+
+### Tests
+
+- [`test/modules/voice/voice_test.dart`](../test/modules/voice/voice_test.dart):
+  - every catalog route and section exists in the app;
+  - answer checking;
+  - the live request path and body;
+  - phone-side matching, name matching, new task prefill, the one-time handoff and the sheet's phases.
+- [`test/modules/voice/voice_command_flow_test.dart`](../test/modules/voice/voice_command_flow_test.dart): Home's mic:
+  - cancel, retry, a spoken search and opening a page;
+  - no match → Search instead;
+  - a filled new task;
+  - a task not found;
+  - the clock-in confirmation.
+
+### Not yet integrated
+
+- **Actions done on the page:** approving or returning work, starting, submitting or completing a task, task comments, birthday cards, guest and member invites, switching workspace, uploads and new calendar events open their page for the person to finish.
+- **Params not applied:**
+  - the Tasks `project` filter;
+  - Calendar's `meeting`;
+  - Projects' `health`;
+  - Files' `query`;
+  - Attendance, Reports and Performance tabs and periods;
+  - the setup `kind`;
+  - the language choice;
+  - New project's `name`;
+  - Family task and section `add` fields.
+- **Family roles:** `family_parent`/`family_child` aren't sent. The mic is only on the Business Home.
+
 ## More (business)
 
 **Code:**

@@ -84,19 +84,7 @@ class _HomeOverview extends StatelessWidget {
               ),
               Padding(
                 padding: const EdgeInsetsDirectional.only(end: 5),
-                child: IconButton.filledTonal(
-                  onPressed: () => openVoiceSearch(context),
-                  tooltip: context.tr('search.voice_search'),
-                  icon: const Icon(TmsIcons.microphone, size: 18),
-                  style: IconButton.styleFrom(
-                    foregroundColor: context.lavender,
-                    backgroundColor: DesignColor.purple.withValues(alpha: .18),
-                    minimumSize: const Size.square(40),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                  ),
-                ),
+                child: const VoiceCommandButton(),
               ),
             ],
           ),
