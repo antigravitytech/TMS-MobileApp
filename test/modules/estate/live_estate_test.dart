@@ -63,8 +63,8 @@ void main() {
   test('lists active members for the pickers', () async {
     await ready();
     expect(await residents(), [
-      (id: 'u-ada', name: 'Ada Obi', detail: 'House 5'),
-      (id: 'u-tunde', name: 'Tunde Obi', detail: ''),
+      (id: 'u-ada', name: 'Ada Obi', detail: 'House 5', photo: null),
+      (id: 'u-tunde', name: 'Tunde Obi', detail: '', photo: null),
     ]);
   });
 

@@ -51,7 +51,7 @@ class MockSchoolRepository implements SchoolRepository {
       children: [
         for (final m in household)
           if (m.fields['householdRole'] == 'child')
-            (name: m.title.split(' ').first, id: null),
+            (name: m.title.split(' ').first, id: null, photo: null),
       ],
       head:
           household
@@ -59,7 +59,9 @@ class MockSchoolRepository implements SchoolRepository {
               .firstOrNull
               ?.title ??
           space.name,
-      members: [for (final m in household) (name: m.title, id: null)],
+      members: [
+        for (final m in household) (name: m.title, id: null, photo: null),
+      ],
     );
   }
 

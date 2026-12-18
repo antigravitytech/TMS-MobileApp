@@ -126,7 +126,13 @@ class CheckinSettings {
 /// What someone may do with guests.
 enum GuestRole { full, security, reception, none }
 
-typedef GuestAccess = ({String id, String name, String email, GuestRole role});
+typedef GuestAccess = ({
+  String id,
+  String name,
+  String email,
+  GuestRole role,
+  String? photo,
+});
 
 /// One admin action on guest records.
 typedef GuestAuditEntry = ({

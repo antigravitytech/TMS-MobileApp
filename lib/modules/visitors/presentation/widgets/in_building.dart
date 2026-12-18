@@ -105,11 +105,7 @@ class _InBuilding extends ConsumerWidget {
               for (final v in data.visits)
                 DesignTile(
                   key: ValueKey(v.id),
-                  leading: DesignAvatar(
-                    kitPerson(v.guest).$1,
-                    color: kitPerson(v.guest).$2,
-                    size: 40,
-                  ),
+                  leading: TmsAvatar(name: v.guest, size: 40),
                   title: [
                     v.guest,
                     if (v.partySize > 1)

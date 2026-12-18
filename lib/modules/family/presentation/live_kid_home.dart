@@ -14,6 +14,7 @@ import '../application/kid_home_actions.dart';
 import '../data/kid_home_data.dart';
 import 'widgets/kid_home_cards.dart';
 import 'widgets/kid_home_widgets.dart';
+import '../../settings/presentation/widgets/my_avatar.dart';
 
 class LiveKidHome extends ConsumerStatefulWidget {
   const LiveKidHome({
@@ -122,11 +123,7 @@ class _LiveKidHomeState extends ConsumerState<LiveKidHome> {
                   child: Row(
                     spacing: 10,
                     children: [
-                      DesignAvatar(
-                        initials.isEmpty ? '?' : initials,
-                        size: 44,
-                        color: color,
-                      ),
+                      MyAvatar(initials: initials, size: 44, color: color),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,

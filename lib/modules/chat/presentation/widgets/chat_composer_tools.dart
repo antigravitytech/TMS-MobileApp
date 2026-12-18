@@ -12,6 +12,7 @@ Future<_ComposerAction?> _showComposerMenu(BuildContext context) {
   ) => DesignTile(
     title: sheet.tr(label),
     icon: icon,
+    contentPadding: const EdgeInsets.symmetric(horizontal: 4),
     onTap: () => Navigator.pop(sheet, action),
   );
   return designSheet<_ComposerAction>(
@@ -90,10 +91,10 @@ class _SuggestionPanel extends ConsumerWidget {
                 (list) => [
                   for (final p in list)
                     _SuggestionRow(
-                      leading: DesignAvatar(
-                        kitPerson(p.name).$1,
+                      leading: TmsAvatar(
+                        name: p.name,
+                        photo: p.photo,
                         size: 30,
-                        color: context.raised,
                       ),
                       title: p.name,
                       trailing: p.title,
@@ -245,45 +246,6 @@ class _TaskReference extends StatelessWidget {
           task.reference,
           style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
         ),
-      ],
-    ),
-  );
-}
-
-/// Files waiting to be sent, each removable.
-class _DraftAttachments extends StatelessWidget {
-  const _DraftAttachments({required this.files, required this.onRemove});
-  final List<PickedFile> files;
-  final ValueChanged<PickedFile> onRemove;
-
-  @override
-  Widget build(BuildContext context) => SizedBox(
-    height: 44,
-    child: ListView(
-      scrollDirection: Axis.horizontal,
-      padding: const EdgeInsets.fromLTRB(12, 0, 12, 6),
-      children: [
-        for (final file in files)
-          Padding(
-            padding: const EdgeInsets.only(right: 8),
-            child: InputChip(
-              avatar: Icon(
-                chatAttachmentKind(file.name) == 'image'
-                    ? TmsIcons.image
-                    : TmsIcons.file,
-                size: 16,
-              ),
-              label: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 140),
-                child: Text(file.name, overflow: TextOverflow.ellipsis),
-              ),
-              deleteIcon: const Icon(TmsIcons.close, size: 14),
-              deleteButtonTooltipMessage: context.tr('chat.remove_file'),
-              onDeleted: () => onRemove(file),
-              backgroundColor: context.panel,
-              side: BorderSide(color: context.outline),
-            ),
-          ),
       ],
     ),
   );

@@ -74,8 +74,8 @@ void main() {
     container.read(accountSessionProvider.notifier).update(_member);
   });
 
-  const ada = (id: 'u-ada', name: 'Ada Okafor', detail: '');
-  const tunde = (id: 'u-tunde', name: 'Tunde Okafor', detail: '');
+  const ada = (id: 'u-ada', name: 'Ada Okafor', detail: '', photo: null);
+  const tunde = (id: 'u-tunde', name: 'Tunde Okafor', detail: '', photo: null);
 
   Future<AlumniDuesController> ready() async {
     container.listen(accountWorkspacesProvider, (_, _) {});

@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../l10n/network_failure_localization.dart';
 import '../../../shared/design/design_tokens.dart';
+import '../../../shared/kit/kit.dart';
+import '../../../shared/widgets/tms_avatar.dart';
 import '../../../shared/design/design_widgets.dart';
 import '../../../shared/design/tms_icons.dart';
 import '../../../shared/widgets/tms_button.dart';
@@ -11,7 +13,6 @@ import '../../../shared/widgets/tms_text_field.dart';
 import '../../../shared/widgets/tms_unsaved_guard.dart';
 import '../../authentication/domain/account.dart';
 import '../application/profile_settings_controller.dart';
-import 'widgets/settings_ui.dart';
 
 /// Settings › Profile: photo, name, job title, department and phone.
 class ProfileSettingsScreen extends ConsumerWidget {
@@ -171,10 +172,11 @@ class _IdentityCard extends StatelessWidget {
                 children: [
                   Hero(
                     tag: 'settings-avatar',
-                    child: SettingsAvatar(
+                    child: TmsAvatar(
                       initials: draft.initials,
+                      color: KitColor.avatar(1),
                       bytes: draft.photo ?? draft.savedPhoto,
-                      url: draft.photoUrl,
+                      photo: draft.photoUrl,
                       size: 76,
                       ring: true,
                     ),

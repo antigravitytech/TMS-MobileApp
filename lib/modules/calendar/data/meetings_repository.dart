@@ -13,6 +13,9 @@ typedef CalendarPeople = ({
   String me,
   List<String> people,
   Map<String, String> ids,
+
+  /// Profile photos by the names in [people], for those who have one.
+  Map<String, String> photos,
 });
 
 final meetingsRepositoryProvider = Provider<MeetingsRepository>(

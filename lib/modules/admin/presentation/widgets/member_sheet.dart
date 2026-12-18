@@ -6,13 +6,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../shared/design/design_tokens.dart';
 import '../../../../shared/design/design_widgets.dart';
 import '../../../../shared/design/tms_icons.dart';
-import '../../../../shared/kit/kit.dart';
 import '../../../../shared/widgets/tms_confirm_dialog.dart';
 import '../../../tasks/presentation/tasks_screen.dart' show taskErrorMessage;
 import '../../application/admin_controller.dart';
 import '../../domain/admin.dart';
 import 'admin_ui.dart';
 import 'member_edit_sheet.dart';
+import '../../../../shared/widgets/tms_avatar.dart';
 
 Future<void> showMemberSheet(BuildContext context, WorkspaceMember member) =>
     designSheet<void>(
@@ -77,7 +77,6 @@ class _MemberDetailsState extends ConsumerState<_MemberDetails> {
     final editProfile =
         manage && !m.invite && (locked == null || m.me) && !_busy;
     final named = {'name': m.name};
-    final face = kitPerson(m.name);
     final facts = [
       if (m.jobTitle.isNotEmpty)
         (TmsIcons.work, context.tr('admin.members.job_title'), m.jobTitle),
@@ -110,7 +109,7 @@ class _MemberDetailsState extends ConsumerState<_MemberDetails> {
         Row(
           spacing: 14,
           children: [
-            DesignAvatar(face.$1, color: face.$2, size: 56),
+            TmsAvatar(name: m.name, photo: m.photo, size: 56),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,

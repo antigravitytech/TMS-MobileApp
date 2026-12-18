@@ -111,8 +111,12 @@ class BoardEntry {
     required this.status,
     this.jobTitle = '',
     this.record,
+    this.photo,
   });
   final String name, jobTitle;
+
+  /// Their profile photo, when they have one.
+  final String? photo;
   final DayStatus status;
   final AttendanceRecord? record;
 }

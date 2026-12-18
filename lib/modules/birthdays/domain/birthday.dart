@@ -9,6 +9,7 @@ class BirthdayPerson {
     required this.daysAway,
     this.iWished = false,
     this.wishCount = 0,
+    this.photo,
   });
 
   factory BirthdayPerson.fromJson(Map<String, dynamic> json) {
@@ -24,10 +25,14 @@ class BirthdayPerson {
       daysAway: json['days_away'] as int,
       iWished: json['i_wished'] as bool? ?? false,
       wishCount: json['wish_count'] as int? ?? 0,
+      photo: user['photo'] as String?,
     );
   }
 
   final String id, name, jobTitle;
+
+  /// Their profile photo, when they have one.
+  final String? photo;
 
   /// `MM-DD`.
   final String day;

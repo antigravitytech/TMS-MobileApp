@@ -21,6 +21,7 @@ class WorkspaceMember {
     this.reportsToId = '',
     this.phone = '',
     this.location = '',
+    this.photo,
   });
 
   /// The membership id (or invite id).
@@ -34,6 +35,9 @@ class WorkspaceMember {
   /// unknown. Mock data names teams by their name.
   final String teamId, reportsToId;
   final String phone, location;
+
+  /// Their profile photo, when they have one.
+  final String? photo;
 
   /// The id that settings such as attendance exemptions use: the user id,
   /// or the membership id in mock data.
@@ -82,6 +86,7 @@ class WorkspaceMember {
     reportsToId: reportsToId ?? this.reportsToId,
     phone: phone ?? this.phone,
     location: location ?? this.location,
+    photo: photo,
   );
 }
 

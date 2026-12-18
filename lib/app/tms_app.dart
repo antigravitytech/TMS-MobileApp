@@ -10,6 +10,7 @@ import '../modules/settings/application/settings_controller.dart';
 import '../modules/settings/domain/app_language.dart';
 import '../modules/settings/presentation/widgets/biometric_unlock.dart';
 import '../modules/settings/presentation/widgets/english_shortcut.dart';
+import '../modules/share/presentation/share_target_listener.dart';
 import '../router/popup_tracker.dart';
 import '../router/router_config.dart';
 import '../theme/tms_theme.dart';
@@ -59,10 +60,14 @@ class _LocalizedApp extends ConsumerWidget {
       onGenerateTitle: (context) => context.tr('app.title'),
       routerConfig: router.config(
         navigatorObservers: () => [AutoRouteObserver(), PopupTracker()],
+        deepLinkBuilder: ignoreShareLinks,
       ),
       // A way back to English on every screen while another language is on.
+      // Shares from other apps open once someone is signed in.
       builder: (context, child) => BiometricUnlockGate(
-        child: EnglishShortcut(child: child ?? const SizedBox()),
+        child: ShareTargetListener(
+          child: EnglishShortcut(child: child ?? const SizedBox()),
+        ),
       ),
       locale: context.locale,
       localizationsDelegates: appLocalizationDelegates(context),

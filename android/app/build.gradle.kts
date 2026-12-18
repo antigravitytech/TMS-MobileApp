@@ -67,6 +67,9 @@ kotlin {
 
 dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
+    // Sharing shortcuts (Direct Share) and their pre-Android 10 fallback.
+    implementation("androidx.core:core-ktx:1.17.0")
+    implementation("androidx.sharetarget:sharetarget:1.2.0")
 }
 
 flutter {

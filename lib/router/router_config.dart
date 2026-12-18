@@ -26,6 +26,7 @@ import '../modules/birthdays/presentation/birthdays_screen.dart';
 import '../modules/individual/presentation/collaborators_screen.dart';
 import '../modules/calendar/presentation/calendar_screen.dart';
 import '../modules/chat/presentation/chat_screens.dart';
+import '../modules/share/presentation/share_target_screen.dart';
 import '../modules/files/presentation/files_screen.dart';
 import '../modules/home/presentation/home_screen.dart';
 import '../modules/journal/presentation/journal_screen.dart';
@@ -138,6 +139,7 @@ class AppRouter extends RootStackRouter {
                   TmsRoute.selfCheckin.name,
                   TmsRoute.chat.name,
                   TmsRoute.conversation.name,
+                  TmsRoute.shareTarget.name,
                   TmsRoute.tasks.name,
                   TmsRoute.task.name,
                   TmsRoute.newTask.name,
@@ -212,6 +214,7 @@ class AppRouter extends RootStackRouter {
     TmsRoute.search: SearchScreen(),
     TmsRoute.chat: ChatScreen(),
     TmsRoute.conversation: ConversationScreen(),
+    TmsRoute.shareTarget: ShareTargetScreen(),
     TmsRoute.notifications: NotificationsScreen(),
     TmsRoute.attendance: AttendanceScreen(),
     TmsRoute.reports: ReportsScreen(),

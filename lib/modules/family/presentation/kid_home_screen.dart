@@ -18,6 +18,7 @@ import '../../../shared/kit/kit.dart';
 import 'widgets/kid_home_cards.dart';
 import 'widgets/kid_home_widgets.dart';
 import '../../workspace/presentation/widgets/workspace_ui.dart';
+import '../../../shared/widgets/tms_avatar.dart';
 
 class KidHomeScreen extends ConsumerStatefulWidget {
   const KidHomeScreen({super.key});
@@ -98,7 +99,6 @@ class _KidHomeState extends ConsumerState<KidHomeScreen> {
         ? arrival
         : null;
     final actions = ref.read(childActionsProvider);
-    final (initials, color) = kitPerson(kid.title);
     final left = chores.where((r) => r.status != WorkspaceStatus.done).length;
     Widget heading(
       String title, {
@@ -171,11 +171,11 @@ class _KidHomeState extends ConsumerState<KidHomeScreen> {
                                 },
                           child: AnimatedSwitcher(
                             duration: DesignMotion.fast,
-                            child: DesignAvatar(
-                              initials,
-                              key: ValueKey(initials),
+                            child: TmsAvatar(
+                              key: ValueKey(kid.id),
+                              name: kid.title,
+                              photo: kid.fields['photo'],
                               size: 44,
-                              color: color,
                             ),
                           ),
                         ),

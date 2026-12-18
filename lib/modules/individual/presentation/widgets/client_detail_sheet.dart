@@ -17,6 +17,7 @@ import '../../domain/client_stage.dart';
 import '../../domain/project_sharing.dart';
 import 'client_widgets.dart';
 import 'project_sharing_sheet.dart';
+import '../../../../shared/widgets/tms_avatar.dart';
 
 Future<void> showClientSheet(
   BuildContext context, {
@@ -111,7 +112,12 @@ class _ClientDetailState extends ConsumerState<_ClientDetail> {
         Row(
           spacing: 12,
           children: [
-            DesignAvatar(initials, size: 52, color: color),
+            TmsAvatar(
+              name: client.title,
+              initials: initials,
+              size: 52,
+              color: color,
+            ),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,

@@ -304,6 +304,10 @@ class _ChoresScreenState extends ConsumerState<ChoresScreen> {
                               order: i,
                               child: ChoreRow(
                                 chore: chore,
+                                photo: board.value?.people
+                                    .where((p) => p.name == chore.person)
+                                    .firstOrNull
+                                    ?.photo,
                                 onToggle: () => _toggle(chore),
                                 onStart: () => _start(chore),
                               ),

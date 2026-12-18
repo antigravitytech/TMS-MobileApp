@@ -129,6 +129,7 @@ class SchoolScreen extends ConsumerWidget {
                             name: child.name.split(' ').first,
                             initials: kitPerson(child.name).$1,
                             color: kitPerson(child.name).$2,
+                            photo: child.photo,
                             selected: d.child == child.name,
                             onTap: () => d.select(child.name),
                           ),
@@ -165,6 +166,7 @@ class SchoolScreen extends ConsumerWidget {
                       SchoolReview(
                         key: ValueKey(check.id),
                         item: check,
+                        photo: d.photoOf(check.child),
                         onApprove: () => feedback(
                           c,
                           d.reviewItem(check, approve: true),
@@ -212,6 +214,7 @@ class SchoolScreen extends ConsumerWidget {
                               order: i,
                               child: SchoolItemCard(
                                 item: item,
+                                photo: d.photoOf(item.child),
                                 onToggle: () => feedback(
                                   c,
                                   d.toggle(item),

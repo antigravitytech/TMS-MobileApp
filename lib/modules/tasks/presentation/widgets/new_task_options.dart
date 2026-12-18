@@ -223,18 +223,7 @@ class _TaskAssignees extends StatelessWidget {
                           width: 2,
                         ),
                       ),
-                      child: CircleAvatar(
-                        radius: 24,
-                        backgroundColor: kitPerson(p.name).$2,
-                        child: Text(
-                          kitPerson(p.name).$1,
-                          style: const TextStyle(
-                            color: DesignColor.ink,
-                            fontWeight: FontWeight.w700,
-                            fontSize: 15,
-                          ),
-                        ),
-                      ),
+                      child: TmsAvatar(name: p.name, photo: p.photo, size: 48),
                     ),
                     Text(
                       label(p),

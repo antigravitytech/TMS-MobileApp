@@ -6,7 +6,6 @@ import '../../../../core/config/environment.dart';
 import '../../../../shared/design/design_tokens.dart';
 import '../../../../shared/design/design_widgets.dart';
 import '../../../../shared/design/tms_icons.dart';
-import '../../../../shared/kit/kit.dart';
 import '../../../../shared/widgets/tms_button.dart';
 import '../../../../shared/widgets/tms_chip.dart';
 import '../../../../shared/widgets/tms_form_section.dart';
@@ -16,6 +15,7 @@ import '../../../authentication/application/account_session.dart';
 import '../../application/school_controller.dart';
 import '../../domain/school_draft.dart';
 import 'school_widgets.dart';
+import '../../../../shared/widgets/tms_avatar.dart';
 
 part 'school_add_parts.dart';
 

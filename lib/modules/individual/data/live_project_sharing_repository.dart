@@ -210,7 +210,11 @@ class LiveProjectSharingRepository implements ProjectSharingRepository {
         .where((name) => name.trim().isNotEmpty)
         .join(' ')
         .trim();
-    return (id: _required(person['id']), name: name);
+    return (
+      id: _required(person['id']),
+      name: name,
+      photo: person['photo'] as String?,
+    );
   }
 
   static bool _pending(Object? status) => switch (status) {

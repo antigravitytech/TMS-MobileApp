@@ -104,7 +104,11 @@ class _TeamStrip extends ConsumerWidget {
                       );
                 return TmsChip(
                   label: '${people.firstOf(id)} · $work',
-                  leading: PersonFace(people.nameOf(id), size: 24),
+                  leading: PersonFace(
+                    people.nameOf(id),
+                    size: 24,
+                    photo: people.photoOf(id),
+                  ),
                   selected: giver == id,
                   onTap: () => onGiver(giver == id ? null : id),
                 );

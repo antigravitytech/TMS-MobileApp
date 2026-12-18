@@ -144,19 +144,11 @@ class _CommentBubble extends ConsumerWidget {
         ),
       );
     }
-    final face = kitPerson(c.author.name);
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       spacing: 10,
       children: [
-        CircleAvatar(
-          radius: 14,
-          backgroundColor: face.$2,
-          child: Text(
-            face.$1,
-            style: const TextStyle(fontSize: 10, color: DesignColor.ink),
-          ),
-        ),
+        TmsAvatar(name: c.author.name, photo: c.author.photo, size: 28),
         Expanded(
           child: DesignCard(
             child: Column(

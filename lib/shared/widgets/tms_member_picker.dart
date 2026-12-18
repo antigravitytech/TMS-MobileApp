@@ -4,15 +4,15 @@ import 'package:material_ui/material_ui.dart';
 import '../design/design_tokens.dart';
 import '../design/design_widgets.dart';
 import '../design/tms_icons.dart';
-import '../kit/kit.dart';
 import '../kit/kit_controls.dart';
 import 'tms_bottom_sheet.dart';
+import 'tms_avatar.dart';
 
 part 'tms_member_picker_sheet.dart';
 
-/// A workspace member to pick: their user [id], [name], and a [detail] line
-/// such as their job title or email.
-typedef TmsMember = ({String id, String name, String detail});
+/// A workspace member to pick: their user [id], [name], a [detail] line
+/// such as their job title or email, and their profile [photo].
+typedef TmsMember = ({String id, String name, String detail, String? photo});
 
 /// A field that picks one or several workspace members from a searchable
 /// sheet, so it stays usable with hundreds of people. [selected] holds the
@@ -136,7 +136,6 @@ class _ChosenPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final (initials, color) = kitPerson(person.name);
     return Container(
       constraints: const BoxConstraints(maxWidth: 170),
       padding: const EdgeInsets.fromLTRB(3, 3, 10, 3),
@@ -148,7 +147,7 @@ class _ChosenPill extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         spacing: 6,
         children: [
-          DesignAvatar(initials, color: color, size: 22),
+          TmsAvatar(name: person.name, photo: person.photo, size: 22),
           Flexible(
             child: Text(
               short ? person.name.split(' ').first : person.name,

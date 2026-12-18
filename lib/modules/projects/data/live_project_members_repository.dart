@@ -37,6 +37,7 @@ class LiveProjectMembersRepository implements ProjectMembersRepository {
               id: jsonText(user['id']),
               name: projectPerson(user),
               detail: jsonText(user['email']),
+              photo: jsonMaybe(user['photo']),
             ),
     ];
   }

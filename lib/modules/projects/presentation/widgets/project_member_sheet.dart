@@ -149,7 +149,7 @@ class _MemberPanel extends ConsumerWidget {
         Row(
           spacing: 12,
           children: [
-            PersonFace(m.name, size: 48),
+            PersonFace(m.name, size: 48, photo: m.photo),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,

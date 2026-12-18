@@ -24,6 +24,7 @@ import '../application/visitor_setup_controller.dart';
 import '../domain/guest_visit.dart';
 import '../domain/visitor_setup.dart';
 import 'front_desk_screen.dart' show deskError;
+import '../../../shared/widgets/tms_avatar.dart';
 
 part 'widgets/setup_desks.dart';
 part 'widgets/setup_qr.dart';

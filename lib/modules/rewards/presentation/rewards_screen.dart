@@ -15,6 +15,7 @@ import '../../family/application/family_space.dart';
 import '../application/rewards_controller.dart';
 import 'widgets/rewards_widgets.dart';
 import 'widgets/reward_add_sheet.dart';
+import '../../../shared/widgets/tms_avatar.dart';
 
 class RewardsScreen extends ConsumerWidget {
   const RewardsScreen({super.key, required this.workspace});
@@ -194,14 +195,17 @@ class RewardsScreen extends ConsumerWidget {
     Future<void> Function(WorkspaceRecord) give,
     RewardsController actions,
   ) {
-    final (initials, color) = kitPerson(view.child);
+    final photo = view.people
+        .where((p) => p.name == view.child)
+        .firstOrNull
+        ?.photo;
     return [
       DesignEntrance(
         child: KitCard(
           child: Row(
             spacing: 14,
             children: [
-              DesignAvatar(initials, size: 52, color: color),
+              TmsAvatar(name: view.child, photo: photo, size: 52),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,

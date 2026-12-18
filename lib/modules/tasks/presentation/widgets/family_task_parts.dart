@@ -139,15 +139,10 @@ class _FamilyPeople extends StatelessWidget {
                             strokeAlign: BorderSide.strokeAlignOutside,
                           ),
                         ),
-                        child: ExcludeSemantics(
-                          child: Text(
-                            kitPerson(p.name).$1,
-                            style: TextStyle(
-                              fontSize: 15,
-                              fontWeight: FontWeight.w700,
-                              color: context.foreground,
-                            ),
-                          ),
+                        child: TmsAvatar(
+                          name: p.name,
+                          photo: p.photo,
+                          size: 48,
                         ),
                       ),
                     ),

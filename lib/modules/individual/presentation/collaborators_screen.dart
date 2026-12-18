@@ -21,6 +21,7 @@ import '../application/project_sharing_controller.dart';
 import '../domain/project_sharing.dart';
 import 'widgets/invite_email_field.dart';
 import 'widgets/project_sharing_sheet.dart';
+import '../../../shared/widgets/tms_avatar.dart';
 
 part 'widgets/collaborator_card.dart';
 part 'widgets/collaborator_invite.dart';

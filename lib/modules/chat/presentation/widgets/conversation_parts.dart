@@ -79,9 +79,16 @@ class _ConversationHeader extends StatelessWidget {
 
 /// A chat bubble: mine on the right, theirs on the left.
 class _Bubble extends StatelessWidget {
-  const _Bubble({required this.child, this.mine = false});
+  const _Bubble({
+    required this.child,
+    this.mine = false,
+    this.padding = const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+  });
   final Widget child;
   final bool mine;
+
+  /// Pictures sit 4 px inside, so the bubble frames them.
+  final EdgeInsetsGeometry padding;
 
   @override
   Widget build(BuildContext context) => Align(
@@ -91,7 +98,7 @@ class _Bubble extends StatelessWidget {
         maxWidth: (MediaQuery.sizeOf(context).width - 40) * .78,
       ),
       margin: const EdgeInsets.only(bottom: 8),
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      padding: padding,
       decoration: BoxDecoration(
         color: mine
             ? (context.dark ? const Color(0xff3b3a57) : const Color(0xffe6e2ff))

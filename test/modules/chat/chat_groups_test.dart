@@ -43,6 +43,7 @@ void main() {
       userId: 'u1',
       name: 'Ada Obi',
       role: ChatGroupRole.owner,
+      photo: null,
     ));
   });
 

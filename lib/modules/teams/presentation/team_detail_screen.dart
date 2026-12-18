@@ -160,7 +160,10 @@ class _Hero extends StatelessWidget {
           ),
           if (team.description.isNotEmpty)
             Text(team.description, style: const TextStyle(height: 1.45)),
-          AvatarStack(names: [for (final m in team.members) m.name]),
+          AvatarStack(
+            names: [for (final m in team.members) m.name],
+            photos: [for (final m in team.members) m.photo],
+          ),
         ],
       ),
     );

@@ -66,6 +66,7 @@ class PeopleStep extends ConsumerWidget {
             everyone: d.everyone,
             mode: d.mode,
             nameOf: people.nameOf,
+            photoOf: people.photoOf,
             onChanged: (ids) => n.change((d) => d.copyWith(confirmers: ids)),
             onEveryone: (all) => n.change((d) => d.copyWith(everyone: all)),
           ),
@@ -98,7 +99,7 @@ class _Member extends ConsumerWidget {
           Row(
             spacing: 10,
             children: [
-              PersonFace(name),
+              PersonFace(name, photo: people.photoOf(m.id)),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,

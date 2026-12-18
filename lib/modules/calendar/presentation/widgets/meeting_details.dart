@@ -219,9 +219,9 @@ class _MeetingDetailsState extends ConsumerState<_MeetingDetails> {
                 in m.people.entries)
               DesignTile(
                 title: name(person),
-                leading: DesignAvatar(
-                  kitPerson(person).$1,
-                  color: kitPerson(person).$2,
+                leading: TmsAvatar(
+                  name: name(person),
+                  photo: m.photos[person],
                   size: 34,
                 ),
                 trailing: Text(

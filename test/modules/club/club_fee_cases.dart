@@ -12,8 +12,8 @@ void _testFees(
       await container.read(accountWorkspacesProvider.future);
       container.listen(provider, (_, _) {});
       await container.read(provider.future);
-      const ada = (id: 'u-ada', name: 'Ada Obi', detail: '');
-      const jo = (id: 'u-jo', name: 'Jo Obi', detail: '');
+      const ada = (id: 'u-ada', name: 'Ada Obi', detail: '', photo: null);
+      const jo = (id: 'u-jo', name: 'Jo Obi', detail: '', photo: null);
 
       final actions = container.read(provider.notifier);
       await expectLater(

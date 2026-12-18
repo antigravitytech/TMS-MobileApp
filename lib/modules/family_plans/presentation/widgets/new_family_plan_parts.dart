@@ -151,8 +151,13 @@ class _PlanPeople extends StatelessWidget {
                             ),
                             child: Opacity(
                               opacity: on ? 1 : .6,
-                              child: DesignAvatar(
-                                familyPlanInitials(person.name, isLive: live),
+                              child: TmsAvatar(
+                                name: person.name,
+                                photo: person.photo,
+                                initials: familyPlanInitials(
+                                  person.name,
+                                  isLive: live,
+                                ),
                                 color: householdColor(person.name),
                                 size: 40,
                               ),

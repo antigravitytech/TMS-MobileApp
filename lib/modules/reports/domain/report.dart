@@ -94,8 +94,12 @@ class TeamReport {
     this.done = '',
     this.blockers = '',
     this.detail = '',
+    this.photo,
   });
   final String name;
+
+  /// Their profile photo, when they have one.
+  final String? photo;
   final bool sent, late;
   final String done, blockers;
 

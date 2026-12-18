@@ -28,18 +28,7 @@ class _MentionPanel extends ConsumerWidget {
           for (final p in matches)
             ListTile(
               dense: true,
-              leading: CircleAvatar(
-                radius: 15,
-                backgroundColor: kitPerson(p.name).$2,
-                child: Text(
-                  kitPerson(p.name).$1,
-                  style: const TextStyle(
-                    fontSize: 10,
-                    fontWeight: FontWeight.w700,
-                    color: DesignColor.ink,
-                  ),
-                ),
-              ),
+              leading: TmsAvatar(name: p.name, photo: p.photo, size: 30),
               title: Text(p.name),
               onTap: () => onPick(p),
             ),

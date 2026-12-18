@@ -3,19 +3,18 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../shared/design/design_tokens.dart';
 import '../../../../shared/design/design_widgets.dart';
 import '../../../../shared/design/tms_icons.dart';
-import '../../../../shared/kit/kit.dart';
 import '../../../../shared/widgets/tms_chip.dart';
+import '../../../../shared/widgets/tms_avatar.dart';
 
-/// Someone's initials in their colour.
+/// Someone's photo, or their initials in their colour.
 class PersonFace extends StatelessWidget {
-  const PersonFace(this.name, {super.key, this.size = 30});
+  const PersonFace(this.name, {super.key, this.size = 30, this.photo});
   final String name;
   final double size;
+  final String? photo;
   @override
-  Widget build(BuildContext context) {
-    final (initials, color) = kitPerson(name);
-    return DesignAvatar(initials, color: color, size: size);
-  }
+  Widget build(BuildContext context) =>
+      TmsAvatar(name: name == '—' ? '' : name, photo: photo, size: size);
 }
 
 /// A state in its colour.

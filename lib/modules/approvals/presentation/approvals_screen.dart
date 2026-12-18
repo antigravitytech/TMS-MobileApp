@@ -12,7 +12,6 @@ import '../../../router/tms_routes.dart';
 import '../../../shared/design/design_tokens.dart';
 import '../../../shared/design/design_widgets.dart';
 import '../../../shared/design/tms_icons.dart';
-import '../../../shared/kit/kit.dart';
 import '../../projects/application/project_detail_controller.dart';
 import '../../projects/domain/project_reviews.dart';
 import '../../tasks/application/tasks_controller.dart';
@@ -24,6 +23,7 @@ import '../../workspace/domain/workspace_kind.dart';
 import '../../workspace/presentation/widgets/workspace_ui.dart';
 import '../application/approvals_controller.dart';
 import 'widgets/approve_sheet.dart';
+import '../../../shared/widgets/tms_avatar.dart';
 
 part 'widgets/review_card.dart';
 part 'widgets/review_actions.dart';

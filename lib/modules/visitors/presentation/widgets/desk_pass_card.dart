@@ -60,7 +60,6 @@ class _DeskPassCardState extends ConsumerState<_DeskPassCard> {
         ?.where((p) => p.id == widget.id)
         .firstOrNull;
     if (pass == null) return const SizedBox.shrink();
-    final face = kitPerson(pass.guest);
     final color = _statusColor(pass.status);
     final actions = _deskActions(pass.status);
     final where = [
@@ -87,7 +86,7 @@ class _DeskPassCardState extends ConsumerState<_DeskPassCard> {
         Row(
           spacing: 12,
           children: [
-            DesignAvatar(face.$1, color: face.$2, size: widget.sheet ? 48 : 40),
+            TmsAvatar(name: pass.guest, size: widget.sheet ? 48 : 40),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,

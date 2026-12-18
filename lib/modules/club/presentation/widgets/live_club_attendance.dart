@@ -12,6 +12,7 @@ import '../../../../shared/widgets/tms_search_field.dart';
 import '../../../specials/presentation/widgets/special_widgets.dart';
 import '../../../workspace/domain/local_workspace.dart';
 import '../../domain/club_attendance_mark.dart';
+import '../../../../shared/widgets/tms_avatar.dart';
 
 /// Live attendance, as in the prototype with the web's search and remove:
 /// how many are present, maybe or absent, then each member with their
@@ -151,7 +152,6 @@ class _AttendeeRow extends StatelessWidget {
   @override
   Widget build(BuildContext c) {
     final a = attendee;
-    final person = kitPerson(a.title);
     final meta = [a.notes, a.group].where((s) => s.isNotEmpty).join(' · ');
     return Padding(
       padding: const EdgeInsets.fromLTRB(14, 12, 8, 14),
@@ -160,7 +160,7 @@ class _AttendeeRow extends StatelessWidget {
           Row(
             spacing: 12,
             children: [
-              DesignAvatar(person.$1, size: 38, color: person.$2),
+              TmsAvatar(name: a.title, size: 38),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,

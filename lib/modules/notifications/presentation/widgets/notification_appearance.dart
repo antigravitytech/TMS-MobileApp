@@ -68,31 +68,20 @@ class _NotificationAvatar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final (icon, badge) = appearance;
-    final uri = Uri.tryParse(photo ?? '');
-    final image = uri != null && uri.host.isNotEmpty && uri.scheme == 'https'
-        ? NetworkImage(uri.toString())
-        : null;
-    final hasActor = initials.isNotEmpty || image != null;
+    final hasActor = initials.isNotEmpty || TmsAvatar.photoUrl(photo) != null;
 
     return Stack(
       clipBehavior: Clip.none,
       children: [
-        CircleAvatar(
-          radius: 18,
-          foregroundColor: DesignColor.ink,
-          backgroundColor: hasActor ? color : badge,
-          foregroundImage: image,
-          onForegroundImageError: image == null ? null : (_, _) {},
-          child: initials.isEmpty
-              ? Icon(icon, size: 17)
-              : Text(
-                  initials,
-                  style: const TextStyle(
-                    fontWeight: FontWeight.w800,
-                    fontSize: 12,
-                  ),
-                ),
-        ),
+        if (hasActor)
+          TmsAvatar(initials: initials, color: color, photo: photo, size: 36)
+        else
+          CircleAvatar(
+            radius: 18,
+            foregroundColor: DesignColor.ink,
+            backgroundColor: badge,
+            child: Icon(icon, size: 17),
+          ),
         PositionedDirectional(
           end: -4,
           bottom: -4,

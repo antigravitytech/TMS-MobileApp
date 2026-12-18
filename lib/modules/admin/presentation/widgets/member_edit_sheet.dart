@@ -106,6 +106,7 @@ class _MemberEditFormState extends ConsumerState<_MemberEditForm> {
             id: p.personId,
             name: p.name,
             detail: p.jobTitle.isEmpty ? p.email : p.jobTitle,
+            photo: p.photo,
           ),
     ];
     final manager =

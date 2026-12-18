@@ -73,6 +73,7 @@ class LiveAttendanceRepository implements AttendanceRepository {
         for (final e in rows.cast<_Json>())
           BoardEntry(
             name: _name(e['user']),
+            photo: (e['user'] as _Json?)?['photo'] as String?,
             jobTitle: e['job_title'] as String? ?? '',
             status: DayStatus.parse(e['status'] as String?),
             record: e['record'] == null ? null : _record(e['record'] as _Json),

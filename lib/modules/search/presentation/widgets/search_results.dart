@@ -7,12 +7,16 @@ class _SearchItem {
     this.subtitle,
     this.icon,
     this.color,
-    this.open,
-  );
+    this.open, {
+    this.leading,
+  });
   final String title, subtitle;
   final IconData icon;
   final Color color;
   final VoidCallback open;
+
+  /// Replaces the icon tile, such as a person's avatar.
+  final Widget? leading;
 }
 
 /// Tones cycle within each group, as in the design.
@@ -40,6 +44,25 @@ String _projectDetail(BuildContext context, SearchProject hit) =>
           'progress': '${hit.project.progress}',
         },
       );
+
+_SearchItem _personHit(
+  BuildContext context,
+  SearchPerson person,
+  int i,
+  VoidCallback open,
+) => _SearchItem(
+  person.name,
+  _personDetail(context, person),
+  TmsIcons.person,
+  _tone(_personTones, i),
+  open,
+  leading: TmsAvatar(
+    name: person.name,
+    photo: person.photo,
+    size: 44,
+    color: _tone(_personTones, i),
+  ),
+);
 
 String _personDetail(BuildContext context, SearchPerson p) =>
     p.detailKey != null
@@ -117,16 +140,17 @@ class _ResultRow extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
       child: Row(
         children: [
-          Container(
-            width: 44,
-            height: 44,
-            decoration: BoxDecoration(
-              color: item.color.withValues(alpha: .13),
-              borderRadius: BorderRadius.circular(13),
-              border: Border.all(color: item.color.withValues(alpha: .22)),
-            ),
-            child: Icon(item.icon, size: 19, color: item.color),
-          ),
+          item.leading ??
+              Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(
+                  color: item.color.withValues(alpha: .13),
+                  borderRadius: BorderRadius.circular(13),
+                  border: Border.all(color: item.color.withValues(alpha: .22)),
+                ),
+                child: Icon(item.icon, size: 19, color: item.color),
+              ),
           const SizedBox(width: 12),
           Expanded(
             child: Column(

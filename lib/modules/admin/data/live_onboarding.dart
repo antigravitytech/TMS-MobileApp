@@ -23,6 +23,7 @@ mixin _LiveOnboarding {
               email: p['email'] as String? ?? '',
               jobTitle: p['job_title'] as String? ?? '',
               verified: p['is_verified'] == true,
+              photo: p['photo'] as String?,
             ),
       ],
     );

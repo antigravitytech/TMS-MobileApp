@@ -136,18 +136,7 @@ class _CompactTaskCard extends ConsumerWidget {
           const SizedBox(height: 12),
           Row(
             children: [
-              CircleAvatar(
-                radius: 14,
-                backgroundColor: kitPerson(person).$2,
-                child: Text(
-                  kitPerson(person).$1,
-                  style: const TextStyle(
-                    fontSize: 10,
-                    color: DesignColor.ink,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ),
+              TmsAvatar(name: person, photo: task.assignee?.photo, size: 28),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(

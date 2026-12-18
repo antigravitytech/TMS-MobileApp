@@ -1,15 +1,23 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:material_ui/material_ui.dart';
 import '../../../../shared/design/design_tokens.dart';
-import '../../../../shared/design/design_widgets.dart';
 import '../../../../shared/design/tms_icons.dart';
 import '../../domain/family_plan.dart';
 import 'family_plan_feedback.dart';
 import '../../../family/presentation/widgets/household_sheets.dart';
+import '../../../../shared/widgets/tms_avatar.dart';
 
 class FamilyPlanCard extends StatelessWidget {
-  const FamilyPlanCard({super.key, required this.plan, this.onAction});
+  const FamilyPlanCard({
+    super.key,
+    required this.plan,
+    this.onAction,
+    this.people = const [],
+  });
   final FamilyPlan plan;
+
+  /// Household members, to show step owners' profile photos.
+  final List<PlanMember> people;
   final ValueChanged<FamilyPlanStep>? onAction;
   @override
   Widget build(BuildContext c) {
@@ -84,6 +92,10 @@ class FamilyPlanCard extends StatelessWidget {
           for (final step in plan.steps)
             _PlanStep(
               step: step,
+              photo: people
+                  .where((p) => p.name == step.owner && p.photo != null)
+                  .firstOrNull
+                  ?.photo,
               onAction: onAction == null ? null : () => onAction!(step),
             ),
         ],
@@ -93,8 +105,9 @@ class FamilyPlanCard extends StatelessWidget {
 }
 
 class _PlanStep extends StatelessWidget {
-  const _PlanStep({required this.step, this.onAction});
+  const _PlanStep({required this.step, this.onAction, this.photo});
   final FamilyPlanStep step;
+  final String? photo;
   final VoidCallback? onAction;
 
   @override
@@ -187,8 +200,10 @@ class _PlanStep extends StatelessWidget {
               ),
               if (step.owner.isNotEmpty) ...[
                 const SizedBox(width: 8),
-                DesignAvatar(
-                  familyPlanInitials(step.owner, isLive: !toggle),
+                TmsAvatar(
+                  name: step.owner,
+                  photo: photo,
+                  initials: familyPlanInitials(step.owner, isLive: !toggle),
                   size: 28,
                   color: householdColor(step.owner),
                 ),

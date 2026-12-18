@@ -16,9 +16,13 @@ class PreviewTask {
     this.priority, {
     this.group = 'Requested',
     this.note = '',
+    this.photo,
   });
 
   final String id, title, project, person, due, status, priority, group, note;
+
+  /// The person's profile photo, when the API sends one.
+  final String? photo;
 
   PreviewTask withStatus(String value) => PreviewTask(
     id,
@@ -30,6 +34,7 @@ class PreviewTask {
     priority,
     group: group,
     note: note,
+    photo: photo,
   );
 }
 

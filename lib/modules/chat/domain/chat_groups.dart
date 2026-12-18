@@ -2,12 +2,14 @@ import 'chat_models.dart';
 
 enum ChatGroupRole { owner, member }
 
-/// Someone in a chat group: their group membership id, user id and role.
+/// Someone in a chat group: their group membership id, user id, role and
+/// profile photo.
 typedef ChatGroupMember = ({
   String membershipId,
   String userId,
   String name,
   ChatGroupRole role,
+  String? photo,
 });
 
 /// The "New group" and "Edit group" forms. [memberIds] are user ids.

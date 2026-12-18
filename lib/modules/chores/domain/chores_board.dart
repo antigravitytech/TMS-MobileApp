@@ -8,8 +8,12 @@ class ChorePerson {
     this.userId,
     this.kid = false,
     this.earns = false,
+    this.photo,
   });
   final String name;
+
+  /// Profile photo URL, for people with an account who set one.
+  final String? photo;
 
   /// The app user, when this person has an account.
   final String? userId;

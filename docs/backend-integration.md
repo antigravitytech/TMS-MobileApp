@@ -1336,6 +1336,7 @@ exercises reopening the creation sheet and retrying.
 | Conversation | `application/chat_thread.dart` | `chatThreadProvider(conversationId)` loads, polls, sends, marks read and toggles reactions. |
 | Prototype threads | `application/chat_session.dart` | Local state for the prototype's sample threads. Rows without an `id` keep using it. |
 | Screens | `presentation/chat_screens.dart`, `presentation/conversation_screen.dart`, `presentation/widgets/live_thread.dart` | The inbox and conversation. A row with a server `id` opens the live thread, so the screen branches on data, not on the environment. |
+| Share sheet | `application/chat_shortcuts.dart` | `chatShortcutsProvider` offers recent chats in the Android and iOS share sheets. Each inbox load, sent message and `chat.message.created` realtime event updates them. Delete and hide remove them. See [Sharing into Sabi Pipu](share-target.md). |
 
 ### Live mode
 
@@ -3042,3 +3043,38 @@ A gig is a project, so a gig card's **Open gig**, and Home's **Gig to watch**, o
 - **Plan rows to tasks:** the contract doesn't say whether the server creates a real task for a new plan row (filling `task_id`). Like the web, the app saves the row and opens the task once it has one.
 - **Board and checklist views:** the web's Work tab also has these. The app shows the list grouped by deliverable.
 - **Gig to watch promise dates:** the web's "now looks like X, promised Y" line needs the plan's forecast. Home shows the next milestone and its due date instead, without loading every plan.
+
+## Profile photos
+
+People's avatars use `TmsAvatar`: the person's `photo` (an `https` signed URL in the user brief), else the initials of their name, else a person glyph. The signed-in person uses `MyAvatar`, which reads `accountSessionProvider.photo`.
+
+| Where | Photo source |
+| --- | --- |
+| Chat inbox, search people, member lists, mentions, requests, blocked people | `peer.photo` on DM rows; `photo` on `/chat/search-people`, member and requester briefs |
+| Home task cards | `assigner.photo` or `assignee.photo` on dashboard tasks |
+| Tasks, projects, teams, calendar, polls, attendance, reports, rewards | `photo` on each task person, project member and owner, team member, meeting attendee, voter, roster and board member |
+| Admin members, organogram, join requests, routine logs | `user.photo`, `person.photo` |
+| Search, chores, school, family plans, household, collaborators | `photo` on `people/list-people` rows and `workspace/list-members` users |
+| Android share sheet | The DM peer's photo is drawn into the chat shortcut icon (10-second fetch; initials if it fails) |
+
+### Not yet integrated
+
+- **Group, channel and multi-person chats** keep their initials or glyph badges; the API sends no group image.
+- **Guests, clients, household members without accounts** and **mock mode** have no photo, so they show initials.
+- **Signed URLs expire.** A long-open screen can hold an expired URL; the avatar then shows initials until the data reloads.
+
+## Chat conversation behaviour
+
+- **Opening a thread:** the message list is reversed, so it opens on the latest message. A new message scrolls into view when it's mine or I'm already near the bottom.
+- **Swipe to reply:** dragging a sent message to the right past 64 px quotes it in the composer, the same as Reply in the long-press menu.
+- **Typing:** `chat.typing.started` and `chat.typing.stopped` (`user`, `expires_at`) drive a typing bubble at the bottom of the thread. Groups and channels name who is typing. A start event without `expires_at` lasts the server's default 6 seconds. A `chat.message.created` from the typist removes their bubble.
+- **Voice notes:** `file_url` links are signed (`expires_at`). If a note fails to load, the thread is fetched again and playback retries once with the fresh link. The player stops rather than releases at the end, so a finished note can be replayed. Playback continues when the note scrolls out of view.
+- **Pictures and videos:** attachments of `kind` `image` or `video` show as a media album in the bubble: one at its own shape, two side by side, three as one over two, and four or more as a grid with a "+N" cell. Video previews come from the first frame of `file_url`. Tapping opens a full-screen viewer with pinch zoom for images and playback for videos; its download button opens `download_url`, else `file_url`. While a message uploads, the album shows the local file with a spinner.
+- **Other files:** these show as cards with a type badge, the file name, the type and the size (`file_size`). Tapping opens `download_url`, else `file_url`.
+- **Drafts:** images and videos picked for the next message preview as 120 px tiles in the composer. Other files keep the named chip.
+
+### Not yet integrated
+
+- **WebM voice notes on iOS:** the web records `audio/webm` (Opus), which iOS's player can't decode. Android plays it. iPhone playback of web-recorded notes needs a server-side transcode or an `audio/mp4` recording on the web.
+- **Older pages:** a fresh link comes from the latest page of messages; a note older than that page retries its existing link.
+- **Video on iOS:** video previews and playback use `video_player`, which hasn't been run on an iPhone yet. WebM videos from the web may not play there.

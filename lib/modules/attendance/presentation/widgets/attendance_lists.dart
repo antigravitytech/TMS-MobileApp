@@ -144,9 +144,9 @@ class _AttendanceTeam extends StatelessWidget {
                     padding: const EdgeInsets.all(16),
                     child: Row(
                       children: [
-                        DesignAvatar(
-                          kitPerson(entry.name).$1,
-                          color: kitPerson(entry.name).$2,
+                        TmsAvatar(
+                          name: entry.name,
+                          photo: entry.photo,
                           size: 36,
                         ),
                         const SizedBox(width: 12),

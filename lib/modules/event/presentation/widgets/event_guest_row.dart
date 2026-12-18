@@ -2,13 +2,13 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../shared/design/design_tokens.dart';
-import '../../../../shared/design/design_widgets.dart';
 import '../../../../shared/design/tms_icons.dart';
 import '../../../../shared/kit/kit.dart';
 import '../../../../shared/kit/kit_visuals.dart';
 import '../../../workspace/domain/local_workspace.dart';
 import '../../application/event_controller.dart';
 import 'event_guests.dart' show rsvpTone;
+import '../../../../shared/widgets/tms_avatar.dart';
 
 /// `.gst` row: avatar, name ×party, side · meal · table and the reply.
 class EventGuestRow extends StatelessWidget {
@@ -32,7 +32,6 @@ class EventGuestRow extends StatelessWidget {
   @override
   Widget build(BuildContext c) {
     final g = guest;
-    final (initials, color) = kitPerson(g.title);
     final meta = [
       g.fields['side'] ?? '',
       g.fields['meal'] ?? '',
@@ -72,7 +71,7 @@ class EventGuestRow extends StatelessWidget {
                   ),
                 ),
               ),
-            DesignAvatar(initials, size: 36, color: color),
+            TmsAvatar(name: g.title, size: 36),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,

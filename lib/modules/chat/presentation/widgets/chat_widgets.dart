@@ -1,6 +1,7 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:material_ui/material_ui.dart';
 import '../../../../shared/design/design_tokens.dart';
+import '../../../../shared/widgets/tms_avatar.dart';
 import '../../../authentication/domain/account.dart';
 import '../../../authentication/presentation/widgets/account_action_form.dart';
 import '../../data/chat_directory.dart';
@@ -47,27 +48,40 @@ class ChatAvatar extends StatelessWidget {
   final ChatRow row;
   final double size;
   final bool group;
+
+  /// A person's chat, rather than a group, channel or task thread.
+  bool get _person => !group && (row.kind.isEmpty || row.kind == 'dm');
+
   @override
   Widget build(BuildContext context) => Stack(
     clipBehavior: Clip.none,
     children: [
-      Container(
-        width: size,
-        height: size,
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          color: chatColor(row.color),
-          borderRadius: BorderRadius.circular(group ? 16 : size / 2),
-        ),
-        child: Text(
-          row.initials,
-          style: TextStyle(
-            color: DesignColor.ink,
-            fontWeight: FontWeight.w800,
-            fontSize: size * .32,
+      if (_person)
+        TmsAvatar(
+          name: row.name,
+          photo: row.photo,
+          initials: row.initials,
+          color: row.color.isEmpty ? null : chatColor(row.color),
+          size: size,
+        )
+      else
+        Container(
+          width: size,
+          height: size,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: chatColor(row.color),
+            borderRadius: BorderRadius.circular(group ? 16 : size / 2),
+          ),
+          child: Text(
+            row.initials,
+            style: TextStyle(
+              color: DesignColor.ink,
+              fontWeight: FontWeight.w800,
+              fontSize: size * .32,
+            ),
           ),
         ),
-      ),
       if (row.online)
         Positioned(
           right: 0,

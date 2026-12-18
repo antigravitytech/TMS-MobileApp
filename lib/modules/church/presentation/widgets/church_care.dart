@@ -14,6 +14,7 @@ import '../../../../shared/kit/kit_visuals.dart';
 import '../../../../shared/design/tms_icons.dart';
 import '../../application/church_controller.dart';
 import 'church_prayer_forms.dart';
+import '../../../../shared/widgets/tms_avatar.dart';
 
 export 'church_board.dart';
 export 'church_first_timers.dart';
@@ -149,7 +150,12 @@ class _PrayerCard extends StatelessWidget {
             Row(
               spacing: 10,
               children: [
-                DesignAvatar(initials, size: 28, color: color),
+                TmsAvatar(
+                  name: anonymous ? null : p.person,
+                  initials: anonymous ? null : initials,
+                  size: 28,
+                  color: color,
+                ),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,

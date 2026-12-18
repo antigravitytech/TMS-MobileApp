@@ -137,7 +137,7 @@ class ProjectListCard extends ConsumerWidget {
           Row(
             spacing: 8,
             children: [
-              PersonFace(p.owner, size: 24),
+              PersonFace(p.owner, size: 24, photo: p.ownerPhoto),
               Expanded(
                 child: Text(
                   p.owner,

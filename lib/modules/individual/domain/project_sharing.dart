@@ -7,7 +7,7 @@ enum ClientPermission { progress, timeline, files, invoices, comment }
 
 typedef ShareProject = ({String id, String name});
 
-typedef ClientIdentity = ({String id, String name});
+typedef ClientIdentity = ({String id, String name, String? photo});
 
 class ProjectAccessEntry {
   const ProjectAccessEntry({

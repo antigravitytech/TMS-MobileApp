@@ -55,8 +55,12 @@ class ProjectItem {
     this.color = '',
     this.createdAt,
     this.updatedAt,
+    this.ownerPhoto,
   });
   final String id, name, owner, ownerId;
+
+  /// The owner's profile photo, when they have one.
+  final String? ownerPhoto;
 
   /// What it will deliver, from its plan, else its description.
   final String outcome;

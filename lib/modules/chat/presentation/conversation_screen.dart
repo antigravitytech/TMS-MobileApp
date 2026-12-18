@@ -1,3 +1,6 @@
+import 'dart:async';
+import 'dart:io';
+
 import '../application/realtime.dart';
 import '../../calendar/presentation/widgets/book_meeting_sheet.dart';
 import 'dart:math' as math;
@@ -9,6 +12,7 @@ import '../../../shared/widgets/tms_chip.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:video_player/video_player.dart';
 
 import '../../../core/config/environment.dart';
 import '../../../core/services/browser_service.dart';
@@ -18,6 +22,7 @@ import '../../../router/tms_routes.dart';
 import '../../../shared/design/design_tokens.dart';
 import '../../../shared/design/design_widgets.dart';
 import '../../../shared/design/tms_icons.dart';
+import '../../share/application/incoming_share.dart';
 import '../../voice/application/voice_handoff.dart';
 import '../../workspace/application/workspace_preview.dart';
 import '../../home/application/live_home.dart';
@@ -26,6 +31,7 @@ import '../../../shared/kit/kit_visuals.dart';
 import '../../workspace/presentation/widgets/workspace_ui.dart';
 import '../application/chat_groups.dart';
 import '../application/chat_manage.dart';
+import '../../../shared/widgets/tms_avatar.dart';
 import '../../../shared/widgets/tms_button.dart';
 import '../../../shared/widgets/tms_icon_action.dart';
 import '../../../shared/widgets/tms_text_field.dart';
@@ -45,8 +51,13 @@ part 'widgets/conversation_composer.dart';
 part 'widgets/conversation_parts.dart';
 part 'widgets/live_thread.dart';
 part 'widgets/live_message.dart';
+part 'widgets/live_message_list.dart';
 part 'widgets/chat_composer_tools.dart';
 part 'widgets/chat_message_content.dart';
+part 'widgets/chat_attachments.dart';
+part 'widgets/chat_media.dart';
+part 'widgets/chat_media_album.dart';
+part 'widgets/chat_media_viewer.dart';
 part 'widgets/chat_task_sheet.dart';
 part 'widgets/chat_poll_sheet.dart';
 part 'widgets/message_actions.dart';
@@ -137,6 +148,12 @@ class _ThreadState extends ConsumerState<_Thread> {
         .read(voiceHandoffProvider.notifier)
         .take(TmsRoute.conversation.name);
     if (voice?.params['text'] case final String text) input.text = text;
+    // Text shared from another app; preview chats can't hold files.
+    final session = ref.read(chatSessionProvider(widget.directory.workspace));
+    final shared = ref
+        .read(shareDraftProvider.notifier)
+        .take(session.selected?.name ?? '');
+    if (shared != null) input.text = shared.text;
   }
 
   @override

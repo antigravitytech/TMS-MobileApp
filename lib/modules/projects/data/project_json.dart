@@ -39,6 +39,7 @@ ProjectMember projectMemberFromJson(
     userId: id,
     name: projectPerson(user),
     detail: jsonText(user['email']),
+    photo: jsonMaybe(user['photo']),
     role: id == owner
         ? ProjectMemberRole.pm
         : id == alternate
@@ -91,6 +92,11 @@ ProjectInfo projectInfoFromJson(Json p) {
       if (ownerId.isNotEmpty) ownerId: projectPerson(owner),
       ?alternateId: projectPerson(alternate),
     },
+    photos: {
+      for (final m in members) m.userId: ?m.photo,
+      if (ownerId.isNotEmpty) ownerId: ?jsonMaybe(owner['photo']),
+      ?alternateId: ?jsonMaybe(alternate['photo']),
+    },
   );
 }
 
@@ -106,6 +112,7 @@ ProjectItem projectItemFromJson(Map<String, dynamic> p) {
     health: ProjectHealth.parse(jsonText(p['health'])),
     owner: projectPerson(p['owner']),
     ownerId: jsonText(jsonObject(p['owner'])['id']),
+    ownerPhoto: jsonMaybe(jsonObject(p['owner'])['photo']),
     outcome: jsonText(p['description']),
     color: jsonText(p['color']),
     createdAt: DateTime.tryParse(jsonText(p['created_at'])),

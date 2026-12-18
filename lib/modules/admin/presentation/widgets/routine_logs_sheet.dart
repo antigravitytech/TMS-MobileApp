@@ -6,11 +6,11 @@ import '../../../../router/tms_routes.dart';
 import '../../../../shared/design/design_tokens.dart';
 import '../../../../shared/design/design_widgets.dart';
 import '../../../../shared/design/tms_icons.dart';
-import '../../../../shared/kit/kit.dart';
 import '../../../tasks/presentation/tasks_screen.dart' show taskErrorMessage;
 import '../../application/admin_controller.dart';
 import '../../domain/admin.dart';
 import 'admin_ui.dart';
+import '../../../../shared/widgets/tms_avatar.dart';
 
 Future<void> showRoutineLogs(BuildContext context, Routine routine) =>
     designSheet<void>(
@@ -113,9 +113,9 @@ class _RoutineLogs extends ConsumerWidget {
                           child: Row(
                             spacing: 8,
                             children: [
-                              DesignAvatar(
-                                kitPerson(row.name).$1,
-                                color: kitPerson(row.name).$2,
+                              TmsAvatar(
+                                name: row.name,
+                                photo: row.photo,
                                 size: 26,
                               ),
                               Expanded(

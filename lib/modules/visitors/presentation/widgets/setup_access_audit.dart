@@ -60,11 +60,7 @@ class _Access extends ConsumerWidget {
               children: [
                 for (final p in people)
                   DesignTile(
-                    leading: DesignAvatar(
-                      kitPerson(p.name).$1,
-                      color: kitPerson(p.name).$2,
-                      size: 36,
-                    ),
+                    leading: TmsAvatar(name: p.name, photo: p.photo, size: 36),
                     title: p.name,
                     subtitle: p.email,
                     trailing: Text(

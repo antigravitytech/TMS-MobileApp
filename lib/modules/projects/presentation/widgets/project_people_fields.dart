@@ -11,9 +11,11 @@ class PeopleToggle extends StatelessWidget {
     required this.selected,
     required this.nameOf,
     required this.onChanged,
+    this.photoOf,
   });
   final List<String> people, selected;
   final String Function(String id) nameOf;
+  final String? Function(String id)? photoOf;
   final ValueChanged<List<String>> onChanged;
 
   @override
@@ -25,7 +27,7 @@ class PeopleToggle extends StatelessWidget {
         TmsChip(
           label: nameOf(id),
           selected: selected.contains(id),
-          leading: PersonFace(nameOf(id), size: 22),
+          leading: PersonFace(nameOf(id), size: 22, photo: photoOf?.call(id)),
           onTap: () => onChanged([
             for (final s in selected)
               if (s != id) s,
@@ -48,11 +50,13 @@ class ConfirmersField extends StatelessWidget {
     required this.nameOf,
     required this.onChanged,
     required this.onEveryone,
+    this.photoOf,
   });
   final List<String> people, selected;
   final bool everyone;
   final String mode;
   final String Function(String id) nameOf;
+  final String? Function(String id)? photoOf;
   final ValueChanged<List<String>> onChanged;
   final ValueChanged<bool> onEveryone;
 
@@ -68,6 +72,7 @@ class ConfirmersField extends StatelessWidget {
           people: people,
           selected: selected,
           nameOf: nameOf,
+          photoOf: photoOf,
           onChanged: onChanged,
         ),
         if (rule && n > 1)

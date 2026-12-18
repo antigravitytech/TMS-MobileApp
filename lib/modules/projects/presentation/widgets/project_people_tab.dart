@@ -81,7 +81,7 @@ class _MemberRow extends ConsumerWidget {
         child: Row(
           spacing: 12,
           children: [
-            PersonFace(m.name, size: 40),
+            PersonFace(m.name, size: 40, photo: m.photo),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -251,6 +251,7 @@ class _Confirmers extends ConsumerWidget {
             everyone: everyone,
             mode: p.plan.mode,
             nameOf: p.nameOf,
+            photoOf: p.photoOf,
             onChanged: (people) => save(people, all: everyone),
             onEveryone: (all) => save(asked, all: all),
           )

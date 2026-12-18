@@ -121,6 +121,7 @@ class DesignTile extends StatelessWidget {
     this.trailing,
     this.onTap,
     this.color,
+    this.contentPadding,
   });
   final String title;
   final String? subtitle;
@@ -128,9 +129,17 @@ class DesignTile extends StatelessWidget {
   final Widget? leading, trailing;
   final VoidCallback? onTap;
   final Color? color;
+
+  /// The tile's own inset; pass a small one inside a padded sheet so the
+  /// two don't add up.
+  final EdgeInsetsGeometry? contentPadding;
   @override
   Widget build(BuildContext context) => ListTile(
     minVerticalPadding: 10,
+    contentPadding: contentPadding,
+    shape: contentPadding == null
+        ? null
+        : RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
     leading:
         leading ??
         (icon == null

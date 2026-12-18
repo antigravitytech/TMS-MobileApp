@@ -15,6 +15,7 @@ import '../../admin/presentation/widgets/admin_ui.dart';
 import '../application/guest_visits_controller.dart';
 import '../domain/guest_visit.dart';
 import 'front_desk_screen.dart' show deskError;
+import '../../../shared/widgets/tms_avatar.dart';
 
 part 'widgets/visit_log.dart';
 part 'widgets/visit_sheet.dart';

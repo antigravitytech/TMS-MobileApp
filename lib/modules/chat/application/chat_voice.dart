@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show KeepAliveLink;
 
 import '../../../core/services/voice_note_service.dart';
 
@@ -98,33 +99,18 @@ final voicePlaybackProvider =
 class VoicePlaybackController extends Notifier<VoicePlayback> {
   late VoicePlayer _player;
 
+  /// Held while a note plays, so it keeps playing when its bubble scrolls
+  /// out of view and no widget is watching.
+  KeepAliveLink? _playing;
+
   @override
   VoicePlayback build() {
     _player = ref.watch(voicePlayerProvider);
     final subscriptions = [
-      _player.position.listen(
-        (p) => state = (
-          url: state.url,
-          playing: state.playing,
-          position: p,
-          duration: state.duration,
-        ),
-      ),
-      _player.duration.listen(
-        (d) => state = (
-          url: state.url,
-          playing: state.playing,
-          position: state.position,
-          duration: d,
-        ),
-      ),
+      _player.position.listen((p) => _set(position: p)),
+      _player.duration.listen((d) => _set(duration: d)),
       _player.completed.listen(
-        (_) => state = (
-          url: state.url,
-          playing: false,
-          position: Duration.zero,
-          duration: state.duration,
-        ),
+        (_) => _set(playing: false, position: Duration.zero),
       ),
     ];
     ref.onDispose(() {
@@ -141,20 +127,38 @@ class VoicePlaybackController extends Notifier<VoicePlayback> {
     );
   }
 
-  /// Plays [url], or pauses it when it is the one playing.
-  Future<void> toggle(String url) async {
+  void _set({
+    String? url,
+    bool? playing,
+    Duration? position,
+    Duration? duration,
+  }) {
+    if (!ref.mounted) return;
+    state = (
+      url: url ?? state.url,
+      playing: playing ?? state.playing,
+      position: position ?? state.position,
+      duration: duration ?? state.duration,
+    );
+    if (state.playing) {
+      _playing ??= ref.keepAlive();
+    } else {
+      _playing?.close();
+      _playing = null;
+    }
+  }
+
+  /// Plays [url], or pauses it when it is the one playing. If it can't be
+  /// loaded, [refresh] may fetch a fresh link (attachment links are signed
+  /// and expire), and it tries once more before giving up.
+  Future<void> toggle(String url, {Future<String?> Function()? refresh}) async {
     if (state.url == url && state.playing) {
-      state = (
-        url: url,
-        playing: false,
-        position: state.position,
-        duration: state.duration,
-      );
+      _set(playing: false);
       await _player.pause();
       return;
     }
     final resume = state.url == url && state.position > Duration.zero;
-    state = (
+    _set(
       url: url,
       playing: true,
       position: resume ? state.position : Duration.zero,
@@ -163,15 +167,23 @@ class VoicePlaybackController extends Notifier<VoicePlayback> {
     try {
       resume ? await _player.resume() : await _player.play(url);
     } catch (_) {
-      if (ref.mounted) {
-        state = (
-          url: url,
-          playing: false,
-          position: Duration.zero,
-          duration: Duration.zero,
-        );
+      final next = await _fresh(refresh) ?? url;
+      if (!ref.mounted) return;
+      _set(url: next, playing: true, position: Duration.zero);
+      try {
+        await _player.play(next);
+      } catch (_) {
+        _set(playing: false, position: Duration.zero, duration: Duration.zero);
+        rethrow;
       }
-      rethrow;
+    }
+  }
+
+  static Future<String?> _fresh(Future<String?> Function()? refresh) async {
+    try {
+      return await refresh?.call();
+    } catch (_) {
+      return null;
     }
   }
 }

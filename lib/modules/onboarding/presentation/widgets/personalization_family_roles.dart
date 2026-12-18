@@ -1,5 +1,27 @@
 part of 'personalization_family.dart';
 
+const _roleIcons = [
+  TmsIcons.heart,
+  TmsIcons.star,
+  TmsIcons.people,
+  TmsIcons.shoppingBag,
+  TmsIcons.shield,
+  TmsIcons.car,
+];
+const _roleColors = [
+  DesignColor.purple,
+  DesignColor.amber,
+  DesignColor.blue,
+  DesignColor.teal,
+  DesignColor.green,
+  DesignColor.red,
+];
+String _roleName(BuildContext context, HouseholdRole role) => context.tr(
+  role == HouseholdRole.coHead
+      ? 'setup_details.co_head'
+      : 'workspaces.roles.${role.name}',
+);
+
 class _FamilyRoleGuide extends StatelessWidget {
   const _FamilyRoleGuide();
   @override

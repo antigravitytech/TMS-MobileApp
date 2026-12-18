@@ -47,9 +47,9 @@ class _Requests extends StatelessWidget {
                 child: Row(
                   spacing: 12,
                   children: [
-                    DesignAvatar(
-                      kitPerson(m.organizer).$1,
-                      color: kitPerson(m.organizer).$2,
+                    TmsAvatar(
+                      name: m.organizer,
+                      photo: m.organizerPhoto,
                       size: 38,
                     ),
                     Expanded(

@@ -104,8 +104,10 @@ class _ReportAvatars extends StatelessWidget {
                 ),
                 child: Padding(
                   padding: const EdgeInsets.all(1.5),
-                  child: DesignAvatar(
-                    _initials(person.name),
+                  child: TmsAvatar(
+                    name: person.name,
+                    initials: _initials(person.name),
+                    photo: person.photo,
                     size: 25,
                     color: _colors[index],
                   ),

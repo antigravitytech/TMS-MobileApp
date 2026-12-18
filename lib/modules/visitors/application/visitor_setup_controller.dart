@@ -145,7 +145,13 @@ class GuestAccessController extends AsyncNotifier<List<GuestAccess>> {
     state = AsyncData([
       for (final p in state.value ?? const <GuestAccess>[])
         p.id == person.id
-            ? (id: p.id, name: p.name, email: p.email, role: role)
+            ? (
+                id: p.id,
+                name: p.name,
+                email: p.email,
+                role: role,
+                photo: p.photo,
+              )
             : p,
     ]);
   }

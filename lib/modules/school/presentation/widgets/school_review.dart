@@ -1,10 +1,9 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:material_ui/material_ui.dart';
-import '../../../../shared/kit/kit.dart';
 import '../../../../shared/design/design_tokens.dart';
-import '../../../../shared/design/design_widgets.dart';
 import '../../../../shared/design/tms_icons.dart';
 import '../../data/school_items.dart';
+import '../../../../shared/widgets/tms_avatar.dart';
 
 class SchoolReview extends StatelessWidget {
   const SchoolReview({
@@ -12,7 +11,11 @@ class SchoolReview extends StatelessWidget {
     required this.item,
     required this.onApprove,
     required this.onRedo,
+    this.photo,
   });
+
+  /// The child's profile photo, when they set one.
+  final String? photo;
 
   /// The done work to check. The preview's worksheet carries translation
   /// keys and its written answers; live work shows its own details.
@@ -30,8 +33,9 @@ class SchoolReview extends StatelessWidget {
       children: [
         Row(
           children: [
-            DesignAvatar(
-              kitPerson(item.child).$1,
+            TmsAvatar(
+              name: item.child,
+              photo: photo,
               color: DesignColor.amber,
               size: 34,
             ),

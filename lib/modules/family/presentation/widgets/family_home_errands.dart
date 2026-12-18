@@ -22,8 +22,9 @@ class FamilyErrandsPanel extends ConsumerWidget {
                     children: [
                       Row(
                         children: [
-                          DesignAvatar(
-                            r.person == 'Kwame' ? 'KM' : 'BO',
+                          TmsAvatar(
+                            name: r.person,
+                            initials: r.person == 'Kwame' ? 'KM' : 'BO',
                             size: 28,
                             color: r.person == 'Kwame'
                                 ? DesignColor.blue

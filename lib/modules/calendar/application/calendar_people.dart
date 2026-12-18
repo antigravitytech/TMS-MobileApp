@@ -29,11 +29,16 @@ final calendarPeopleProvider = FutureProvider.autoDispose<CalendarPeople>((
                   : p.name):
               p.id,
     };
+    final photos = {for (final p in options.people) p.id: ?p.photo};
     return (
       ids: ids,
       scope: workspace?.id ?? '',
       me: me,
       people: ids.keys.toList(),
+      photos: {
+        for (final MapEntry(key: label, value: id) in ids.entries)
+          label: ?photos[id],
+      },
     );
   }
   final preview = ref.watch(workspacePreviewProvider);
@@ -50,6 +55,7 @@ final calendarPeopleProvider = FutureProvider.autoDispose<CalendarPeople>((
       scope: space?.id ?? 'business',
       me: previewName,
       people: [for (final p in options.people) p.name],
+      photos: const <String, String>{},
     );
   }
   final me = _localMe(space) ?? previewName;
@@ -59,6 +65,7 @@ final calendarPeopleProvider = FutureProvider.autoDispose<CalendarPeople>((
     scope: space.id,
     me: me,
     people: people,
+    photos: const <String, String>{},
   );
 });
 

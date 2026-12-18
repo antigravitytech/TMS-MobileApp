@@ -5,13 +5,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../shared/design/design_tokens.dart';
 import '../../../shared/design/design_widgets.dart';
 import '../../../shared/design/tms_icons.dart';
-import '../../../shared/kit/kit.dart';
 import '../../../shared/kit/kit_visuals.dart';
 import '../../../shared/widgets/tms_stat_grid.dart';
 import '../../rewards/application/rewards_controller.dart';
 import '../../rewards/presentation/widgets/rewards_widgets.dart';
 import '../../tasks/application/individual_task_extras.dart'
     show activeWorkspaceIdProvider;
+import '../../../shared/widgets/tms_avatar.dart';
 
 /// Performance for families, like the web's "How everyone is doing":
 /// the star of the week, the week in four numbers, a points board and
@@ -155,11 +155,7 @@ class _PointsBoard extends StatelessWidget {
                       ),
                     ),
                   ),
-                  DesignAvatar(
-                    kitPerson(p.name).$1,
-                    size: 26,
-                    color: kitPerson(p.name).$2,
-                  ),
+                  TmsAvatar(name: p.name, photo: p.photo, size: 26),
                   SizedBox(
                     width: 64,
                     child: Text(

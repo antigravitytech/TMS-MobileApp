@@ -104,11 +104,7 @@ class _VisitSheetState extends ConsumerState<_VisitSheet> {
         Row(
           spacing: 14,
           children: [
-            DesignAvatar(
-              kitPerson(v.guest).$1,
-              color: kitPerson(v.guest).$2,
-              size: 52,
-            ),
+            TmsAvatar(name: v.guest, size: 52),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,

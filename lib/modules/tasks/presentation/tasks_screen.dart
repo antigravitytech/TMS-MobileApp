@@ -10,7 +10,6 @@ import '../../../shared/design/design_tokens.dart';
 import '../../../shared/design/design_widgets.dart';
 import '../../../shared/design/quick_create.dart';
 import '../../../shared/design/tms_icons.dart';
-import '../../../shared/kit/kit.dart';
 import '../../authentication/application/account_session.dart';
 import '../../authentication/domain/account.dart';
 import '../../authentication/presentation/widgets/account_action_form.dart';
@@ -23,6 +22,7 @@ import 'widgets/task_card.dart';
 import 'widgets/task_labels.dart';
 import 'widgets/task_page_loader.dart';
 import '../../../shared/widgets/tms_bottom_sheet.dart';
+import '../../../shared/widgets/tms_avatar.dart';
 
 part 'widgets/tasks_list_widgets.dart';
 part 'widgets/tasks_filter_sheet.dart';
@@ -50,6 +50,7 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
   /// The status chips; null is "All".
   static const statuses = [
     null,
+    TaskStatus.notStarted,
     TaskStatus.inProgress,
     TaskStatus.submitted,
     TaskStatus.returned,

@@ -2,13 +2,13 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../shared/design/design_tokens.dart';
-import '../../../../shared/design/design_widgets.dart';
 import '../../../../shared/design/tms_icons.dart';
 import '../../../workspace/domain/local_workspace.dart';
 import '../../../../shared/kit/kit.dart';
 import '../../../../shared/kit/kit_visuals.dart';
 import '../../application/clients_controller.dart';
 import '../../domain/project_sharing.dart';
+import '../../../../shared/widgets/tms_avatar.dart';
 
 /// Status pill colour for a client or proposal stage.
 Color stageColor(BuildContext c, String stage) => switch (stage) {
@@ -41,7 +41,12 @@ class ClientRow extends StatelessWidget {
           child: Row(
             spacing: 12,
             children: [
-              DesignAvatar(initials, size: 36, color: color),
+              TmsAvatar(
+                name: client.title,
+                initials: initials,
+                size: 36,
+                color: color,
+              ),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,

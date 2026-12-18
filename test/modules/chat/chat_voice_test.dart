@@ -45,6 +45,99 @@ void main() {
     );
     expect(c.read(voiceRecordingProvider), isNull);
   });
+
+  group('playback', () {
+    late _FakePlayer player;
+    late ProviderContainer c;
+    setUp(() {
+      player = _FakePlayer();
+      c = ProviderContainer.test(
+        overrides: [voicePlayerProvider.overrideWithValue(player)],
+      );
+    });
+
+    test('pauses, resumes and plays a finished note again', () async {
+      final sub = c.listen(voicePlaybackProvider, (_, _) {});
+      addTearDown(sub.close);
+      final voice = c.read(voicePlaybackProvider.notifier);
+
+      await voice.toggle('https://b2/a');
+      expect(player.played, ['https://b2/a']);
+      player.position$.add(const Duration(seconds: 2));
+      await Future<void>.delayed(Duration.zero);
+      await voice.toggle('https://b2/a');
+      expect(c.read(voicePlaybackProvider).playing, isFalse);
+      await voice.toggle('https://b2/a');
+      expect(player.resumed, 1);
+
+      player.completed$.add(null);
+      await Future<void>.delayed(Duration.zero);
+      expect(c.read(voicePlaybackProvider).playing, isFalse);
+      await voice.toggle('https://b2/a');
+      expect(player.played, ['https://b2/a', 'https://b2/a']);
+    });
+
+    test('a failed load retries once with a fresh link', () async {
+      final sub = c.listen(voicePlaybackProvider, (_, _) {});
+      addTearDown(sub.close);
+      player.failing = {'https://b2/old'};
+      await c
+          .read(voicePlaybackProvider.notifier)
+          .toggle('https://b2/old', refresh: () async => 'https://b2/new');
+      expect(player.played, ['https://b2/old', 'https://b2/new']);
+      final state = c.read(voicePlaybackProvider);
+      expect((state.url, state.playing), ('https://b2/new', true));
+    });
+
+    test('gives up when the fresh link fails too', () async {
+      final sub = c.listen(voicePlaybackProvider, (_, _) {});
+      addTearDown(sub.close);
+      player.failing = {'https://b2/old', 'https://b2/new'};
+      await expectLater(
+        c
+            .read(voicePlaybackProvider.notifier)
+            .toggle('https://b2/old', refresh: () async => 'https://b2/new'),
+        throwsA(isA<StateError>()),
+      );
+      expect(c.read(voicePlaybackProvider).playing, isFalse);
+    });
+
+    test('keeps playing when no bubble is watching', () async {
+      final sub = c.listen(voicePlaybackProvider, (_, _) {});
+      await c.read(voicePlaybackProvider.notifier).toggle('https://b2/a');
+      sub.close();
+      await Future<void>.delayed(Duration.zero);
+      expect(player.paused, 0);
+      expect(c.read(voicePlaybackProvider).playing, isTrue);
+    });
+  });
+}
+
+class _FakePlayer implements VoicePlayer {
+  final played = <String>[];
+  var failing = <String>{};
+  var resumed = 0, paused = 0;
+  final position$ = StreamController<Duration>.broadcast();
+  final completed$ = StreamController<void>.broadcast();
+
+  @override
+  Future<void> play(String url) async {
+    played.add(url);
+    if (failing.contains(url)) throw StateError('Failed to set source');
+  }
+
+  @override
+  Future<void> pause() async => paused++;
+  @override
+  Future<void> resume() async => resumed++;
+  @override
+  Stream<Duration> get position => position$.stream;
+  @override
+  Stream<Duration> get duration => const Stream.empty();
+  @override
+  Stream<void> get completed => completed$.stream;
+  @override
+  void dispose() {}
 }
 
 class _FakeRecorder implements VoiceRecorder {

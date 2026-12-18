@@ -10,7 +10,6 @@ import '../../../router/tms_routes.dart';
 import '../../../shared/design/design_tokens.dart';
 import '../../../shared/design/design_widgets.dart';
 import '../../../shared/design/tms_icons.dart';
-import '../../../shared/kit/kit.dart';
 import '../../home/application/live_home.dart' show activeLiveWorkspaceProvider;
 import '../../home/presentation/widgets/report_log_sheet.dart';
 import '../../tasks/presentation/tasks_screen.dart' show taskErrorMessage;
@@ -18,6 +17,7 @@ import '../../workspace/application/active_workspace_kind.dart';
 import '../../workspace/domain/workspace_kind.dart';
 import '../application/reports_controller.dart';
 import '../domain/report.dart';
+import '../../../shared/widgets/tms_avatar.dart';
 
 export 'performance_screen.dart';
 part 'widgets/report_widgets.dart';

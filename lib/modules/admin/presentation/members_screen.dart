@@ -5,7 +5,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/services/media_service.dart';
 import '../../../shared/design/design_widgets.dart';
 import '../../../shared/design/tms_icons.dart';
-import '../../../shared/kit/kit.dart';
 import '../../../shared/kit/kit_controls.dart';
 import '../../../shared/widgets/tms_chip.dart';
 import '../../tasks/presentation/tasks_screen.dart' show taskErrorMessage;
@@ -16,6 +15,7 @@ import 'widgets/admin_ui.dart';
 import 'widgets/join_requests.dart';
 import 'widgets/invite_sheet.dart';
 import 'widgets/member_sheet.dart';
+import '../../../shared/widgets/tms_avatar.dart';
 
 enum _Filter { all, active, requests, invited, admins, unmapped, deactivated }
 
@@ -171,13 +171,12 @@ class _MemberRow extends StatelessWidget {
   final VoidCallback onTap;
   @override
   Widget build(BuildContext context) {
-    final face = kitPerson(member.name);
     final faded = member.status != MemberStatus.active;
     return DesignTile(
       onTap: onTap,
       leading: Opacity(
         opacity: faded ? .55 : 1,
-        child: DesignAvatar(face.$1, color: face.$2, size: 42),
+        child: TmsAvatar(name: member.name, photo: member.photo, size: 42),
       ),
       title: member.me
           ? '${member.name} · ${context.tr('admin.members.you')}'

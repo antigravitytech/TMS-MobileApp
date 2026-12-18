@@ -15,6 +15,7 @@ import '../../home/application/live_home.dart';
 import '../../../shared/design/design_tokens.dart';
 import '../../../shared/design/design_widgets.dart';
 import '../../../shared/design/tms_icons.dart';
+import '../../../shared/widgets/tms_avatar.dart';
 import '../../workspace/application/workspace_preview.dart';
 import '../application/live_notifications.dart';
 import '../application/open_notification.dart';

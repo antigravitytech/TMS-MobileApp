@@ -1,11 +1,11 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:material_ui/material_ui.dart';
 import '../../../../shared/design/design_tokens.dart';
-import '../../../../shared/design/design_widgets.dart';
 import '../../../workspace/domain/local_workspace.dart';
 import '../../../workspace/domain/workspace_kind.dart';
 import '../../../../shared/kit/kit.dart';
 import '../../../../shared/kit/kit_visuals.dart';
+import '../../../../shared/widgets/tms_avatar.dart';
 
 /// A chore: tick, title, who and when, points and progress.
 class ChoreRow extends StatelessWidget {
@@ -14,8 +14,12 @@ class ChoreRow extends StatelessWidget {
     required this.chore,
     required this.onToggle,
     required this.onStart,
+    this.photo,
   });
   final WorkspaceRecord chore;
+
+  /// The assignee's profile photo, when they set one.
+  final String? photo;
   final VoidCallback onToggle;
 
   /// Long press starts the chore, or puts a started one back to do.
@@ -23,7 +27,6 @@ class ChoreRow extends StatelessWidget {
   @override
   Widget build(BuildContext c) {
     final done = chore.status == WorkspaceStatus.done;
-    final (initials, color) = kitPerson(chore.person);
     final dueKey = chore.fields['dueKey'];
     final date = chore.date;
     final due = dueKey != null
@@ -78,7 +81,7 @@ class ChoreRow extends StatelessWidget {
                     Row(
                       spacing: 6,
                       children: [
-                        DesignAvatar(initials, size: 28, color: color),
+                        TmsAvatar(name: chore.person, photo: photo, size: 28),
                         Flexible(
                           child: Text(
                             [

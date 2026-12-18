@@ -9,8 +9,12 @@ class SearchPerson {
     this.jobTitle = '',
     this.team = '',
     this.detailKey,
+    this.photo,
   });
   final String id, name, jobTitle, team;
+
+  /// Profile photo URL, when the person has set one.
+  final String? photo;
 
   /// Reference copy shown instead of job title and team, in mock mode.
   final String? detailKey;

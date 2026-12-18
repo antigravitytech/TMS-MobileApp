@@ -69,6 +69,7 @@ class LiveAdminRepository
       reportsTo: _name(m['reports_to'] as _Json?),
       lastActive: DateTime.tryParse(m['last_active_at'] as String? ?? ''),
       me: user['id'] == me,
+      photo: user['photo'] as String?,
     );
   }
 
@@ -214,6 +215,7 @@ class LiveAdminRepository
         id: p['id'] as String,
         name: _name(p),
         jobTitle: p['job_title'] as String? ?? '',
+        photo: p['photo'] as String?,
         children: [
           for (final c in (n['children'] as List? ?? const []).cast<_Json>())
             node(c),

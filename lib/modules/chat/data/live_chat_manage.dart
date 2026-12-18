@@ -30,6 +30,7 @@ class LiveChatManage implements ChatManageRepository {
                 user['id'] as String,
                 LiveChatRepository._name(user),
                 user['job_title'] as String? ?? '',
+                photo: user['photo'] as String?,
               ),
         ],
       ),
@@ -109,6 +110,7 @@ class LiveChatManage implements ChatManageRepository {
             p['id'] as String,
             LiveChatRepository._name(p),
             p['job_title'] as String? ?? '',
+            photo: p['photo'] as String?,
           ),
       ],
     );

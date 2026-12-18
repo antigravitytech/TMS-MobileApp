@@ -11,6 +11,8 @@ import '../../../shared/design/design_widgets.dart';
 import '../application/local_workspaces.dart';
 import '../application/workspace_preview.dart';
 import '../../../shared/kit/kit.dart';
+import '../../../shared/widgets/tms_avatar.dart';
+import '../../settings/presentation/widgets/my_avatar.dart';
 import 'workspace_tools.dart';
 import '../domain/workspace_kind.dart';
 import 'widgets/workspace_ui.dart';
@@ -52,7 +54,6 @@ class MoreScreen extends ConsumerWidget {
               .where((m) => m.fields['householdRole'] == 'head')
               .firstOrNull
         : null;
-    final headFace = head == null ? null : kitPerson(head.title);
     final family = workspace?.kind == WorkspaceKind.family;
     final familyRole = live && family ? _moreFamilyRole(ref, active!) : null;
     final solo = workspace?.kind == WorkspaceKind.individual;
@@ -112,9 +113,7 @@ class MoreScreen extends ConsumerWidget {
               DesignTile(
                 title: head.title,
                 subtitle: context.tr('household.roles.head'),
-                leading: online(
-                  DesignAvatar(headFace!.$1, size: 52, color: headFace.$2),
-                ),
+                leading: online(TmsAvatar(name: head.title, size: 52)),
                 onTap: () => TmsRoute.household.open(context),
               )
             else if (solo ||
@@ -131,11 +130,7 @@ class MoreScreen extends ConsumerWidget {
                   workspaceName(context, workspace!),
                 ].where((value) => value.isNotEmpty).join(' · '),
                 leading: online(
-                  DesignAvatar(
-                    kitPerson(me.name).$1,
-                    size: 52,
-                    color: KitColor.avatar(solo ? 5 : 2),
-                  ),
+                  MyAvatar(size: 52, color: KitColor.avatar(solo ? 5 : 2)),
                 ),
                 onTap: () => TmsRoute.profile.open(context),
               )
@@ -146,7 +141,7 @@ class MoreScreen extends ConsumerWidget {
                   me.job,
                   if (me.statusKey case final key?) context.tr(key),
                 ].where((s) => s.isNotEmpty).join(' · '),
-                leading: DesignAvatar(kitPerson(me.name).$1, size: 48),
+                leading: const MyAvatar(size: 48),
                 onTap: () => TmsRoute.profile.open(context),
               ),
           ],

@@ -449,6 +449,12 @@
     "message_person": "Message {name}",
     "no_matches": "No people found",
     "typing": "typing…",
+    "typing_one": "{name} is typing…",
+    "typing_two": "{a} and {b} are typing…",
+    "typing_many": {
+      "one": "{} person is typing…",
+      "other": "{} people are typing…"
+    },
     "empty_space": "No conversations yet",
     "start_group": "Create group · {count} people",
     "pick_group": "Pick at least 2 people",
@@ -522,6 +528,19 @@
     "recording_failed": "Couldn’t record. Try again.",
     "voice_note_empty": "That voice note was empty.",
     "playback_failed": "Couldn’t play this voice note.",
+    "you": "You",
+    "file_size": {
+      "b": "{size} B",
+      "kb": "{size} KB",
+      "mb": "{size} MB"
+    },
+    "media": {
+      "count": "{index} of {total}",
+      "download": "Download",
+      "unavailable": "Couldn’t load this file.",
+      "play": "Play video",
+      "open_file": "Open {name}"
+    },
     "actions": {
       "title": "Message actions",
       "react": "React",
@@ -7831,5 +7850,22 @@
     "not_clocked_in": "You haven't clocked in today.",
     "clocked_out": "Clocked out.",
     "theme_changed": "Theme updated."
+  },
+  "share": {
+    "title": "Send to",
+    "nothing_title": "Nothing to send",
+    "nothing_body": "Share text, links, photos, videos or documents from another app to send them in a chat.",
+    "search_chats": "Search chats",
+    "chats": "Chats",
+    "no_chats_title": "No chats yet",
+    "no_chats_body": "Start a conversation in Chat, then share to it.",
+    "no_matches": "No chats found",
+    "no_matches_body": "Try another name.",
+    "sharing_text": "Sharing text",
+    "sharing_files": {
+      "one": "Sharing {} file",
+      "other": "Sharing {} files"
+    },
+    "preview_text_only": "Preview chats keep the text only, so the files weren't added."
   }
 }

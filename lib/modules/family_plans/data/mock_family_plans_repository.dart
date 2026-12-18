@@ -34,7 +34,9 @@ class MockFamilyPlansRepository implements FamilyPlansRepository {
   Future<FamilyPlans> load(String workspaceId) async {
     final record = _record(workspaceId);
     return (
-      members: [for (final name in _people) (id: name, name: name)],
+      members: [
+        for (final name in _people) (id: name, name: name, photo: null),
+      ],
       plans: [if (record != null) _plan(record)],
       pending: null,
     );
@@ -71,7 +73,7 @@ class MockFamilyPlansRepository implements FamilyPlansRepository {
             title: draft.title,
             mode: draft.mode,
             steps: draft.steps,
-            members: const [(id: 'Ibrahim', name: 'Ibrahim')],
+            members: const [(id: 'Ibrahim', name: 'Ibrahim', photo: null)],
             date: draft.date,
             budget: draft.budget,
           )

@@ -66,6 +66,13 @@ under `com.antigravitygroup.sabi_pipu_tms` until Google resets the upload key.
 - In CI, store the keystore (base64) and the passwords as secrets and write
   `key.properties` before the build.
 
+## iOS share extension and App Group
+
+The iOS app includes a `ShareExtension` target. Both targets use the App
+Group `group.com.antigravitygroup.sabi-pipu-tms`. The first iOS build on a
+Mac needs that group registered and the extension signed. See
+[Sharing into Sabi Pipu](share-target.md#ios-setup-in-xcode-and-the-developer-portal).
+
 ## OAuth and account links
 
 For Google and Microsoft, set `OAUTH_REDIRECT_URI` to the exact HTTPS

@@ -7,10 +7,13 @@ import 'project_members_controller.dart';
 
 /// Everyone who can be put on the project being set up.
 class NewProjectPeople {
-  const NewProjectPeople(this.everyone, this.me, this.myName);
+  const NewProjectPeople(this.everyone, this.me, this.myName, {this.myPhoto});
 
   final List<ProjectCandidate> everyone;
   final String me, myName;
+
+  /// My profile photo, when I'm not among [everyone].
+  final String? myPhoto;
 
   ProjectCandidate? _find(String id) =>
       everyone.where((p) => p.id == id).firstOrNull;
@@ -19,6 +22,7 @@ class NewProjectPeople {
       _find(id)?.name ?? (id == me && myName.isNotEmpty ? myName : '—');
   String firstOf(String id) => nameOf(id).split(' ').first;
   String detailOf(String id) => _find(id)?.detail ?? '';
+  String? photoOf(String id) => _find(id)?.photo ?? (id == me ? myPhoto : null);
 
   /// Ids by email, so an address already in the workspace needs no
   /// invitation.
@@ -37,5 +41,6 @@ final newProjectPeopleProvider = Provider.autoDispose<NewProjectPeople>((ref) {
     account?.id == me
         ? '${account?.firstName ?? ''} ${account?.lastName ?? ''}'.trim()
         : me,
+    myPhoto: account?.id == me ? account?.photo : null,
   );
 });

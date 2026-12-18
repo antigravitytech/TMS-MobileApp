@@ -123,6 +123,7 @@ List<TmsMember> _people(WidgetRef ref) => [
         id: m.personId,
         name: m.name,
         detail: m.jobTitle.isEmpty ? m.email : m.jobTitle,
+        photo: m.photo,
       ),
 ];
 

@@ -287,7 +287,7 @@ class _ActivityRow extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       spacing: 10,
       children: [
-        PersonFace(name),
+        PersonFace(name, photo: system ? null : project.photoOf(entry.who)),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,

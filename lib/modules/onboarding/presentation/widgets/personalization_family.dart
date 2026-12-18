@@ -9,6 +9,8 @@ import '../../../../shared/design/design_widgets.dart';
 import '../../../../shared/design/tms_icons.dart';
 import '../../../workspace/domain/workspace_setup.dart';
 import '../../application/workspace_personalization_draft.dart';
+import '../../../../shared/widgets/tms_avatar.dart';
+import '../../../settings/presentation/widgets/my_avatar.dart';
 
 part 'personalization_family_roles.dart';
 
@@ -161,8 +163,8 @@ class FamilyPersonalization extends ConsumerWidget {
         _MemberCard(
           head: true,
           children: [
-            DesignAvatar(
-              _initials(context.tr('setup_details.you')),
+            MyAvatar(
+              initials: _initials(context.tr('setup_details.you')),
               size: 36,
               color: DesignColor.teal,
             ),
@@ -196,8 +198,9 @@ class FamilyPersonalization extends ConsumerWidget {
           const SizedBox(height: 8),
           _MemberCard(
             children: [
-              DesignAvatar(
-                _initials(member.name),
+              TmsAvatar(
+                name: member.name,
+                initials: _initials(member.name),
                 size: 36,
                 color: _memberColors[index % _memberColors.length],
               ),
@@ -302,22 +305,6 @@ class FamilyPersonalization extends ConsumerWidget {
   }
 }
 
-const _roleIcons = [
-  TmsIcons.heart,
-  TmsIcons.star,
-  TmsIcons.people,
-  TmsIcons.shoppingBag,
-  TmsIcons.shield,
-  TmsIcons.car,
-];
-const _roleColors = [
-  DesignColor.purple,
-  DesignColor.amber,
-  DesignColor.blue,
-  DesignColor.teal,
-  DesignColor.green,
-  DesignColor.red,
-];
 const _memberColors = [
   DesignColor.rose,
   DesignColor.amber,
@@ -325,12 +312,6 @@ const _memberColors = [
   DesignColor.blue,
   Color(0xffd8b4ec),
 ];
-
-String _roleName(BuildContext context, HouseholdRole role) => context.tr(
-  role == HouseholdRole.coHead
-      ? 'setup_details.co_head'
-      : 'workspaces.roles.${role.name}',
-);
 
 String _initials(String name) => name
     .trim()

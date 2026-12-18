@@ -6,7 +6,6 @@ import '../../../../router/tms_routes.dart';
 import '../../../../shared/design/design_tokens.dart';
 import '../../../../shared/design/design_widgets.dart';
 import '../../../../shared/design/tms_icons.dart';
-import '../../../../shared/kit/kit.dart';
 import '../../../tasks/application/tasks_controller.dart';
 import '../../../tasks/data/tasks_repository.dart';
 import '../../../tasks/domain/task.dart';
@@ -14,6 +13,7 @@ import '../../../tasks/presentation/tasks_screen.dart' show taskErrorMessage;
 import '../../../tasks/presentation/widgets/task_labels.dart';
 import '../../application/teams_controller.dart';
 import '../../domain/team.dart';
+import '../../../../shared/widgets/tms_avatar.dart';
 
 part 'team_tabs_more.dart';
 
@@ -142,9 +142,9 @@ class TeamTasksTab extends ConsumerWidget {
                   if (assignee.isNotEmpty)
                     Tooltip(
                       message: assignee,
-                      child: DesignAvatar(
-                        kitPerson(assignee).$1,
-                        color: kitPerson(assignee).$2,
+                      child: TmsAvatar(
+                        name: assignee,
+                        photo: t.assignee?.photo,
                         size: 30,
                       ),
                     ),

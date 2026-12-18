@@ -14,6 +14,7 @@ import '../../../../shared/kit/kit.dart';
 import '../../../../shared/widgets/tms_stat_grid.dart';
 import '../../../../shared/kit/kit_visuals.dart';
 import '../../application/alumni_controller.dart';
+import '../../../../shared/widgets/tms_avatar.dart';
 
 class AlumniCommittees extends ConsumerWidget {
   const AlumniCommittees({
@@ -203,11 +204,7 @@ class AlumniDirectory extends ConsumerWidget {
                       Row(
                         spacing: 12,
                         children: [
-                          DesignAvatar(
-                            kitPerson(p.title).$1,
-                            size: 36,
-                            color: kitPerson(p.title).$2,
-                          ),
+                          TmsAvatar(name: p.title, size: 36),
                           Expanded(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,

@@ -42,7 +42,10 @@ void main() {
       for (final title in titles)
         (title: title, stage: null, owner: null, days: 1),
     ],
-    members: [(id: 'parent', name: 'Ada'), (id: 'child', name: 'Funmi')],
+    members: [
+      (id: 'parent', name: 'Ada', photo: null),
+      (id: 'child', name: 'Funmi', photo: null),
+    ],
     date: null,
     budget: null,
   );
@@ -155,7 +158,7 @@ void main() {
           (title: 'Invites', stage: 'Guests', owner: null, days: 3),
           (title: 'Cake', stage: 'Food', owner: 'parent', days: 1),
         ],
-        members: [(id: 'parent', name: 'Ada')],
+        members: [(id: 'parent', name: 'Ada', photo: null)],
         date: null,
         budget: 50000,
       ));

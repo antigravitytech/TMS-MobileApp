@@ -113,11 +113,15 @@ Meeting readMeeting(Json row) {
   final proposal = row['proposal'] as Json?;
   final attendees = (row['attendees'] as List).cast<Json>();
   final people = <String, MeetingResponse>{};
+  final photos = <String, String>{};
   for (final attendee in attendees) {
     final person = attendee['user'] as Json;
     final label = name(person);
-    people[people.containsKey(label) ? '$label (${person['email']})' : label] =
-        MeetingResponse.values.byName(attendee['response'] as String);
+    final key = people.containsKey(label)
+        ? '$label (${person['email']})'
+        : label;
+    people[key] = MeetingResponse.values.byName(attendee['response'] as String);
+    if (person['photo'] case final String photo) photos[key] = photo;
   }
   return Meeting(
     id: row['id'] as String,
@@ -125,7 +129,9 @@ Meeting readMeeting(Json row) {
     start: at(row, 'start_at'),
     end: at(row, 'end_at'),
     organizer: name(row['organizer'] as Json),
+    organizerPhoto: (row['organizer'] as Json)['photo'] as String?,
     people: people,
+    photos: photos,
     note: row['note'] as String? ?? '',
     location: row['location'] as String? ?? '',
     link: row['link'] as String? ?? '',

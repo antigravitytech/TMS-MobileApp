@@ -92,6 +92,7 @@ class FamilyPlansScreen extends ConsumerWidget {
                     for (final plan in d.plans) ...[
                       FamilyPlanCard(
                         plan: plan,
+                        people: d.people,
                         onAction: d.busy || d.loadError != null
                             ? null
                             : (step) async {

@@ -122,6 +122,7 @@ Poll? parsePoll(DashboardJson json, {String? me}) {
       for (final row in dashboardRows(json['responses']))
         (
           name: _name(dashboardObject(row['user'])),
+          photo: dashboardPhoto(row['user']),
           optionIds: {
             for (final id in row['option_ids'] as List? ?? const [])
               if (id is String) id,

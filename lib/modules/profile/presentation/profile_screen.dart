@@ -11,6 +11,8 @@ import '../../../shared/design/design_tokens.dart';
 import '../../../shared/design/design_widgets.dart';
 import '../../../shared/design/hero_gradient.dart';
 import '../../../shared/design/tms_icons.dart';
+import '../../../shared/widgets/tms_avatar.dart';
+import '../../settings/presentation/widgets/my_avatar.dart';
 import '../../authentication/domain/account.dart';
 import '../../chat/application/chat_session.dart';
 import '../application/profile_controller.dart';
@@ -81,8 +83,10 @@ class _ProfileView extends ConsumerWidget {
                   children: [
                     if (manager != null)
                       _ProfileRelation(
-                        avatar: DesignAvatar(
-                          _initials(manager.name),
+                        avatar: TmsAvatar(
+                          name: manager.name,
+                          initials: _initials(manager.name),
+                          photo: manager.photo,
                           size: 36,
                           color: const Color(0xffa3c8f1),
                         ),

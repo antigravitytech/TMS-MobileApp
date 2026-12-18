@@ -174,7 +174,11 @@ class _Discussion extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           spacing: 10,
           children: [
-            PersonFace(project.nameOf(c.who), size: 32),
+            PersonFace(
+              project.nameOf(c.who),
+              size: 32,
+              photo: project.photoOf(c.who),
+            ),
             Expanded(
               child: ProjectFact(
                 '${project.firstName(c.who)} · '

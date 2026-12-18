@@ -10,9 +10,9 @@ import '../../../bills/presentation/widgets/bills_widgets.dart' show naira;
 import '../../../authentication/application/current_name.dart';
 import '../../../workspace/domain/local_workspace.dart';
 import '../../../../shared/kit/kit_controls.dart';
-import '../../../../shared/kit/kit.dart';
 import '../../../../shared/kit/kit_visuals.dart';
 import '../../application/church_controller.dart';
+import '../../../../shared/widgets/tms_avatar.dart';
 
 part 'church_giving_sheet.dart';
 
@@ -177,13 +177,7 @@ class ChurchGiving extends StatelessWidget {
                 child: Row(
                   spacing: 12,
                   children: [
-                    DesignAvatar(
-                      gift.name.isEmpty ? 'AN' : kitPerson(gift.name).$1,
-                      size: 36,
-                      color: gift.name.isEmpty
-                          ? KitColor.avatar(8)
-                          : kitPerson(gift.name).$2,
-                    ),
+                    TmsAvatar(name: gift.name, size: 36),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,

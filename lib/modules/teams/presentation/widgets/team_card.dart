@@ -112,7 +112,8 @@ class _TeamCard extends StatelessWidget {
                     ),
                   ],
                 ),
-                if (team.preview.isNotEmpty) AvatarStack(names: team.preview),
+                if (team.preview.isNotEmpty)
+                  AvatarStack(names: team.preview, photos: team.previewPhotos),
               ],
             ),
           ),

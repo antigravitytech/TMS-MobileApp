@@ -6,6 +6,7 @@ import '../../../core/config/environment.dart';
 import '../../../shared/design/design_tokens.dart';
 import '../../../shared/design/design_widgets.dart';
 import '../../../shared/design/tms_icons.dart';
+import '../../../shared/widgets/tms_avatar.dart';
 import '../../chat/application/chat_manage.dart';
 import '../../chat/domain/chat_content.dart' show ChatMember;
 import '../../chat/presentation/widgets/chat_widgets.dart'
@@ -131,9 +132,10 @@ class _PersonRow extends StatelessWidget {
         person.detail,
         if (showSince) since,
       ].where((s) => s.isNotEmpty).join(' · '),
-      leading: DesignAvatar(
-        person.initials,
-        size: 40,
+      leading: TmsAvatar(
+        name: person.name,
+        initials: person.initials,
+        photo: person.photo,
         color: const Color(0xffc9cbe0),
       ),
       trailing: OutlinedButton(

@@ -1,12 +1,12 @@
 import 'package:easy_localization/easy_localization.dart';
 import '../../../../shared/widgets/tms_chip.dart';
 import 'package:material_ui/material_ui.dart';
-import '../../../../shared/kit/kit.dart';
 import '../../../../shared/design/design_tokens.dart';
 import '../../../../shared/design/design_widgets.dart';
 import '../../../../shared/design/tms_icons.dart';
 import '../../../../shared/kit/kit_visuals.dart';
 import '../../data/school_items.dart';
+import '../../../../shared/widgets/tms_avatar.dart';
 
 IconData schoolIcon(String type) => switch (type) {
   'hw' => TmsIcons.file,
@@ -67,8 +67,10 @@ class SchoolChildChip extends StatelessWidget {
     required this.color,
     required this.selected,
     required this.onTap,
+    this.photo,
   });
   final String name, initials;
+  final String? photo;
   final Color color;
   final bool selected;
   final VoidCallback onTap;
@@ -77,13 +79,27 @@ class SchoolChildChip extends StatelessWidget {
     label: name,
     selected: selected,
     onTap: onTap,
-    leading: DesignAvatar(initials, size: 26, color: color),
+    leading: TmsAvatar(
+      name: name,
+      initials: initials,
+      photo: photo,
+      size: 26,
+      color: color,
+    ),
   );
 }
 
 class SchoolItemCard extends StatelessWidget {
-  const SchoolItemCard({super.key, required this.item, required this.onToggle});
+  const SchoolItemCard({
+    super.key,
+    required this.item,
+    required this.onToggle,
+    this.photo,
+  });
   final SchoolItem item;
+
+  /// The child's profile photo, when they set one.
+  final String? photo;
   final VoidCallback onToggle;
   @override
   Widget build(BuildContext c) {
@@ -141,11 +157,7 @@ class SchoolItemCard extends StatelessWidget {
                     Row(
                       children: [
                         if (item.child.isNotEmpty) ...[
-                          DesignAvatar(
-                            kitPerson(item.child).$1,
-                            size: 26,
-                            color: kitPerson(item.child).$2,
-                          ),
+                          TmsAvatar(name: item.child, photo: photo, size: 26),
                           const SizedBox(width: 6),
                         ],
                         Expanded(

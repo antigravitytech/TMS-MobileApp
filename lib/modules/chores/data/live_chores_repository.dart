@@ -52,6 +52,7 @@ class LiveChoresRepository implements ChoresRepository {
               // Members (not owners or admins) are the children.
               kid: m['role'] == 'member',
               earns: true,
+              photo: user['photo'] as String?,
             ),
       ];
       final known = {for (final p in people) p.name};

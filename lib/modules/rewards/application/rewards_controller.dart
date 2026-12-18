@@ -18,8 +18,12 @@ class BoardPerson {
     required this.choresTotal,
     required this.schoolDone,
     required this.schoolTotal,
+    this.photo,
   });
   final String name, role;
+
+  /// Their profile photo, when they have one.
+  final String? photo;
   final int points, choresDone, choresTotal, schoolDone, schoolTotal;
 }
 
@@ -98,6 +102,7 @@ final rewardsViewProvider = Provider.autoDispose.family<RewardsView, String>((
           choresTotal: mine.length,
           schoolDone: work.where(done).length,
           schoolTotal: work.length,
+          photo: m.fields['photo'],
         );
       }(),
   ]..sort((a, b) => b.points.compareTo(a.points));

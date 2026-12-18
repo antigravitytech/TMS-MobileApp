@@ -211,6 +211,22 @@ void main() {
       expect(c.read(storedBirthdayProvider).visible, isFalse);
     });
 
+    test('a fresh install follows the phone, whatever the account says', () {
+      c
+          .read(accountSessionProvider.notifier)
+          .update(
+            const Account(
+              id: 'me',
+              email: 'me@example.test',
+              firstName: 'Ari',
+              lastName: 'Lee',
+              verified: true,
+              theme: 'light',
+            ),
+          );
+      expect(c.read(appThemeModeProvider), ThemeMode.system);
+    });
+
     test('theme saves to the account; system stays local', () async {
       final actions = c.read(settingsActionsProvider);
       await actions.saveTheme(ThemeMode.system);

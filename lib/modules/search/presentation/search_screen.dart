@@ -24,6 +24,7 @@ import '../../tasks/application/tasks_controller.dart';
 import '../../tasks/presentation/widgets/task_labels.dart';
 import '../application/search_controller.dart';
 import '../domain/search.dart';
+import '../../../shared/widgets/tms_avatar.dart';
 
 part 'widgets/search_results.dart';
 part 'widgets/search_open.dart';
@@ -162,13 +163,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     ];
     final peopleHits = [
       for (final (i, person) in results.people.indexed)
-        _SearchItem(
-          person.name,
-          _personDetail(context, person),
-          TmsIcons.person,
-          _tone(_personTones, i),
-          () => _openPerson(person),
-        ),
+        _personHit(context, person, i, () => _openPerson(person)),
     ];
     final messageHits = _messageHits(term.isEmpty ? '' : settled);
     final none =

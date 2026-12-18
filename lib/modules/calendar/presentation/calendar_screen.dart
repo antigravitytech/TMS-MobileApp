@@ -20,6 +20,7 @@ import 'widgets/book_meeting_sheet.dart';
 import 'widgets/calendar_details.dart';
 import 'widgets/calendar_ui.dart';
 import 'widgets/reminder_sheet.dart';
+import '../../../shared/widgets/tms_avatar.dart';
 
 part 'widgets/calendar_grid.dart';
 part 'widgets/calendar_agenda.dart';

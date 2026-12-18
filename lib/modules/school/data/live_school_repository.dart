@@ -55,6 +55,7 @@ class LiveSchoolRepository implements SchoolRepository {
             (
               name: _schoolPersonName(m['user'] as _Json),
               id: m['user']['id'] as String,
+              photo: m['user']['photo'] as String?,
             ),
       ];
       final head = people
@@ -67,6 +68,7 @@ class LiveSchoolRepository implements SchoolRepository {
             (
               name: _schoolPersonName(m['user'] as _Json),
               id: m['user']['id'] as String,
+              photo: m['user']['photo'] as String?,
             ),
       ];
       _names = {for (final m in everyone) m.id!: m.name};

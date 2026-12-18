@@ -12,5 +12,9 @@ import UIKit
 
   func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
+    // Shares from the share extension and share sheet suggestions.
+    if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "ShareTargetPlugin") {
+      ShareTargetPlugin.register(with: registrar)
+    }
   }
 }

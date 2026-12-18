@@ -7,7 +7,6 @@ import 'package:flutter_riverpod/misc.dart' show ProviderOrFamily;
 import '../../../shared/design/design_tokens.dart';
 import '../../../shared/design/design_widgets.dart';
 import '../../../shared/design/tms_icons.dart';
-import '../../../shared/kit/kit.dart';
 import '../../../shared/kit/kit_visuals.dart';
 import '../application/task_attachment_controller.dart';
 import '../application/task_checklist_controller.dart';
@@ -30,6 +29,7 @@ import '../../../shared/widgets/tms_form_section.dart';
 import '../../../shared/widgets/tms_icon_action.dart';
 import '../../../shared/widgets/tms_member_picker.dart';
 import '../../../shared/widgets/tms_text_field.dart';
+import '../../../shared/widgets/tms_avatar.dart';
 
 part 'widgets/task_detail_sections.dart';
 part 'widgets/task_detail_tabs.dart';
@@ -255,14 +255,14 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
                         children: [
                           Expanded(
                             child: _PersonCard(
-                              task.assignee?.name ?? '',
+                              task.assignee,
                               context.tr('tasks.assignee'),
                             ),
                           ),
                           const SizedBox(width: 10),
                           Expanded(
                             child: _PersonCard(
-                              task.assigner?.name ?? '',
+                              task.assigner,
                               context.tr('tasks.assigner'),
                             ),
                           ),

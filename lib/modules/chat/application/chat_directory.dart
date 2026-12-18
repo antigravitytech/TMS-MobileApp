@@ -1,3 +1,4 @@
+import 'chat_shortcuts.dart';
 import 'chat_unread.dart';
 import 'dart:async';
 
@@ -28,7 +29,10 @@ class ChatInbox extends AsyncNotifier<ChatDirectory> {
       ref.onDispose(timer.cancel);
     }
     final inbox = await guardSession(ref, repository.inbox);
-    if (ref.mounted) ref.invalidate(chatUnreadProvider);
+    if (ref.mounted) {
+      ref.invalidate(chatUnreadProvider);
+      unawaited(ref.read(chatShortcutsProvider).syncInbox(inbox));
+    }
     return inbox;
   }
 
@@ -49,6 +53,7 @@ class ChatInbox extends AsyncNotifier<ChatDirectory> {
           identical(state, previous)) {
         state = AsyncData(directory);
         ref.invalidate(chatUnreadProvider);
+        unawaited(ref.read(chatShortcutsProvider).syncInbox(directory));
       }
     } on AccountFailure {
       // Keep the visible inbox if a background refresh fails.

@@ -121,7 +121,7 @@ class ProjectTaskRow extends ConsumerWidget {
             const SizedBox(width: 6),
             Tooltip(
               message: p.nameOf(t.owner),
-              child: PersonFace(p.nameOf(t.owner)),
+              child: PersonFace(p.nameOf(t.owner), photo: p.photoOf(t.owner)),
             ),
           ],
         ),
@@ -252,7 +252,10 @@ class _OtherTasks extends ConsumerWidget {
                 taskStatusText(context, t.status),
                 if (t.due case final due?) projectShortDay(context, due),
               ].join(' · '),
-              leading: PersonFace(t.assignee?.name ?? '—'),
+              leading: PersonFace(
+                t.assignee?.name ?? '—',
+                photo: t.assignee?.photo,
+              ),
               onTap: () {
                 ref.read(openedTaskProvider.notifier).open(t);
                 TmsRoute.task.open(context);

@@ -33,11 +33,7 @@ class _WaitingVisitor extends StatelessWidget {
       children: [
         Row(
           children: [
-            DesignAvatar(
-              kitPerson(pass.guest).$1,
-              color: kitPerson(pass.guest).$2,
-              size: 52,
-            ),
+            TmsAvatar(name: pass.guest, size: 52),
             const SizedBox(width: 12),
             Expanded(
               child: Column(

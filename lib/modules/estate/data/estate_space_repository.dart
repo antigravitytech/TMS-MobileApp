@@ -21,7 +21,12 @@ final estateSpaceRepositoryProvider = Provider<EstateSpaceRepository>(
 );
 
 /// A workspace member a levy can be for, or an issue assigned to.
-typedef EstateResident = ({String id, String name, String detail});
+typedef EstateResident = ({
+  String id,
+  String name,
+  String detail,
+  String? photo,
+});
 
 /// A levy's amounts in kobo, its due date and note.
 typedef EstateLevy = ({int amount, int paid, DateTime? due, String note});

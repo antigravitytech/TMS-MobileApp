@@ -180,7 +180,6 @@ class _VisitRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final v = visit;
-    final face = kitPerson(v.guest);
     final day = DateUtils.isSameDay(v.checkInAt, DateTime.now())
         ? ''
         : '${DateFormat('d MMM', context.locale.toString()).format(v.checkInAt)} · ';
@@ -195,7 +194,7 @@ class _VisitRow extends StatelessWidget {
           );
     return DesignTile(
       onTap: onTap,
-      leading: DesignAvatar(face.$1, color: face.$2, size: 40),
+      leading: TmsAvatar(name: v.guest, size: 40),
       title: [
         v.guest,
         if (v.partySize > 1)

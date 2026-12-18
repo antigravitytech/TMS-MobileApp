@@ -1,5 +1,3 @@
-import 'dart:typed_data';
-
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../shared/design/design_tokens.dart';
@@ -212,55 +210,6 @@ class SettingsToggle extends StatelessWidget {
           ),
         ),
       ),
-    );
-  }
-}
-
-/// My photo, or my initials on lavender when there's none.
-class SettingsAvatar extends StatelessWidget {
-  const SettingsAvatar({
-    super.key,
-    required this.initials,
-    this.bytes,
-    this.url,
-    this.size = 36,
-    this.ring = false,
-  });
-  final String initials;
-  final Uint8List? bytes;
-  final String? url;
-  final double size;
-
-  /// A purple ring, as on the profile page.
-  final bool ring;
-
-  @override
-  Widget build(BuildContext context) {
-    final remote = Uri.tryParse(url ?? '');
-    final ImageProvider? image = bytes != null
-        ? MemoryImage(bytes!)
-        : remote != null && remote.scheme == 'https' && remote.host.isNotEmpty
-        ? NetworkImage(remote.toString())
-        : null;
-    final avatar = CircleAvatar(
-      radius: size / 2,
-      backgroundColor: const Color(0xffc4bdf6),
-      foregroundColor: DesignColor.ink,
-      foregroundImage: image,
-      onForegroundImageError: image == null ? null : (_, _) {},
-      child: Text(
-        initials,
-        style: TextStyle(fontWeight: FontWeight.w800, fontSize: size * .32),
-      ),
-    );
-    if (!ring) return avatar;
-    return Container(
-      padding: const EdgeInsets.all(3),
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        border: Border.all(color: DesignColor.purple, width: 2),
-      ),
-      child: avatar,
     );
   }
 }

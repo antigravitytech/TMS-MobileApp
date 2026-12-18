@@ -40,5 +40,6 @@ PreviewTask _dashboardTask(
       'critical' => 'Urgent',
       _ => '',
     },
+    photo: dashboardPhoto(person),
   );
 }

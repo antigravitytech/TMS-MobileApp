@@ -205,6 +205,7 @@ class MockVisitorSetupRepository implements VisitorSetupRepository {
           name: n,
           email: '${n.split(' ').first.toLowerCase()}@example.com',
           role: d.roles[id] ?? (i == 0 ? GuestRole.full : GuestRole.none),
+          photo: null,
         ),
     ];
   }

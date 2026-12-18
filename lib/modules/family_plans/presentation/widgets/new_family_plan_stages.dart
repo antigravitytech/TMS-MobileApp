@@ -264,8 +264,10 @@ class _Owner extends StatelessWidget {
                 color: DesignColor.purple,
               ),
             )
-          : DesignAvatar(
-              familyPlanInitials(person!.name, isLive: live),
+          : TmsAvatar(
+              name: person!.name,
+              photo: person!.photo,
+              initials: familyPlanInitials(person!.name, isLive: live),
               color: householdColor(person!.name),
               size: 28,
             ),

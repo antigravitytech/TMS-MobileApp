@@ -295,6 +295,7 @@ class LiveTasksRepository implements TasksRepository {
         json['first_name'],
         json['last_name'],
       ].whereType<String>().join(' ').trim(),
+      photo: json['photo'] as String?,
     );
   }
 

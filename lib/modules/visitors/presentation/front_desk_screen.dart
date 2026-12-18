@@ -19,6 +19,7 @@ import '../../tasks/presentation/tasks_screen.dart' show taskErrorMessage;
 import '../application/visitors_controller.dart';
 import '../../settings/application/device_settings_controller.dart';
 import '../domain/visit_pass.dart';
+import '../../../shared/widgets/tms_avatar.dart';
 
 part 'widgets/desk_pass_card.dart';
 part 'widgets/walk_in_sheet.dart';

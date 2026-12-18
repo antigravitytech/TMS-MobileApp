@@ -11,6 +11,7 @@ import '../../../../shared/kit/dated_row.dart';
 import '../../../workspace/domain/local_workspace.dart';
 import '../../application/church_controller.dart';
 import 'church_attendance_sheet.dart';
+import '../../../../shared/widgets/tms_avatar.dart';
 
 part 'church_service_cards.dart';
 

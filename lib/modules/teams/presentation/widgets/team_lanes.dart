@@ -13,6 +13,7 @@ import '../../../chat/data/chat_repository.dart';
 import '../../../tasks/presentation/tasks_screen.dart' show taskErrorMessage;
 import '../../application/teams_controller.dart';
 import '../../domain/team.dart';
+import '../../../../shared/widgets/tms_avatar.dart';
 
 /// Opens a direct message with a team member.
 Future<void> messageTeamMember(
@@ -29,6 +30,7 @@ Future<void> messageTeamMember(
       '',
       false,
       id: member.userId,
+      photo: member.photo,
     );
     var row = await ref.read(chatRepositoryProvider).start(inbox, [
       contact,
@@ -165,7 +167,6 @@ class _MemberCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final m = member;
-    final (initials, color) = kitPerson(m.name);
     final load = m.open >= 3
         ? DesignColor.red
         : m.open == 2
@@ -190,7 +191,7 @@ class _MemberCard extends ConsumerWidget {
                     width: 1.5,
                   ),
                 ),
-                child: DesignAvatar(initials, color: color, size: 38),
+                child: TmsAvatar(name: m.name, photo: m.photo, size: 38),
               ),
               Expanded(
                 child: Column(

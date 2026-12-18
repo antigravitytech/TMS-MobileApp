@@ -6,6 +6,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/services/device_auth_service.dart';
 import '../../../router/tms_routes.dart';
 import '../../../shared/design/design_tokens.dart';
+import '../../../shared/kit/kit.dart';
+import 'widgets/my_avatar.dart';
 import '../../../shared/design/design_widgets.dart';
 import '../../../shared/design/tms_icons.dart';
 import '../../../core/config/environment.dart';
@@ -19,7 +21,6 @@ import '../../whatsapp/domain/whatsapp_link.dart';
 import '../../workspace/application/workspace_preview.dart';
 import '../application/birthday_settings_controller.dart';
 import '../application/device_settings_controller.dart';
-import '../application/profile_settings_controller.dart';
 import '../application/settings_controller.dart';
 import '../data/settings_repository.dart';
 import '../domain/app_language.dart';
@@ -112,12 +113,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                             ),
                             leading: Hero(
                               tag: 'settings-avatar',
-                              child: SettingsAvatar(
+                              child: MyAvatar(
                                 initials: initials,
-                                bytes: live
-                                    ? null
-                                    : ref.watch(previewPhotoProvider),
-                                url: account?.photo,
+                                color: KitColor.avatar(1),
+                                size: 36,
                               ),
                             ),
                             onTap: () => TmsRoute.profileSettings.open(context),

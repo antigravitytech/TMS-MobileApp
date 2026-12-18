@@ -1,7 +1,6 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:auto_route/auto_route.dart';
 import '../../../core/config/environment.dart';
-import '../../../shared/kit/kit.dart';
 import 'live_family_task_screen.dart';
 import 'widgets/household_sheets.dart';
 import '../../../shared/widgets/tms_chip.dart';
@@ -16,6 +15,7 @@ import '../../workspace/domain/workspace_kind.dart';
 import '../application/family_task_draft.dart';
 import '../../workspace/application/local_workspaces.dart';
 import '../../authentication/application/current_name.dart';
+import '../../../shared/widgets/tms_avatar.dart';
 part 'widgets/family_task_options.dart';
 part 'widgets/family_task_success.dart';
 
@@ -231,8 +231,8 @@ class _TaskFormState extends ConsumerState<_TaskForm> {
                           child: Stack(
                             clipBehavior: Clip.none,
                             children: [
-                              DesignAvatar(
-                                kitPerson(full[name]!).$1,
+                              TmsAvatar(
+                                name: full[name],
                                 size: 48,
                                 color: householdColor(full[name]!),
                               ),

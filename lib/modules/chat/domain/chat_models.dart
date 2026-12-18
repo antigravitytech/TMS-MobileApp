@@ -28,6 +28,7 @@ class ChatRow {
     this.lastMessageId = '',
     this.external = false,
     this.blockedByMe = false,
+    this.photo,
   });
   factory ChatRow.fromJson(Json row) => ChatRow(
     initials: row['initials'],
@@ -60,6 +61,9 @@ class ChatRow {
 
   /// Includes someone outside the workspace; I blocked the other person.
   final bool external, blockedByMe;
+
+  /// The other person's profile photo in a direct message.
+  final String? photo;
 }
 
 /// Someone who can be messaged.
@@ -71,6 +75,7 @@ class ChatContact {
     this.role,
     this.online, {
     this.id = '',
+    this.photo,
   });
   factory ChatContact.fromList(List row) => ChatContact(
     row[0],
@@ -81,8 +86,16 @@ class ChatContact {
   );
   final String initials, color, name, role, id;
   final bool online;
-  ChatRow get row =>
-      ChatRow(initials: initials, color: color, name: name, online: online);
+
+  /// Their profile photo, when they have one.
+  final String? photo;
+  ChatRow get row => ChatRow(
+    initials: initials,
+    color: color,
+    name: name,
+    online: online,
+    photo: photo,
+  );
 }
 
 /// An incoming chat request from someone outside the workspace.

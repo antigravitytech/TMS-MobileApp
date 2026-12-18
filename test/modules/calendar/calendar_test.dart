@@ -11,6 +11,7 @@ void main() {
     scope: 'family',
     me: 'Ibrahim Musa',
     people: ['Funmi Ibrahim', 'Tobi Ibrahim', 'Kwame Mensah', 'Bisi Ola'],
+    photos: <String, String>{},
   );
 
   group('free slots', () {
@@ -145,6 +146,7 @@ void main() {
         scope: 'church',
         me: 'Pastor Ade',
         people: ['Grace'],
+        photos: <String, String>{},
       );
       await repository.cancel(people, (await repository.list(people)).first);
       expect((await repository.list(other)).any((m) => m.cancelled), isFalse);

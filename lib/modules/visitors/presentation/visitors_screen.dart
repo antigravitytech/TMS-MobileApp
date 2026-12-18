@@ -21,6 +21,7 @@ import '../domain/visit_pass.dart';
 import '../../../core/services/browser_service.dart';
 import '../../authentication/application/account_session.dart';
 import '../../../shared/widgets/tms_confirm_dialog.dart';
+import '../../../shared/widgets/tms_avatar.dart';
 
 part 'widgets/visitor_cards.dart';
 part 'widgets/guest_invitation.dart';
@@ -209,11 +210,7 @@ class _VisitorsScreenState extends ConsumerState<VisitorsScreen> {
                       onTap: () => _manage(pass),
                       child: Row(
                         children: [
-                          DesignAvatar(
-                            kitPerson(pass.guest).$1,
-                            color: kitPerson(pass.guest).$2,
-                            size: 36,
-                          ),
+                          TmsAvatar(name: pass.guest, size: 36),
                           const SizedBox(width: 12),
                           Expanded(
                             child: Column(

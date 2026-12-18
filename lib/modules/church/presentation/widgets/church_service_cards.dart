@@ -88,11 +88,7 @@ class _ServingSlot extends StatelessWidget {
               ),
             )
           else
-            DesignAvatar(
-              kitPerson(name).$1,
-              size: 28,
-              color: kitPerson(name).$2,
-            ),
+            TmsAvatar(name: name, size: 28),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,

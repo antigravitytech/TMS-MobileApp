@@ -26,6 +26,7 @@ class MockAdminData {
       email: 'bola.ade@gmail.com',
       jobTitle: 'Accountant',
       verified: true,
+      photo: null,
     ),
     (
       membershipId: 'jr-2',
@@ -33,6 +34,7 @@ class MockAdminData {
       email: 'kunle.ojo@yahoo.com',
       jobTitle: '',
       verified: false,
+      photo: null,
     ),
   ];
   SignupLink signupLink = (enabled: false, url: '');
@@ -220,6 +222,7 @@ class MockAdminRepository with _MockOnboarding implements AdminRepository {
       for (final (i, person) in people.indexed)
         (
           name: person.name,
+          photo: null,
           cells: [
             for (var d = 0; d < dates.length; d++)
               switch ((i + d) % 5) {

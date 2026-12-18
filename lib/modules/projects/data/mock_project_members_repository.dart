@@ -35,9 +35,9 @@ class MockProjectMembersRepository implements ProjectMembersRepository {
 
   @override
   Future<List<ProjectCandidate>> workspacePeople() async => [
-    (id: me, name: me, detail: ''),
+    (id: me, name: me, detail: '', photo: null),
     for (final MapEntry(key: name, value: job) in mockProjectPeople.entries)
-      if (name != me) (id: name, name: name, detail: job),
+      if (name != me) (id: name, name: name, detail: job, photo: null),
   ];
 
   @override

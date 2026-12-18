@@ -55,6 +55,7 @@ void main() {
         me: 'Host One',
         people: ['Guest Two'],
         ids: {'Guest Two': 'guest'},
+        photos: <String, String>{},
       );
       final m = await repo.book(people, (
         title: 'Planning',

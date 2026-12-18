@@ -109,7 +109,7 @@ List<TmsMember> churchPickerMembers(WidgetRef ref, String workspaceId) => [
   for (final m
       in ref.watch(churchMembersProvider(workspaceId)).value ??
           const <({String id, String name})>[])
-    (id: m.id, name: m.name, detail: ''),
+    (id: m.id, name: m.name, detail: '', photo: null),
 ];
 
 /// A date field that opens the date picker.

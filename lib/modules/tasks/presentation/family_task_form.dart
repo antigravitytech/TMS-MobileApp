@@ -8,7 +8,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../shared/design/design_tokens.dart';
 import '../../../shared/design/design_widgets.dart';
 import '../../../shared/design/tms_icons.dart';
-import '../../../shared/kit/kit.dart';
 import '../../../shared/widgets/tms_button.dart';
 import '../../../shared/widgets/tms_chip.dart';
 import '../../../shared/widgets/tms_text_field.dart';
@@ -16,6 +15,7 @@ import '../../../shared/widgets/tms_unsaved_guard.dart';
 import '../application/family_task_composer.dart';
 import '../domain/task.dart';
 import 'tasks_screen.dart' show taskErrorMessage;
+import '../../../shared/widgets/tms_avatar.dart';
 
 part 'widgets/family_task_added.dart';
 part 'widgets/family_task_parts.dart';

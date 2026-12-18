@@ -2,11 +2,11 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../shared/design/design_tokens.dart';
-import '../../../shared/design/design_widgets.dart';
 import '../../../shared/design/tms_icons.dart';
 import '../../../shared/kit/kit.dart';
 import '../../../shared/kit/kit_visuals.dart';
 import '../domain/poll.dart';
+import '../../../shared/widgets/tms_avatar.dart';
 
 part 'poll_option_row.dart';
 
@@ -247,11 +247,7 @@ class _PollCardState extends State<PollCard> {
                   Row(
                     spacing: 10,
                     children: [
-                      DesignAvatar(
-                        kitPerson(r.name).$1,
-                        size: 26,
-                        color: kitPerson(r.name).$2,
-                      ),
+                      TmsAvatar(name: r.name, photo: r.photo, size: 26),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,

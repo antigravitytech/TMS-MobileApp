@@ -16,6 +16,7 @@ class ProjectMember {
     this.projectRole = 'member',
     this.title = '',
     this.guest = false,
+    this.photo,
   });
 
   /// The membership id, used to remove it.
@@ -42,6 +43,9 @@ class ProjectMember {
   /// From outside the workspace: they see this project only.
   final bool guest;
 
+  /// Their profile photo, when they have one.
+  final String? photo;
+
   bool get removable => role == ProjectMemberRole.member;
 
   /// The owner is always a project manager; everyone else's role can change.
@@ -58,6 +62,7 @@ class ProjectMember {
     onTime: onTime,
     projectRole: projectRole,
     title: to,
+    photo: photo,
     guest: guest,
   );
 
@@ -87,7 +92,12 @@ class ProjectMember {
 }
 
 /// An active workspace member who could join the project.
-typedef ProjectCandidate = ({String id, String name, String detail});
+typedef ProjectCandidate = ({
+  String id,
+  String name,
+  String detail,
+  String? photo,
+});
 
 /// Someone invited to the project by email who hasn't answered yet.
 class ProjectInvite {

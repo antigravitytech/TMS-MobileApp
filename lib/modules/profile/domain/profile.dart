@@ -24,8 +24,11 @@ enum Badge { firstTime, weekStreak, early, zeroOverdue, century }
 
 /// A colleague shown on my profile.
 class ProfilePerson {
-  const ProfilePerson({required this.id, required this.name});
+  const ProfilePerson({required this.id, required this.name, this.photo});
   final String id, name;
+
+  /// Their profile photo, when they have one.
+  final String? photo;
 }
 
 typedef StreakDay = ({DateTime date, int count});

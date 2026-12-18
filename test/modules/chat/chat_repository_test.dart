@@ -80,6 +80,11 @@ void main() {
       expect(inbox.groups.single.name, 'Design › Reviews');
       expect(inbox.request?.id, 'req-1');
       expect(inbox.recent.first.preview, 'Morning');
+      // A direct message shows the other person's photo; groups have none.
+      expect(inbox.recent.map((r) => r.photo), [
+        'https://cdn.example.test/tunde.png',
+        null,
+      ]);
     });
 
     test('new chats, requests and people search use the API', () async {
@@ -88,6 +93,8 @@ void main() {
       final people = await repo.searchPeople(inbox, 'zara');
       expect(transport.queries.last, {'q': 'zara', 'page_size': 20});
       expect(people.single.id, 'zara');
+      expect(people.single.photo, 'https://cdn.example.test/zara.png');
+      expect(people.single.row.photo, people.single.photo);
       expect(await repo.searchPeople(inbox, 'z'), isEmpty);
 
       final dm = await repo.start(inbox, people, group: false);
@@ -222,12 +229,17 @@ void main() {
   });
 }
 
-Map<String, dynamic> _person(String id, String first, String last) => {
+Map<String, dynamic> _person(
+  String id,
+  String first,
+  String last, {
+  String? photo,
+}) => {
   'id': id,
   'email': '$id@example.test',
   'first_name': first,
   'last_name': last,
-  'photo': null,
+  'photo': photo,
   'job_title': 'Engineer',
 };
 
@@ -322,7 +334,12 @@ class _ChatTransport implements NetworkCallsRepository {
           _conversation(
             'c1',
             'dm',
-            peer: _person('tunde', 'Tunde', 'Bakare'),
+            peer: _person(
+              'tunde',
+              'Tunde',
+              'Bakare',
+              photo: 'https://cdn.example.test/tunde.png',
+            ),
             unread: 2,
           ),
           _conversation('g1', 'group', title: 'Launch room', mentions: 1),
@@ -364,7 +381,14 @@ class _ChatTransport implements NetworkCallsRepository {
         'approver': _person('chris', 'Chris', 'Kachi'),
       },
       '/chat/search-people/ws/' => {
-        'items': [_person('zara', 'Zara', 'Khan')],
+        'items': [
+          _person(
+            'zara',
+            'Zara',
+            'Khan',
+            photo: 'https://cdn.example.test/zara.png',
+          ),
+        ],
       },
       '/chat/list-messages/c1/' => {
         // Newest first, as the API returns with order=desc.

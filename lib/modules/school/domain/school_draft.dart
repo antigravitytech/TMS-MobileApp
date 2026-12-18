@@ -1,6 +1,6 @@
 /// A person the diary can name: a child an item is for, or the member who
 /// checks it. Mock members have no account [id] and are matched by name.
-typedef SchoolChild = ({String name, String? id});
+typedef SchoolChild = ({String name, String? id, String? photo});
 
 /// The diary's item kinds in the order the Add to school sheet shows them,
 /// matching the web form. Codes are data; the UI translates `school.type_*`.

@@ -2,12 +2,12 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../shared/design/design_tokens.dart';
-import '../../../../shared/design/design_widgets.dart';
 import '../../../../shared/design/tms_icons.dart';
 import '../../../workspace/domain/local_workspace.dart';
 import '../../../../shared/kit/kit.dart';
 import '../../../../shared/kit/kit_visuals.dart';
 import '../../application/rewards_controller.dart';
+import '../../../../shared/widgets/tms_avatar.dart';
 
 const _light = Color(0xfff3f5fe);
 
@@ -21,7 +21,6 @@ class RewardsPodium extends StatelessWidget {
     Widget pod(int rank, double height, Color color) {
       if (rank >= top.length) return const Expanded(child: SizedBox());
       final p = top[rank];
-      final (initials, fill) = kitPerson(p.name);
       final first = rank == 0;
       return Expanded(
         child: Column(
@@ -36,7 +35,11 @@ class RewardsPodium extends StatelessWidget {
                       border: Border.all(color: DesignColor.amber, width: 3),
                     )
                   : null,
-              child: DesignAvatar(initials, size: first ? 52 : 36, color: fill),
+              child: TmsAvatar(
+                name: p.name,
+                photo: p.photo,
+                size: first ? 52 : 36,
+              ),
             ),
             Text(
               '${p.name} · ${p.points}',
@@ -160,7 +163,6 @@ class RewardsPersonRow extends StatelessWidget {
   final VoidCallback onCheer;
   @override
   Widget build(BuildContext c) {
-    final (initials, color) = kitPerson(person.name);
     final p = person;
     final line = p.choresTotal + p.schoolTotal == 0
         ? c.tr('rewards.nothing')
@@ -199,7 +201,7 @@ class RewardsPersonRow extends StatelessWidget {
                 ),
               ),
             ),
-            DesignAvatar(initials, size: 36, color: color),
+            TmsAvatar(name: p.name, photo: p.photo, size: 36),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,

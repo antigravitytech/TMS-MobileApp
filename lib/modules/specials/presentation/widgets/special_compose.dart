@@ -5,6 +5,7 @@ import '../../../../shared/design/design_tokens.dart';
 import '../../../../shared/design/design_widgets.dart';
 import '../../../../shared/kit/kit.dart';
 import '../../../../shared/kit/kit_visuals.dart';
+import '../../../../shared/widgets/tms_avatar.dart';
 
 /// A card with a two-line text box, optional chips and a send button.
 class SpecialCompose extends StatefulWidget {
@@ -114,11 +115,7 @@ class SpecialFaces extends StatelessWidget {
                 shape: BoxShape.circle,
                 border: Border.all(color: c.panel, width: 2),
               ),
-              child: DesignAvatar(
-                kitPerson(n).$1,
-                size: 28,
-                color: kitPerson(n).$2,
-              ),
+              child: TmsAvatar(name: n, size: 28),
             ),
           ),
       ],

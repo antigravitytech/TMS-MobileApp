@@ -11,10 +11,7 @@ extension _InboxRequest on _InboxState {
         Row(
           spacing: 12,
           children: [
-            DesignAvatar(
-              request.row.initials,
-              color: chatColor(request.row.color),
-            ),
+            ChatAvatar(request.row, size: 40),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,

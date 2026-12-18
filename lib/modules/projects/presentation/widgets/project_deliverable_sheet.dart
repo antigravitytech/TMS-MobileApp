@@ -232,6 +232,7 @@ class _DeliverablePanelState extends ConsumerState<_DeliverablePanel> {
                     ],
                     selected: asked,
                     nameOf: p.nameOf,
+                    photoOf: p.photoOf,
                     onChanged: (people) => _confirmers(p, d, people),
                   )
                 : Text(asked.map(p.nameOf).join(', ')),

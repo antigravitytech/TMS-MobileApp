@@ -5,12 +5,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../shared/design/design_tokens.dart';
 import '../../../shared/design/design_widgets.dart';
 import '../../../shared/design/tms_icons.dart';
-import '../../../shared/kit/kit.dart';
 import '../../../shared/kit/kit_controls.dart';
 import '../../tasks/presentation/tasks_screen.dart' show taskErrorMessage;
 import '../application/admin_controller.dart';
 import '../domain/admin.dart';
 import 'widgets/admin_ui.dart';
+import '../../../shared/widgets/tms_avatar.dart';
 
 /// Who reports to whom, as a tree that folds open.
 class OrganogramScreen extends ConsumerStatefulWidget {
@@ -122,7 +122,6 @@ class _Person extends StatelessWidget {
   final VoidCallback? onToggle;
   @override
   Widget build(BuildContext context) {
-    final face = kitPerson(node.name);
     final indent = 14.0 + 22.0 * depth.clamp(0, 6);
     return Opacity(
       opacity: dim && !match ? .45 : 1,
@@ -136,7 +135,7 @@ class _Person extends StatelessWidget {
             children: [
               if (depth > 0)
                 Container(width: 2, height: 30, color: context.outline),
-              DesignAvatar(face.$1, color: face.$2, size: 38),
+              TmsAvatar(name: node.name, photo: node.photo, size: 38),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,

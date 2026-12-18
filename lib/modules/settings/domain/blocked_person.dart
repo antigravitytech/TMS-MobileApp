@@ -7,12 +7,14 @@ class BlockedPerson {
     required this.name,
     required this.blockedAt,
     this.detail = '',
+    this.photo,
   });
 
   factory BlockedPerson.fromJson(Map<String, dynamic> json) => BlockedPerson(
     id: json['id'] as String,
     name: json['name'] as String,
     detail: json['detail'] as String? ?? '',
+    photo: json['photo'] as String?,
     blockedAt:
         DateTime.tryParse(json['blocked_at'] as String? ?? '') ??
         DateTime.now(),
@@ -23,6 +25,9 @@ class BlockedPerson {
   /// A job title or role, when known.
   final String detail;
   final DateTime blockedAt;
+
+  /// Their profile photo, when they have one.
+  final String? photo;
 
   String get initials => name
       .split(RegExp(r'\s+'))
@@ -36,5 +41,6 @@ class BlockedPerson {
     'name': name,
     'detail': detail,
     'blocked_at': blockedAt.toIso8601String(),
+    if (photo != null) 'photo': photo,
   };
 }

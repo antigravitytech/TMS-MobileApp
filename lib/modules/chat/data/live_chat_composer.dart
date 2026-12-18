@@ -166,6 +166,7 @@ mixin _LiveChatComposer {
     user['id'] as String,
     LiveChatRepository._name(user),
     membership['job_title'] as String? ?? user['job_title'] as String? ?? '',
+    photo: user['photo'] as String?,
   );
 
   /// `reply_to`: `{ id, sender, preview }`, or null.
@@ -196,6 +197,7 @@ mixin _LiveChatComposer {
         name: a['file_name'] as String? ?? a['name'] as String? ?? '',
         kind: a['kind'] as String? ?? 'document',
         url: a['file_url'] as String?,
+        downloadUrl: a['download_url'] as String?,
         size: a['file_size'] as int? ?? 0,
       ),
   ];

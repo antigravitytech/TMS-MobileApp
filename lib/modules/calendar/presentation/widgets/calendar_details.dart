@@ -28,6 +28,7 @@ import '../../domain/calendar_item.dart';
 import 'calendar_ui.dart';
 import 'book_meeting_sheet.dart';
 import 'reminder_sheet.dart';
+import '../../../../shared/widgets/tms_avatar.dart';
 
 part 'meeting_details.dart';
 

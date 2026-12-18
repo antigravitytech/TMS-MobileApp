@@ -1,4 +1,4 @@
-typedef PlanMember = ({String id, String name});
+typedef PlanMember = ({String id, String name, String? photo});
 
 /// One step of a new plan. [stage] groups Intermediate steps; Simple steps
 /// have none. [owner] is a member id, or null to share steps out in turn.

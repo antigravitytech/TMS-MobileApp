@@ -62,9 +62,15 @@ class Meeting {
     this.isOrganizer,
     this.myResponse,
     this.proposal,
+    this.photos = const {},
+    this.organizerPhoto,
   });
 
   final String id, title, organizer, location, link, note;
+
+  /// Profile photos by the names in [people], and the organizer's.
+  final Map<String, String> photos;
+  final String? organizerPhoto;
   final DateTime start, end;
 
   /// Everyone invited, including me, by name, with their answer.
@@ -108,6 +114,8 @@ class Meeting {
     note: note,
     cancelled: cancelled ?? this.cancelled,
     proposal: proposal == null ? this.proposal : proposal(),
+    photos: photos,
+    organizerPhoto: organizerPhoto,
   );
 }
 

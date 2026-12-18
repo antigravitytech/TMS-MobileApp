@@ -5,12 +5,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../shared/design/design_tokens.dart';
 import '../../../../shared/design/design_widgets.dart';
 import '../../../../shared/design/tms_icons.dart';
-import '../../../../shared/kit/kit.dart';
 import '../../../../shared/kit/kit_visuals.dart';
 import '../../../../shared/kit/kit_controls.dart';
 import '../../../../shared/widgets/tms_chip.dart';
 import '../../../../shared/widgets/tms_text_field.dart';
 import '../../application/chores_controller.dart';
+import '../../../../shared/widgets/tms_avatar.dart';
 
 /// "New chore" sheet: name, who does it, when it's due, points and notes.
 Future<void> showChoreAdd(BuildContext context, String workspaceId) =>
@@ -134,6 +134,7 @@ class _ChoreAddFormState extends ConsumerState<_ChoreAddForm> {
               for (final person in people)
                 _Person(
                   name: person.name,
+                  photo: person.photo,
                   selected: d.who == person.name,
                   onTap: () => actions.pickWho(person.name),
                 ),
@@ -233,13 +234,14 @@ class _Person extends StatelessWidget {
     required this.name,
     required this.selected,
     required this.onTap,
+    this.photo,
   });
   final String name;
+  final String? photo;
   final bool selected;
   final VoidCallback onTap;
   @override
   Widget build(BuildContext c) {
-    final (initials, color) = kitPerson(name);
     return GestureDetector(
       onTap: onTap,
       child: SizedBox(
@@ -258,7 +260,7 @@ class _Person extends StatelessWidget {
                   color: selected ? DesignColor.purple : Colors.transparent,
                 ),
               ),
-              child: DesignAvatar(initials, size: 36, color: color),
+              child: TmsAvatar(name: name, photo: photo, size: 36),
             ),
             Text(
               name,

@@ -8,6 +8,7 @@ import '../../../../shared/kit/kit.dart';
 import '../../../../shared/kit/kit_visuals.dart';
 import '../../application/event_controller.dart';
 import 'event_floor.dart';
+import '../../../../shared/widgets/tms_avatar.dart';
 
 class EventSeating extends StatelessWidget {
   const EventSeating({
@@ -239,7 +240,6 @@ class _Chair extends StatelessWidget {
   final VoidCallback? onTap;
   @override
   Widget build(BuildContext c) {
-    final (initials, color) = kitPerson(guest.title);
     return GestureDetector(
       onTap: onTap,
       child: AnimatedContainer(
@@ -258,7 +258,7 @@ class _Chair extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           spacing: 6,
           children: [
-            DesignAvatar(initials, size: 30, color: color),
+            TmsAvatar(name: guest.title, size: 30),
             Text(
               '${guest.title} ×${EventView.guestsInParty(guest)}',
               style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),

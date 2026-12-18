@@ -97,7 +97,9 @@ class _PlatformRecorder implements VoiceRecorder {
 }
 
 class _PlatformPlayer implements VoicePlayer {
-  final _player = AudioPlayer();
+  // Stop, not release, at the end: a finished note stays loaded at the
+  // start, so playing it again (or a late "resume") still works.
+  final _player = AudioPlayer()..setReleaseMode(ReleaseMode.stop);
 
   @override
   Future<void> play(String url) => _player.play(UrlSource(url));

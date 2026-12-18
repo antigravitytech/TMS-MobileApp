@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../authentication/application/account_session.dart';
 import '../data/chat_directory.dart';
 import '../data/chat_repository.dart';
 import '../domain/chat_manage.dart';
+import 'chat_shortcuts.dart';
 
 export '../domain/chat_manage.dart';
 
@@ -34,8 +37,15 @@ class ChatManage {
 
   Future<void> markUnread(ChatRow row) =>
       _run(() => _repository.markUnread(row));
-  Future<void> hide(ChatRow row) => _run(() => _repository.hide(row.id));
-  Future<void> delete(ChatRow row) => _run(() => _repository.delete(row.id));
+  Future<void> hide(ChatRow row) async {
+    await _run(() => _repository.hide(row.id));
+    unawaited(_ref.read(chatShortcutsProvider).forget(row.id));
+  }
+
+  Future<void> delete(ChatRow row) async {
+    await _run(() => _repository.delete(row.id));
+    unawaited(_ref.read(chatShortcutsProvider).forget(row.id));
+  }
 
   Future<void> report(ChatRow row, ChatReportReason reason, String note) =>
       guardSession(_ref, () => _repository.report(row.id, reason, note: note));

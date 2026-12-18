@@ -162,7 +162,6 @@ class _MemberRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext c) {
-    final (initials, color) = kitPerson(person.name);
     return Semantics(
       selected: on,
       button: true,
@@ -181,7 +180,7 @@ class _MemberRow extends StatelessWidget {
           child: Row(
             spacing: 12,
             children: [
-              DesignAvatar(initials, color: color, size: 38),
+              TmsAvatar(name: person.name, photo: person.photo, size: 38),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,

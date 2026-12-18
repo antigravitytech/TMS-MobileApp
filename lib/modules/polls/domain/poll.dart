@@ -3,7 +3,12 @@
 typedef PollOption = ({String id, String label, int? votes});
 
 /// Who voted for what, which only the poll's creator sees.
-typedef PollResponse = ({String name, Set<String> optionIds, DateTime? at});
+typedef PollResponse = ({
+  String name,
+  String? photo,
+  Set<String> optionIds,
+  DateTime? at,
+});
 
 /// A workspace poll from the `/poll/` API: made on the Poll page or posted
 /// into a chat, with the caller's own votes.

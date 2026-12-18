@@ -52,6 +52,7 @@ class _LiveBlockedPeople extends ConsumerWidget {
                   id: p.id,
                   name: p.name,
                   detail: p.title,
+                  photo: p.photo,
                   blockedAt: DateTime.now(),
                 ),
                 showSince: false,

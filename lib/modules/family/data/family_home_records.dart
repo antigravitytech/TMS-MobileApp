@@ -30,6 +30,7 @@ List<WorkspaceRecord> familyHouseholdRecords(
               _ => 'child',
             },
             'userId': user['id'] as String,
+            'photo': ?dashboardPhoto(user),
           },
         ),
   ];

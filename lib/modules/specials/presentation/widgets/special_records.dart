@@ -15,6 +15,7 @@ import '../../../workspace/presentation/widgets/workspace_record_form.dart';
 import '../../application/special_actions.dart';
 import 'special_compose.dart';
 import 'special_hero.dart';
+import '../../../../shared/widgets/tms_avatar.dart';
 
 /// Payment methods on Specials payment sheets.
 const specialMethods = ['transfer', 'cash', 'pos'];
@@ -262,7 +263,12 @@ class _CollectionRow extends StatelessWidget {
             Row(
               spacing: 12,
               children: [
-                DesignAvatar(initials, size: 36, color: face.$2),
+                TmsAvatar(
+                  name: item.title,
+                  initials: initials,
+                  size: 36,
+                  color: face.$2,
+                ),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,

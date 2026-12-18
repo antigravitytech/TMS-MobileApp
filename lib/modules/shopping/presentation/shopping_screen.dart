@@ -20,6 +20,7 @@ import '../application/shopping_list.dart';
 import '../domain/shopping_item_details.dart';
 import 'widgets/shopping_add_form.dart';
 import 'widgets/shopping_widgets.dart';
+import '../../../shared/widgets/tms_avatar.dart';
 
 class ShoppingScreen extends ConsumerStatefulWidget {
   const ShoppingScreen({super.key, required this.workspace});
@@ -227,7 +228,7 @@ class _LiveCard extends StatelessWidget {
     child: Row(
       spacing: 12,
       children: [
-        DesignAvatar('BO', size: 36, color: KitColor.avatar(7)),
+        TmsAvatar(initials: 'BO', size: 36, color: KitColor.avatar(7)),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,

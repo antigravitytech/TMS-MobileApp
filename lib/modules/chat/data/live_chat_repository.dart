@@ -105,6 +105,7 @@ class LiveChatRepository
             person['job_title'] as String? ?? '',
             person['presence'] != null && person['presence'] != 'offline',
             id: person['id'] as String,
+            photo: person['photo'] as String?,
           ),
       ],
     );
@@ -264,6 +265,7 @@ class LiveChatRepository
       lastMessageId: last?['id'] as String? ?? '',
       external: item['is_external'] == true,
       blockedByMe: item['blocked_by_me'] == true,
+      photo: kind == 'dm' ? (peer?['photo'] as String?) : null,
       notify: item['is_muted'] == true
           ? ChatNotify.muted
           : item['mentions_only'] == true
@@ -283,6 +285,7 @@ class LiveChatRepository
         initials: _initials(name),
         color: _color(requester['id'] as String),
         name: name,
+        photo: requester['photo'] as String?,
       ),
       role: 'chat.labels.external',
       detail: requester['job_title'] as String? ?? requester['email'] as String,

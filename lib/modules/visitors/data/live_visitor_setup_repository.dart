@@ -208,6 +208,7 @@ class LiveVisitorSetupRepository implements VisitorSetupRepository {
               id: (user['id'] ?? m['user_id']) as String,
               name: _name(user),
               email: user['email'] as String? ?? '',
+              photo: user['photo'] as String?,
               role: switch (m['effective_role']) {
                 'owner' || 'admin' => GuestRole.full,
                 'security' => GuestRole.security,

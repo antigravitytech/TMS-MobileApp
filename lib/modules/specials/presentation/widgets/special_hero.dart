@@ -6,6 +6,7 @@ import '../../../../shared/design/design_tokens.dart';
 import '../../../../shared/design/design_widgets.dart';
 import '../../../../shared/kit/kit.dart';
 import '../../../../shared/kit/kit_visuals.dart';
+import '../../../../shared/widgets/tms_avatar.dart';
 
 export 'special_kpi_grid.dart';
 
@@ -174,7 +175,10 @@ class SpecialWorkersCard extends StatelessWidget {
                           shape: BoxShape.circle,
                           border: Border.all(color: c.panel, width: 2),
                         ),
-                        child: DesignAvatar(who, size: 28, color: color),
+                        // The last bubble counts the rest.
+                        child: who.startsWith('+')
+                            ? DesignAvatar(who, size: 28, color: color)
+                            : TmsAvatar(initials: who, size: 28, color: color),
                       ),
                     ),
                 ],

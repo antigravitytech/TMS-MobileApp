@@ -34,6 +34,10 @@ class LiveTeamsRepository implements TeamsRepository {
               for (final p in (t['member_preview'] as List? ?? const []))
                 _name(p),
             ],
+            previewPhotos: [
+              for (final p in (t['member_preview'] as List? ?? const []))
+                _photo(p),
+            ],
           ),
       ]),
     );
@@ -53,6 +57,7 @@ class LiveTeamsRepository implements TeamsRepository {
           TeamMember(
             userId: (m['user'] as _Json)['id'] as String,
             name: _name(m['user']),
+            photo: _photo(m['user']),
             lead: m['role'] == 'lead',
             open: m['in_progress_tasks'] as int? ?? 0,
           ),
@@ -103,6 +108,7 @@ class LiveTeamsRepository implements TeamsRepository {
           TeamMember(
             userId: (m['user'] as _Json)['id'] as String,
             name: _name(m['user']),
+            photo: _photo(m['user']),
             lead: m['role'] == 'lead',
             open: m['in_progress_tasks'] as int? ?? 0,
             membershipId: m['id'] as String,
@@ -220,6 +226,9 @@ class LiveTeamsRepository implements TeamsRepository {
           person['last_name'],
         ].whereType<String>().join(' ').trim()
       : '';
+
+  static String? _photo(Object? person) =>
+      person is _Json ? person['photo'] as String? : null;
 
   static T _parse<T>(T Function() read) {
     try {

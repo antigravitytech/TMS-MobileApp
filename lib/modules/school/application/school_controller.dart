@@ -49,6 +49,12 @@ class SchoolController extends ChangeNotifier {
   /// Everyone who can be asked to check an item.
   List<SchoolChild> get members => _diary?.members ?? const [];
 
+  /// The profile photo of a child or member, found by display name.
+  String? photoOf(String name) => [
+    ...children,
+    ...members,
+  ].where((p) => p.name == name && p.photo != null).firstOrNull?.photo;
+
   /// The child chosen in the filter, if any: the sheet's default "For".
   SchoolChild? get selectedChild =>
       children.where((c) => c.name == child).firstOrNull;

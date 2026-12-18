@@ -49,6 +49,7 @@ mixin _LiveChatGroups {
             role: m['role'] == 'owner'
                 ? ChatGroupRole.owner
                 : ChatGroupRole.member,
+            photo: (m['user'] as Json? ?? m)['photo'] as String?,
           ),
       ],
     );

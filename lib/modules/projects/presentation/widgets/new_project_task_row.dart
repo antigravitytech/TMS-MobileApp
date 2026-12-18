@@ -150,7 +150,11 @@ class _TaskRow extends ConsumerWidget {
                     icon: who == null ? TmsIcons.addPerson : null,
                     leading: who == null
                         ? null
-                        : PersonFace(people.nameOf(who), size: 22),
+                        : PersonFace(
+                            people.nameOf(who),
+                            size: 22,
+                            photo: people.photoOf(who),
+                          ),
                     onTap: () => _person(context, ref, who, team),
                   ),
                 ),

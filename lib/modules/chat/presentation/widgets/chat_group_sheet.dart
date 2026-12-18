@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../shared/design/design_widgets.dart';
 import '../../../../shared/design/tms_icons.dart';
 import '../../../../shared/kit/kit.dart';
+import '../../../../shared/widgets/tms_avatar.dart';
 import '../../../../shared/widgets/tms_chip.dart';
 import '../../../../shared/widgets/tms_confirm_dialog.dart';
 import '../../../admin/application/admin_controller.dart';
@@ -210,7 +211,7 @@ class _GroupSheet extends ConsumerWidget {
           children: [
             for (final m in g.members)
               DesignTile(
-                icon: TmsIcons.person,
+                leading: TmsAvatar(name: m.name, photo: m.photo),
                 title: m.name,
                 trailing: Row(
                   mainAxisSize: MainAxisSize.min,

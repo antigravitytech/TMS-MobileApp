@@ -25,6 +25,7 @@ class ProjectInfo {
     this.myRole,
     this.permissions,
     this.people = const {},
+    this.photos = const {},
     this.invites = const [],
   });
 
@@ -45,6 +46,9 @@ class ProjectInfo {
 
   /// Every person's name, by id.
   final Map<String, String> people;
+
+  /// Profile photos, by user id, for the people who have one.
+  final Map<String, String> photos;
 
   /// The owner and the alternate are always project managers.
   String? roleOf(String userId) => userId == ownerId || userId == alternateId
@@ -79,6 +83,7 @@ class ProjectInfo {
     List<ProjectMember>? members,
     List<ProjectInvite>? invites,
     Map<String, String>? people,
+    Map<String, String>? photos,
   }) => ProjectInfo(
     id: id,
     name: name ?? this.name,
@@ -95,6 +100,7 @@ class ProjectInfo {
     permissions: permissions,
     invites: invites ?? this.invites,
     people: people ?? this.people,
+    photos: photos ?? this.photos,
   );
 }
 
@@ -150,6 +156,9 @@ class ProjectDetail {
 
   String nameOf(String? id) =>
       id == null || id.isEmpty ? '—' : info.people[id] ?? id;
+
+  /// Their profile photo, when they have one.
+  String? photoOf(String? id) => id == null ? null : info.photos[id];
 
   /// The first name, for tight lines.
   String firstName(String? id) => nameOf(id).split(' ').first;

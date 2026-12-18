@@ -32,6 +32,21 @@
 		<string>kcg</string>
 		<string>gbr</string>
 	</array>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>com.antigravitygroup.sabi-pipu-tms.share</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>sabipipu</string>
+			</array>
+		</dict>
+	</array>
+	<key>NSUserActivityTypes</key>
+	<array>
+		<string>INSendMessageIntent</string>
+	</array>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
 	<key>CFBundleDevelopmentRegion</key>

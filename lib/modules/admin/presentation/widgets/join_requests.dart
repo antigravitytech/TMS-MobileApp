@@ -12,6 +12,7 @@ import '../../../tasks/presentation/tasks_screen.dart' show taskErrorMessage;
 import '../../application/onboarding_controller.dart';
 import '../../domain/admin.dart';
 import 'admin_ui.dart';
+import '../../../../shared/widgets/tms_avatar.dart';
 
 /// People who asked to join with the signup link, to approve or reject.
 class JoinRequests extends ConsumerWidget {
@@ -85,11 +86,7 @@ class JoinRequests extends ConsumerWidget {
                 Row(
                   spacing: 12,
                   children: [
-                    DesignAvatar(
-                      kitPerson(r.name).$1,
-                      color: kitPerson(r.name).$2,
-                      size: 42,
-                    ),
+                    TmsAvatar(name: r.name, photo: r.photo, size: 42),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,

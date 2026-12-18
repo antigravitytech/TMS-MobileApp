@@ -146,7 +146,11 @@ class _PersonWeeks extends StatelessWidget {
       Row(
         spacing: 8,
         children: [
-          PersonFace(project.nameOf(who), size: 26),
+          PersonFace(
+            project.nameOf(who),
+            size: 26,
+            photo: project.photoOf(who),
+          ),
           Expanded(
             child: Text(
               project.nameOf(who),

@@ -50,6 +50,8 @@ import '../application/report_week.dart';
 import '../../reports/application/reports_controller.dart';
 import '../../reports/domain/report.dart' show TeamReport;
 import '../../../shared/kit/kit.dart' show kitPerson;
+import '../../../shared/widgets/tms_avatar.dart';
+import '../../settings/presentation/widgets/my_avatar.dart';
 
 part 'live_home_screen.dart';
 part 'widgets/live_business_home.dart';

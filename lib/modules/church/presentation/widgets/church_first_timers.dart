@@ -4,7 +4,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../shared/design/design_tokens.dart';
 import '../../../../shared/design/design_widgets.dart';
-import '../../../../shared/kit/kit.dart';
 import '../../../../shared/kit/kit_visuals.dart';
 import '../../../../shared/widgets/tms_chip.dart';
 import '../../../authentication/application/current_name.dart';
@@ -14,6 +13,7 @@ import '../../../workspace/presentation/widgets/workspace_ui.dart'
     show workspaceName;
 import '../../application/church_controller.dart';
 import 'church_first_timer_forms.dart';
+import '../../../../shared/widgets/tms_avatar.dart';
 
 /// The follow-up pipeline: New → Called → Visited → In class → Member.
 /// The stage chips filter the list; a person opens their follow-up.
@@ -118,8 +118,8 @@ class _ChurchFirstTimersState extends ConsumerState<ChurchFirstTimers> {
                     child: Row(
                       spacing: 12,
                       children: [
-                        DesignAvatar(
-                          kitPerson(f.title).$1,
+                        TmsAvatar(
+                          name: f.title,
                           size: 36,
                           color: firstTimerTone(c, f.stage),
                         ),

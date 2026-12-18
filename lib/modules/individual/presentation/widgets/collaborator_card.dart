@@ -57,7 +57,13 @@ class _CollaboratorCardState extends ConsumerState<_CollaboratorCard> {
                         backgroundColor: context.raised,
                         child: Icon(TmsIcons.email, color: context.muted),
                       )
-                    : DesignAvatar(_initials(p.name), size: 48, color: tint),
+                    : TmsAvatar(
+                        name: p.name,
+                        initials: _initials(p.name),
+                        photo: p.user?.photo,
+                        size: 48,
+                        color: tint,
+                      ),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,

@@ -73,11 +73,7 @@ class _Desks extends ConsumerWidget {
                   ),
                 ),
                 for (final r in d.receivers.take(3))
-                  DesignAvatar(
-                    kitPerson(r.$2).$1,
-                    color: kitPerson(r.$2).$2,
-                    size: 28,
-                  ),
+                  TmsAvatar(name: r.$2, size: 28),
               ],
             ),
           ),

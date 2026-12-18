@@ -7,6 +7,7 @@ class TeamItem {
     required this.memberCount,
     this.progress = 0,
     this.preview = const [],
+    this.previewPhotos = const [],
   });
   final String id, name, lead;
 
@@ -19,6 +20,9 @@ class TeamItem {
 
   /// A few members' names for the card's avatars.
   final List<String> preview;
+
+  /// Their profile photos, in the same order; null where there's none.
+  final List<String?> previewPhotos;
 }
 
 class TeamMember {
@@ -30,8 +34,12 @@ class TeamMember {
     this.open = 0,
     this.membershipId = '',
     this.laneId,
+    this.photo,
   });
   final String userId, name, title, membershipId;
+
+  /// Their profile photo, when they have one.
+  final String? photo;
   final bool lead;
 
   /// Tasks in progress.
@@ -48,6 +56,7 @@ class TeamMember {
     open: open,
     membershipId: membershipId,
     laneId: lane,
+    photo: photo,
   );
 }
 

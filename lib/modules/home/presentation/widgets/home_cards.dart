@@ -212,8 +212,12 @@ class _DueTask extends StatelessWidget {
         Row(
           spacing: 8,
           children: [
-            DesignAvatar(
-              task.person == 'Ibrahim' ? 'IM' : _initials(task.person),
+            TmsAvatar(
+              name: task.person,
+              photo: task.photo,
+              initials: task.person == 'Ibrahim'
+                  ? 'IM'
+                  : _initials(task.person),
               size: 28,
               color: const Color(0xffa3c8f1),
             ),
@@ -278,7 +282,13 @@ class _ReviewCard extends StatelessWidget {
           Row(
             spacing: 12,
             children: [
-              DesignAvatar(_initials(task.person), size: 36, color: color),
+              TmsAvatar(
+                name: task.person,
+                photo: task.photo,
+                initials: _initials(task.person),
+                size: 36,
+                color: color,
+              ),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,

@@ -5,7 +5,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../shared/design/design_tokens.dart';
 import '../../../../shared/design/design_widgets.dart';
 import '../../../../shared/design/tms_icons.dart';
-import '../../../../shared/kit/kit.dart';
 import '../../../../shared/widgets/tms_button.dart';
 import '../../../../shared/widgets/tms_chip.dart';
 import '../../../../shared/widgets/tms_form_section.dart';
@@ -19,6 +18,7 @@ import '../../application/calendar_controller.dart';
 import '../../application/calendar_people.dart';
 import '../../domain/calendar_item.dart';
 import 'calendar_ui.dart';
+import '../../../../shared/widgets/tms_avatar.dart';
 
 part 'meeting_time_sheet.dart';
 part 'booking_submission.dart';
@@ -147,9 +147,9 @@ class _BookMeetingState extends ConsumerState<_BookMeeting> {
                         label: person,
                         compact: true,
                         selected: _people.contains(person),
-                        leading: DesignAvatar(
-                          kitPerson(person).$1,
-                          color: kitPerson(person).$2,
+                        leading: TmsAvatar(
+                          name: person,
+                          photo: people.value?.photos[person],
                           size: 20,
                         ),
                         onTap: () => setState(() {

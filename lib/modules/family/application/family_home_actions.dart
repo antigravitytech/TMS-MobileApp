@@ -158,7 +158,9 @@ class FamilyHomeActions extends Notifier<bool> {
                 SchoolDraft(
                   type: draft.schoolKind,
                   title: title,
-                  child: person == null ? null : (name: person.title, id: user),
+                  child: person == null
+                      ? null
+                      : (name: person.title, id: user, photo: null),
                   due: draft.date,
                 ),
               ),

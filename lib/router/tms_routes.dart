@@ -27,6 +27,7 @@ enum TmsRoute {
   search('/search'),
   chat('/chat'),
   conversation('/chat/conversation'),
+  shareTarget('/share'),
   notifications('/notifications'),
   attendance('/attendance'),
   reports('/reports'),

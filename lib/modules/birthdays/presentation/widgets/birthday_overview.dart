@@ -53,6 +53,7 @@ class _BirthdayOverview extends StatelessWidget {
         for (final p in members) ...[
           _TodayBirthday(
             initials: kitPerson(p.name).$1,
+            photo: p.photo,
             name: p.name,
             subtitle: p.jobTitle,
             color: kitPerson(p.name).$2,
@@ -81,6 +82,7 @@ class _BirthdayOverview extends StatelessWidget {
         if (calendar.mineIsToday) ...[
           _TodayBirthday(
             initials: kitPerson(me).$1,
+            mine: true,
             name: context.tr('birthdays.you'),
             subtitle: context.tr('birthdays.expect_cards'),
             color: const Color(0xffc4bdf6),
@@ -120,9 +122,15 @@ class _TodayBirthday extends StatelessWidget {
     required this.complete,
     required this.onTap,
     this.highlighted = false,
+    this.photo,
+    this.mine = false,
   });
   final String initials, name, subtitle, action;
+  final String? photo;
   final Color color;
+
+  /// My own row, which shows my photo.
+  final bool mine;
   final bool complete, highlighted;
   final VoidCallback onTap;
   @override
@@ -141,7 +149,15 @@ class _TodayBirthday extends StatelessWidget {
     ),
     child: Row(
       children: [
-        DesignAvatar(initials, size: 52, color: color),
+        mine
+            ? MyAvatar(initials: initials, size: 52, color: color)
+            : TmsAvatar(
+                name: name,
+                initials: initials,
+                photo: photo,
+                size: 52,
+                color: color,
+              ),
         const SizedBox(width: 12),
         Expanded(
           child: Column(

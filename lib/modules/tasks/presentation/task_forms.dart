@@ -10,7 +10,6 @@ import '../../../shared/design/attachment_source_sheet.dart';
 import '../../../shared/design/design_tokens.dart';
 import '../../../shared/design/design_widgets.dart';
 import '../../../shared/design/tms_icons.dart';
-import '../../../shared/kit/kit.dart';
 import '../../../router/tms_routes.dart';
 import '../../voice/application/voice_handoff.dart';
 import '../../voice/application/voice_prefill.dart';
@@ -24,6 +23,7 @@ import 'individual_task_form.dart';
 import 'tasks_screen.dart' show taskErrorMessage;
 import 'widgets/new_task_confirmation.dart';
 import 'widgets/task_labels.dart';
+import '../../../shared/widgets/tms_avatar.dart';
 
 part 'widgets/new_task_attachments.dart';
 part 'widgets/new_task_options.dart';

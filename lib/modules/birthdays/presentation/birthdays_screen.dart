@@ -12,6 +12,8 @@ import '../../authentication/presentation/widgets/account_action_form.dart';
 import '../../workspace/application/workspace_preview.dart';
 import '../application/birthdays_controller.dart';
 import '../domain/birthday.dart';
+import '../../../shared/widgets/tms_avatar.dart';
+import '../../settings/presentation/widgets/my_avatar.dart';
 
 part 'widgets/birthday_card_sheet.dart';
 part 'widgets/birthday_overview.dart';

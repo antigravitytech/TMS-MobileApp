@@ -145,11 +145,7 @@ class _People extends StatelessWidget {
         TmsChip(
           label: person.name.split(' ').first,
           selected: _same(person, selected),
-          leading: DesignAvatar(
-            kitPerson(person.name).$1,
-            size: 24,
-            color: kitPerson(person.name).$2,
-          ),
+          leading: TmsAvatar(name: person.name, photo: person.photo, size: 24),
           onTap: () => onSelect(person),
         ),
       TmsChip(

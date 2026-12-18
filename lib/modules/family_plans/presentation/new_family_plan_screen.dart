@@ -22,6 +22,7 @@ import '../application/family_plan_controller.dart';
 import '../application/new_family_plan.dart';
 import '../domain/family_plan.dart';
 import 'widgets/family_plan_feedback.dart';
+import '../../../shared/widgets/tms_avatar.dart';
 
 part 'widgets/new_family_plan_parts.dart';
 part 'widgets/new_family_plan_stages.dart';

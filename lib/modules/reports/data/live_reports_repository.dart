@@ -142,6 +142,7 @@ class LiveReportsRepository implements ReportsRepository {
               name: members.containsKey(id)
                   ? _name(members[id]!['user'] as _Json)
                   : names[id] ?? '',
+              photo: (members[id]?['user'] as _Json?)?['photo'] as String?,
               sent: byUser.containsKey(id) || members[id]?['logged'] == true,
               late: (byUser[id]?['late'] ?? members[id]?['late']) == true,
               done: byUser[id]?['done'] as String? ?? '',

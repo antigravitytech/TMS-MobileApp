@@ -53,9 +53,9 @@ void main() {
           SchoolDraft(
             type: 'form',
             title: ' Permission slip ',
-            child: (name: 'Ada', id: null),
+            child: (name: 'Ada', id: null, photo: null),
             due: DateTime(due.year, due.month, due.day),
-            checker: (name: 'Ibrahim Musa', id: null),
+            checker: (name: 'Ibrahim Musa', id: null, photo: null),
             note: ' Sign by Friday ',
             subject: 'Maths',
           ),

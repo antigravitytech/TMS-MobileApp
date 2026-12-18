@@ -75,8 +75,8 @@ class _ProfileHeader extends ConsumerWidget {
                       BoxShadow(color: Color(0x22ffffff), spreadRadius: 4),
                     ],
                   ),
-                  child: DesignAvatar(
-                    _initials('${p.firstName} ${p.lastName}'),
+                  child: MyAvatar(
+                    initials: _initials('${p.firstName} ${p.lastName}'),
                     size: 84,
                     color: const Color(0xffc4bdf6),
                   ),

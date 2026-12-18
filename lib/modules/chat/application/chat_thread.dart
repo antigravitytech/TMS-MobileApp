@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../authentication/application/account_session.dart';
 import '../data/chat_directory.dart';
 import '../data/chat_repository.dart';
+import 'chat_shortcuts.dart';
 
 /// `image`, `video`, `audio`, `pdf` or `document`, from a file name, for
 /// files shown before the server has stored them.
@@ -148,7 +149,12 @@ class ChatThread extends AsyncNotifier<List<ChatMessage>> {
       quote: message.replyTo,
       attachments: [
         for (final f in message.attachments)
-          ChatAttachment(name: f.name, kind: chatAttachmentKind(f.name)),
+          ChatAttachment(
+            name: f.name,
+            kind: chatAttachmentKind(f.name),
+            size: f.size,
+            path: f.path,
+          ),
       ],
     );
     state = AsyncData(_merge(state.value ?? const [], [draft]));
@@ -173,6 +179,11 @@ class ChatThread extends AsyncNotifier<List<ChatMessage>> {
       _swap(draft.id, sent);
       _readUpTo = sent.id;
       ref.invalidate(chatDirectoryProvider);
+      unawaited(
+        ref
+            .read(chatShortcutsProvider)
+            .touch(conversationId, messageId: sent.id),
+      );
     } catch (_) {
       if (ref.mounted) _swap(draft.id, draft.withDelivery(ChatDelivery.failed));
       rethrow;

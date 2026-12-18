@@ -25,6 +25,17 @@ class _LiveThreadState extends ConsumerState<_LiveThread> {
   @override
   void initState() {
     super.initState();
+    // Text and files shared from another app wait in the composer.
+    final shared = ref.read(shareDraftProvider.notifier).take(widget.peer.id);
+    if (shared != null) {
+      input.text = shared.text;
+      files.addAll(shared.files.take(maxFiles));
+      if (shared.files.length > maxFiles) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) designToast(context, context.tr('chat.max_files'));
+        });
+      }
+    }
     input.addListener(_onInput);
   }
 
@@ -158,9 +169,26 @@ class _LiveThreadState extends ConsumerState<_LiveThread> {
     }
   }
 
+  /// The list is reversed, so the latest message is at offset 0.
   void scrollToLatest() => WidgetsBinding.instance.addPostFrameCallback((_) {
-    if (scroll.hasClients) scroll.jumpTo(scroll.position.maxScrollExtent);
+    if (!scroll.hasClients || scroll.offset == 0) return;
+    unawaited(
+      scroll.animateTo(
+        0,
+        duration:
+            DesignMotion.duration(context, DesignMotion.fast) == Duration.zero
+            ? const Duration(milliseconds: 1)
+            : DesignMotion.fast,
+        curve: DesignMotion.curve,
+      ),
+    );
   });
+
+  /// Quotes [message] in the composer, from a swipe or the actions menu.
+  void reply(ChatMessage message) {
+    setState(() => replying = message.asQuote);
+    focus.requestFocus();
+  }
 
   Future<void> act(Future<void> Function() action) async {
     try {
@@ -198,10 +226,15 @@ class _LiveThreadState extends ConsumerState<_LiveThread> {
   Widget build(BuildContext context) {
     final provider = chatThreadProvider(widget.peer.id);
     final thread = ref.watch(provider);
-    ref.listen(provider.select((t) => t.value?.lastOrNull?.id), (old, next) {
-      if (next != old) scrollToLatest();
+    // Follow a new message down when it's mine or I'm already near the
+    // bottom; don't pull me away from older messages I'm reading.
+    ref.listen(provider.select((t) => t.value?.lastOrNull), (old, next) {
+      if (next == null || next.id == old?.id) return;
+      final near = !scroll.hasClients || scroll.offset < 240;
+      if (next.mine || near) scrollToLatest();
     });
-    final locale = context.locale.toString();
+    final typists = ref.watch(conversationTypingProvider(widget.peer.id));
+    final group = widget.peer.kind != 'dm';
     final bg = context.dark ? const Color(0xff11121b) : const Color(0xffeef0f7);
     return Scaffold(
       backgroundColor: bg,
@@ -210,65 +243,45 @@ class _LiveThreadState extends ConsumerState<_LiveThread> {
           children: [
             _ConversationHeader(
               peer: widget.peer,
-              status: ref.watch(conversationTypingProvider(widget.peer.id))
-                  ? context.tr('chat.typing')
-                  : null,
+              status: _typingStatus(context, typists, named: group),
               call: false,
               onDetails: () => _showChatDetails(context, widget.peer),
             ),
             Expanded(
               child: switch (thread) {
-                AsyncValue(value: final messages?) => ListView(
+                AsyncValue(value: final messages?) => _LiveMessageList(
+                  messages: messages,
                   controller: scroll,
-                  padding: const EdgeInsets.fromLTRB(20, 14, 20, 14),
-                  children: [
-                    if (messages.isEmpty)
-                      Center(child: DesignLabel(context.tr('chat.say_hello'))),
-                    for (final (i, m) in messages.indexed) ...[
-                      if (i == 0 ||
-                          !DateUtils.isSameDay(messages[i - 1].at, m.at)) ...[
-                        Center(
-                          child: DesignLabel(
-                            DateUtils.isSameDay(m.at, DateTime.now())
-                                ? context.tr('common.today')
-                                : DateFormat.MMMEd(locale).format(m.at),
-                          ),
-                        ),
-                        const SizedBox(height: 10),
-                      ],
-                      if (m.system)
-                        Padding(
-                          padding: const EdgeInsets.only(bottom: 8),
-                          child: Center(child: DesignLabel(m.body)),
-                        )
-                      else
-                        _LiveMessage(
-                          message: m,
-                          onRetry: () =>
-                              act(() => ref.read(provider.notifier).retry(m)),
-                          onHeart: () => _showMessageActions(
-                            context,
-                            ref,
-                            widget.peer.id,
-                            m,
-                            onReply: () {
-                              setState(() => replying = m.asQuote);
-                              focus.requestFocus();
-                            },
-                            onThread: () =>
-                                _showThreadSheet(context, widget.peer, m),
-                          ),
-                          onThread: () =>
-                              _showThreadSheet(context, widget.peer, m),
-                          onReact: (emoji) => act(
-                            () => ref.read(provider.notifier).react(m, emoji),
-                          ),
-                          onVote: (option) => act(
-                            () => ref.read(provider.notifier).vote(m, option),
-                          ),
-                        ),
-                    ],
-                  ],
+                  typists: typists,
+                  named: group,
+                  onRetry: (m) =>
+                      act(() => ref.read(provider.notifier).retry(m)),
+                  onActions: (m) => _showMessageActions(
+                    context,
+                    ref,
+                    widget.peer.id,
+                    m,
+                    onReply: () => reply(m),
+                    onThread: () => _showThreadSheet(context, widget.peer, m),
+                  ),
+                  onReply: reply,
+                  onThread: (m) => _showThreadSheet(context, widget.peer, m),
+                  onReact: (m, emoji) =>
+                      act(() => ref.read(provider.notifier).react(m, emoji)),
+                  onVote: (m, option) =>
+                      act(() => ref.read(provider.notifier).vote(m, option)),
+                  refreshFile: (m, file) async {
+                    await ref.read(provider.notifier).refresh();
+                    final fresh = ref
+                        .read(provider)
+                        .value
+                        ?.where((x) => x.id == m.id)
+                        .firstOrNull;
+                    return fresh?.attachments
+                        .where((a) => a.name == file.name)
+                        .firstOrNull
+                        ?.url;
+                  },
                 ),
                 AsyncValue(:final error?) => Center(
                   child: Column(

@@ -33,27 +33,17 @@ class _SmallTag extends StatelessWidget {
 }
 
 class _PersonCard extends StatelessWidget {
-  const _PersonCard(this.name, this.role);
-  final String name, role;
+  const _PersonCard(this.person, this.role);
+  final TaskPerson? person;
+  final String role;
   @override
   Widget build(BuildContext context) {
-    final (initials, color) = kitPerson(name);
+    final name = person?.name ?? '';
     return DesignCard(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
       child: Row(
         children: [
-          CircleAvatar(
-            radius: 14,
-            backgroundColor: color,
-            child: Text(
-              initials,
-              style: const TextStyle(
-                fontSize: 10,
-                fontWeight: FontWeight.w700,
-                color: DesignColor.ink,
-              ),
-            ),
-          ),
+          TmsAvatar(name: name, photo: person?.photo, size: 28),
           const SizedBox(width: 10),
           Expanded(
             child: Column(

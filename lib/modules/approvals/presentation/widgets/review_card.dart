@@ -48,11 +48,7 @@ class _ReviewCard extends ConsumerWidget {
               Row(
                 spacing: 10,
                 children: [
-                  DesignAvatar(
-                    kitPerson(person).$1,
-                    color: kitPerson(person).$2,
-                    size: 46,
-                  ),
+                  TmsAvatar(name: person, size: 46),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,

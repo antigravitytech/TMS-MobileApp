@@ -21,6 +21,7 @@ import 'widgets/household_message.dart';
 import 'widgets/household_invite_sheet.dart';
 import 'widgets/household_sheets.dart';
 import '../../admin/application/admin_controller.dart';
+import '../../../shared/widgets/tms_avatar.dart';
 
 class HouseholdScreen extends ConsumerWidget {
   const HouseholdScreen({super.key});
@@ -240,7 +241,6 @@ class _MemberRow extends StatelessWidget {
   final VoidCallback onTap;
   @override
   Widget build(BuildContext c) {
-    final (initials, color) = kitPerson(member.title);
     return InkWell(
       onTap: onTap,
       child: ConstrainedBox(
@@ -250,7 +250,11 @@ class _MemberRow extends StatelessWidget {
           child: Row(
             spacing: 12,
             children: [
-              DesignAvatar(initials, size: 36, color: color),
+              TmsAvatar(
+                name: member.title,
+                photo: member.fields['photo'],
+                size: 36,
+              ),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,

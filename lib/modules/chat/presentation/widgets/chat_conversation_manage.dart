@@ -175,7 +175,7 @@ class _ChatMembers extends ConsumerWidget {
             children: [
               for (final m in info.members)
                 DesignTile(
-                  icon: TmsIcons.person,
+                  leading: TmsAvatar(name: m.name, photo: m.photo),
                   title: m.name,
                   subtitle: m.title.isEmpty ? null : m.title,
                   trailing: info.canManage && m.id != info.me

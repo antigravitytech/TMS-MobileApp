@@ -1,103 +1,5 @@
 part of '../conversation_screen.dart';
 
-/// Images as a grid, other files as rows that open the file.
-class _MessageAttachments extends StatelessWidget {
-  const _MessageAttachments(this.items);
-  final List<ChatAttachment> items;
-
-  @override
-  Widget build(BuildContext context) {
-    final images = [
-      for (final a in items)
-        if (a.kind == 'image' && a.url != null) a,
-    ];
-    final voice = [
-      for (final a in items)
-        if (a.kind == 'audio') a,
-    ];
-    final files = [
-      for (final a in items)
-        if (!images.contains(a) && !voice.contains(a)) a,
-    ];
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: 6,
-      children: [
-        if (images.isNotEmpty)
-          Wrap(
-            spacing: 4,
-            runSpacing: 4,
-            children: [
-              for (final image in images)
-                GestureDetector(
-                  onTap: () => BrowserService.open(Uri.parse(image.url!)),
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(12),
-                    child: Image.network(
-                      image.url!,
-                      width: images.length == 1 ? 220 : 108,
-                      height: images.length == 1 ? 160 : 108,
-                      fit: BoxFit.cover,
-                      errorBuilder: (_, _, _) => _FileRow(image),
-                    ),
-                  ),
-                ),
-            ],
-          ),
-        for (final note in voice) _VoiceNote(note),
-        for (final file in files) _FileRow(file),
-      ],
-    );
-  }
-}
-
-class _FileRow extends StatelessWidget {
-  const _FileRow(this.file);
-  final ChatAttachment file;
-
-  @override
-  Widget build(BuildContext context) => InkWell(
-    borderRadius: BorderRadius.circular(12),
-    onTap: file.url == null
-        ? null
-        : () => BrowserService.open(Uri.parse(file.url!)),
-    child: Container(
-      padding: const EdgeInsets.all(8),
-      decoration: BoxDecoration(
-        color: Colors.black.withValues(alpha: .12),
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        spacing: 8,
-        children: [
-          Icon(
-            switch (file.kind) {
-              'image' => TmsIcons.image,
-              'video' => TmsIcons.movie,
-              'audio' => TmsIcons.microphone,
-              _ => TmsIcons.file,
-            },
-            size: 18,
-            color: context.lavender,
-          ),
-          Flexible(
-            child: Text(
-              file.name,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
-            ),
-          ),
-          if (file.url != null)
-            Icon(TmsIcons.download, size: 15, color: context.muted),
-        ],
-      ),
-    ),
-  );
-}
-
 /// The card a task created from chat posts.
 class _TaskCard extends StatelessWidget {
   const _TaskCard(this.task);
@@ -245,8 +147,9 @@ class _PollOption extends StatelessWidget {
 
 /// A voice note: play/pause, a waveform that fills as it plays, and time.
 class _VoiceNote extends ConsumerWidget {
-  const _VoiceNote(this.note);
+  const _VoiceNote(this.note, {this.refresh});
   final ChatAttachment note;
+  final Future<String?> Function()? refresh;
 
   /// A steady waveform per note; the API sends no level data.
   static List<double> shape(String seed) {
@@ -284,7 +187,7 @@ class _VoiceNote extends ConsumerWidget {
                 ? null
                 : () => ref
                       .read(voicePlaybackProvider.notifier)
-                      .toggle(url)
+                      .toggle(url, refresh: refresh)
                       .catchError((Object _) {
                         if (context.mounted) {
                           designToast(

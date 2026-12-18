@@ -19,7 +19,11 @@ List<PlanMember> _members(List<_Json> rows) => [
   for (final row in rows)
     if (row['status'] == 'active')
       if (row['user'] case final _Json user)
-        (id: user['id'] as String, name: _name(user)),
+        (
+          id: user['id'] as String,
+          name: _name(user),
+          photo: user['photo'] as String?,
+        ),
 ];
 
 FamilyPlan _plan(_Json project, List<_Json> tasks) {

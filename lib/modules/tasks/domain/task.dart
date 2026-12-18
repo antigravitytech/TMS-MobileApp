@@ -46,8 +46,11 @@ enum TaskType {
 enum TaskScope { mine, requests, team, all }
 
 class TaskPerson {
-  const TaskPerson(this.id, this.name);
+  const TaskPerson(this.id, this.name, {this.photo});
   final String id, name;
+
+  /// Their profile photo, when they have one.
+  final String? photo;
   String get firstName => name.split(' ').first;
 }
 

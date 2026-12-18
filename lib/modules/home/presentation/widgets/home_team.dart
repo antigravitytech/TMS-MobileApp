@@ -71,14 +71,17 @@ class _HomeHeader extends StatelessWidget {
                 child: Stack(
                   clipBehavior: Clip.none,
                   children: [
-                    DesignAvatar(
-                      [
-                            account?.firstName ?? state?.firstName ?? '',
-                            account?.lastName ?? state?.lastName ?? '',
-                          ]
-                          .where((name) => name.isNotEmpty)
-                          .map((name) => name.characters.first.toUpperCase())
-                          .join(),
+                    MyAvatar(
+                      initials:
+                          [
+                                account?.firstName ?? state?.firstName ?? '',
+                                account?.lastName ?? state?.lastName ?? '',
+                              ]
+                              .where((name) => name.isNotEmpty)
+                              .map(
+                                (name) => name.characters.first.toUpperCase(),
+                              )
+                              .join(),
                       size: 40,
                       color: const Color(0xffc4bdf6),
                     ),
@@ -160,7 +163,14 @@ class _TeamSummary extends StatelessWidget {
                         ),
                         child: Padding(
                           padding: const EdgeInsets.all(2),
-                          child: DesignAvatar(initial, size: 24, color: color),
+                          // The last bubble counts the rest.
+                          child: initial.startsWith('+')
+                              ? DesignAvatar(initial, size: 24, color: color)
+                              : TmsAvatar(
+                                  initials: initial,
+                                  size: 24,
+                                  color: color,
+                                ),
                         ),
                       ),
                     ),

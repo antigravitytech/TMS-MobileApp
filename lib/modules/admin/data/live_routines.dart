@@ -180,6 +180,7 @@ mixin _LiveRoutines {
           for (final row in (body['rows'] as List).cast<_Json>())
             (
               name: LiveAdminRepository._name(row['user'] as _Json),
+              photo: (row['user'] as _Json)['photo'] as String?,
               cells: [
                 for (final c in (row['cells'] as List).cast<_Json>())
                   c['logged'] != true

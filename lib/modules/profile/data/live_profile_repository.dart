@@ -144,6 +144,7 @@ class LiveProfileRepository implements ProfileRepository {
       m['first_name'],
       m['last_name'],
     ].whereType<String>().where((s) => s.isNotEmpty).join(' '),
+    photo: m['photo'] as String?,
   );
 
   static T _parse<T>(T Function() read) {

@@ -97,6 +97,7 @@ class _NewTeamFormState extends ConsumerState<_NewTeamForm> {
             id: m.personId,
             name: m.name,
             detail: m.jobTitle.isEmpty ? m.email : m.jobTitle,
+            photo: m.photo,
           ),
     ];
     final me = all.where((m) => m.me).firstOrNull?.personId;

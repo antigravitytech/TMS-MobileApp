@@ -160,7 +160,7 @@ void main() {
         (title: 'A', stage: 'One', owner: null, days: 3),
         (title: 'B', stage: 'Two', owner: 'x', days: 10),
       ],
-      members: [(id: 'm', name: 'M')],
+      members: [(id: 'm', name: 'M', photo: null)],
       date: DateTime(2026, 12, 10),
       budget: null,
     ), now: now);
@@ -173,7 +173,7 @@ void main() {
       title: 'Trip',
       mode: 0,
       steps: [(title: 'A', stage: null, owner: null, days: 1)],
-      members: [(id: 'm', name: 'M')],
+      members: [(id: 'm', name: 'M', photo: null)],
       date: null,
       budget: null,
     ), now: now);

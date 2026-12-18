@@ -72,6 +72,10 @@ class LiveSearchRepository implements SearchRepository {
                 ].whereType<String>().where((s) => s.isNotEmpty).join(' '),
                 jobTitle: p['job_title'] as String? ?? '',
                 team: (p['team'] as _Json?)?['name'] as String? ?? '',
+                photo: switch (p['photo'] ?? (p['user'] as _Json?)?['photo']) {
+                  final String url => url,
+                  _ => null,
+                },
               ),
         ],
       );

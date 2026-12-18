@@ -118,6 +118,7 @@ class _ActivityPanel extends ConsumerWidget {
         for (final (index, a) in rows.indexed)
           _ActivityRow(
             a.actor?.name ?? '',
+            photo: a.actor?.photo,
             context.tr(
               'tasks.activity_kinds.${_activityKinds.contains(a.kind) ? a.kind : 'updated'}',
               namedArgs: {'name': a.actor?.firstName ?? ''},
@@ -140,10 +141,12 @@ class _ActivityRow extends StatelessWidget {
     required this.previous,
     required this.next,
     this.note = '',
+    this.photo,
   });
 
   /// What was said with it, such as why the work was sent back.
   final String name, title, time, note;
+  final String? photo;
   final bool previous, next;
   @override
   Widget build(BuildContext context) => Stack(
@@ -169,18 +172,7 @@ class _ActivityRow extends StatelessWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            CircleAvatar(
-              radius: 18,
-              backgroundColor: kitPerson(name).$2,
-              child: Text(
-                kitPerson(name).$1,
-                style: const TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w700,
-                  color: DesignColor.ink,
-                ),
-              ),
-            ),
+            TmsAvatar(name: name, photo: photo, size: 36),
             const SizedBox(width: 12),
             Expanded(
               child: Column(

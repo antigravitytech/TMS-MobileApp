@@ -200,6 +200,7 @@ class LiveAlumniDuesRepository implements AlumniDuesRepository {
           id: userId,
           name: name.isEmpty ? (email.isEmpty ? userId : email) : name,
           detail: dashboardText(row['job_title'], email),
+          photo: dashboardPhoto(user),
         ));
       }
       if (page >= dashboardInteger(body['total_pages'] ?? page)) {

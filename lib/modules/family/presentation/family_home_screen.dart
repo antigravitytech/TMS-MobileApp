@@ -12,6 +12,7 @@ import '../../workspace/presentation/widgets/workspace_quick_add.dart';
 import '../../workspace/presentation/widgets/workspace_picker.dart';
 import 'widgets/family_home_sections.dart';
 import 'widgets/family_home_metric.dart';
+import '../../../shared/widgets/tms_avatar.dart';
 
 class FamilyHomeScreen extends ConsumerWidget {
   const FamilyHomeScreen({
@@ -280,13 +281,13 @@ class FamilyHomeScreen extends ConsumerWidget {
                     onTap: () => TmsRoute.kidHome.open(context),
                     child: Row(
                       children: [
-                        const DesignAvatar(
-                          'TI',
+                        const TmsAvatar(
+                          initials: 'TI',
                           size: 28,
                           color: DesignColor.amber,
                         ),
-                        const DesignAvatar(
-                          'AI',
+                        const TmsAvatar(
+                          initials: 'AI',
                           size: 28,
                           color: DesignColor.green,
                         ),

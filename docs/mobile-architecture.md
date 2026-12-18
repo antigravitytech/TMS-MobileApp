@@ -18,6 +18,15 @@ The [backend docs](../design/backend/docs/) define API contracts. Use the local 
 
 Widgets render state and send user events to controllers. Controllers call repositories and expose data, loading, and failure states. Repositories use the shared transport and translate payloads to the types their feature needs. Keep feature contracts out of `core/` and put a widget in `shared/` when multiple features use it.
 
+## Sharing into the app
+
+Shares from other apps and the chats offered in the system share sheet use
+native code under `android/` and `ios/`, with
+[`share_target_service.dart`](../lib/core/services/share_target_service.dart)
+as the Dart boundary and [`lib/modules/share/`](../lib/modules/share/) for the
+flow. [Sharing into Sabi Pipu](share-target.md) covers the design, the Xcode
+and signing steps, and the device checklist.
+
 ## Route query parameters
 
 AutoRoute shares query parameters across the whole page stack: every push

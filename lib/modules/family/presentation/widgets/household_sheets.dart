@@ -6,6 +6,7 @@ import '../../../../shared/design/design_widgets.dart';
 import '../../../workspace/domain/local_workspace.dart';
 import '../../../../shared/kit/kit.dart';
 import '../../../../shared/widgets/tms_bottom_sheet.dart';
+import '../../../../shared/widgets/tms_avatar.dart';
 
 Color householdColor(String name) => kitPerson(name).$2;
 
@@ -19,13 +20,15 @@ class HouseholdMemberSheet extends StatelessWidget {
     children: [
       Row(
         children: [
-          DesignAvatar(
-            member.title
+          TmsAvatar(
+            name: member.title,
+            initials: member.title
                 .split(' ')
                 .where((v) => v.isNotEmpty)
                 .map((v) => v[0])
                 .take(2)
                 .join(),
+            photo: member.fields['photo'],
             color: householdColor(member.title),
             size: 52,
           ),
@@ -169,8 +172,8 @@ class _TabletState extends State<_Tablet> {
                             width: 2,
                           ),
                         ),
-                        child: DesignAvatar(
-                          i == 0 ? 'TI' : 'AI',
+                        child: TmsAvatar(
+                          initials: i == 0 ? 'TI' : 'AI',
                           color: i == 0
                               ? DesignColor.amber
                               : const Color(0xffbcd995),

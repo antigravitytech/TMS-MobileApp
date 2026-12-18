@@ -7,6 +7,22 @@ import 'package:sabi_pipu_tms/modules/chat/data/chat_repository.dart';
 import 'package:sabi_pipu_tms/modules/chat/domain/chat_models.dart';
 
 void main() {
+  test('pictures and videos show as media once they have a source', () {
+    const kinds = ['image', 'video', 'pdf', 'document', 'audio'];
+    for (final kind in kinds) {
+      final media = kind == 'image' || kind == 'video';
+      expect(
+        ChatAttachment(name: 'f', kind: kind, url: 'https://x.test/f').media,
+        media,
+      );
+      expect(
+        ChatAttachment(name: 'f', kind: kind, path: '/tmp/f').media,
+        media,
+      );
+      expect(ChatAttachment(name: 'f', kind: kind).media, isFalse);
+    }
+  });
+
   late _Transport transport;
   late LiveChatRepository chat;
   final message = ChatMessage(
@@ -92,6 +108,13 @@ void main() {
     expect(pinned.single.body, 'Morning');
     final files = await chat.files('c1');
     expect(files.single.$1.name, 'brief.pdf');
+    expect(files.single.$1.size, 2048);
+    expect(
+      files.single.$1.downloadUrl,
+      'https://files.example.test/brief.pdf?download=1',
+    );
+    // Documents stay file cards; only pictures and videos show as media.
+    expect(files.single.$1.media, isFalse);
     expect(files.single.$2, 'Tunde Bakare');
     await chat.setNotify('c1', ChatNotify.mentions);
     await chat.setNotify('c1', ChatNotify.muted);
@@ -171,6 +194,7 @@ class _Transport implements NetworkCallsRepository {
             'file_name': 'brief.pdf',
             'kind': 'document',
             'file_url': 'https://files.example.test/brief.pdf',
+            'download_url': 'https://files.example.test/brief.pdf?download=1',
             'file_size': 2048,
             'sender': _tunde,
           },

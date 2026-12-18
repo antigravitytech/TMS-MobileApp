@@ -7,7 +7,6 @@ import 'package:flutter_riverpod/misc.dart' show ProviderOrFamily;
 import '../../../shared/design/design_tokens.dart';
 import '../../../shared/design/design_widgets.dart';
 import '../../../shared/design/tms_icons.dart';
-import '../../../shared/kit/kit.dart';
 import '../../admin/application/admin_controller.dart'
     show canManageWorkspaceProvider;
 import '../../tasks/presentation/tasks_screen.dart' show taskErrorMessage;
@@ -18,6 +17,7 @@ import '../application/attendance_controller.dart';
 import '../application/attendance_settings_controller.dart';
 import '../domain/attendance.dart';
 import 'widgets/attendance_settings_tab.dart';
+import '../../../shared/widgets/tms_avatar.dart';
 
 part 'widgets/attendance_widgets.dart';
 part 'widgets/attendance_lists.dart';

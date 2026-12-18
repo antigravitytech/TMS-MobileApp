@@ -126,7 +126,10 @@ class ReviewStep extends ConsumerWidget {
             for (final m in d.team)
               DesignTile(
                 title: people.nameOf(m.id),
-                leading: PersonFace(people.nameOf(m.id)),
+                leading: PersonFace(
+                  people.nameOf(m.id),
+                  photo: people.photoOf(m.id),
+                ),
                 subtitle: roleName(
                   context,
                   m.id == d.owner ? 'project_manager' : m.role,

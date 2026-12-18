@@ -1,9 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../shared/design/design_tokens.dart';
-import '../../../../shared/design/design_widgets.dart';
 import '../../../../shared/design/tms_icons.dart';
-import '../../../../shared/kit/kit.dart';
+import '../../../../shared/widgets/tms_avatar.dart';
 
 /// A team's colour, from its `#rrggbb` code.
 Color teamColor(String hex) => Color(
@@ -32,10 +31,14 @@ class AvatarStack extends StatelessWidget {
   const AvatarStack({
     super.key,
     required this.names,
+    this.photos = const [],
     this.max = 6,
     this.size = 30,
   });
   final List<String> names;
+
+  /// Profile photos in the same order as [names]; null where there's none.
+  final List<String?> photos;
   final int max;
   final double size;
 
@@ -56,9 +59,9 @@ class AvatarStack extends StatelessWidget {
             Positioned(
               left: i * (size * .72),
               child: ring(
-                DesignAvatar(
-                  kitPerson(name).$1,
-                  color: kitPerson(name).$2,
+                TmsAvatar(
+                  name: name,
+                  photo: i < photos.length ? photos[i] : null,
                   size: size,
                 ),
               ),

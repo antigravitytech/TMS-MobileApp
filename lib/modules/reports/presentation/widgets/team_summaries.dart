@@ -102,9 +102,9 @@ class _TeamSummariesState extends State<_TeamSummaries> {
                 children: [
                   Row(
                     children: [
-                      DesignAvatar(
-                        kitPerson(_personName(context, person)).$1,
-                        color: kitPerson(_personName(context, person)).$2,
+                      TmsAvatar(
+                        name: person.name,
+                        photo: person.photo,
                         size: 36,
                       ),
                       const SizedBox(width: 12),

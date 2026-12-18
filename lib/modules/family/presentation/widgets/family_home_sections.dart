@@ -4,12 +4,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../shared/design/design_tokens.dart';
 import '../../../../shared/design/design_widgets.dart';
 import '../../../../shared/design/tms_icons.dart';
-import '../../../../shared/kit/kit.dart';
 import '../../../workspace/application/local_workspaces.dart';
 import '../../../workspace/domain/local_workspace.dart';
 import '../../../workspace/domain/workspace_kind.dart';
 import '../../../workspace/presentation/widgets/workspace_ui.dart';
 import '../../../bills/presentation/widgets/bills_widgets.dart' show naira;
+import '../../../../shared/widgets/tms_avatar.dart';
 
 part 'family_home_errands.dart';
 
@@ -207,8 +207,8 @@ class FamilyRewardPanel extends StatelessWidget {
           Row(
             children: [
               if (highlight != null)
-                DesignAvatar(
-                  kitPerson(highlight.name).$1,
+                TmsAvatar(
+                  name: highlight.name,
                   size: 46,
                   color: DesignColor.amber,
                 )

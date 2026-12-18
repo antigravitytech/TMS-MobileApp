@@ -71,7 +71,7 @@ class _VisibilityFormState extends ConsumerState<_VisibilityForm> {
     final people = <TmsMember>[
       for (final p in [?options?.me, ...?options?.people])
         if (p.id.isNotEmpty && !_always.contains(p.id))
-          (id: p.id, name: p.name, detail: ''),
+          (id: p.id, name: p.name, detail: '', photo: p.photo),
     ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,

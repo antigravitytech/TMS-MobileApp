@@ -32,6 +32,12 @@ List<DashboardJson> dashboardRows(Object? value) =>
 String dashboardText(Object? value, [String fallback = '']) =>
     value is String && value.trim().isNotEmpty ? value : fallback;
 
+/// A user brief's profile photo address, or null when it has none.
+String? dashboardPhoto(Object? user) {
+  final photo = dashboardObject(user)['photo'];
+  return photo is String && photo.trim().isNotEmpty ? photo : null;
+}
+
 int? dashboardCount(Object? value) => value is num ? value.toInt() : null;
 
 int dashboardInteger(Object? value) => dashboardCount(value) ?? 0;

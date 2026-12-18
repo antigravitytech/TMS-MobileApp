@@ -10,10 +10,22 @@ class ChatAttachment {
     required this.kind,
     this.url,
     this.size = 0,
+    this.downloadUrl,
+    this.path,
   });
   final String name, kind;
-  final String? url;
+
+  /// The signed link for previews, and the one that saves with the file's
+  /// name.
+  final String? url, downloadUrl;
   final int size;
+
+  /// The file on this device, while a message I sent is still uploading.
+  final String? path;
+
+  /// Images and videos show as pictures, not file rows.
+  bool get media =>
+      (kind == 'image' || kind == 'video') && (url != null || path != null);
 }
 
 /// The task card on a `task` message, or a `#` suggestion.
@@ -53,8 +65,11 @@ class ChatPoll {
 
 /// Someone who can be mentioned or assigned.
 class ChatMember {
-  const ChatMember(this.id, this.name, this.title);
+  const ChatMember(this.id, this.name, this.title, {this.photo});
   final String id, name, title;
+
+  /// Their profile photo, when they have one.
+  final String? photo;
 }
 
 /// What I send: text plus files and the people I mentioned.

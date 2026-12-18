@@ -184,7 +184,7 @@ enum RoutineCell { logged, late, waiting, reviewed, missing }
 class RoutineLogs {
   const RoutineLogs(this.dates, this.rows);
   final List<DateTime> dates;
-  final List<({String name, List<RoutineCell> cells})> rows;
+  final List<({String name, String? photo, List<RoutineCell> cells})> rows;
 }
 
 /// A team or person a routine can be for: `(id, name)`.
@@ -248,9 +248,13 @@ class OrgNode {
     required this.name,
     this.jobTitle = '',
     this.children = const [],
+    this.photo,
   });
   final String id, name, jobTitle;
   final List<OrgNode> children;
+
+  /// Their profile photo, when they have one.
+  final String? photo;
 
   /// Everyone below, at any depth.
   int get size => children.fold(children.length, (n, c) => n + c.size);
@@ -263,6 +267,7 @@ typedef JoinRequest = ({
   String email,
   String jobTitle,
   bool verified,
+  String? photo,
 });
 
 /// The public signup link, when it's on.

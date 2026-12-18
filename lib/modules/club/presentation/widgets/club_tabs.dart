@@ -12,6 +12,7 @@ import '../../../../shared/kit/kit_visuals.dart';
 import '../../application/club_controller.dart';
 import '../../data/club_reference.dart';
 import '../../domain/club_attendance_mark.dart';
+import '../../../../shared/widgets/tms_avatar.dart';
 
 class ClubOverview extends StatelessWidget {
   const ClubOverview({super.key, required this.view, required this.onTab});
@@ -169,11 +170,7 @@ class ClubAttendance extends StatelessWidget {
                       Row(
                         spacing: 12,
                         children: [
-                          DesignAvatar(
-                            kitPerson(a.title).$1,
-                            size: 40,
-                            color: kitPerson(a.title).$2,
-                          ),
+                          TmsAvatar(name: a.title, size: 40),
                           Expanded(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,

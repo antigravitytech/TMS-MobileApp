@@ -40,18 +40,12 @@ final themePreferenceProvider = NotifierProvider<ThemePreference, ThemeMode?>(
   ThemePreference.new,
 );
 
-final appThemeModeProvider = Provider<ThemeMode>((ref) {
-  final preference = ref.watch(themePreferenceProvider);
-  if (preference != null) return preference;
-  if (!ref.watch(environmentProvider).isLive) return ThemeMode.dark;
-  return switch (ref.watch(
-    accountSessionProvider.select((account) => account?.theme),
-  )) {
-    'light' => ThemeMode.light,
-    'dark' => ThemeMode.dark,
-    _ => ThemeMode.system,
-  };
-});
+/// The device choice, else the phone's setting. The account's saved theme
+/// isn't used as a default: the API only knows light or dark, and a new
+/// account starts on light, which would override "follow the phone".
+final appThemeModeProvider = Provider<ThemeMode>(
+  (ref) => ref.watch(themePreferenceProvider) ?? ThemeMode.system,
+);
 
 class ThemePreference extends Notifier<ThemeMode?> {
   static final _key = SharedKeys.themeMode.name;
